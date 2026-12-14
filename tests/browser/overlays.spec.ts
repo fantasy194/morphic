@@ -467,11 +467,19 @@ test('FAB branches fuse and retract completely without overlapping visible hit t
 
 test('zero fusion blur keeps the fillet while disabling the soft layer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: 0 });
+  await page.reload();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
   await page.getByRole('button', { name: 'Unblurred actions' }).click();
+  // Inspect the moving join while it still exists. Once the actions fan
+  // out, a settled menu correctly has no fillet left to inspect.
+  await page.clock.runFor(144);
   const popup = page.locator('.mp-radial-popup');
   await expect(popup.locator('.mp-radial-joint-blur')).toHaveCount(0);
   await expect(popup.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0');
-  await expect.poll(() => popup.locator('.mp-radial-solid path').count()).toBeGreaterThan(0);
+  expect(await popup.locator('.mp-radial-solid path').count()).toBeGreaterThan(0);
+  await page.clock.runFor(1600);
+  await expect(popup.locator('.mp-radial-solid path')).toHaveCount(0);
   await expect(page.getByRole('menuitem', { name: 'First' })).toBeVisible();
 });
 

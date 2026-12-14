@@ -137,7 +137,7 @@ button, a, input { touch-action: manipulation; }
 }
 .stage-header, .stage-footer { justify-content: space-between; gap: 10px; padding-inline: 23px; z-index: 1; }
 .stage-header { padding-block: 21px 0; }
-.stage .mp-segments { --mp-radius: 22px; padding: 3px; }
+.stage .mp-segments { padding: 3px; }
 .stage .mp-segment { min-height: 34px; font-size: 13px; padding-inline: 14px; font-weight: 660; }
 .stage-actions { gap: 8px; }
 .stage-actions > * { height: 37px; border-radius: 30px; background: color-mix(in srgb, var(--mp-panel) 65%, var(--stage)); }
@@ -246,7 +246,7 @@ button, a, input { touch-action: manipulation; }
 .demo[data-example="MagneticButton"] .mp-button { position: relative; }
 .demo[data-example="Stagger"] .mp-button__surface { min-height: 34px; padding: 7px 16px; border-color: transparent; font-size: 13px; }
 .demo[data-example="Stagger"] .mp-button { min-height: 34px; }
-.demo[data-example="SharedElement"] button { border-radius: 999px; font-weight: 660 !important; }
+.demo[data-example="SharedElement"] button:hover { color: var(--mp-accent) !important; }
 .demo[data-example="LiquidMenu"] output { font-size: 13px; color: var(--mp-muted); }
 .foot { gap: 23px; flex-wrap: wrap; border-top: 1px solid var(--mp-line); margin-top: 60px; min-height: 92px; padding: 20px 0; color: var(--mp-muted); font-size: 13px; font-weight: 580; }
 .foot > span { margin-right: auto; gap: 6px; }
@@ -275,6 +275,15 @@ button, a, input { touch-action: manipulation; }
 .preview-bar .mp-switch__root { margin-inline:-4px; scale:.8; }
 .preview .demo[data-example="Select"] { min-height:0; }
 .preview .demo[data-example="Select"] .mp-select-field { margin-block: 32px calc(32px + 174px * var(--mp-open,0)); }
+.transfer-links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 16px 0 0; }
+.transfer-links a { display: grid; gap: 3px; align-content: center; min-height: 44px; font-size: 14px; font-weight: 690; }
+.transfer-links a span { color: var(--mp-muted); font-size: 12px; font-weight: 520; }
+.transfer-links a[aria-current], .transfer-links a:hover { color: var(--mp-accent); }
+.transfer-links a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 560px) {
+  .transfer-links { display: grid; gap: 0; }
+  .transfer-links a { display: flex; align-items: center; justify-content: space-between; }
+}
 .source-bar .mp-segment { min-height: 32px; font-size: 13px; }
 .source-bar a { color: var(--mp-muted); font-size: 13px; }
 .next-prev { gap: 18px; margin-top: 24px; }

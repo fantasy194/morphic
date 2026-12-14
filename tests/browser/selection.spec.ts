@@ -32,76 +32,158 @@ async function expectAligned(group: Locator) {
   await expect(group.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
 }
 
-test('tabs and segmented control share a waisted, softly blurred surface', async ({ page }) => {
+test('the two selection tracks and their highlights keep parallel superellipse ends', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [name, role] of [
+    ['SegmentedControl', 'radio'],
+    ['GooeyTabs', 'tab'],
+  ] as const) {
+    await page.goto('/#/components/' + name);
+    const rail = page.locator('.preview .mp-segments, .preview .mp-tab-list');
+    await expect(rail).toHaveCSS('clip-path', /^path\(/);
+    for (const end of [0, 2]) {
+      await rail.getByRole(role).nth(end).click();
+      await expectAligned(rail);
+      const readings = await rail.evaluate((group, end) => {
+        const body = group.querySelector<SVGPathElement>('.mp-selection-body')!;
+        const track = group.getBoundingClientRect();
+        const box = body.getBoundingClientRect();
+        const outline = body.cloneNode(false) as SVGPathElement;
+        outline.setAttribute('d', group.style.getPropertyValue('--mp-selection-clip').slice(6, -2));
+        // Project both contours on the normal at the diagonal of a cubic
+        // superellipse. An ordinary capsule with the same box fails here.
+        const b = track.height / 2;
+        const a = b * 1.25;
+        const support = (path: SVGPathElement, left: number, top: number) => {
+          const length = path.getTotalLength();
+          let closest = Infinity;
+          for (let i = 0; i <= 320; i++) {
+            const p = path.getPointAtLength((length * i) / 320);
+            const x = end === 0 ? left + p.x : track.width - left - p.x;
+            closest = Math.min(closest, (x * b + (top + p.y) * a) / Math.hypot(a, b));
+          }
+          return closest;
+        };
+        const outside = support(outline, 0, 0);
+        return {
+          curveError: outside - (2 * a * b * (1 - Math.cbrt(0.5))) / Math.hypot(a, b),
+          gap: support(body, box.left - track.left, box.top - track.top) - outside,
+          edge: end === 0 ? box.left - track.left : track.right - box.right,
+          top: box.top - track.top,
+          bottom: track.bottom - box.bottom,
+        };
+      }, end);
+      expect(Math.abs(readings.curveError)).toBeLessThan(0.15);
+      for (const gap of [readings.gap, readings.edge, readings.top, readings.bottom]) {
+        expect(Math.abs(gap - 4)).toBeLessThan(0.2);
+      }
+    }
+  }
+});
+
+test('both selections expand, glide and contract as one solid surface', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await page.goto('/checks/selection.html');
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
   for (const [group, name] of [
     [page.getByRole('radiogroup', { name: 'Period', exact: true }), 'Full month'],
     [page.getByRole('tablist', { name: 'Editor' }), 'Preview'],
   ] as const) {
     const start = await alignment(group);
     expect(start?.scrollWidth).toBe(start?.clientWidth);
-    const samples = await group.evaluate(async (element, label) => {
-      const target = [...element.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].find(
-        (item) => item.textContent?.trim() === label,
-      )!;
-      target.click();
-      const frames: {
-        moving: string | undefined;
-        softness: number;
-        filtered: boolean;
-        path: string | null;
-        head: number;
-        tail: number;
-      }[] = [];
-      for (let i = 0; i < 40; i++) {
-        await new Promise(requestAnimationFrame);
-        const surface = element.querySelector<SVGElement>('.mp-selection-surface')!;
-        frames.push({
-          moving: surface.dataset.moving,
-          softness: Number(surface.dataset.seamSoftness),
-          filtered: Boolean(surface.querySelector('[data-mp-seam] use[filter]')),
-          path: surface.querySelector('.mp-selection-body')?.getAttribute('d') ?? null,
+    const original = await group.locator('.mp-selection-surface').evaluate((surface: SVGElement) => ({
+      left: Number(surface.dataset.headLeft),
+      height: Number(surface.dataset.bodyHeight),
+    }));
+    await group.getByText(name, { exact: true }).evaluate((element: HTMLElement) => element.click());
+    const samples = [];
+    for (let i = 0; i < 52; i++) {
+      await page.clock.runFor(16);
+      samples.push(
+        await group.locator('.mp-selection-surface').evaluate((surface: SVGElement) => ({
+          phase: surface.dataset.phase,
+          swell: Number(surface.dataset.swell),
           head: Number(surface.dataset.headLeft),
-          tail: Number(surface.dataset.tailLeft),
-        });
-      }
-      return frames;
-    }, name);
-    expect(samples.some((frame) => frame.moving === 'true' && frame.softness > 0.3 && frame.filtered)).toBe(
-      true,
+          baseWidth: Number(surface.dataset.headWidth),
+          width: Number(surface.dataset.bodyWidth),
+          height: Number(surface.dataset.bodyHeight),
+          count: surface.querySelectorAll('path').length,
+          filtered: Boolean(surface.querySelector('filter,mask,[filter],[mask]')),
+          scrollWidth: surface.closest<HTMLElement>('.mp-segments, .mp-tab-list')?.scrollWidth,
+        })),
+      );
+    }
+    const expand = samples.findIndex(
+      (frame) => frame.phase === 'expand' && frame.swell > 0.15 && Math.abs(frame.head - original.left) < 0.5,
     );
-    expect(
-      samples.some((frame) => Math.abs(frame.head - frame.tail) > 3 && frame.path?.includes(' C ')),
-    ).toBe(true);
+    const travel = samples.findIndex(
+      (frame) => frame.phase === 'travel' && Math.abs(frame.head - original.left) > 2,
+    );
+    const contract = samples.findIndex((frame) => frame.phase === 'contract' && frame.swell < 0.8);
+    expect(expand).toBeGreaterThanOrEqual(0);
+    expect(travel).toBeGreaterThan(expand);
+    expect(contract).toBeGreaterThan(travel);
+    expect(samples.every((frame) => frame.count === 1 && !frame.filtered)).toBe(true);
+    expect(samples.every((frame) => frame.scrollWidth === start?.scrollWidth)).toBe(true);
+    expect(Math.max(...samples.map((frame) => frame.width / frame.baseWidth))).toBeLessThanOrEqual(1.121);
+    expect(Math.max(...samples.map((frame) => frame.height / original.height))).toBeLessThanOrEqual(1.141);
     await expectAligned(group);
     const finish = await alignment(group);
     expect(finish?.scrollWidth).toBe(finish?.clientWidth);
     await expect(group.locator('.mp-selection-label').first()).toHaveCSS('filter', 'none');
   }
 });
+test('the slow switch scales expansion and travel together', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.goto('/#/components/GooeyTabs');
+  const group = page.getByRole('tablist', { name: 'Library' });
+  const surface = group.locator('.mp-selection-surface');
+  await expect(surface).toHaveCount(1);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  const position = () => surface.evaluate((element: SVGElement) => Number(element.dataset.headLeft));
+  const origin = await position();
+  await group.getByRole('tab', { name: 'Recent' }).evaluate((element: HTMLElement) => element.click());
+  await page.clock.runFor(240);
+  const fastDistance = Math.abs((await position()) - origin);
+  await page.clock.runFor(1200);
+  await group.getByRole('tab', { name: 'All' }).evaluate((element: HTMLElement) => element.click());
+  await page.clock.runFor(1200);
+  await page.getByRole('switch', { name: 'Slow motion' }).evaluate((element: HTMLElement) => element.click());
+  const slowOrigin = await position();
+  await group.getByRole('tab', { name: 'Recent' }).evaluate((element: HTMLElement) => element.click());
+  await page.clock.runFor(240);
+  const slowDistance = Math.abs((await position()) - slowOrigin);
+  expect(fastDistance).toBeGreaterThan(20);
+  expect(slowDistance).toBeLessThan(fastDistance * 0.65);
+  await expect(surface).toHaveAttribute('data-moving', 'true');
+});
 
-test('rapid reversal preserves continuity and ends at the committed selection', async ({ page }) => {
+test('rapid reversal preserves spring velocity and ends at the committed selection', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await page.goto('/checks/selection.html');
   const group = page.getByRole('tablist', { name: 'Editor' });
-  const width = (await group.boundingBox())!.width;
-  const frames = await group.evaluate(async (element) => {
-    const controls = [...element.querySelectorAll<HTMLElement>('[role="tab"]')];
-    controls[2].click();
-    const positions: number[] = [];
-    for (let i = 0; i < 28; i++) {
-      await new Promise(requestAnimationFrame);
-      positions.push(Number(element.querySelector<HTMLElement>('.mp-selection-surface')!.dataset.headLeft));
-      if (i === 4) controls[0].click();
-    }
-    return positions;
-  });
-  // A browser under load may deliver fewer frames. Detect a jump across most
-  // of the bar while allowing an honestly elapsed spring step.
-  expect(Math.max(...frames.slice(1).map((value, i) => Math.abs(value - frames[i])))).toBeLessThan(width / 2);
+  const surface = group.locator('.mp-selection-surface');
+  await expect(surface).toHaveCount(1);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  await group.getByRole('tab', { name: 'Preview' }).evaluate((element: HTMLElement) => element.click());
+  await page.clock.runFor(112);
+  const before = await surface.evaluate((element: SVGElement) => ({
+    left: Number(element.dataset.headLeft),
+    velocity: Number(element.dataset.velocity),
+  }));
+  await group.getByRole('tab', { name: 'Edit' }).evaluate((element: HTMLElement) => element.click());
+  await page.clock.runFor(16);
+  const after = await surface.evaluate((element: SVGElement) => ({
+    left: Number(element.dataset.headLeft),
+    velocity: Number(element.dataset.velocity),
+  }));
+  expect(before.velocity).toBeGreaterThan(0);
+  expect(after.velocity).toBeGreaterThan(0);
+  expect(after.left).toBeGreaterThanOrEqual(before.left);
+  await page.clock.runFor(1200);
   await expect(group.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
   await expectAligned(group);
 });
-
 test('controlled selection, disabled choices and native reset remain authoritative', async ({ page }) => {
   await page.goto('/checks/selection.html');
   const period = page.getByRole('radiogroup', { name: 'Period', exact: true });
@@ -136,6 +218,19 @@ test('controlled selection, disabled choices and native reset remain authoritati
   await expectAligned(external);
 });
 
+test('releasing a pointer away from an option does not select it', async ({ page }) => {
+  await page.goto('/checks/selection.html');
+  const group = page.getByRole('radiogroup', { name: 'Period', exact: true });
+  const target = await group.getByRole('radio', { name: 'Full month' }).boundingBox();
+  expect(target).not.toBeNull();
+  await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target!.x + target!.width + 40, target!.y + target!.height + 40);
+  await page.mouse.up();
+  await expect(group.getByRole('radio', { name: 'Day' })).toBeChecked();
+  await expect(group.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
+});
+
 test('scroll, resize and RTL keyboard navigation keep the surface aligned', async ({ page }) => {
   await page.goto('/checks/selection.html');
   await page.getByText('Advanced selection fixtures', { exact: true }).click();
@@ -167,7 +262,7 @@ test('scroll, resize and RTL keyboard navigation keep the surface aligned', asyn
   await expectAligned(rtlTabs);
 });
 
-test('reduced motion snaps and a zero blur setting keeps the seam sharp', async ({ page }) => {
+test('reduced motion snaps and selection icons and targets stay fixed', async ({ page }) => {
   await page.goto('/checks/selection.html');
   await page.getByText('Advanced selection fixtures', { exact: true }).click();
   const clear = page.getByRole('radiogroup', { name: 'Clear seam' });
@@ -176,16 +271,16 @@ test('reduced motion snaps and a zero blur setting keeps the seam sharp', async 
   const frames = await clear.evaluate(async (element) => {
     element.querySelectorAll<HTMLElement>('[role="radio"]')[1].click();
     let moved = false;
-    let seam = false;
+    let filtered = false;
     for (let i = 0; i < 15; i++) {
       await new Promise(requestAnimationFrame);
       const surface = element.querySelector<SVGElement>('.mp-selection-surface')!;
       moved ||= surface.dataset.moving === 'true';
-      seam ||= Boolean(surface.querySelector('[data-mp-seam]'));
+      filtered ||= Boolean(surface.querySelector('filter,mask,[filter],[mask]'));
     }
-    return { moved, seam };
+    return { moved, filtered };
   });
-  expect(frames).toEqual({ moved: true, seam: false });
+  expect(frames).toEqual({ moved: true, filtered: false });
   await expect(clear.getByTestId('selection-icon')).toHaveCSS('filter', 'none');
   const iconAfter = await clear.getByTestId('selection-icon').boundingBox();
   const targetAfter = await clear.getByRole('radio', { name: 'Near' }).boundingBox();

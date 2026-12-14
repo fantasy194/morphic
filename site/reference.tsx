@@ -21,11 +21,17 @@ const slowable = new Set([
   'SourceToast',
   'FusionPair',
   'SharedElement',
+  'Switch',
   'Stagger',
   'RollingNumber',
 ]);
 const groups = ['Motion', 'Inputs', 'Navigation', 'Overlays'];
 const zhNames = ['动效', '表单与操作', '导航', '浮层'];
+const transfers = [
+  { name: 'SegmentedControl', purpose: 'Choose a value', zh: '切换选项' },
+  { name: 'GooeyTabs', purpose: 'Switch panels', zh: '切换面板' },
+  { name: 'SharedElement', purpose: 'Move across layouts', zh: '跨容器移动' },
+];
 const examples = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' });
 const sources = import.meta.glob<string>('./examples/*.tsx', {
   eager: true,
@@ -137,6 +143,16 @@ export function Components({ current }: { current: Entry }) {
             <Demo key={current.name + replay} name={current.name} component={examples[file]} />
           </MotionProvider>
         </div>
+        {transfers.some(({ name }) => name === current.name) && (
+          <nav className="transfer-links" aria-label={t('Shared motion', '同系列转场')}>
+            {transfers.map(({ name, purpose, zh }) => (
+              <a key={name} href={route(name)} aria-current={name === current.name ? 'page' : undefined}>
+                <span>{t(purpose, zh)}</span>
+                {title(name)}
+              </a>
+            ))}
+          </nav>
+        )}
         <div className="source-bar">
           <SegmentedControl
             label={t('Reference', '参考资料')}

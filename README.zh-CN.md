@@ -21,13 +21,17 @@
 
 | 关系 | 可操作的例子 |
 | --- | --- |
-| 吸附 | [滑块](https://fantasy194.github.io/morphic/#/components/LiquidSlider)接近上限，[拖拽](https://fantasy194.github.io/morphic/#/components/GooeyDraggable)靠近有效目标 |
+| 吸附 | [滑块](https://fantasy194.github.io/morphic/#/components/LiquidSlider)到达上限时先合圆再收缩，[拖放目标](https://fantasy194.github.io/morphic/#/components/GooeyDraggable)确认接收后回弹 |
 | 融合 | [相邻筛选条件](https://fantasy194.github.io/morphic/#/components/FilterChips)连成一组，[处理中](https://fantasy194.github.io/morphic/#/components/MetaballLoader)的粒子聚拢、分开 |
 | 分离 | [快捷菜单](https://fantasy194.github.io/morphic/#/components/LiquidMenu)分出多个操作，[输入框](https://fantasy194.github.io/morphic/#/components/ChatComposer)在有内容时分出发送按钮 |
 | 派生 | [通知](https://fantasy194.github.io/morphic/#/components/SourceToast)从铃铛展开，关闭时回到铃铛 |
-| 状态转移 | [标签页](https://fantasy194.github.io/morphic/#/components/GooeyTabs)和[分段选择](https://fantasy194.github.io/morphic/#/components/SegmentedControl)共享同一块拉伸的选中背景 |
+| 状态转移 | [标签页](https://fantasy194.github.io/morphic/#/components/GooeyTabs)切换面板，[分段选择](https://fantasy194.github.io/morphic/#/components/SegmentedControl)切换选项，[共享元素](https://fantasy194.github.io/morphic/#/components/SharedElement)跨容器移动。三者共用先放大、再移动、最后收拢的转场 |
 
-局部柔焦由 `fusionBlur` 控制，范围 0 到 10，默认 4。设为 0 仍保留相切的圆弧。文字、图标和交互区域始终清晰。
+[对照三种转场](assets/shared-motion.gif)。分段选择和标签页的外框与选中块沿同一条超椭圆曲线收边，停稳后默认留出 4px 的间隙。共享元素跨容器移动时保留图案本身的轮廓。
+
+在[消息示例](https://fantasy194.github.io/morphic/#/components/SourceToast)里连续点按 **Add reminder**。第一条从铃铛展开，后续提醒沿胶囊传递一阵波动，文字与关闭按钮留在原位。[观看连续四次提醒](assets/source-toast.gif) · [观看九个组件的交互](assets/relationships.gif)
+
+局部柔焦由 `fusionBlur` 控制，范围 0 到 10，默认 4。设为 0 仍保留相切的圆弧，同时关闭数位滚动时的动态柔焦。其余文字、图标与交互区域始终清晰。
 
 ## 安装
 

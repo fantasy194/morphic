@@ -96,3 +96,9 @@
 .mp-rolling-track > span:not(:nth-child(2)) {
   user-select: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-rolling-track {
+    filter: none !important;
+  }
+}

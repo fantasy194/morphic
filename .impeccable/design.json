@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T07:44:07Z",
+  "generatedAt": "2026-12-14T10:16:39Z",
   "title": "Design System: Morphic",
   "extensions": {
     "colorMeta": {
@@ -512,7 +512,27 @@
       {
         "name": "fusion-blur",
         "value": "4 drawing units",
-        "purpose": "Local softness at the joint, adjustable from 0 to 10 without changing the analytic contour."
+        "purpose": "Soften only the band between the tangent points. Zero keeps the analytic contour and removes motion blur from number reels."
+      },
+      {
+        "name": "surface-travel",
+        "value": "10% width and 14% height growth before directional stretch and bounds",
+        "purpose": "A highlight, thumb or piece of artwork expands before traveling and contracts around its destination. Preserve momentum on reversal."
+      },
+      {
+        "name": "arrival",
+        "value": "640ms at default stiffness, up to 110ms propagation delay",
+        "purpose": "Send a damped response through an open capsule when a message arrives or through the receiving disk on confirmed attachment."
+      },
+      {
+        "name": "slider-stop",
+        "value": "22 to 17 SVG units",
+        "purpose": "Shrink the single disk only after the centers coincide. Preserve the 44px hit area for dragging back."
+      },
+      {
+        "name": "digit-blur",
+        "value": "0 to 0.032em at default softness",
+        "purpose": "Follow the speed of each moving reel. Clear the effect completely when the reel rests."
       },
       {
         "name": "stagger",
@@ -594,9 +614,9 @@
     {
       "name": "Segmented control",
       "kind": "custom",
-      "description": "A surface indicates the current selection.",
+      "description": "The superellipse highlight follows the track with a 4px inset at rest.",
       "html": "<div class=\"ds-segments\" role=\"group\" aria-label=\"Renderer\"><button class=\"ds-segment ds-selected\" type=\"button\" aria-pressed=\"true\">Geometry</button><button class=\"ds-segment\" type=\"button\" aria-pressed=\"false\">Filter</button></div>",
-      "css": ".ds-segments{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--mp-surface,#f1f1f6);font-family:var(--mp-font,system-ui,sans-serif)}.ds-segment{min-width:42px;min-height:36px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:var(--mp-muted,#645f76);font:600 .875rem/1.2 var(--mp-font,system-ui,sans-serif);cursor:pointer}.ds-selected{background:var(--mp-panel,#fff);color:var(--mp-text,#201e2c)}.ds-segment:hover{color:var(--mp-text,#201e2c)}.ds-segment:focus-visible{outline:2px solid var(--mp-focus,#6031d7);outline-offset:1px}.ds-segment:active{color:var(--mp-text,#201e2c)}.ds-segment:disabled{opacity:.5;cursor:not-allowed}"
+      "css": ".ds-segments{display:inline-flex;gap:2px;padding:4px;border-radius:19px / 16px;background:var(--mp-surface,#f1f1f6);font-family:var(--mp-font,system-ui,sans-serif)}.ds-segment{min-width:42px;min-height:36px;padding:0 14px;border:0;border-radius:15px / 12px;background:transparent;color:var(--mp-muted,#645f76);font:600 .875rem/1.2 var(--mp-font,system-ui,sans-serif);cursor:pointer}.ds-selected{background:var(--mp-panel,#fff);color:var(--mp-text,#201e2c)}.ds-segment:hover{color:var(--mp-text,#201e2c)}.ds-segment:focus-visible{outline:2px solid var(--mp-focus,#6031d7);outline-offset:1px}.ds-segment:active{color:var(--mp-text,#201e2c)}.ds-segment:disabled{opacity:.5;cursor:not-allowed}@supports(corner-shape:superellipse(1.585)){.ds-segments{border-radius:27.5px / 22px;corner-shape:superellipse(1.585)}.ds-segment{border-radius:23.5px / 18px;corner-shape:superellipse(1.5)}}"
     },
     {
       "name": "Switch",

@@ -3,7 +3,11 @@ import { AxeBuilder } from '@axe-core/playwright';
 
 test.setTimeout(60_000);
 
-test.beforeEach(async ({ page }) => {
+const outlineTest = 'one outline separates through an exact concave bridge and rejoins when cleared';
+const clockStart = new Date('2026-01-01T00:00:00Z');
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title === outlineTest) await page.clock.install({ time: clockStart });
   const response = await page.goto('/checks/composer.html');
   expect(response?.ok()).toBe(true);
 });
@@ -12,26 +16,35 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
-test('one outline separates through an exact concave bridge and rejoins when cleared', async ({
-  page,
-}, info) => {
+test(outlineTest, async ({ page }, info) => {
   const stage = page.getByTestId('primary-stage');
   const input = page.getByRole('textbox', { name: 'Message', exact: true });
   const surface = stage.locator('.mp-composer__surface');
   await expect(surface).toHaveAttribute('data-mp-geometry', 'contained');
   await expect(page.getByRole('button', { name: 'Voice input' })).toBeEnabled();
   await stage.screenshot({ path: info.outputPath('composer-empty-light.png') });
+  const bounds = await stage.boundingBox();
+  if (!bounds) throw new Error('Composer stage is not measurable');
+  // Keep every captured frame fixed while the locators and screenshot execute.
+  await page.clock.pauseAt(new Date(+clockStart + 60_000));
 
   await input.fill('Hello, Morphic');
   await expect(page.getByRole('button', { name: 'Send message', exact: true }).first()).toBeEnabled();
-  await expect.poll(async () => Number(await surface.getAttribute('data-mp-progress'))).toBeGreaterThan(0.78);
+  await page.clock.runFor(650);
+  let progress = Number(await surface.getAttribute('data-mp-progress'));
+  for (let frames = 0; progress <= 0.78 && frames < 40; frames += 1) {
+    await page.clock.runFor(16);
+    progress = Number(await surface.getAttribute('data-mp-progress'));
+  }
+  expect(progress).toBeGreaterThan(0.78);
   await expect(surface).toHaveAttribute('data-mp-geometry', 'fused');
   await expect(surface.locator('[data-mp-bridge]')).toHaveCount(1);
   const joinedPath = await surface.locator('path.mp-composer__shape').getAttribute('d');
   expect(joinedPath?.match(/ A/g)?.length).toBeGreaterThanOrEqual(5);
-  await stage.screenshot({ path: info.outputPath('composer-fused-light.png') });
-  await expect.poll(() => surface.getAttribute('data-mp-geometry')).toBe('separate');
-  await stage.screenshot({ path: info.outputPath('composer-separated-light.png') });
+  await page.screenshot({ path: info.outputPath('composer-fused-light.png'), clip: bounds });
+  await page.clock.runFor(2_500);
+  await expect(surface).toHaveAttribute('data-mp-geometry', 'separate');
+  await page.screenshot({ path: info.outputPath('composer-separated-light.png'), clip: bounds });
 
   await page.evaluate(() => {
     document.documentElement.dataset.mpTheme = 'dark';
@@ -41,18 +54,21 @@ test('one outline separates through an exact concave bridge and rejoins when cle
       surface.locator('path.mp-composer__shape').evaluate((element) => getComputedStyle(element).fill),
     )
     .toBe('rgb(41, 41, 50)');
-  await stage.screenshot({ path: info.outputPath('composer-separated-dark.png') });
+  await page.screenshot({ path: info.outputPath('composer-separated-dark.png'), clip: bounds });
   await input.fill('');
   await expect(page.getByRole('button', { name: 'Voice input' })).toBeEnabled();
-  await expect.poll(() => surface.getAttribute('data-mp-geometry')).toBe('fused');
-  await expect.poll(() => surface.getAttribute('data-mp-geometry')).toBe('contained');
-  await expect.poll(async () => Number(await surface.getAttribute('data-mp-progress'))).toBe(0);
+  await page.clock.runFor(500);
+  await expect(surface).toHaveAttribute('data-mp-geometry', 'fused');
+  await expect(surface.locator('[data-mp-bridge]')).toHaveCount(1);
+  await page.clock.runFor(2_500);
+  await expect(surface).toHaveAttribute('data-mp-geometry', 'contained');
+  expect(Number(await surface.getAttribute('data-mp-progress'))).toBe(0);
   await expect
     .poll(() =>
       surface.locator('path.mp-composer__shape').evaluate((element) => getComputedStyle(element).fill),
     )
     .toBe('rgb(41, 41, 50)');
-  await stage.screenshot({ path: info.outputPath('composer-empty-dark.png') });
+  await page.screenshot({ path: info.outputPath('composer-empty-dark.png'), clip: bounds });
 });
 
 test('keyboard and IME preserve multiline text and send only after composition', async ({ page }) => {

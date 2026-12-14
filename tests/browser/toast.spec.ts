@@ -7,7 +7,9 @@ async function visit(page: Page, clock = false) {
   if (clock) await page.clock.install({ time: clockStart });
   const response = await page.goto('/checks/toast.html');
   expect(response?.ok()).toBe(true);
-  if (clock) await page.clock.pauseAt(new Date(clockStart.getTime() + 1000));
+  // Navigation may take more than one second on a busy browser. Pause
+  // relative to the page clock before starting any notification timer.
+  if (clock) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
 }
 
 async function shape(section: Locator) {
@@ -37,6 +39,20 @@ async function shape(section: Locator) {
         description: description ? Number(getComputedStyle(description).opacity) : 0,
       };
     }
+  });
+}
+
+async function wave(section: Locator) {
+  return section.locator('.mp-source-toast-art').evaluate((svg) => {
+    const path = svg.querySelector<SVGPathElement>('[data-mp-wave]');
+    if (!path) return null;
+    const bounds = path.getBBox();
+    return {
+      d: path.getAttribute('d'),
+      top: bounds.y,
+      bottom: bounds.y + bounds.height,
+      width: bounds.width,
+    };
   });
 }
 
@@ -196,6 +212,158 @@ test('a new notification restarts its own timeout without remounting the source'
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.clock.runFor(400);
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('successive confirmed notifications move the capsule and can be interrupted without moving controls', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const create = page.getByRole('button', { name: 'Open confirmed notification' });
+  await create.click();
+  await page.clock.runFor(1200);
+  await expect(section.locator('[data-mp-wave]')).toHaveCount(0);
+  await trigger.focus();
+  const before = await shape(section);
+  const textBefore = await section.locator('.mp-source-toast-content').boundingBox();
+
+  // An accepted event while already open must produce a second visible wave.
+  // Calling the host action preserves keyboard focus on the source.
+  await create.evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  const first = await wave(section);
+  expect(first).not.toBeNull();
+  expect(first!.top).toBeLessThan(7);
+  expect(first!.top).toBeGreaterThanOrEqual(2);
+  expect(first!.bottom).toBeLessThanOrEqual(78);
+  expect(first!.width).toBeGreaterThan(200);
+  await expect(section.locator('.mp-ripple')).toHaveAttribute('aria-hidden', 'true');
+  await expect(trigger).toBeFocused();
+  expect((await shape(section)).button).toEqual(before.button);
+  expect(await section.locator('.mp-source-toast-content').boundingBox()).toEqual(textBefore);
+
+  // A rapid new event adds a new impulse to the current contour without
+  // replacing it with a flat rectangle for a frame.
+  await create.evaluate((element: HTMLButtonElement) => element.click());
+  const retargeted = await wave(section);
+  expect(retargeted?.d).toBe(first!.d);
+  await page.clock.runFor(64);
+  const second = await wave(section);
+  expect(second?.d).not.toBe(first!.d);
+  expect(second!.top).toBeGreaterThanOrEqual(2);
+  expect(second!.bottom).toBeLessThanOrEqual(78);
+  await expect(trigger).toBeFocused();
+  expect((await shape(section)).button).toEqual(before.button);
+  expect(await section.locator('.mp-source-toast-content').boundingBox()).toEqual(textBefore);
+
+  // Closing while the jelly is still moving preserves its current contour.
+  await trigger.press('Space');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect((await wave(section))?.d).toBe(second?.d);
+  await page.clock.runFor(1200);
+  expect(await wave(section)).toBeNull();
+  await expect(section.locator('.mp-ripple')).toHaveCount(0);
+  const closed = await shape(section);
+  expect(closed.leading).toBeCloseTo(closed.origin, 1);
+});
+
+test('unkeyed notifications animate when the actual title or description changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Unkeyed notification' });
+  await section.getByRole('button', { name: 'Unkeyed source' }).click();
+  await page.clock.runFor(1200);
+  const status = section.locator('.mp-source-toast-sr');
+  await expect(status).toHaveText('Message 0. Detail 0');
+  await page
+    .getByRole('button', { name: 'Update unkeyed title' })
+    .evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  await expect(status).toHaveText('Message 1. Detail 0');
+  expect(await wave(section)).not.toBeNull();
+  await expect(section.locator('.mp-ripple')).toHaveCount(0);
+  await page.clock.runFor(1200);
+  expect(await wave(section)).toBeNull();
+  await page
+    .getByRole('button', { name: 'Update unkeyed detail' })
+    .evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  await expect(status).toHaveText('Message 1. Detail 1');
+  expect(await wave(section)).not.toBeNull();
+});
+
+test('a text update with the same notification key animates and restarts its deadline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Timed notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  await page.getByRole('button', { name: 'Send timed notification' }).click();
+  await page.clock.runFor(700);
+  await page
+    .getByRole('button', { name: 'Update same-key title' })
+    .evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  await expect(section.locator('.mp-source-toast-sr')).toHaveText('New message 1. A sample message arrived');
+  expect(await wave(section)).not.toBeNull();
+  await page.clock.runFor(650);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page
+    .getByRole('button', { name: 'Update same-key detail' })
+    .evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  await expect(section.locator('.mp-source-toast-sr')).toHaveText('New message 1. A sample message 1');
+  expect(await wave(section)).not.toBeNull();
+  await page.clock.runFor(700);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(300);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('new notification impulses respect the system reduced-motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const create = page.getByRole('button', { name: 'Open confirmed notification' });
+  await create.click();
+  await create.evaluate((element: HTMLButtonElement) => element.click());
+  await page.clock.runFor(96);
+  await expect(section.locator('[data-mp-wave]')).toHaveCount(0);
+  await expect(section.locator('.mp-ripple')).toHaveCount(0);
+  expect((await shape(section)).radius).toBe(32);
+});
+
+test('the jelly stays within the surface at 260px and 430px', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const create = page.getByRole('button', { name: 'Open confirmed notification' });
+  const width = page.getByRole('slider', { name: 'Width' });
+  await create.click();
+  const capsule = section.locator('.mp-source-toast-art');
+  await expect(section.getByRole('button', { name: 'Dismiss manual' })).toBeVisible();
+  await page.clock.runFor(1200);
+  await expect(capsule.locator('.mp-source-toast-leading')).toHaveAttribute('r', '32');
+  for (const [key, expected] of [
+    ['Home', '260'],
+    ['End', '430'],
+  ]) {
+    await width.focus();
+    await page.keyboard.press(key);
+    await expect(width).toHaveValue(expected);
+    // ResizeObserver runs on the browser's rendering clock, not page.clock.
+    await expect(capsule).toHaveAttribute('viewBox', `0 0 ${expected} 80`);
+    await create.evaluate((element: HTMLButtonElement) => element.click());
+    await page.clock.runFor(144);
+    const surface = await wave(section);
+    expect(surface).not.toBeNull();
+    expect(surface!.top).toBeGreaterThanOrEqual(2);
+    expect(surface!.bottom).toBeLessThanOrEqual(78);
+    expect(surface!.width).toBeGreaterThan(Number(expected) - 70);
+    await page.clock.runFor(1200);
+    await expect(section.locator('[data-mp-wave]')).toHaveCount(0);
+  }
 });
 
 test('closing under a stationary pointer does not leave the next notification paused', async ({ page }) => {

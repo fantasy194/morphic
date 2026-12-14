@@ -5,6 +5,7 @@ import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { fillet } from './core/index.js';
+import { SeamBlur } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
@@ -362,7 +363,7 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
                     height={origin.height + blurPad * 2}
                     colorInterpolationFilters="sRGB"
                   >
-                    <feGaussianBlur in="SourceGraphic" stdDeviation={fusionBlur * 0.65} />
+                    <SeamBlur sigma={fusionBlur * 0.65} />
                   </filter>
                 </defs>
                 {fusionBlur > 0 && (
@@ -690,7 +691,7 @@ export function MorphingPopover({
                     height={anchorBox.popupHeight + Math.max(12, fusionBlur * 3) * 2}
                     colorInterpolationFilters="sRGB"
                   >
-                    <feGaussianBlur stdDeviation={fusionBlur * 0.45} />
+                    <SeamBlur sigma={fusionBlur * 0.45} />
                   </filter>
                 </defs>
                 {fusionBlur > 0 && (

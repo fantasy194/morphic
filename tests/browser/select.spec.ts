@@ -6,31 +6,89 @@ const popup = (page: Page) => page.locator('.mp-select-positioner:not([hidden]) 
 
 test.afterEach(async ({ page }) => expect(await page.pageErrors()).toEqual([]));
 
+test('Escape before the first animation frame cancels just that press', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.goto('/checks/select.html');
+  const field = audio(page);
+  await expect(field).toBeVisible();
+  await page.clock.pauseAt(new Date(+start + 60_000));
+  await field.focus();
+  await field.click();
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(1_200);
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+  await expect(popup(page)).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText('Studio speakers');
+  await field.click();
+  await page.clock.runFor(1_200);
+  await expect(field).toHaveAttribute('aria-expanded', 'true');
+  await expect(popup(page)).toBeVisible();
+});
+
+test('Escape in the frame between an open request and focus transfer cancels that request', async ({
+  page,
+}) => {
+  await page.clock.install({ time: 0 });
+  await page.goto('/checks/select.html');
+  const field = audio(page);
+  await expect(field).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  await field.focus();
+  await field.click();
+  // A pointer press requests opening in the next frame. Dispatch in that
+  // same frame, before the browser can move focus to the first option.
+  await field.evaluate((trigger) => {
+    requestAnimationFrame(() => {
+      (document.activeElement ?? trigger).dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+  });
+  await page.clock.runFor(1400);
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+  await expect(popup(page)).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await field.press('Enter');
+  await page.clock.runFor(1200);
+  await expect(popup(page)).toBeVisible();
+});
+
 test('the sheet grows from the trailing disk, keeps the content sharp and returns on Escape', async ({
   page,
 }) => {
+  await page.clock.install({ time: 0 });
   await page.goto('/checks/select.html?spring=125');
   const field = audio(page);
   await expect(field.locator('[data-mp-bridge]')).toHaveCount(1);
-  const sample = () =>
-    page.evaluate(async () => {
-      const frames = [];
-      const start = performance.now();
-      do {
-        await new Promise(requestAnimationFrame);
-        const pop = document.querySelector('.mp-select-positioner:not([hidden]) .mp-select-popup');
-        const sheet = pop?.querySelector('.mp-select-sheet');
-        const body = sheet?.querySelector('[data-mp-sheet]');
-        frames.push({
-          extent: Number(sheet?.getAttribute('data-extent') || 0),
-          width: Number(body?.getAttribute('width') || 0),
-          height: Number(body?.getAttribute('height') || 0),
-          neck: sheet?.querySelector('[data-mp-bridge]')?.getAttribute('d'),
-          blur: !!sheet?.querySelector('[data-mp-seam] use[filter]'),
-        });
-      } while (performance.now() - start < 770);
-      return frames;
-    });
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  const sample = async () => {
+    const frames = [];
+    for (let i = 0; i < 24; i++) {
+      await page.clock.runFor(32);
+      frames.push(
+        await page.evaluate(() => {
+          const pop = document.querySelector('.mp-select-positioner:not([hidden]) .mp-select-popup');
+          const sheet = pop?.querySelector('.mp-select-sheet');
+          const body = sheet?.querySelector('[data-mp-sheet]');
+          return {
+            extent: Number(sheet?.getAttribute('data-extent') || 0),
+            width: Number(body?.getAttribute('width') || 0),
+            height: Number(body?.getAttribute('height') || 0),
+            neck: sheet?.querySelector('[data-mp-bridge]')?.getAttribute('d'),
+            blur: !!sheet?.querySelector('[data-mp-seam] use[filter]'),
+          };
+        }),
+      );
+    }
+    return frames;
+  };
   await field.click();
   const opening = await sample();
   const last = opening.at(-1)!;
@@ -68,6 +126,7 @@ test('preview, accepted value, disabled options and rejected controlled choices 
     'aria-disabled',
     'true',
   );
+  await expect(page.getByRole('option', { name: 'Studio speakers' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   const next = page.getByRole('option', { name: 'Headphones' });
   await expect(next.locator('.mp-select-highlight')).toHaveCount(1);
@@ -78,7 +137,9 @@ test('preview, accepted value, disabled options and rejected controlled choices 
   await expect(field).toBeFocused();
   const locked = page.getByRole('combobox', { name: 'Locked choice' });
   await locked.press('Enter');
+  await expect(page.getByRole('option', { name: 'Option 0', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option', { name: 'Option 1', exact: true })).toBeFocused();
   await expect(page.getByRole('option', { name: 'Option 1' })).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
   await expect(locked).toHaveAttribute('aria-expanded', 'true');

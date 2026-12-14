@@ -21,7 +21,7 @@ export interface MotionSettings {
   attraction: number;
   /** Concave fillet radius in the SVG's coordinate units. */
   radius: number;
-  /** Local joint softness in drawing units, from 0 (sharp) to 10. */
+  /** Local joint softness, 0–10. Zero also disables motion blur on rolling digits. */
   fusionBlur: number;
   reducedMotion: boolean;
 }
@@ -69,7 +69,11 @@ function getMediaQuery(): MediaQueryList | null {
 }
 const preferenceSubscribers = new Set<() => void>();
 let observedMedia: MediaQueryList | null = null;
-function notifyPreference(): void {
+let motionPreference: boolean | undefined;
+function notifyPreference(event: MediaQueryListEvent): void {
+  // Publish one consistent snapshot to all controls. Re-reading a live
+  // MediaQueryList from every animated render can race the change event.
+  motionPreference = event.matches;
   for (const subscriber of [...preferenceSubscribers]) {
     if (preferenceSubscribers.has(subscriber)) subscriber();
   }
@@ -78,8 +82,10 @@ function subscribeToPreference(onChange: () => void): () => void {
   if (!observedMedia) {
     observedMedia = getMediaQuery();
     if (observedMedia && typeof observedMedia.addEventListener === 'function') {
+      motionPreference = observedMedia.matches;
       observedMedia.addEventListener('change', notifyPreference);
     } else if (observedMedia && typeof observedMedia.addListener === 'function') {
+      motionPreference = observedMedia.matches;
       observedMedia.addListener(notifyPreference);
     }
   }
@@ -92,10 +98,11 @@ function subscribeToPreference(onChange: () => void): () => void {
     else if (typeof observedMedia.removeListener === 'function')
       observedMedia.removeListener(notifyPreference);
     observedMedia = null;
+    motionPreference = undefined;
   };
 }
 function getPreference(): boolean {
-  return (observedMedia ?? getMediaQuery())?.matches ?? false;
+  return motionPreference ?? (observedMedia ?? getMediaQuery())?.matches ?? false;
 }
 // A conservative server snapshot avoids introducing motion before hydration.
 function getServerPreference(): boolean {

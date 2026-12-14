@@ -23,23 +23,37 @@ Before joining two surfaces, name the relationship the user should see. Keep tha
 | Fusion | Adjacent selected filters share an edge. Loading particles gather while work continues. | Each filter stays independently pressed. A cycle of the loader never implies completion. |
 | Separation | A menu releases actions from one origin. Typing separates the send button from its field. | Only a chosen action or an accepted submission changes the application. |
 | Derivation | A list grows from the arrow on a field. A notification extends from its bell. | The list highlights possibilities. A notification reports an event supplied by the host. |
-| State transfer | One highlight stretches to its new tab or segment. | The application accepts the next value. A spring can reverse before settling. |
+| State transfer | One surface expands, moves and settles at the new position. | The application accepts the next value. A spring can reverse before settling. |
+
+## Organic motion
+
+An event briefly changes the shape of the material that receives it. Each part reacts at a slightly different time. The response ends when the material settles. Reserve continuous motion for an ongoing process such as loading.
+
+In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
+
+The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
 ## Patterns
 
 | Intent | Motion | Use |
 | --- | --- | --- |
-| Select a value | A surface changes location and width | `SegmentedControl` |
-| Switch content | The leading edge moves first and the trailing edge catches up | `GooeyTabs` |
-| Move between views | The previous bounds and velocity travel to a new destination | `SharedLayout` with `SharedElement` |
+| Select a value | One highlight grows and travels to the checked option | `SegmentedControl` |
+| Switch content | A single capsule travels to the tab for the active panel | `GooeyTabs` |
+| Move between views | A visual keeps its bounds and velocity across layouts | `SharedLayout` with `SharedElement` |
+| Change a binary setting | The thumb swells on its way to the new end | `Switch` |
+| Choose independent or exclusive items | A local mark shows the accepted choice | `Checkbox`, `RadioGroup` |
+| Take an action | A press compresses the surface. A primary action may respond to proximity | `Button`, `MagneticButton` |
+| Edit a value | Keep labels, focus and validation messages stable | `Input` |
+| Inspect a section or complete a task | Expand content or move focus into the dialog without a confirmation pulse | `Accordion`, `Dialog` |
 | Read a collection | The first visible item leads the rest | `Stagger` |
-| Compare quantities | Place values roll, separators remain readable | `RollingNumber` |
+| Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
+| Join two disks | Only the band between tangent points softens | `FusionPair` |
 | Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
 | Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
 | Compose a message | The send action separates when a draft appears | `ChatComposer` |
 | Combine conditions | Only same-row neighbors share an edge | `FilterChips` |
-| Announce an event | The message extends from a persistent source | `SourceToast` |
+| Announce an event | The first message extends from its source. Further arrivals ripple through it | `SourceToast` |
 | Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |
 | Show confirmed progress | A marker travels between named steps | `LiquidTransition` |
 
@@ -49,13 +63,16 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
 
-A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Reserve the strongest softening for the brief moment of separation.
+A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
+
+For a moving selection, pair the outer track and inner highlight. A cubic superellipse eases each straight edge into the turn. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
 
 ## Design references
 
 - [Liquid Glass](https://github.com/bilalgursen/liquid-glass) informed the timing of a surface stretching from an origin and returning to it. Morphic uses solid fills, local softness and independently computed paths.
+- [Liquid Glass Toast](https://liquidglass.onemorethink.dev/docs/toast) inspired a local response around the arriving message. Morphic draws a small field of points and deforms its own capsule. It never captures or distorts the host page.
 - [Base UI](https://base-ui.com/react/overview/quick-start) supplies unstyled interaction primitives for the React layer.
 - [Motion layout animations](https://motion.dev/docs/react-layout-animations) illustrate how layout can preserve visual identity.
 - [NumberFlow](https://number-flow.barvian.me/) demonstrates the readability of digit-level transitions.

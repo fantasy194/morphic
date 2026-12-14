@@ -8,6 +8,7 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { proximity, stepSpring } from './core/index.js';
 import { useMotion, useSpring } from './motion.js';
+import { useSurfaceTravel } from './use-surface-travel.js';
 import { useFormReset, useRadioState } from './form-state.js';
 
 const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
@@ -204,8 +205,19 @@ function SwitchThumb({
   checked: boolean;
   elementProps: React.ComponentPropsWithRef<'span'>;
 }) {
-  const x = useSpring(checked ? 20 : 0, { precision: 0.01 });
-  return <span {...elementProps} style={{ ...elementProps.style, transform: `translateX(${x}px)` }} />;
+  const frame = useSurfaceTravel(checked ? 20 : 0, 20, 20);
+  const x = Math.max(-2, Math.min(42 - frame.width, frame.x));
+  return (
+    <span
+      {...elementProps}
+      data-mp-phase={frame.phase}
+      style={{
+        ...elementProps.style,
+        transformOrigin: 'top left',
+        transform: `translate(${x}px, ${frame.y}px) scale(${frame.width / 20}, ${frame.height / 20})`,
+      }}
+    />
+  );
 }
 
 /** An accessible switch with a springing thumb and a native form value. */

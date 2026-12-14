@@ -76,8 +76,8 @@
 .mp-liquid-slider-stop {
   position: absolute;
   z-index: 1;
-  top: 12px;
-  right: 1px;
+  top: 0;
+  touch-action: none;
   box-sizing: border-box;
   width: 44px;
   height: 44px;

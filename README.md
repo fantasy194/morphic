@@ -21,13 +21,17 @@ Try [Select](https://fantasy194.github.io/morphic/#/components/Select) with Slow
 
 | Relationship | Try it |
 | --- | --- |
-| Attraction | A [slider](https://fantasy194.github.io/morphic/#/components/LiquidSlider) approaches a stop. A [draggable](https://fantasy194.github.io/morphic/#/components/GooeyDraggable) previews a valid target. |
+| Attraction | A [slider](https://fantasy194.github.io/morphic/#/components/LiquidSlider) merges with its stop, then contracts. A [drop target](https://fantasy194.github.io/morphic/#/components/GooeyDraggable) rebounds when it accepts an item. |
 | Fusion | [Adjacent filters](https://fantasy194.github.io/morphic/#/components/FilterChips) form a group. [Particles](https://fantasy194.github.io/morphic/#/components/MetaballLoader) gather while work is in progress. |
 | Separation | [Quick actions](https://fantasy194.github.io/morphic/#/components/LiquidMenu) fan out. A [composer](https://fantasy194.github.io/morphic/#/components/ChatComposer) releases a send button as you type. |
 | Derivation | A [notification](https://fantasy194.github.io/morphic/#/components/SourceToast) grows from its bell and returns there. |
-| State transfer | [Tabs](https://fantasy194.github.io/morphic/#/components/GooeyTabs) and [segments](https://fantasy194.github.io/morphic/#/components/SegmentedControl) stretch the same highlight across choices. |
+| State transfer | [Tabs](https://fantasy194.github.io/morphic/#/components/GooeyTabs) switch panels. [Segments](https://fantasy194.github.io/morphic/#/components/SegmentedControl) select a value. Both use the same expand, travel and contract motion as [shared artwork](https://fantasy194.github.io/morphic/#/components/SharedElement). |
 
-Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Setting it to 0 preserves the tangent arcs. Text, icons and hit targets stay sharp.
+[Compare the three transitions](assets/shared-motion.gif). Segments and tabs share a superellipse contour. Their highlights follow the track with a 4px inset at rest. The artwork keeps its own shape as it changes containers.
+
+Press **Add reminder** again while a [toast](https://fantasy194.github.io/morphic/#/components/SourceToast) is open. The capsule flexes as the update arrives. The close button and text stay in place. [Watch four arrivals](assets/source-toast.gif) or [see nine controls in motion](assets/relationships.gif).
+
+Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Zero preserves the tangent arcs and turns off the speed-dependent blur on moving digits. The rest of the text, icons and hit targets stay sharp.
 
 ## Install
 

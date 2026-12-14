@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
-import { useMotion, useSpring } from './motion.js';
-import { JointPaint } from './joint-paint.js';
+import { useSurfaceTravel } from './use-surface-travel.js';
+import { selectionOutline } from './selection-outline.js';
 import { useRadioState } from './form-state.js';
 
 export interface Choice {
@@ -35,6 +35,41 @@ export interface SegmentedControlProps extends SelectionProps {
 type Bounds = { left: number; top: number; width: number; height: number };
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
+// The border box may be fractional. Rounding it to offsetWidth inflates
+// the gap on just one end of the track, especially at high pixel ratios.
+function railMetrics(group: HTMLElement) {
+  const groupRect = group.getBoundingClientRect();
+  const style = getComputedStyle(group);
+  const width = parseFloat(style.width) || group.offsetWidth;
+  const height = parseFloat(style.height) || group.offsetHeight;
+  const scaleX = width ? groupRect.width / width : 1;
+  const scaleY = height ? groupRect.height / height : 1;
+  return { groupRect, style, scaleX, scaleY };
+}
+
+// Clip the viewport, not the scrollable content. A rail has an outline even
+// without a selected item. It only needs a new contour when its size changes.
+function useTrackOutline(ref: RefObject<HTMLElement | null>) {
+  useClientLayoutEffect(() => {
+    const rail = ref.current;
+    if (!rail) return;
+    const measure = () => {
+      const { width, height } = getComputedStyle(rail);
+      const d = selectionOutline(parseFloat(width), parseFloat(height));
+      if (d) rail.style.setProperty('--mp-selection-clip', `path("${d}")`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(rail);
+    if (!observer) window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      rail.style.removeProperty('--mp-selection-clip');
+    };
+  }, [ref]);
+}
+
 // Measure the actual checked radio. Base UI remains responsible for the
 // semantic selection, focus, disabled state, and native form input.
 function useCheckedBounds(
@@ -52,10 +87,8 @@ function useCheckedBounds(
         setBounds(null);
         return;
       }
-      const groupRect = group.getBoundingClientRect();
+      const { groupRect, scaleX, scaleY } = railMetrics(group);
       const itemRect = selected.getBoundingClientRect();
-      const scaleX = group.offsetWidth ? groupRect.width / group.offsetWidth : 1;
-      const scaleY = group.offsetHeight ? groupRect.height / group.offsetHeight : 1;
       if (!scaleX || !scaleY || !itemRect.width || !itemRect.height) {
         setBounds(null);
         return;
@@ -87,91 +120,104 @@ function useCheckedBounds(
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const smooth = (value: number) => {
-  const n = clamp(value, 0, 1);
-  return n * n * (3 - 2 * n);
-};
 
-/**
- * Both selections share this surface. Two retargetable springs carry its ends
- * at different speeds. Only the concave waist is softened, never the labels.
- */
+type RailLimits = { left: number; right: number; topRoom: number; bottomRoom: number };
+
+// Keep the growing surface inside the real scrollable track, including RTL
+// tracks whose content origin may be negative.
+function useRailLimits(ref: RefObject<SVGSVGElement | null>, left: number, width: number, height: number) {
+  const [limits, setLimits] = useState<RailLimits | null>(null);
+  useClientLayoutEffect(() => {
+    const group = ref.current?.closest<HTMLElement>('.mp-segments, .mp-tab-list');
+    if (!group) return;
+    const measure = () => {
+      const { groupRect, style, scaleX, scaleY } = railMetrics(group);
+      const items = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]'));
+      const boxes = items
+        .map((item) => item.getBoundingClientRect())
+        .filter((box) => box.width && box.height);
+      if (!scaleX || !scaleY || !boxes.length) return;
+      const min = Math.min(
+        ...boxes.map((box) => (box.left - groupRect.left) / scaleX + group.scrollLeft - group.clientLeft),
+      );
+      const max = Math.max(
+        ...boxes.map((box) => (box.right - groupRect.left) / scaleX + group.scrollLeft - group.clientLeft),
+      );
+      const top = Math.min(
+        ...boxes.map((box) => (box.top - groupRect.top) / scaleY + group.scrollTop - group.clientTop),
+      );
+      const bottom = Math.max(
+        ...boxes.map((box) => (box.bottom - groupRect.top) / scaleY + group.scrollTop - group.clientTop),
+      );
+      const next = {
+        left: min - (parseFloat(style.paddingLeft) || 0),
+        right: max + (parseFloat(style.paddingRight) || 0),
+        topRoom: Math.max(0, top),
+        bottomRoom: Math.max(0, group.clientHeight - bottom),
+      };
+      setLimits((previous) =>
+        previous &&
+        (Object.keys(next) as (keyof RailLimits)[]).every((key) => Math.abs(previous[key] - next[key]) < 0.01)
+          ? previous
+          : next,
+      );
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(group);
+    group
+      .querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')
+      .forEach((item) => observer?.observe(item));
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ref, left, width, height]);
+  return limits;
+}
+
+/** A single, flat highlight. Foreground labels and hit targets never move. */
 function SelectionSurface({ left, width, height, className }: Omit<Bounds, 'top'> & { className: string }) {
-  const { stiffness, damping, fusionBlur } = useMotion();
-  const headLeft = useSpring(left, { stiffness: stiffness * 1.08, damping });
-  const headRight = useSpring(left + width, { stiffness: stiffness * 1.08, damping });
-  const tailLeft = useSpring(left, { stiffness: stiffness * 0.42, damping: damping * 1.08 });
-  const tailRight = useSpring(left + width, { stiffness: stiffness * 0.42, damping: damping * 1.08 });
-  const headWidth = Math.max(1, headRight - headLeft);
-  const tailWidth = Math.max(1, tailRight - tailLeft);
-  const headCenter = headLeft + headWidth / 2;
-  const tailCenter = tailLeft + tailWidth / 2;
-  const travel = Math.abs(headCenter - tailCenter);
-  const moving = travel > 0.12 || Math.abs(headWidth - tailWidth) > 0.12;
-  const blur = clamp(fusionBlur, 0, 10);
-  const buffer = Math.ceil(blur * 3 + 2);
-  const minX = Math.min(headLeft, tailLeft);
-  const maxX = Math.max(headLeft + headWidth, tailLeft + tailWidth);
-  const surfaceWidth = Math.max(1, maxX - minX);
-  const svgWidth = surfaceWidth;
-  const svgHeight = height;
-  const start = 0;
-  const end = surfaceWidth;
-  const radiusX = Math.min(height / 2, surfaceWidth / 2);
-  const radiusY = height / 2;
-  const firstCenter = clamp(Math.min(headCenter, tailCenter) - minX, start + radiusX, end - radiusX);
-  const lastCenter = clamp(Math.max(headCenter, tailCenter) - minX, firstCenter, end - radiusX);
-  const middle = (firstCenter + lastCenter) / 2;
-  const halfGap = (lastCenter - firstCenter) / 2;
-  const neck = height * 0.21 * smooth(travel / Math.max(1, height * 1.3));
-  const top = 0;
-  const bottom = height;
-  const path = [
-    `M ${start + radiusX} ${top}`,
-    `L ${firstCenter} ${top}`,
-    `C ${firstCenter + halfGap * 0.6} ${top}, ${middle - halfGap * 0.55} ${top + neck}, ${middle} ${top + neck}`,
-    `C ${middle + halfGap * 0.55} ${top + neck}, ${lastCenter - halfGap * 0.6} ${top}, ${lastCenter} ${top}`,
-    `L ${end - radiusX} ${top}`,
-    `A ${radiusX} ${radiusY} 0 0 1 ${end - radiusX} ${bottom}`,
-    `L ${lastCenter} ${bottom}`,
-    `C ${lastCenter - halfGap * 0.6} ${bottom}, ${middle + halfGap * 0.55} ${bottom - neck}, ${middle} ${bottom - neck}`,
-    `C ${middle - halfGap * 0.55} ${bottom - neck}, ${firstCenter + halfGap * 0.6} ${bottom}, ${firstCenter} ${bottom}`,
-    `L ${start + radiusX} ${bottom}`,
-    `A ${radiusX} ${radiusY} 0 0 1 ${start + radiusX} ${top} Z`,
-  ].join(' ');
-  const softness = blur > 0 ? smooth(travel / Math.max(1, height * 0.75)) : 0;
-  const seamHalf = Math.max(height * 0.32, Math.min(height * 0.9, travel * 0.36));
+  const ref = useRef<SVGSVGElement>(null);
+  const frame = useSurfaceTravel(left, width, height);
+  const limits = useRailLimits(ref, left, width, height);
+  const railWidth = limits ? Math.max(1, limits.right - limits.left) : Infinity;
+  const room = limits ? Math.min(limits.topRoom, limits.bottomRoom) : 0;
+  const maxGrowth = Math.max(0, room - 1) * 2;
+  const growHeight = Math.max(0, Math.min(frame.height - frame.baseHeight, maxGrowth));
+  const drawHeight = frame.baseHeight + growHeight;
+  const inset = Math.min(room - growHeight / 2, (railWidth - 1) / 2);
+  const drawWidth = Math.min(frame.width, railWidth - 2 * inset);
+  const center = frame.x + frame.width / 2;
+  const drawLeft = limits
+    ? clamp(center - drawWidth / 2, limits.left + inset, limits.right - drawWidth - inset)
+    : center - drawWidth / 2;
+  const path = selectionOutline(drawWidth, drawHeight, inset);
 
   return (
     <svg
-      width={svgWidth}
-      height={svgHeight}
+      ref={ref}
+      width={drawWidth}
+      height={drawHeight}
       aria-hidden="true"
       focusable="false"
-      className={`mp-selection-surface ${className}`}
-      data-moving={moving ? 'true' : 'false'}
-      data-head-left={headLeft}
-      data-tail-left={tailLeft}
-      data-head-width={headWidth}
-      data-tail-width={tailWidth}
-      data-seam-softness={softness}
-      style={{ transform: `translate3d(${minX}px, 0, 0)` }}
+      className={['mp-selection-surface', className].join(' ')}
+      data-moving={frame.phase === 'rest' ? 'false' : 'true'}
+      data-phase={frame.phase}
+      data-swell={frame.swell}
+      data-head-left={frame.baseX}
+      data-head-width={frame.baseWidth}
+      data-body-left={drawLeft}
+      data-body-width={drawWidth}
+      data-body-height={drawHeight}
+      data-velocity={frame.velocityX}
+      style={{ transform: 'translate3d(' + drawLeft + 'px, ' + (frame.baseY - growHeight / 2) + 'px, 0)' }}
     >
-      <JointPaint
-        x={middle}
-        y={height / 2}
-        ux={1}
-        uy={0}
-        span={seamHalf}
-        sigma={softness * blur}
-        bounds={{ x: -buffer, y: -buffer, width: svgWidth + buffer * 2, height: svgHeight + buffer * 2 }}
-      >
-        <path className="mp-selection-body" d={path} fill="var(--mp-panel)" />
-      </JointPaint>
+      <path className="mp-selection-body" d={path} fill="var(--mp-panel)" />
     </svg>
   );
 }
-
 export function SegmentedControl({
   label,
   items,
@@ -186,6 +232,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
   const { groupRef, actualValue, select } = useRadioState(value, initial, onValueChange, form);
+  useTrackOutline(groupRef);
   const bounds = useCheckedBounds(groupRef, actualValue, items);
   const control = (
     <RadioGroup
@@ -247,6 +294,8 @@ export function GooeyTabs({
   activateOnFocus = true,
   dir,
 }: GooeyTabsProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  useTrackOutline(listRef);
   const control = (
     <Tabs.Root
       className={`mp-tabs ${className ?? ''}`.trim()}
@@ -257,7 +306,7 @@ export function GooeyTabs({
         if (typeof next === 'string') onValueChange?.(next);
       }}
     >
-      <Tabs.List aria-label={label} className="mp-tab-list" activateOnFocus={activateOnFocus}>
+      <Tabs.List ref={listRef} aria-label={label} className="mp-tab-list" activateOnFocus={activateOnFocus}>
         {items.map((item) => (
           <Tabs.Tab key={item.value} value={item.value} disabled={item.disabled} className="mp-tab">
             <span className="mp-selection-label">{item.label}</span>

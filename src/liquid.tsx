@@ -5,9 +5,14 @@ import { Slider } from '@base-ui/react/slider';
 import { materialDefaults, onFrame } from './core/index.js';
 import { useFormReset } from './form-state.js';
 import { FusionPair } from './fusion.js';
+import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const ease = (start: number, end: number, value: number) => {
+  const t = clamp((value - start) / (end - start), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 const cx = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
 /** Measures the drawing area so circles remain circular at every container width. */
@@ -67,7 +72,7 @@ export interface LiquidSliderProps {
   endLabel?: React.ReactNode;
 }
 
-/** A single-value slider with a circular-fillet connection at the upper stop. */
+/** At the accepted maximum the thumb and stop coalesce into one compact disk. */
 export function LiquidSlider({
   label,
   hideLabel = false,
@@ -94,10 +99,11 @@ export function LiquidSlider({
   const [dragging, setDragging] = React.useState(false);
   const pointerStart = React.useRef<number | null>(null);
   const pointerCancelled = React.useRef(false);
+  const draggingFromStop = React.useRef(false);
   const currentRef = React.useRef(value ?? internal);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [surfaceRef, width] = useWidth<HTMLDivElement>();
-  const { attraction, radius } = useMotion();
+  const { attraction, radius, stiffness, damping } = useMotion();
   const low = Number.isFinite(min) ? min : 0;
   const high = Number.isFinite(max) && max > low ? max : low + 1;
   const increment = Number.isFinite(step) && step > 0 ? step : 1;
@@ -107,7 +113,10 @@ export function LiquidSlider({
     getAriaValueText?.(current) ?? (typeof formattedValue === 'string' ? formattedValue : undefined);
   currentRef.current = current;
   const fraction = (current - low) / (high - low);
-  const animatedFraction = useSpring(fraction, { immediate: dragging });
+  const animatedFraction = useSpring(fraction, {
+    immediate: dragging,
+    damping: current === high ? Math.max(0.76, damping) : damping,
+  });
   const displayed = clamp(dragging ? fraction : animatedFraction, 0, 1);
   // The actual Base UI control runs from x=23 to x=width-55. The extra space
   // keeps the second disk stationary while the moving disk reaches its stop.
@@ -120,9 +129,28 @@ export function LiquidSlider({
   const sliderAffinity =
     !disabled && sliderActive ? clamp((100 - Math.abs(targetX - diskX)) / 65, 0, 1) * attraction : 0;
   const sliderSurface = clamp(useSpring(sliderAffinity), 0, 1);
-  const visualTargetX = targetX - 5 * sliderSurface;
-  const thumbRadius = 21 - 1.2 * sliderSurface;
-  const stopRadius = 17 + 1.2 * sliderSurface;
+  // A near miss only previews the join. The accepted value brings the two
+  // centers together before the shared disk settles back to its resting size.
+  const atStop = current === high && (!dragging || pointerStart.current === high);
+  const arrival = useSpring(atStop ? 1 : 0, {
+    from: 0,
+    stiffness: stiffness * (atStop ? 0.42 : 1.4),
+    // A lively material may overshoot the stop, but cannot detach it again.
+    damping: Math.max(0.64, damping),
+  });
+  // Keep subpixel rebound of the incoming spring inside the merged disk.
+  const near = 1 - ease(0.002, 0.002 + 32 / Math.max(1, right - left), 1 - displayed);
+  const meet = near * ease(0.15, 0.72, arrival);
+  // The scale response starts only once there is a single silhouette.
+  const settle = useSpring(meet === 1 ? 1 : 0, {
+    stiffness: stiffness * 1.8,
+    damping: Math.max(0.7, damping),
+  });
+  const visualTargetX = targetX - 5 * sliderSurface * (1 - meet);
+  const visualThumbX = diskX + (visualTargetX - diskX) * meet;
+  const sharedRadius = 22 - 5 * settle;
+  const thumbRadius = (21 - 1.2 * sliderSurface) * (1 - meet) + sharedRadius * meet;
+  const stopRadius = (17 + 1.2 * sliderSurface) * (1 - meet) + sharedRadius * meet;
 
   const resetValue = () => {
     const requested = value ?? initialDefault.current;
@@ -197,7 +225,8 @@ export function LiquidSlider({
         onValueCommitted?.(committed);
         pointerStart.current = null;
       }}
-      onPointerDownCapture={() => {
+      onPointerDownCapture={(event) => {
+        if (disabled || event.button !== 0 || !surfaceRef.current?.contains(event.target as Node)) return;
         pointerStart.current = current;
         pointerCancelled.current = false;
         setDragging(true);
@@ -205,7 +234,8 @@ export function LiquidSlider({
       onKeyDownCapture={() => {
         pointerCancelled.current = false;
       }}
-      onTouchStartCapture={() => {
+      onTouchStartCapture={(event) => {
+        if (disabled || !surfaceRef.current?.contains(event.target as Node)) return;
         if (pointerStart.current === null) pointerStart.current = current;
         pointerCancelled.current = false;
         setDragging(true);
@@ -227,6 +257,7 @@ export function LiquidSlider({
       <div className="mp-liquid-slider-surface" ref={surfaceRef}>
         <svg
           className="mp-liquid-slider-art"
+          data-merged={meet === 1 ? '' : undefined}
           viewBox={`0 0 ${width} 68`}
           aria-hidden="true"
           focusable="false"
@@ -240,7 +271,7 @@ export function LiquidSlider({
             fill="var(--mp-accent)"
           />
           <FusionPair
-            x1={diskX}
+            x1={visualThumbX}
             y1={34}
             r1={thumbRadius}
             x2={visualTargetX}
@@ -257,23 +288,38 @@ export function LiquidSlider({
             strokeLinecap="round"
           />
         </svg>
-        <button
-          type="button"
-          className="mp-liquid-slider-stop"
-          aria-label={maxActionLabel ?? `Set ${label} to maximum`}
-          title={maxActionLabel ?? `Set ${label} to maximum`}
-          disabled={disabled}
-          onClick={(event) => {
-            if ((pointerCancelled.current && event.detail > 0) || current === high) return;
-            pointerStart.current = null;
-            setDragging(false);
-            update(high);
-            onValueCommitted?.(high);
-          }}
-        />
         <Slider.Control className="mp-liquid-slider-control">
           <Slider.Track className="mp-liquid-slider-track">
-            <Slider.Thumb className="mp-liquid-slider-thumb" aria-valuetext={valueText} />
+            <Slider.Thumb className="mp-liquid-slider-thumb" aria-valuetext={valueText}>
+              {/* Keep the shortcut at the physical stop. Once joined, let the
+                  thumb measure the grab offset so the whole disk can drag. */}
+              <button
+                type="button"
+                className="mp-liquid-slider-stop"
+                style={{ left: targetX - (left + (right - left) * fraction) }}
+                aria-label={maxActionLabel ?? `Set ${label} to maximum`}
+                title={maxActionLabel ?? `Set ${label} to maximum`}
+                disabled={disabled}
+                onPointerDown={(event) => {
+                  draggingFromStop.current = current === high;
+                  if (!draggingFromStop.current) event.stopPropagation();
+                }}
+                onTouchStart={(event) => {
+                  if (current !== high) event.stopPropagation();
+                }}
+                onClick={(event) => {
+                  if (
+                    current === high ||
+                    (event.detail > 0 && (pointerCancelled.current || draggingFromStop.current))
+                  )
+                    return;
+                  pointerStart.current = null;
+                  setDragging(false);
+                  update(high);
+                  onValueCommitted?.(high);
+                }}
+              />
+            </Slider.Thumb>
           </Slider.Track>
         </Slider.Control>
       </div>
@@ -324,6 +370,8 @@ export function GooeyDraggable({
 }: GooeyDraggableProps) {
   const [internal, setInternal] = React.useState(defaultAttached);
   const selected = attached ?? internal;
+  // Only a confirmed attachment sends a pulse through the receiving surface.
+  const landing = useImpulse(selected);
   const [preview, setPreview] = React.useState<DragPoint | null>(null);
   const [areaRef, width] = useWidth<HTMLDivElement>();
   const activePointer = React.useRef<number | null>(null);
@@ -349,7 +397,9 @@ export function GooeyDraggable({
   const targetVisualX = targetX + clamp((x - targetX) * 0.12, -8, 8) * surface;
   const targetVisualY = 68 + clamp((y - 68) * 0.12, -5, 5) * surface;
   const objectRadius = 21 - 1.2 * surface;
-  const targetRadius = 28 + 1.8 * surface;
+  const receiving = selected && !preview && landing.active;
+  const targetRadius = 28 + 1.8 * surface + (receiving ? 2.6 * landing.sample(80) : 0);
+  const haloRadius = Math.min(65, 49 + attraction * 22) - (receiving ? 3.2 * landing.sample(110) : 0);
   // Keep the foreground legible if the dragged object crosses the target icon.
   const targetIconOpacity = preview ? clamp((distance - 14) / 14, 0, 1) : 1;
   const setPosition = (point: DragPoint | null) => {
@@ -412,7 +462,7 @@ export function GooeyDraggable({
           <circle
             cx={targetX}
             cy="68"
-            r={49 + attraction * 22}
+            r={haloRadius}
             fill="var(--mp-soft)"
             stroke="var(--mp-accent)"
             strokeDasharray="3 6"

@@ -55,3 +55,47 @@ test('multiple pairs have independent paint servers and never filter their label
   for (const [, id] of result.matchAll(/(?:url\(#|href="#)([a-zA-Z0-9_-]+)/g)) assert.ok(ids.includes(id));
   assert.match(result, /<\/g><text>Ready<\/text><\/svg>$/);
 });
+
+test('the soft band stays inside the projected neck tangencies, including diagonal joints', () => {
+  const scenes = [
+    pair,
+    { x1: 0, y1: 0, r1: 52, x2: 102, y2: 0, r2: 43, radius: 16 },
+    { x1: 90, y1: 65, r1: 17, x2: 60, y2: 32, r2: 29, radius: 12 },
+    { x1: 32, y1: 12, r1: 22, x2: 32, y2: 61, r2: 22, radius: 17 },
+  ];
+  for (const scene of scenes) {
+    const { x1, y1, r1, x2, y2, r2, radius } = scene;
+    const d = Math.hypot(x2 - x1, y2 - y1);
+    const ux = (x2 - x1) / d,
+      uy = (y2 - y1) / d;
+    const project = ({ x, y }) => (x - x1) * ux + (y - y1) * uy;
+    const [a, b] = fillet(x1, y1, r1, x2, y2, r2, radius).points.map(project);
+    const markup = paint(scene, { fusionBlur: 10 });
+    assert.match(markup, /<feFuncA type="table"/);
+    const gradients = [...markup.matchAll(/<linearGradient [^>]+>/g)];
+    assert.equal(gradients.length, 2);
+    for (const [gradient] of gradients) {
+      const read = (name) => Number(gradient.match(new RegExp(name + '="([^"]+)"'))[1]);
+      const start = project({ x: read('x1'), y: read('y1') });
+      const end = project({ x: read('x2'), y: read('y2') });
+      assert.ok(start >= a - 1e-6 && end <= b + 1e-6 && end > start);
+      assert.ok(Math.abs(start + end - a - b) < 1e-6);
+    }
+  }
+});
+
+test('containment leaves one solid disk and separation restores two unfiltered outlines', () => {
+  for (const [r1, r2, offset] of [
+    [17, 17, 0],
+    [27, 12, 6],
+    [15, 22, 7],
+  ]) {
+    const scene = paint({ x1: 0, y1: 0, x2: offset, y2: 0, r1, r2 });
+    assert.equal(scene.match(/<circle/g)?.length, 1);
+    assert.match(scene, new RegExp(' r="' + Math.max(r1, r2) + '"'));
+    assert.doesNotMatch(scene, /<filter|<mask|data-mp-bridge/);
+  }
+  const apart = paint({ x2: pair.x1 + threshold(pair.r1, pair.r2, pair.radius) + 0.1 });
+  assert.equal(apart.match(/<circle/g)?.length, 2);
+  assert.doesNotMatch(apart, /<filter|<mask|data-mp-bridge/);
+});

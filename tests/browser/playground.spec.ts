@@ -35,13 +35,22 @@ test('material presets retune live components and blur can be removed independen
 test('preview slow motion leaves the Select trigger fixed and respects the system preference', async ({
   page,
 }) => {
+  await page.clock.install({ time: 0 });
   await page.goto('/#/components/Select');
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
   const slow = page.getByRole('switch', { name: 'Slow motion' });
   await slow.click();
+  await page.clock.runFor(700);
   const field = page.getByRole('combobox', { name: 'Audio output' });
   const start = (await field.boundingBox())!;
   await field.click();
   const sheet = page.locator('.mp-select-positioner:not([hidden]) .mp-select-sheet');
+  await page.clock.runFor(208);
+  const extent = Number(await sheet.getAttribute('data-extent'));
+  expect(extent).toBeGreaterThan(0);
+  expect(extent).toBeLessThan(0.8);
+  await page.clock.runFor(1100);
   await expect(sheet).toHaveAttribute('data-extent', '1.000');
   const end = (await field.boundingBox())!;
   expect(Math.abs(start.y - end.y)).toBeLessThan(1);
@@ -51,7 +60,17 @@ test('preview slow motion leaves the Select trigger fixed and respects the syste
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(slow).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await page.clock.runFor(64);
   await expect(field).toBeFocused();
+  await expect(sheet).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(slow).toBeVisible();
+  await field.click();
+  await page.clock.runFor(160);
+  expect(Number(await sheet.getAttribute('data-extent'))).toBeLessThan(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(slow).toHaveCount(0);
+  await expect(sheet).toHaveAttribute('data-extent', '1.000');
 });
 
 test('lab switches renderers, cancels a drag, and exports the current material', async ({
@@ -258,12 +277,12 @@ test('cover, digits and stagger move together and still match the last choice af
   await expect(sun).toBeFocused();
 });
 
-test('tab trail catches up and rolling digits match the final target on reversal', async ({ page }) => {
+test('one tab surface travels and rolling digits match the final target on reversal', async ({ page }) => {
   await page.goto('/');
   const tabs = page.getByRole('tablist', { name: 'Library' });
   await tabs.scrollIntoViewIfNeeded();
   await expect(tabs.locator('svg')).toHaveCount(1);
-  const trailing = await tabs.getByRole('tab', { name: 'Recent' }).evaluate(async (el) => {
+  const moving = await tabs.getByRole('tab', { name: 'Recent' }).evaluate(async (el) => {
     el.click();
     for (let i = 0; i < 24; i++) {
       await new Promise(requestAnimationFrame);
@@ -272,7 +291,7 @@ test('tab trail catches up and rolling digits match the final target on reversal
     }
     return false;
   });
-  expect(trailing).toBe(true);
+  expect(moving).toBe(true);
   await expect(page.getByRole('tabpanel')).toHaveText('5 recently played');
   await expect(tabs.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
   const digits = page.locator('[data-example="RollingNumber"]');

@@ -43,13 +43,19 @@ export function FusionPair({
   const ux = d ? dx / d : 1,
     uy = d ? dy / d : 0;
   const smaller = Math.min(r1, r2);
-  const along = bridge ? (d * d + (r1 + r) ** 2 - (r2 + r) ** 2) / (2 * d) : (d + r1 - r2) / 2;
+  // Project the two actual tangencies onto the line of centers. A fixed
+  // fraction of the disk radius would also soften the convex shoulders.
+  const project = (point: { x: number; y: number }) => (point.x - x1) * ux + (point.y - y1) * uy;
+  const start = bridge ? project(bridge.points[0]) : 0;
+  const end = bridge ? project(bridge.points[1]) : 0;
+  const along = (start + end) / 2;
+  const span = Math.min(smaller * 0.85, (end - start) / 2);
   const gap = d - threshold(r1, r2, r);
-  const near = Math.min(1, Math.max(0, 1 - Math.max(0, gap) / (smaller * 0.4)));
   const edge = Math.min(1, Math.max(0, 1 + Math.min(0, gap) / (smaller * 1.35)));
   const visible = Math.min(1, Math.max(0, (d - Math.abs(r1 - r2)) / (smaller * 1.2)));
   const sigma =
-    Math.min(smaller * 0.18, softness * Math.min(1, smaller / 31) * (0.52 + 0.72 * edge)) * near * visible;
+    Math.min(smaller * 0.18, span * 0.6, softness * Math.min(1, smaller / 31) * (0.52 + 0.72 * edge)) *
+    visible;
   const padding = sigma * 4 + 1;
   const left = Math.min(x1 - r1, x2 - r2) - padding;
   const top = Math.min(y1 - r1, y2 - r2) - padding;
@@ -72,13 +78,13 @@ export function FusionPair({
         y={y1 + along * uy}
         ux={ux}
         uy={uy}
-        span={Math.min(smaller * 0.85, Math.max(smaller * 0.5, r * 0.95))}
+        span={span}
         sigma={sigma}
         bounds={bounds}
       >
         {bridge && <path data-mp-bridge="" d={bridge.d} />}
-        <circle cx={x1} cy={y1} r={r1} />
-        <circle cx={x2} cy={y2} r={r2} />
+        {(r1 > r2 || d > r2 - r1) && <circle cx={x1} cy={y1} r={r1} />}
+        {(r2 >= r1 || d > r1 - r2) && <circle cx={x2} cy={y2} r={r2} />}
       </JointPaint>
     </g>
   );

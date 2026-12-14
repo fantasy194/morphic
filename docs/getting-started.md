@@ -76,7 +76,7 @@ Open with Enter, move with the arrows, confirm with Enter or cancel with Escape.
 
 - Use `ChatComposer` for multiline drafts. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
 - Use `FilterChips` for independently pressed filters. Serialize the selected values in the host form when needed.
-- Use `SourceToast` for a message with a persistent origin. Give it a new `notificationKey` to restart a timed message.
+- Use `SourceToast` for a message with a persistent origin. A title or description change restarts its timer and sends a small wave through the open capsule. Change `notificationKey` to repeat identical messages. Set `ripple={false}` to suppress the surrounding wave.
 - Use `GooeyTabs` to change panels and `SegmentedControl` to change a setting.
 - Use `SharedLayout` with `SharedElement` when a visual identity moves. Keep buttons and hit targets stable.
 - Use `Stagger` to introduce related items. Give each item a stable key.

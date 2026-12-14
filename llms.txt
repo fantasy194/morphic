@@ -16,10 +16,10 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 
 ## Inputs
 
-- [LiquidSlider](https://fantasy194.github.io/morphic/docs/components/LiquidSlider.md) — Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.
+- [LiquidSlider](https://fantasy194.github.io/morphic/docs/components/LiquidSlider.md) — Drag the thumb to the upper stop. On release the two disks fuse into one and shrink around the infinity mark. Press it to jump to the maximum, or use arrow keys for fine control.
 - [MagneticButton](https://fantasy194.github.io/morphic/docs/components/MagneticButton.md) — Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.
 - [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Give a deliberate action a spring press and release. This native button defaults to type="button". Set type="submit" for forms.
-- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.
+- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.
 - [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission.
 - [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.
 - [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Connect a field to its label, hint and validation message. Let the application decide when an error should appear.
@@ -29,23 +29,23 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 
 ## Motion
 
-- [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.
-- [SharedElement](https://fantasy194.github.io/morphic/docs/components/SharedElement.md) — Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.
+- [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.
+- [SharedElement](https://fantasy194.github.io/morphic/docs/components/SharedElement.md) — Choose a print to move it from its thumbnail into the preview. Each print keeps its layoutId inside one SharedLayout. The artwork changes position and size while the buttons stay put.
 - [Stagger](https://fantasy194.github.io/morphic/docs/components/Stagger.md) — Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
-- [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.
+- [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.
 - [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
 - [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group.
 - [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
 
 ## Navigation
 
-- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — The active surface stretches between related panels. Arrow keys move through the tabs. Set keepMounted to preserve the local state of each panel.
-- [SegmentedControl](https://fantasy194.github.io/morphic/docs/components/SegmentedControl.md) — Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.
+- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.
+- [SegmentedControl](https://fantasy194.github.io/morphic/docs/components/SegmentedControl.md) — Choose one setting for the current view. The highlight expands and slides into place, following the superellipse curve of the track. Arrow keys skip disabled choices.
 - [Accordion](https://fantasy194.github.io/morphic/docs/components/Accordion.md) — Expand related details in place. Pass multiple when several sections should stay open together.
 
 ## Overlays
 
 - [LiquidMenu](https://fantasy194.github.io/morphic/docs/components/LiquidMenu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.
-- [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — A notification grows from its source and returns there on dismissal. Hover or focus to pause the timer. Use notificationKey to restart it when another event arrives.
+- [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
 - [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.

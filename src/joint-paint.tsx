@@ -2,6 +2,18 @@
 
 import { useId, type ReactNode } from 'react';
 
+/** Soften the join, then trim the near-transparent fringe before compositing. */
+export function SeamBlur({ sigma }: { sigma: number }) {
+  return (
+    <>
+      <feGaussianBlur in="SourceGraphic" stdDeviation={sigma} />
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 0 0.08 0.22 0.36 0.5 0.64 0.78 0.92 1 1" />
+      </feComponentTransfer>
+    </>
+  );
+}
+
 interface JointPaintProps {
   children: ReactNode;
   x: number;
@@ -71,15 +83,23 @@ export function JointPaint({ children, x, y, ux, uy, span, crossSpan, sigma, bou
         ) : (
           <>
             <linearGradient id={key + '-outer'} gradientUnits="userSpaceOnUse" {...gradient}>
-              <stop offset=".14" stopColor="white" />
-              <stop offset=".30" stopColor="white" stopOpacity="0" />
-              <stop offset=".70" stopColor="white" stopOpacity="0" />
-              <stop offset=".86" stopColor="white" />
+              <stop offset=".24" stopColor="white" />
+              <stop offset=".29" stopColor="white" stopOpacity=".85" />
+              <stop offset=".39" stopColor="white" stopOpacity=".14" />
+              <stop offset=".45" stopColor="white" stopOpacity="0" />
+              <stop offset=".55" stopColor="white" stopOpacity="0" />
+              <stop offset=".61" stopColor="white" stopOpacity=".14" />
+              <stop offset=".71" stopColor="white" stopOpacity=".85" />
+              <stop offset=".76" stopColor="white" />
             </linearGradient>
             <linearGradient id={key + '-inner'} gradientUnits="userSpaceOnUse" {...gradient}>
               <stop stopColor="white" stopOpacity="0" />
-              <stop offset=".13" stopColor="white" />
-              <stop offset=".87" stopColor="white" />
+              <stop offset=".07" stopColor="white" stopOpacity=".1" />
+              <stop offset=".19" stopColor="white" stopOpacity=".88" />
+              <stop offset=".24" stopColor="white" />
+              <stop offset=".76" stopColor="white" />
+              <stop offset=".81" stopColor="white" stopOpacity=".88" />
+              <stop offset=".93" stopColor="white" stopOpacity=".1" />
               <stop offset="1" stopColor="white" stopOpacity="0" />
             </linearGradient>
           </>
@@ -99,7 +119,7 @@ export function JointPaint({ children, x, y, ux, uy, span, crossSpan, sigma, bou
           height={height}
           colorInterpolationFilters="sRGB"
         >
-          <feGaussianBlur stdDeviation={sigma} />
+          <SeamBlur sigma={sigma} />
         </filter>
       </defs>
       <g mask={ref('hard')}>

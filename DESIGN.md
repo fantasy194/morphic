@@ -172,9 +172,11 @@ The signature shape joins two unequal disks with circular arcs tangent to both. 
 
 - **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus uses a 2px outline.
 - **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
-- **Switches and selections** keep a stable hit target. A switch uses a 48 × 44px target around a 48 × 28px track. Segmented controls place the highlight on a surface track. Tabs use a soft track and a traveling selected surface.
+- **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. Segmented controls and tabs pair a cubic superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
 - **Select** joins a 48px-high field and its arrow with a concave neck. Grow the options from that disk. Keep the preview highlight distinct from the check on the selected row. On dismissal the sheet returns to the same disk.
-- **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A message grows from its notification source. All foreground content stays sharp.
+- **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A highlight expands before it travels and contracts on arrival. Keep its text and hit targets fixed.
+- **Organic motion** follows an event. A new notification sends a wave along its existing capsule. A drop target rebounds only on acceptance. A slider contracts after the disks become one. Allow these responses to settle completely.
+- **Rolling digits** soften briefly in proportion to speed. Keep punctuation, units and stationary digits sharp. Reduced motion and zero fusion blur remove that effect.
 - **Navigation** uses a 3px accent underline to mark the current page. The selected link and hovered links use the main text color.
 - **Examples** use a flat panel, fine border, 16px corners and space for interacting with the control.
 - **Liquid geometry** offers both a geometric renderer and a filter preview. Arrow keys, Home, End and Escape complement pointer manipulation.

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef } from 'react';
-import { useSpring } from './motion.js';
+import { createSpring, type SpringController } from './core/index.js';
+import { useMotion } from './motion.js';
 
 /**
  * A formatted number whose individual digits roll when the value changes.
@@ -120,12 +121,58 @@ type DigitWheelProps = {
   delay: number;
 };
 
+/** The wheel uses the same demand-driven spring as the rest of the library. */
+function useDigitSpring(target: number, delay: number) {
+  const { stiffness, damping, fusionBlur, reducedMotion } = useMotion();
+  const [frame, setFrame] = useState(() => ({ position: target, velocity: 0 }));
+  const currentPosition = useRef(target);
+  const driver = useRef<SpringController | null>(null);
+
+  useClientLayoutEffect(() => {
+    const spring = createSpring(currentPosition.current);
+    driver.current = spring;
+    const unsubscribe = spring.subscribe((position) => {
+      currentPosition.current = position;
+      setFrame({ position, velocity: spring.velocity });
+    });
+    return () => {
+      driver.current = null;
+      unsubscribe();
+      spring.destroy();
+    };
+  }, []);
+
+  useClientLayoutEffect(() => {
+    const spring = driver.current;
+    if (!spring) return;
+    spring.configure({ stiffness, damping });
+    if (reducedMotion) {
+      spring.set(target, { immediate: true });
+      currentPosition.current = target;
+      setFrame((previous) =>
+        previous.position === target && previous.velocity === 0
+          ? previous
+          : { position: target, velocity: 0 },
+      );
+    } else {
+      // A delayed retarget holds its position. Do not leave the last moving
+      // frame blurred during the new stagger interval.
+      if (delay > 0 && spring.target !== target) {
+        setFrame((previous) => (previous.velocity === 0 ? previous : { ...previous, velocity: 0 }));
+      }
+      spring.set(target, { delay });
+    }
+  }, [target, delay, stiffness, damping, reducedMotion]);
+
+  return { ...frame, ...(reducedMotion ? { position: target, velocity: 0 } : {}), fusionBlur };
+}
+
 function DigitWheel({ digit, glyphs, direction, delay }: DigitWheelProps) {
   // The spring's target lives on an unbounded wheel. This preserves the
   // direction across 9→0 and 0→9 without resetting an in-flight spring.
   const [target, setTarget] = useState(digit);
   const previousDigit = useRef(digit);
-  const position = useSpring(target, { delay });
+  const { position, velocity, fusionBlur } = useDigitSpring(target, delay);
   const currentPosition = useRef(position);
   useClientLayoutEffect(() => {
     currentPosition.current = position;
@@ -152,6 +199,13 @@ function DigitWheel({ digit, glyphs, direction, delay }: DigitWheelProps) {
 
   const base = Math.floor(position);
   const offset = position - base;
+  // At the default setting the peak is 0.032em, about 1.2px at 38px type.
+  // The relative unit scales naturally for compact controls. There is no
+  // filter once the wheel settles or the shared softness is set to zero.
+  const blur =
+    fusionBlur > 0 && position !== target
+      ? 0.032 * Math.min(1.5, fusionBlur / 4) * Math.min(1, Math.abs(velocity) / 8)
+      : 0;
 
   return (
     <span className="mp-rolling-digit">
@@ -161,7 +215,13 @@ function DigitWheel({ digit, glyphs, direction, delay }: DigitWheelProps) {
         ))}
       </span>
       <span className="mp-rolling-viewport">
-        <span className="mp-rolling-track" style={{ transform: `translateY(-${1 + offset}em)` }}>
+        <span
+          className="mp-rolling-track"
+          style={{
+            transform: `translateY(-${1 + offset}em)`,
+            filter: blur > 0.0005 ? `blur(${blur.toFixed(4)}em)` : undefined,
+          }}
+        >
           {[-1, 0, 1].map((step) => (
             <span key={step}>{glyphs[decimalDigit(base + step)]}</span>
           ))}

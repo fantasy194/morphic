@@ -86,6 +86,12 @@ export function Select({
   const actions = React.useRef<BaseSelect.Root.Actions>(null);
   const field = React.useRef<HTMLDivElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
+  // Pointer focus can defer a trigger press until the next frame. Escape
+  // during that gap must cancel only the matching open request.
+  const pendingPress = React.useRef<{ event: MouseEvent; canceled: boolean } | null>(null);
+  // A pointer request accepted in a frame callback can still be waiting for
+  // React to commit. Escape on the trigger must cover this interval too.
+  const requestedOpen = React.useRef(false);
   // Some touch browsers omit the synthetic click on blank, non-interactive
   // surfaces. Finish an outside tap on pointerup, preserving scroll gestures.
   React.useEffect(() => {
@@ -185,6 +191,13 @@ export function Select({
       open={open}
       actionsRef={actions}
       onOpenChange={(next, details) => {
+        const press = pendingPress.current;
+        pendingPress.current = null;
+        if (next && press?.canceled && press.event === details.event) {
+          details.cancel();
+          return;
+        }
+        requestedOpen.current = next;
         closing.current = !next && !reducedMotion;
         if (closing.current) details.preventUnmountOnClose();
         setOpen(next);
@@ -196,7 +209,27 @@ export function Select({
         style={{ '--mp-open': p } as React.CSSProperties}
       >
         <BaseSelect.Label className="mp-select-label">{label}</BaseSelect.Label>
-        <BaseSelect.Trigger className="mp-select-trigger">
+        <BaseSelect.Trigger
+          className="mp-select-trigger"
+          onMouseDownCapture={(event) => {
+            if (!disabled && !open && event.button === 0) {
+              pendingPress.current = { event: event.nativeEvent, canceled: false };
+            }
+          }}
+          onKeyDownCapture={(event) => {
+            const press = pendingPress.current;
+            if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+            if (!press && !requestedOpen.current && !open) return;
+            if (press) press.canceled = true;
+            event.preventDefault();
+            event.stopPropagation();
+            if (open) actions.current?.close();
+            else if (requestedOpen.current) {
+              requestedOpen.current = false;
+              setOpen(false);
+            }
+          }}
+        >
           <FieldSurface progress={p} />
           {choice?.icon && (
             <span className="mp-select-glyph" aria-hidden="true">

@@ -11,11 +11,18 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
-import { onFrame, stepSpring } from './core/index.js';
+import { onFrame } from './core/index.js';
+import {
+  createSurfaceTravel,
+  retargetSurfaceTravel,
+  stepSurfaceTravel,
+  surfaceFrame,
+  type SurfaceTravel,
+} from './surface-travel.js';
 import { useMotion, useSpring } from './motion.js';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-type Snapshot = { rect: DOMRect; velocity: number[] };
+type Snapshot = { rect: DOMRect; flight?: SurfaceTravel; strength: number };
 const LayoutContext = createContext<Map<string, Snapshot> | null>(null);
 
 /** A local namespace for pairs of elements that trade places in a React commit. */
@@ -52,53 +59,75 @@ export function SharedElement({ layoutId, resize = true, className, ...props }: 
     if (!node || !store) return;
     const previous = store.get(layoutId);
     store.delete(layoutId);
-    const velocity = previous?.velocity.slice() ?? [0, 0, 0, 0];
+    let flight: SurfaceTravel | undefined;
+    let strength = 0;
     if (previous && !config.current.reducedMotion) {
-      // Only measure on handoff. Animation frames write a single transform.
+      // Read layout once at handoff. The indicator, artwork and option
+      // highlight share the same expansion, travel and landing dynamics.
       const next = node.getBoundingClientRect();
       const before = previous.rect;
       if (next.width && next.height && before.width && before.height) {
-        const delta = [
-          before.left - next.left,
-          before.top - next.top,
-          resize ? before.width - next.width : 0,
-          resize ? before.height - next.height : 0,
-        ];
-        if (!resize) velocity[2] = velocity[3] = 0;
-        const paint = () => {
-          const sx = Math.max(0.01, 1 + delta[2] / next.width);
-          const sy = Math.max(0.01, 1 + delta[3] / next.height);
-          node.style.setProperty(
-            '--mp-flip',
-            `translate3d(${delta[0]}px, ${delta[1]}px, 0) scale(${sx}, ${sy})`,
-          );
+        const target = { x: next.left, y: next.top, width: next.width, height: next.height };
+        const initial = {
+          x: before.left,
+          y: before.top,
+          width: resize ? before.width : next.width,
+          height: resize ? before.height : next.height,
         };
-        if (delta.some((v) => Math.abs(v) > 0.01) || velocity.some((v) => Math.abs(v) > 0.01)) {
-          paint();
+        // Large covers need less extra growth than a compact selection.
+        strength = resize
+          ? previous.flight
+            ? previous.strength
+            : Math.min(
+                1,
+                Math.min(next.width, next.height) / 20,
+                100 / Math.max(next.width, next.height, before.width, before.height),
+              )
+          : 0;
+        let source = createSurfaceTravel(initial);
+        if (previous.flight && resize) {
+          source = previous.flight;
+          // Account for scrolling and layout changes since the last frame.
+          const drawn = surfaceFrame(source, previous.strength);
+          source = {
+            ...source,
+            centerX: { ...source.centerX, value: source.centerX.value + before.left - drawn.x },
+            centerY: { ...source.centerY, value: source.centerY.value + before.top - drawn.y },
+          };
+        }
+        const initialFlight = retargetSurfaceTravel(source, target);
+        if (initialFlight.phase !== 'rest') {
+          flight = initialFlight;
+          const paint = (state: SurfaceTravel) => {
+            const frame = surfaceFrame(state, strength);
+            const sx = resize ? frame.width / next.width : 1;
+            const sy = resize ? frame.height / next.height : 1;
+            node.dataset.mpPhase = frame.phase;
+            node.style.setProperty(
+              '--mp-flip',
+              `translate3d(${frame.x - next.left}px, ${frame.y - next.top}px, 0) scale(${sx}, ${sy})`,
+            );
+          };
+          paint(flight);
           const cancel = onFrame((dt) => {
-            let resting = true;
-            for (let i = 0; i < 4; i++) {
-              const result = stepSpring({ value: delta[i], velocity: velocity[i] }, 0, dt, config.current);
-              delta[i] = result.value;
-              velocity[i] = result.velocity;
-              resting &&= result.settled;
-            }
-            if (resting) stop.current?.();
-            else paint();
+            if (!flight) return;
+            flight = stepSurfaceTravel(flight, dt, config.current);
+            if (flight.phase === 'rest') stop.current?.();
+            else paint(flight);
           });
           stop.current = () => {
             cancel();
             node.style.removeProperty('--mp-flip');
-            velocity.fill(0);
+            delete node.dataset.mpPhase;
+            flight = undefined;
             stop.current = null;
           };
         }
       }
     }
     return () => {
-      // React runs layout cleanups before removing the old host node. A new
-      // element can take the snapshot in this commit only, never on a later visit.
-      const snapshot = { rect: node.getBoundingClientRect(), velocity: velocity.slice() };
+      // A new element can inherit position and momentum in this commit only.
+      const snapshot = { rect: node.getBoundingClientRect(), flight, strength };
       store.set(layoutId, snapshot);
       stop.current?.();
       queueMicrotask(() => {

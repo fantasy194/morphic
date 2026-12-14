@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { fillet } from './core/index.js';
+import { SeamBlur } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
 export interface FilterChipItem {
@@ -174,7 +175,7 @@ function ChipBridge({
             filterUnits="userSpaceOnUse"
             colorInterpolationFilters="sRGB"
           >
-            <feGaussianBlur stdDeviation={blur} />
+            <SeamBlur sigma={blur} />
           </filter>
         </defs>
       )}

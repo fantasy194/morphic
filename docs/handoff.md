@@ -8,6 +8,10 @@ The 24 examples include `ChatComposer`, `FilterChips`, `SourceToast` and the `Fu
 
 The loader's four satellites leave a common center at different times. Its mask needs enough free space to show a real gap before they return. Keep both the per-frame composer bounds check and the particle separation check when changing these paths.
 
+Selections and shared artwork use the same expand, travel and contract phases. Test rapid reversals with both a wide and a narrow destination. `SharedElement` is the general layout handoff, `SegmentedControl` controls one value and `GooeyTabs` associates tabs with panels. Preserve their different keyboard semantics.
+
+An accepted event can deform an already visible surface. Keep the `SourceToast` timer, live region and wave synchronized to the title, description and notification key. Keep the visual response local. Apply only the receiving pulse to a confirmed drop. Leave unrelated actions and error messages still. At the slider limit the centers must coincide before contraction begins. Keep one disk until the value moves off the stop.
+
 ## v0.2.0
 
 The first library version is maintained in [fantasy194/morphic](https://github.com/fantasy194/morphic) under MIT. The package specifier is `@fantasy194/morphic`. The initial distribution uses a Git tag and local npm tarballs. No registry account is needed to run the project.
@@ -16,7 +20,7 @@ The starting point was an independent HTML/SVG slider experiment and a standalon
 
 ## Decisions to preserve
 
-- Use the exact concave fillet for two disks. Use a bounded filter for several surfaces. Foreground elements remain crisp.
+- Use the exact concave fillet for two disks. Bound any soft edge by the actual tangent points. Keep foreground elements outside the filter. Only a moving number reel receives a separate speed-based blur.
 - Use a shared layout identity for the selected surface, delayed springs for a meaningful sequence and place-value reels for numerical changes.
 - Preserve pointer cancellation, native form reset, keyboard focus and reduced motion. A preview can be interrupted. A confirmed action belongs to its owner.
 - Keep both the original demo and the new ESM package testable on their own. Keep source-only experiments out of the distribution.

@@ -2,26 +2,26 @@
   {
     "name": "LiquidSlider",
     "group": "Inputs",
-    "description": "Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.",
-    "zh": "将滑块拖向终点，或点按无穷符号设为最大值。方向键可以微调，松开后再通过 onValueCommitted 提交。"
+    "description": "Drag the thumb to the upper stop. On release the two disks fuse into one and shrink around the infinity mark. Press it to jump to the maximum, or use arrow keys for fine control.",
+    "zh": "把滑块拖到终点再松开，两颗圆会合成一颗，再收拢到无穷符号周围。点按符号可直接设为最大值，方向键可以微调。"
   },
   {
     "name": "RollingNumber",
     "group": "Motion",
-    "description": "Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.",
-    "zh": "只有变化的数位会滚动。千分位、符号与货币由 Intl.NumberFormat 处理，读屏器只读取当前值。"
+    "description": "Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.",
+    "zh": "只有变化的数位会滚动。滚动越快，数位的柔焦越明显，停稳后恢复清晰。分隔符保持静止，读屏器即时读取当前值。"
   },
   {
     "name": "GooeyTabs",
     "group": "Navigation",
-    "description": "The active surface stretches between related panels. Arrow keys move through the tabs. Set keepMounted to preserve the local state of each panel.",
-    "zh": "选中背景在标签间拉伸、收拢。方向键切换，keepMounted 可以保留各面板状态。"
+    "description": "Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.",
+    "zh": "在关联的内容面板间切换。选中背景先鼓起，整体滑到下一个标签再收拢。方向键可切换标签，keepMounted 可保留各面板的状态。"
   },
   {
     "name": "SharedElement",
     "group": "Motion",
-    "description": "Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.",
-    "zh": "为同一 SharedLayout 内的元素提供相同 layoutId，在一次更新中交换位置。始终让按钮的点击区域保持稳定。"
+    "description": "Choose a print to move it from its thumbnail into the preview. Each print keeps its layoutId inside one SharedLayout. The artwork changes position and size while the buttons stay put.",
+    "zh": "点选一张图，让它从缩略图放大到预览区。每张图在同一个 SharedLayout 中沿用自己的 layoutId。画面随位置改变大小，按钮留在原位。"
   },
   {
     "name": "Stagger",
@@ -44,8 +44,8 @@
   {
     "name": "Switch",
     "group": "Inputs",
-    "description": "Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.",
-    "zh": "立即切换一个设置。使用 checked 和 onCheckedChange 管理受控状态，或通过 defaultChecked 指定初始值。"
+    "description": "Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.",
+    "zh": "切换设置时立即更新状态。圆点先鼓起，滑到另一端后收拢。用 checked 控制当前值，或用 defaultChecked 指定初始值。"
   },
   {
     "name": "Checkbox",
@@ -86,8 +86,8 @@
   {
     "name": "SegmentedControl",
     "group": "Navigation",
-    "description": "Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.",
-    "zh": "用同一块选中背景表示互斥选择，适合切换当前视图的显示方式。"
+    "description": "Choose one setting for the current view. The highlight expands and slides into place, following the superellipse curve of the track. Arrow keys skip disabled choices.",
+    "zh": "为当前视图选择一个设置。选中块先放大，滑到新位置后沿外框的超椭圆曲线收拢。方向键会跳过禁用项。"
   },
   {
     "name": "Accordion",
@@ -104,8 +104,8 @@
   {
     "name": "SourceToast",
     "group": "Overlays",
-    "description": "A notification grows from its source and returns there on dismissal. Hover or focus to pause the timer. Use notificationKey to restart it when another event arrives.",
-    "zh": "消息从通知按钮展开，关闭时收回原处。悬停或聚焦可暂停计时，下一条消息到达时更新 notificationKey 重新计时。"
+    "description": "Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.",
+    "zh": "通知展开后，再按一次 Add reminder。波动从按钮一侧传过胶囊，计时重新开始。更新标题、正文或 notificationKey 均可触发。悬停或聚焦可暂停计时。"
   },
   {
     "name": "MorphingPopover",
@@ -122,8 +122,8 @@
   {
     "name": "GooeyDraggable",
     "group": "Motion",
-    "description": "Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.",
-    "zh": "点按圆形可切换吸附状态。拖动时只预览，松开才确认。也可以用方向键移动、Enter 确认、Escape 取消。"
+    "description": "Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.",
+    "zh": "拖动靠近目标时，预览吸附。目标确认接收后，边缘轻轻回弹。点按即可切换，也可用方向键移动、Enter 确认、Escape 取消。"
   },
   {
     "name": "LiquidTransition",

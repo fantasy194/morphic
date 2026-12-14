@@ -15,8 +15,12 @@ function Verification() {
   const [rejected, setRejected] = useState(0);
   const [timed, setTimed] = useState(false);
   const [timedSequence, setTimedSequence] = useState(0);
+  const [timedTitle, setTimedTitle] = useState(0);
+  const [timedDetail, setTimedDetail] = useState(0);
   const [timedReason, setTimedReason] = useState('');
   const [behind, setBehind] = useState(0);
+  const [unkeyedTitle, setUnkeyedTitle] = useState(0);
+  const [unkeyedDetail, setUnkeyedDetail] = useState(0);
   const onChange = (next: boolean, reason: SourceToastChangeReason) => {
     setEvents(`${next}:${reason}`);
     setOpen(next);
@@ -82,8 +86,8 @@ function Verification() {
         <h2>Timed notification</h2>
         <div className="stage">
           <SourceToast
-            title="New message"
-            description="A sample message arrived"
+            title={timedTitle ? `New message ${timedTitle}` : 'New message'}
+            description={timedDetail ? `A sample message ${timedDetail}` : 'A sample message arrived'}
             sourceLabel="Timed source"
             dismissLabel="Dismiss timed"
             duration={1000}
@@ -106,6 +110,12 @@ function Verification() {
         </button>
         <button type="button" onClick={() => setTimed(false)}>
           Close timed from host
+        </button>
+        <button type="button" onClick={() => setTimedTitle((value) => value + 1)}>
+          Update same-key title
+        </button>
+        <button type="button" onClick={() => setTimedDetail((value) => value + 1)}>
+          Update same-key detail
         </button>
         <output data-testid="timed-event">{timedReason}</output>
       </section>
@@ -145,6 +155,24 @@ function Verification() {
           <SourceToast title="Example" sourceLabel="Layered source" />
         </div>
         <output data-testid="underlying-count">{behind}</output>
+      </section>
+      <section aria-label="Unkeyed notification">
+        <h2>Unkeyed notification</h2>
+        <div className="stage">
+          <SourceToast
+            title={`Message ${unkeyedTitle}`}
+            description={`Detail ${unkeyedDetail}`}
+            sourceLabel="Unkeyed source"
+            ripple={false}
+            dismissLabel="Dismiss unkeyed"
+          />
+        </div>
+        <button type="button" onClick={() => setUnkeyedTitle((value) => value + 1)}>
+          Update unkeyed title
+        </button>
+        <button type="button" onClick={() => setUnkeyedDetail((value) => value + 1)}>
+          Update unkeyed detail
+        </button>
       </section>
     </MotionProvider>
   );

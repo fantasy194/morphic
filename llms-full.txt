@@ -84,7 +84,7 @@ Open with Enter, move with the arrows, confirm with Enter or cancel with Escape.
 
 - Use `ChatComposer` for multiline drafts. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
 - Use `FilterChips` for independently pressed filters. Serialize the selected values in the host form when needed.
-- Use `SourceToast` for a message with a persistent origin. Give it a new `notificationKey` to restart a timed message.
+- Use `SourceToast` for a message with a persistent origin. A title or description change restarts its timer and sends a small wave through the open capsule. Change `notificationKey` to repeat identical messages. Set `ripple={false}` to suppress the surrounding wave.
 - Use `GooeyTabs` to change panels and `SegmentedControl` to change a setting.
 - Use `SharedLayout` with `SharedElement` when a visual identity moves. Keep buttons and hit targets stable.
 - Use `Stagger` to introduce related items. Give each item a stable key.
@@ -120,7 +120,7 @@ export function Settings() {
 | `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
-| `fusionBlur` | 4 | Softness of a joint in local drawing units, clamped to 0–10. Zero keeps the analytic edges sharp. |
+| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
 Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
@@ -150,13 +150,31 @@ export function Meter({ percent }: { percent: number }) {
 }
 ```
 
-## Shared elements, stagger and digits
+## One traveler, three uses
+
+An active surface expands where it is, moves as one piece, then contracts to fit its destination. The label and hit target stay put. A new destination can interrupt the motion.
+
+| Choose | When | Example |
+| --- | --- | --- |
+| `SegmentedControl` | One value changes within a view | Grid or list |
+| `GooeyTabs` | A tab selects its associated panel | All tracks or favorites |
+| `SharedLayout` and `SharedElement` | An object moves between containers | A thumbnail becomes the large preview |
+
+Segments and tabs use the same cubic superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
 
 `SharedLayout` scopes IDs. Render a single `SharedElement` with the same `layoutId` in a new location in one React commit. The outgoing visual hands its viewport bounds and current velocity to the incoming visual. Snapshot storage expires after that commit. It works for in-page changes, with unscaled parents, rather than cross-document navigation. Put transforms on a child and keep the moving visual out of clipping ancestors. Set `resize={false}` for position-only motion.
 
 `Stagger` creates a div per child and delays entrance from the start, end or center. The wait is capped at 450 ms. Use it when inserting content. A new key replays the entrance and remounts the subtree, so avoid replaying a form with an unsaved draft.
 
-`RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+`RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. A moving reel softens in proportion to its speed and clears on rest. Stationary digits, signs, separators and units stay sharp. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+
+## Arrival and repeated events
+
+`SourceToast` grows from its persistent button and returns to it on dismissal. While it is open, changing the title, description or `notificationKey` sends a short wave across the capsule and restarts its dismissal timer. Give identical messages different keys to indicate separate events. A rerender with the same content and key leaves the timer alone. Hover, keyboard focus and a hidden page pause the timer.
+
+Set `ripple={false}` over dense content to retain the capsule response without the surrounding wave. The default wave is a local, pointer-transparent SVG. The component never samples the host page. For live counters that update every frame, use `RollingNumber` outside the notification. Reduced motion immediately shows the current message without either effect.
+
+`GooeyDraggable` responds to proximity during preview. The receiving disk and its outer ring rebound only after `attached` becomes true. `LiquidSlider` contracts around the maximum symbol after its two disks fuse. Its value updates independently of the animation. Keep actions in `onValueCommitted` so canceling a drag leaves them untouched.
 
 ## Painting a joint
 
@@ -178,7 +196,7 @@ export function Pair({ distance }: { distance: number }) {
 }
 ```
 
-Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge locally as the neck thins. It never changes the exact break distance. The component scales softness to the disk size and fades the effect out after separation. A provider can coordinate the setting across a form, and a pair can override it locally.
+Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge between the two tangent points as the neck thins. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 
@@ -228,23 +246,37 @@ Before joining two surfaces, name the relationship the user should see. Keep tha
 | Fusion | Adjacent selected filters share an edge. Loading particles gather while work continues. | Each filter stays independently pressed. A cycle of the loader never implies completion. |
 | Separation | A menu releases actions from one origin. Typing separates the send button from its field. | Only a chosen action or an accepted submission changes the application. |
 | Derivation | A list grows from the arrow on a field. A notification extends from its bell. | The list highlights possibilities. A notification reports an event supplied by the host. |
-| State transfer | One highlight stretches to its new tab or segment. | The application accepts the next value. A spring can reverse before settling. |
+| State transfer | One surface expands, moves and settles at the new position. | The application accepts the next value. A spring can reverse before settling. |
+
+## Organic motion
+
+An event briefly changes the shape of the material that receives it. Each part reacts at a slightly different time. The response ends when the material settles. Reserve continuous motion for an ongoing process such as loading.
+
+In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
+
+The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
 ## Patterns
 
 | Intent | Motion | Use |
 | --- | --- | --- |
-| Select a value | A surface changes location and width | `SegmentedControl` |
-| Switch content | The leading edge moves first and the trailing edge catches up | `GooeyTabs` |
-| Move between views | The previous bounds and velocity travel to a new destination | `SharedLayout` with `SharedElement` |
+| Select a value | One highlight grows and travels to the checked option | `SegmentedControl` |
+| Switch content | A single capsule travels to the tab for the active panel | `GooeyTabs` |
+| Move between views | A visual keeps its bounds and velocity across layouts | `SharedLayout` with `SharedElement` |
+| Change a binary setting | The thumb swells on its way to the new end | `Switch` |
+| Choose independent or exclusive items | A local mark shows the accepted choice | `Checkbox`, `RadioGroup` |
+| Take an action | A press compresses the surface. A primary action may respond to proximity | `Button`, `MagneticButton` |
+| Edit a value | Keep labels, focus and validation messages stable | `Input` |
+| Inspect a section or complete a task | Expand content or move focus into the dialog without a confirmation pulse | `Accordion`, `Dialog` |
 | Read a collection | The first visible item leads the rest | `Stagger` |
-| Compare quantities | Place values roll, separators remain readable | `RollingNumber` |
+| Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
+| Join two disks | Only the band between tangent points softens | `FusionPair` |
 | Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
 | Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
 | Compose a message | The send action separates when a draft appears | `ChatComposer` |
 | Combine conditions | Only same-row neighbors share an edge | `FilterChips` |
-| Announce an event | The message extends from a persistent source | `SourceToast` |
+| Announce an event | The first message extends from its source. Further arrivals ripple through it | `SourceToast` |
 | Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |
 | Show confirmed progress | A marker travels between named steps | `LiquidTransition` |
 
@@ -254,13 +286,16 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
 
-A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Reserve the strongest softening for the brief moment of separation.
+A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
+
+For a moving selection, pair the outer track and inner highlight. A cubic superellipse eases each straight edge into the turn. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
 
 ## Design references
 
 - [Liquid Glass](https://github.com/bilalgursen/liquid-glass) informed the timing of a surface stretching from an origin and returning to it. Morphic uses solid fills, local softness and independently computed paths.
+- [Liquid Glass Toast](https://liquidglass.onemorethink.dev/docs/toast) inspired a local response around the arriving message. Morphic draws a small field of points and deforms its own capsule. It never captures or distorts the host page.
 - [Base UI](https://base-ui.com/react/overview/quick-start) supplies unstyled interaction primitives for the React layer.
 - [Motion layout animations](https://motion.dev/docs/react-layout-animations) illustrate how layout can preserve visual identity.
 - [NumberFlow](https://number-flow.barvian.me/) demonstrates the readability of digit-level transitions.
@@ -613,7 +648,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
 
 # LiquidSlider
 
-Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.
+Drag the thumb to the upper stop. On release the two disks fuse into one and shrink around the infinity mark. Press it to jump to the maximum, or use arrow keys for fine control.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -673,7 +708,7 @@ export interface LiquidSliderProps {
     endLabel?: React.ReactNode;
 }
 
-/** A single-value slider with a circular-fillet connection at the upper stop. */
+/** At the accepted maximum the thumb and stop coalesce into one compact disk. */
 export declare function LiquidSlider({ label, hideLabel, value, defaultValue, min, max, step, disabled, name, maxActionLabel, className, onValueChange, onValueCommitted, snapThreshold, showValue, formatValue, getAriaValueText, startLabel, endLabel, }: LiquidSliderProps): React.JSX.Element;
 ```
 
@@ -681,7 +716,7 @@ export declare function LiquidSlider({ label, hideLabel, value, defaultValue, mi
 
 # RollingNumber
 
-Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.
+Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -746,7 +781,7 @@ export declare function RollingNumber({ value, locale, format, stagger, prefix, 
 
 # GooeyTabs
 
-The active surface stretches between related panels. Arrow keys move through the tabs. Set keepMounted to preserve the local state of each panel.
+Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -811,7 +846,7 @@ export declare function GooeyTabs({ label, items, value, defaultValue, className
 
 # SharedElement
 
-Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.
+Choose a print to move it from its thumbnail into the preview. Each print keeps its layoutId inside one SharedLayout. The artwork changes position and size while the buttons stay put.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -821,45 +856,99 @@ This example comes from the running component playground.
 
 ```tsx
 import { useState } from 'react';
-import { SharedLayout, SharedElement } from '@fantasy194/morphic';
+import { SharedElement, SharedLayout } from '@fantasy194/morphic';
+
+const prints = [
+  { name: 'Tide', paper: '#c7b8ff', ink: '#4930ac', motif: 'M-4 18 Q24 -8 50 18 T104 18' },
+  { name: 'Orbit', paper: '#ffca71', ink: '#bb4229', motif: 'M5 50 A45 38 0 1 0 95 50 A45 38 0 1 0 5 50' },
+  { name: 'Peak', paper: '#9de8c7', ink: '#174b43', motif: 'M-4 54 50 8 104 54' },
+];
+
+function Print({ artwork, featured }: { artwork: (typeof prints)[number]; featured?: boolean }) {
+  const { name, paper, ink, motif } = artwork;
+  return (
+    <SharedElement
+      layoutId={name}
+      aria-hidden
+      style={{ display: 'block', position: 'relative', pointerEvents: 'none', zIndex: featured ? 2 : 1 }}
+    >
+      <svg viewBox="0 0 100 100" style={{ display: 'block', width: '100%', borderRadius: '16%' }}>
+        <rect width="100" height="100" fill={paper} />
+        <circle cx="66" cy="29" r="19" fill="#fffae0" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <path
+            key={i}
+            d={motif}
+            transform={name === 'Orbit' ? `rotate(${i * 12} 50 50)` : `translate(0 ${i * 11})`}
+            fill="none"
+            stroke={ink}
+            strokeWidth={name === 'Orbit' ? 2.3 : 5}
+          />
+        ))}
+      </svg>
+    </SharedElement>
+  );
+}
 
 export default function Example() {
-  const [active, setActive] = useState('Week');
+  const [current, setCurrent] = useState(prints[0]);
   return (
     <SharedLayout>
-      <div style={{ display: 'flex', gap: 8 }}>
-        {['Day', 'Week', 'Month'].map((period) => (
-          <button
-            type="button"
-            key={period}
-            onClick={() => setActive(period)}
-            aria-pressed={active === period}
-            style={{
-              position: 'relative',
-              padding: '12px 14px',
-              border: 0,
-              background: 'transparent',
-              cursor: 'pointer',
-              font: 'inherit',
-              color: active === period ? 'var(--mp-accent)' : 'inherit',
-            }}
-          >
-            {active === period && (
-              <SharedElement
-                layoutId="period"
-                aria-hidden
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 144px) 118px',
+          gap: 24,
+          alignItems: 'center',
+          isolation: 'isolate',
+        }}
+      >
+        <Print key={current.name} artwork={current} featured />
+        <div role="group" aria-label="Choose a print">
+          {prints.map((print) => {
+            const selected = current === print;
+            return (
+              <button
+                type="button"
+                key={print.name}
+                aria-pressed={selected}
+                onClick={() => setCurrent(print)}
                 style={{
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: 24,
-                  background: 'color-mix(in srgb, var(--mp-accent) 11%, transparent)',
-                  pointerEvents: 'none',
+                  display: 'grid',
+                  gridTemplateColumns: '32px 1fr',
+                  gap: 12,
+                  alignItems: 'center',
+                  textAlign: 'left',
+                  width: '100%',
+                  height: 48,
+                  padding: '0 8px',
+                  border: 0,
+                  borderRadius: 12,
+                  background: selected ? 'var(--mp-soft)' : 'transparent',
+                  color: selected ? 'var(--mp-accent)' : 'inherit',
+                  font: 'inherit',
+                  fontWeight: 650,
+                  cursor: 'pointer',
                 }}
-              />
-            )}
-            <span style={{ position: 'relative', zIndex: 1 }}>{period}</span>
-          </button>
-        ))}
+              >
+                {selected ? (
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path
+                      d="M8 16l5 5 11-11"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                ) : (
+                  <Print artwork={print} />
+                )}
+                {print.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </SharedLayout>
   );
@@ -1057,7 +1146,7 @@ export declare const Button: React.ForwardRefExoticComponent<ButtonProps & React
 
 # Switch
 
-Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.
+Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -1542,7 +1631,7 @@ export declare function FilterChips({ label, items, value, defaultValue, onValue
 
 # SegmentedControl
 
-Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.
+Choose one setting for the current view. The highlight expands and slides into place, following the superellipse curve of the track. Arrow keys skip disabled choices.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -1752,7 +1841,7 @@ export declare function LiquidMenu({ label, items, onSelect, className }: Liquid
 
 # SourceToast
 
-A notification grows from its source and returns there on dismissal. Hover or focus to pause the timer. Use notificationKey to restart it when another event arrives.
+Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -1815,8 +1904,10 @@ export interface SourceToastProps {
     onOpenChange?: (open: boolean, reason: SourceToastChangeReason) => void;
     /** Auto-dismiss after this many milliseconds. Zero keeps the toast open. */
     duration?: number;
-    /** Change this for a new notification while one is already visible. */
+    /** Change this to replay the same notification while one is already visible. */
     notificationKey?: string | number;
+    /** Show the local wave behind the capsule. Disable this over dense content. */
+    ripple?: boolean;
     className?: string;
 }
 
@@ -1824,7 +1915,7 @@ export interface SourceToastProps {
  * An inline notification that expands from a persistent source button and
  * returns to it on dismissal. The host supplies confirmed notification text.
  */
-export declare function SourceToast({ title, description, sourceLabel, dismissLabel, open, defaultOpen, onOpenChange, duration, notificationKey, className, }: SourceToastProps): import("react").JSX.Element;
+export declare function SourceToast({ title, description, sourceLabel, dismissLabel, open, defaultOpen, onOpenChange, duration, notificationKey, ripple, className, }: SourceToastProps): import("react").JSX.Element;
 ```
 
 ---
@@ -1960,7 +2051,7 @@ export declare function Dialog({ trigger, triggerLabel, title, description, chil
 
 # GooeyDraggable
 
-Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.
+Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -2199,7 +2290,7 @@ export interface MotionSettings {
     attraction: number;
     /** Concave fillet radius in the SVG's coordinate units. */
     radius: number;
-    /** Local joint softness in drawing units, from 0 (sharp) to 10. */
+    /** Local joint softness, 0–10. Zero also disables motion blur on rolling digits. */
     fusionBlur: number;
     reducedMotion: boolean;
 }

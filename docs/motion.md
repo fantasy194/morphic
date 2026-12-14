@@ -22,7 +22,7 @@ export function Settings() {
 | `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
-| `fusionBlur` | 4 | Softness of a joint in local drawing units, clamped to 0–10. Zero keeps the analytic edges sharp. |
+| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
 Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
@@ -52,13 +52,31 @@ export function Meter({ percent }: { percent: number }) {
 }
 ```
 
-## Shared elements, stagger and digits
+## One traveler, three uses
+
+An active surface expands where it is, moves as one piece, then contracts to fit its destination. The label and hit target stay put. A new destination can interrupt the motion.
+
+| Choose | When | Example |
+| --- | --- | --- |
+| `SegmentedControl` | One value changes within a view | Grid or list |
+| `GooeyTabs` | A tab selects its associated panel | All tracks or favorites |
+| `SharedLayout` and `SharedElement` | An object moves between containers | A thumbnail becomes the large preview |
+
+Segments and tabs use the same cubic superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
 
 `SharedLayout` scopes IDs. Render a single `SharedElement` with the same `layoutId` in a new location in one React commit. The outgoing visual hands its viewport bounds and current velocity to the incoming visual. Snapshot storage expires after that commit. It works for in-page changes, with unscaled parents, rather than cross-document navigation. Put transforms on a child and keep the moving visual out of clipping ancestors. Set `resize={false}` for position-only motion.
 
 `Stagger` creates a div per child and delays entrance from the start, end or center. The wait is capped at 450 ms. Use it when inserting content. A new key replays the entrance and remounts the subtree, so avoid replaying a form with an unsaved draft.
 
-`RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+`RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. A moving reel softens in proportion to its speed and clears on rest. Stationary digits, signs, separators and units stay sharp. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+
+## Arrival and repeated events
+
+`SourceToast` grows from its persistent button and returns to it on dismissal. While it is open, changing the title, description or `notificationKey` sends a short wave across the capsule and restarts its dismissal timer. Give identical messages different keys to indicate separate events. A rerender with the same content and key leaves the timer alone. Hover, keyboard focus and a hidden page pause the timer.
+
+Set `ripple={false}` over dense content to retain the capsule response without the surrounding wave. The default wave is a local, pointer-transparent SVG. The component never samples the host page. For live counters that update every frame, use `RollingNumber` outside the notification. Reduced motion immediately shows the current message without either effect.
+
+`GooeyDraggable` responds to proximity during preview. The receiving disk and its outer ring rebound only after `attached` becomes true. `LiquidSlider` contracts around the maximum symbol after its two disks fuse. Its value updates independently of the animation. Keep actions in `onValueCommitted` so canceling a drag leaves them untouched.
 
 ## Painting a joint
 
@@ -80,7 +98,7 @@ export function Pair({ distance }: { distance: number }) {
 }
 ```
 
-Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge locally as the neck thins. It never changes the exact break distance. The component scales softness to the disk size and fades the effect out after separation. A provider can coordinate the setting across a form, and a pair can override it locally.
+Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge between the two tangent points as the neck thins. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 

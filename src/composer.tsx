@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { fillet } from './core/index.js';
+import { SeamBlur } from './joint-paint.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -299,12 +300,13 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
             <filter
               id={filterId}
               filterUnits="userSpaceOnUse"
+              colorInterpolationFilters="sRGB"
               x={geometry.bodyWidth - 46}
               y={0}
               width="110"
               height={height}
             >
-              <feGaussianBlur stdDeviation={blur} />
+              <SeamBlur sigma={blur} />
             </filter>
           </defs>
           <path d={geometry.outline} className="mp-composer__shape" />

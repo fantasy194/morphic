@@ -65,7 +65,7 @@ test('slider supports keyboard, snap, form submission and cancelled pointer gest
   await page.mouse.click(rect.x + rect.width * 0.94, rect.y + rect.height / 2);
   await expect(slider).toHaveValue('100');
   await expect(page.getByTestId('committed')).toHaveText('100');
-  await expect(page.locator('#slider-form .mp-liquid-slider-art path').first()).toHaveAttribute('d', /A/);
+  await expect(page.locator('#slider-form .mp-liquid-slider-art[data-merged] circle')).toHaveCount(1);
   expect(
     await page
       .locator('#slider-form')
@@ -304,7 +304,8 @@ test('the slider shows a reversible attraction preview and keeps the analytic br
   await expect(slider).toHaveValue('85');
   expect(Number(await stop.getAttribute('cx'))).toBeLessThan(rest);
   const previewShortcut = await shortcut.boundingBox();
-  expect(previewShortcut?.x).toBeCloseTo(originalShortcut.x);
+  // Nested percentage positioning can differ by one browser layout subpixel.
+  expect(previewShortcut?.x).toBeCloseTo(originalShortcut.x, 1);
   expect(previewShortcut?.width).toBeCloseTo(originalShortcut.width);
   await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
   await expect(page.getByTestId('committed')).toHaveText('0');
@@ -319,13 +320,52 @@ test('the slider shows a reversible attraction preview and keeps the analytic br
 
   await slider.focus();
   await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
   await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
   await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
   await expect(pair.locator('[data-mp-seam] use[filter]')).toHaveCount(1);
+  await page.keyboard.press('ArrowRight');
+  await expect(pair.locator('circle')).toHaveCount(1);
+  await expect(pair.locator('circle')).toHaveAttribute('r', '17');
+  await expect(pair.locator('[data-mp-bridge], [data-mp-seam]')).toHaveCount(0);
   await expect(surface.locator('svg > path')).not.toHaveAttribute('filter');
   await expect
     .poll(() => surface.evaluate((node) => getComputedStyle(node, '::after').borderTopStyle))
     .toBe('solid');
+});
+
+test('the compact end stop can be grabbed, canceled and dragged back out', async ({ page }) => {
+  const form = page.locator('#slider-form');
+  const slider = form.getByRole('slider');
+  const button = form.getByRole('button', { name: 'Set Level to maximum' });
+  const track = form.locator('.mp-liquid-slider-control');
+  await button.click();
+  const target = await bounds(button);
+  const start = target.x + target.width / 2;
+  const y = target.y + target.height / 2;
+  const range = await bounds(track);
+  expect(target.width).toBe(44);
+  expect(target.height).toBe(44);
+  await expect(form.locator('svg[data-merged] circle')).toHaveCount(1);
+  const circle = await form.locator('svg[data-merged] circle').boundingBox();
+  expect(circle!.x + circle!.width / 2).toBeCloseTo(start, 1);
+  for (const cancel of [true, false]) {
+    await page.mouse.move(start, y);
+    await page.mouse.down();
+    await page.mouse.move(start - range.width / 2, y, { steps: 8 });
+    await expect(slider).toHaveValue('50');
+    await expect(form.locator('.mp-liquid-slider-art circle')).toHaveCount(2);
+    if (cancel) {
+      await track.dispatchEvent('pointercancel', {
+        pointerId: await mouseId(page),
+        pointerType: 'mouse',
+        bubbles: true,
+      });
+    }
+    await page.mouse.up();
+    await expect(slider).toHaveValue(cancel ? '100' : '50');
+    await expect(page.getByTestId('commits')).toHaveText(cancel ? '1' : '2');
+  }
 });
 
 test('draggable target bends only during preview and returns on cancellation', async ({ page }) => {
@@ -374,6 +414,7 @@ async function dragCancel(page: Page, hit: Locator) {
 
 test('zero fusion blur keeps geometric joins and removes the optional soft edge', async ({ page }) => {
   const sharp = page.getByRole('region', { name: 'Sharp fusion' });
+  await sharp.getByRole('slider', { name: 'Sharp stop' }).press('ArrowLeft');
   const pair = sharp.locator('.mp-liquid-slider-art [data-mp-fusion]');
   await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
   await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
@@ -418,6 +459,71 @@ test('the four components pass a scoped accessibility scan in both themes', asyn
 
 test.describe('motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
+
+  async function pauseMotion(page: Page) {
+    await page.clock.install({ time: 0 });
+    await page.goto('/checks/liquid.html');
+    await expect(page.locator('#slider-form')).toBeVisible();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+    await page.clock.runFor(700);
+  }
+
+  test('an accepted maximum joins two disks, then shrinks the single disk', async ({ page }) => {
+    await pauseMotion(page);
+    const surface = page.locator('#slider-form .mp-liquid-slider-art');
+    await page.locator('#slider-form .mp-liquid-slider-stop').click();
+    const frames = [];
+    for (let frame = 0; frame < 32; frame++) {
+      await page.clock.runFor(16);
+      frames.push(
+        await surface.evaluate((svg) => {
+          const disks = svg.querySelectorAll('circle');
+          return {
+            bridge: !!svg.querySelector('[data-mp-bridge]'),
+            soft: !!svg.querySelector('[data-mp-seam]'),
+            count: disks.length,
+            r: Number(disks[0]?.getAttribute('r')),
+          };
+        }),
+      );
+    }
+    const joined = frames.findIndex((f) => f.bridge && f.soft && f.count === 2);
+    const round = frames.findIndex((f) => f.count === 1 && f.r > 18);
+    expect(joined).toBeGreaterThanOrEqual(0);
+    expect(round).toBeGreaterThan(joined);
+    expect(frames[round].r).toBeCloseTo(22, 1);
+    expect(frames.slice(round).every((frame) => frame.count === 1)).toBe(true);
+    await page.clock.runFor(700);
+    await expect(surface.locator('circle')).toHaveCount(1);
+    await expect(surface.locator('circle')).toHaveAttribute('r', '17');
+    await expect(surface.locator('[data-mp-bridge], [data-mp-seam]')).toHaveCount(0);
+  });
+
+  test('only a confirmed attachment sends a pulse through the target', async ({ page }) => {
+    await pauseMotion(page);
+    const region = page.getByRole('region', { name: 'Attach item' });
+    const rejected = page.getByRole('region', { name: 'Rejected attachment' });
+    const halo = (scope: Locator) => scope.locator('.mp-liquid-drag-art > circle').first();
+    const start = Number(await halo(region).getAttribute('r'));
+    const button = region.locator('.mp-liquid-drag-hit');
+    for (let i = 0; i < 20; i++) await button.press('Shift+ArrowRight');
+    await expect(region.locator('.mp-liquid-drag-status')).toContainText('Release or press Enter');
+    await page.clock.runFor(168);
+    await expect(halo(region)).toHaveAttribute('r', String(start));
+    await button.press('Escape');
+    await page.clock.runFor(750);
+    await rejected.locator('.mp-liquid-drag-hit').press('Enter');
+    await expect(page.getByTestId('rejected')).toHaveText('1');
+    await button.press('Enter');
+    await expect(page.getByTestId('attached')).toHaveText('true');
+    await page.clock.runFor(176);
+    expect(Number(await halo(region).getAttribute('r'))).toBeLessThan(start - 1);
+    await expect(halo(rejected)).toHaveAttribute('r', String(start));
+    await page.clock.runFor(128);
+    expect(Number(await halo(region).getAttribute('r'))).toBeGreaterThan(start);
+    await page.clock.runFor(500);
+    await expect(halo(region)).toHaveAttribute('r', String(start));
+  });
 
   test('the slider stop springs toward a preview and settles back after cancellation', async ({ page }) => {
     const form = page.locator('#slider-form');

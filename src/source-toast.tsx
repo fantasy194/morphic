@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
 import { fillet } from './core/index.js';
+import { Ripple, useImpulse } from './impulse.js';
 import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -20,8 +21,10 @@ export interface SourceToastProps {
   onOpenChange?: (open: boolean, reason: SourceToastChangeReason) => void;
   /** Auto-dismiss after this many milliseconds. Zero keeps the toast open. */
   duration?: number;
-  /** Change this for a new notification while one is already visible. */
+  /** Change this to replay the same notification while one is already visible. */
   notificationKey?: string | number;
+  /** Show the local wave behind the capsule. Disable this over dense content. */
+  ripple?: boolean;
   className?: string;
 }
 
@@ -46,6 +49,51 @@ function CloseIcon() {
 }
 
 /**
+ * Form the two flexible sides of the capsule. Each sample is delayed from
+ * the source toward the leading edge. The end tangents stay horizontal so
+ * the moving band remains joined to the unchanged circular caps.
+ */
+function waveBand(
+  left: number,
+  right: number,
+  radius: number,
+  strength: number,
+  sample: (delayMs: number) => number,
+) {
+  const count = 8;
+  const format = (number: number) => Number(number.toFixed(3));
+  const points = Array.from({ length: count + 1 }, (_, index) => {
+    const position = index / count;
+    const raw = index === 0 || index === count ? 0 : sample((1 - position) * 110);
+    const displacement = Number.isFinite(raw)
+      ? clamp(raw, -1, 1) * strength * Math.sin(position * Math.PI)
+      : 0;
+    return {
+      x: left + (right - left) * position,
+      top: 40 - radius - displacement,
+      bottom: 40 + radius + displacement,
+    };
+  });
+
+  const curve = (coordinates: Array<{ x: number; y: number }>) =>
+    coordinates
+      .slice(0, -1)
+      .map((current, index) => {
+        const next = coordinates[index + 1];
+        const previous = coordinates[index - 1] ?? current;
+        const following = coordinates[index + 2] ?? next;
+        const step = (next.x - current.x) / 3;
+        const startTangent = index === 0 ? 0 : (next.y - previous.y) / 6;
+        const endTangent = index === coordinates.length - 2 ? 0 : (following.y - current.y) / 6;
+        return `C${format(current.x + step)} ${format(current.y + startTangent)} ${format(next.x - step)} ${format(next.y - endTangent)} ${format(next.x)} ${format(next.y)}`;
+      })
+      .join(' ');
+  const top = points.map(({ x, top: y }) => ({ x, y }));
+  const bottom = points.map(({ x, bottom: y }) => ({ x, y })).reverse();
+  return `M${format(top[0].x)} ${format(top[0].y)} ${curve(top)} L${format(bottom[0].x)} ${format(bottom[0].y)} ${curve(bottom)} Z`;
+}
+
+/**
  * An inline notification that expands from a persistent source button and
  * returns to it on dismissal. The host supplies confirmed notification text.
  */
@@ -59,6 +107,7 @@ export function SourceToast({
   onOpenChange,
   duration = 0,
   notificationKey,
+  ripple = true,
   className,
 }: SourceToastProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -66,6 +115,8 @@ export function SourceToast({
   const { fusionBlur, radius: materialRadius } = useMotion();
   const value = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
   const progress = clamp(value);
+  const revision = JSON.stringify([notificationKey, title, description]);
+  const pulse = useImpulse(isOpen, revision);
   const [width, setWidth] = useState(320);
   const root = useRef<HTMLDivElement>(null);
   const callback = useRef(onOpenChange);
@@ -191,7 +242,7 @@ export function SourceToast({
     expired.current = false;
     resumeTimer();
     return pauseTimer;
-  }, [isOpen, timeout, notificationKey, pauseTimer, resumeTimer]);
+  }, [isOpen, timeout, revision, pauseTimer, resumeTimer]);
 
   const sourceX = Math.max(32, width - 32);
   const travel = Math.max(0, width - 64) * progress;
@@ -212,6 +263,8 @@ export function SourceToast({
       : 0;
   const bridge = fillet(leftX, 40, radius, sourceX, 40, radius, filletRadius);
   const amount = tension * clamp(travel / (2 * radius));
+  const waveStrength = 5.5 * clamp((progress - 0.7) / 0.2);
+  const showWave = pulse.active && waveStrength > 0 && !bridge;
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPause('focused', false);
@@ -234,6 +287,7 @@ export function SourceToast({
         }
       }}
     >
+      {ripple && pulse.active && <Ripple pulse={pulse} />}
       <span
         className="mp-source-toast-hover-area"
         aria-hidden="true"
@@ -260,6 +314,8 @@ export function SourceToast({
             <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
             {bridge ? (
               <path data-mp-bridge="" d={bridge.d} />
+            ) : showWave ? (
+              <path data-mp-wave="" d={waveBand(leftX, sourceX, radius, waveStrength, pulse.sample)} />
             ) : (
               <rect x={leftX} y={40 - radius} width={travel} height={2 * radius} />
             )}
@@ -288,7 +344,7 @@ export function SourceToast({
       </button>
       <span id={contentId} className="mp-source-toast-sr" role="status" aria-live="polite" aria-atomic="true">
         {isOpen && (
-          <span key={notificationKey}>
+          <span key={revision}>
             {title}
             {description ? `. ${description}` : ''}
           </span>
