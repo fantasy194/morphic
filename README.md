@@ -4,7 +4,7 @@
 
 **Flat, fluid interfaces for React.** Give a moving selection a shared identity, reveal a group in reading order, and roll only the digits that change.
 
-[Playground](https://fantasy194.github.io/morphic/) · [20 interactive examples](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+[Playground](https://fantasy194.github.io/morphic/) · [24 interactive examples](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -15,12 +15,26 @@
 
 Drag the two disks apart, adjust the fillet and replay the motion. The same spring settings apply to the live controls. In the [playlist example](https://fantasy194.github.io/morphic/#/showcase), one selection moves the cover, rolls the play count and brings in the new tracks in order. [Copy the two source files](https://fantasy194.github.io/morphic/docs/composition.md).
 
+## Shape describes a relationship
+
+Try [Select](https://fantasy194.github.io/morphic/#/components/Select) with Slow motion on, or [watch a recording](assets/select.gif). The arrow draws out the list. A traveling highlight follows focus while the check stays with the current value. Choose or cancel to fold the list back into the field.
+
+| Relationship | Try it |
+| --- | --- |
+| Attraction | A [slider](https://fantasy194.github.io/morphic/#/components/LiquidSlider) approaches a stop. A [draggable](https://fantasy194.github.io/morphic/#/components/GooeyDraggable) previews a valid target. |
+| Fusion | [Adjacent filters](https://fantasy194.github.io/morphic/#/components/FilterChips) form a group. [Particles](https://fantasy194.github.io/morphic/#/components/MetaballLoader) gather while work is in progress. |
+| Separation | [Quick actions](https://fantasy194.github.io/morphic/#/components/LiquidMenu) fan out. A [composer](https://fantasy194.github.io/morphic/#/components/ChatComposer) releases a send button as you type. |
+| Derivation | A [notification](https://fantasy194.github.io/morphic/#/components/SourceToast) grows from its bell and returns there. |
+| State transfer | [Tabs](https://fantasy194.github.io/morphic/#/components/GooeyTabs) and [segments](https://fantasy194.github.io/morphic/#/components/SegmentedControl) stretch the same highlight across choices. |
+
+Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Setting it to 0 preserves the tangent arcs. Text, icons and hit targets stay sharp.
+
 ## Install
 
-Use React and React DOM 18.2+ or 19 in an ESM project. This MVP is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
+Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.2.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
 ```
 
 ```tsx
@@ -34,7 +48,7 @@ export default function Level() {
   const [level, setLevel] = useState(85);
 
   return (
-    <MotionProvider stiffness={320} damping={0.76}>
+    <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
       <LiquidSlider
         label="Intensity"
         value={level}
@@ -52,10 +66,10 @@ Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommit
 
 | Family | Public examples |
 | --- | --- |
-| Motion | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader` |
-| Inputs and actions | `Button`, `MagneticButton`, `Input`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `LiquidSlider` |
+| Motion | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` |
+| Inputs and actions | `Button`, `MagneticButton`, `Input`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `LiquidSlider`, `ChatComposer`, `FilterChips` |
 | Navigation | `SegmentedControl`, `GooeyTabs`, `Accordion` |
-| Overlays | `LiquidMenu`, `MorphingPopover`, `Dialog` |
+| Overlays | `LiquidMenu`, `MorphingPopover`, `Dialog`, `SourceToast` |
 
 [Base UI](https://base-ui.com/react/overview/quick-start) provides unstyled interaction primitives. Morphic adds interruptible springs, place-value reels and two ways to render fusion. Two disks meet with exact circular fillets. Several moving shapes can share a bounded SVG filter while text and controls stay sharp.
 

@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build a reusable physics-inspired UI design language. Morphic is the umbrella project and Liquid Motion System is its motion layer. Preserve the principle **Motion serves meaning**. The v0.1 baseline remains in `index.html`. The v0.2 React library is in `src/` and the playground in `site/`.
+Build a reusable physics-inspired UI design language. Morphic is the umbrella project and Liquid Motion System is its motion layer. Preserve the principle **Motion serves meaning**. The v0.1 baseline remains in `index.html`. The v0.3 React library is in `src/` and the playground in `site/`.
 
 ## Read before changing
 

@@ -1,11 +1,29 @@
 import { useRef, useState, type ComponentType } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react';
-import { SegmentedControl } from '@fantasy194/morphic';
+import { MotionProvider, SegmentedControl, Select, Switch, useMotion } from '@fantasy194/morphic';
 import { catalog, Code, Demo, install, route, title, useText } from './commons';
 import api from './generated/api.json';
 import quickstart from '../docs/getting-started.md?raw';
 
 type Entry = (typeof catalog)[number];
+const slowable = new Set([
+  'MetaballLoader',
+  'MorphingPopover',
+  'Select',
+  'ChatComposer',
+  'FilterChips',
+  'GooeyDraggable',
+  'GooeyTabs',
+  'LiquidMenu',
+  'LiquidSlider',
+  'LiquidTransition',
+  'SegmentedControl',
+  'SourceToast',
+  'FusionPair',
+  'SharedElement',
+  'Stagger',
+  'RollingNumber',
+]);
 const groups = ['Motion', 'Inputs', 'Navigation', 'Overlays'];
 const zhNames = ['动效', '表单与操作', '导航', '浮层'];
 const examples = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' });
@@ -24,6 +42,9 @@ export function Components({ current }: { current: Entry }) {
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState('example');
   const [replay, setReplay] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const { stiffness, reducedMotion } = useMotion();
+  const showSlow = slowable.has(current.name) && !reducedMotion;
   const searchBox = useRef<HTMLInputElement>(null);
   const results = catalog.filter((item) =>
     (item.name + ' ' + title(item.name) + ' ' + item.group + ' ' + item.zh)
@@ -88,37 +109,33 @@ export function Components({ current }: { current: Entry }) {
         </div>
       </aside>
       <article className="detail">
-        <select
+        <Select
           className="mobile-jump"
           value={current.name}
-          aria-label={t('Choose a component', '选择组件')}
-          onChange={(e) => jump(e.target.value)}
-        >
-          {groups.map((group, i) => (
-            <optgroup key={group} label={t(group, zhNames[i])}>
-              {catalog
-                .filter((item) => item.group === group)
-                .map((item) => (
-                  <option value={item.name} key={item.name}>
-                    {title(item.name)}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
+          label={t('Choose a component', '选择组件')}
+          onValueChange={jump}
+          items={entries.map(({ name }) => ({ value: name, label: title(name) }))}
+        />
         <header>
           <h1>{title(current.name)}</h1>
           <p>{t(current.description, current.zh)}</p>
         </header>
         <div className="preview-bar">
           <h2>{t('Preview', '实时预览')}</h2>
-          <button className="reset" onClick={() => setReplay((n) => n + 1)}>
+          {showSlow && <Switch checked={slow} onCheckedChange={setSlow} label={t('Slow motion', '慢放')} />}
+          <button
+            className="reset"
+            aria-label={t('Reset example', '重置示例')}
+            onClick={() => setReplay((n) => n + 1)}
+          >
             <RotateCcw size={14} />
-            {t('Reset example', '重置示例')}
+            <span>{t('Reset example', '重置示例')}</span>
           </button>
         </div>
         <div className="preview">
-          <Demo key={current.name + replay} name={current.name} component={examples[file]} />
+          <MotionProvider stiffness={showSlow && slow ? stiffness / 9 : stiffness}>
+            <Demo key={current.name + replay} name={current.name} component={examples[file]} />
+          </MotionProvider>
         </div>
         <div className="source-bar">
           <SegmentedControl
@@ -161,8 +178,8 @@ export function Guide() {
         <h1>{t('Get started', '快速开始')}</h1>
         <p>
           {t(
-            'Morphic brings shared elements, staggered springs and rolling numbers to React. Base UI handles the interaction primitives.',
-            'Morphic 将共享元素转场、错峰弹簧动画和数字滚动带到 React 界面，基础交互由 Base UI 提供。',
+            'Morphic uses shape to show which controls belong together. Try the shared highlights, staggered actions and rolling numbers in a React project.',
+            'Morphic 通过形变展现控件之间的关系。在 React 项目中试试共享高亮、错峰展开和数字滚动。',
           )}
         </p>
       </header>

@@ -510,6 +510,11 @@
         "purpose": "Default geometry fillet radius."
       },
       {
+        "name": "fusion-blur",
+        "value": "4 drawing units",
+        "purpose": "Local softness at the joint, adjustable from 0 to 10 without changing the analytic contour."
+      },
+      {
         "name": "stagger",
         "value": "45ms per item, 450ms cap",
         "purpose": "Default ordered entrance."

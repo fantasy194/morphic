@@ -4,10 +4,10 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
-Use React and React DOM 18.2+ or 19 in an ESM project. For this first release, install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
+Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.2.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -24,7 +24,7 @@ import '@fantasy194/morphic/styles.css';
 export default function Level() {
   const [level, setLevel] = useState(85);
   return (
-    <MotionProvider stiffness={320} damping={0.76}>
+    <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
       <LiquidSlider
         label="Intensity"
         value={level}
@@ -53,8 +53,30 @@ The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `
 
 Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
 
+## A list that grows from its field
+
+The field owns the current value. The highlight can move independently until the user confirms an option. The accessible name comes from `label`, and the native form field uses `name`.
+
+```tsx
+import { Select } from '@fantasy194/morphic';
+
+export function Output() {
+  return (
+    <Select label="Output" name="device" defaultValue="speakers" items={[
+      { value: 'speakers', label: 'Speakers' },
+      { value: 'headphones', label: 'Headphones' },
+    ]} />
+  );
+}
+```
+
+Open with Enter, move with the arrows, confirm with Enter or cancel with Escape. Disabled options may receive focus for discovery. Provide `icon` on an item for a decorative glyph. Keep the text label for typeahead and assistive technology.
+
 ## Choosing a pattern
 
+- Use `ChatComposer` for multiline drafts. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
+- Use `FilterChips` for independently pressed filters. Serialize the selected values in the host form when needed.
+- Use `SourceToast` for a message with a persistent origin. Give it a new `notificationKey` to restart a timed message.
 - Use `GooeyTabs` to change panels and `SegmentedControl` to change a setting.
 - Use `SharedLayout` with `SharedElement` when a visual identity moves. Keep buttons and hit targets stable.
 - Use `Stagger` to introduce related items. Give each item a stable key.

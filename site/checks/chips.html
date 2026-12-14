@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Filter chips verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        box-sizing: border-box;
+        gap: 2rem;
+        max-width: 45rem;
+        margin: auto;
+        padding: 2rem;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+      }
+      section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+        min-width: 0;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .check-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .chip-width {
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./chips.tsx"></script>
+  </body>
+</html>

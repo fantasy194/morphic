@@ -1,0 +1,129 @@
+.mp-source-toast {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 430px;
+  min-width: 0;
+  height: 80px;
+  color: var(--mp-accent-ink);
+  font-family: var(--mp-font, system-ui, sans-serif);
+  pointer-events: none;
+}
+
+.mp-source-toast-hover-area {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.mp-source-toast-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 80px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mp-source-toast-content {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+  line-height: 1.2;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.mp-source-toast-title,
+.mp-source-toast-description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mp-source-toast-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mp-source-toast-description {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.mp-source-toast-button {
+  position: absolute;
+  top: 18px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mp-accent-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-source-toast-button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mp-source-toast-button:focus-visible {
+  outline: 2px solid var(--mp-accent-ink);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .mp-source-toast-button:hover {
+    background: color-mix(in srgb, var(--mp-accent-ink) 12%, transparent);
+  }
+}
+
+.mp-source-toast-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .mp-source-toast-button {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .mp-source-toast-art g {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1px;
+    filter: none;
+  }
+  .mp-source-toast-content {
+    color: CanvasText;
+  }
+  .mp-source-toast-button:focus-visible {
+    outline-color: Highlight;
+  }
+}

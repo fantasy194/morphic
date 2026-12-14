@@ -1,0 +1,347 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
+
+const clockStart = new Date('2026-01-01T12:00:00Z');
+
+async function visit(page: Page, clock = false) {
+  if (clock) await page.clock.install({ time: clockStart });
+  const response = await page.goto('/checks/toast.html');
+  expect(response?.ok()).toBe(true);
+  if (clock) await page.clock.pauseAt(new Date(clockStart.getTime() + 1000));
+}
+
+async function shape(section: Locator) {
+  return section.locator('.mp-source-toast-art').evaluate((svg) => {
+    const leading = svg.querySelector<SVGCircleElement>('.mp-source-toast-leading')!;
+    const origin = svg.querySelector<SVGCircleElement>('.mp-source-toast-origin')!;
+    const text = sectionText(svg);
+    const button = svg.parentElement!.querySelector<HTMLButtonElement>('.mp-source-toast-button')!;
+    const box = button.getBoundingClientRect();
+    return {
+      leading: Number(leading.getAttribute('cx')),
+      origin: Number(origin.getAttribute('cx')),
+      radius: Number(leading.getAttribute('r')),
+      filter: svg.querySelector('[data-mp-seam] use')?.getAttribute('filter') ?? null,
+      arc: svg.querySelector('[data-mp-bridge]')?.getAttribute('d'),
+      seam: Boolean(svg.querySelector('[data-mp-seam]')),
+      titleOpacity: text.title,
+      descriptionOpacity: text.description,
+      button: { x: box.x, y: box.y, width: box.width, height: box.height },
+    };
+    function sectionText(element: Element) {
+      const root = element.parentElement!;
+      const title = root.querySelector<HTMLElement>('.mp-source-toast-title')!;
+      const description = root.querySelector<HTMLElement>('.mp-source-toast-description');
+      return {
+        title: Number(getComputedStyle(title).opacity),
+        description: description ? Number(getComputedStyle(description).opacity) : 0,
+      };
+    }
+  });
+}
+
+test.afterEach(async ({ page }) => {
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('source and host control the same notification without changing focus or inventing state', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const status = section.locator('.mp-source-toast-sr');
+  await expect(trigger).toHaveAccessibleName('Manual source');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(status).toBeEmpty();
+
+  await trigger.focus();
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+  await expect(trigger).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAccessibleName('Dismiss manual');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(status).toHaveText('Scheduled reminder. Stand-up starts at 10:30');
+  await expect(page.getByTestId('manual-event')).toHaveText('true:trigger');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await expect(status).toBeEmpty();
+  await expect(page.getByTestId('manual-event')).toHaveText('false:escape');
+
+  await page.getByRole('button', { name: 'Open confirmed notification' }).click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('manual-event')).toHaveText('false:escape');
+  await page.getByRole('button', { name: 'Open confirmed notification' }).click();
+  await page.getByRole('button', { name: 'Close from host' }).click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(status).toBeEmpty();
+
+  const refused = page.getByRole('region', { name: 'Controlled refusal' });
+  await refused.getByRole('button', { name: 'Refused source' }).click();
+  await expect(page.getByTestId('refused')).toHaveText('1');
+  await expect(refused.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+  await expect(refused.locator('.mp-source-toast-sr')).toBeEmpty();
+
+  const uncontrolled = page.getByRole('region', { name: 'Uncontrolled notification' });
+  await uncontrolled.getByRole('button', { name: 'Uncontrolled source' }).click();
+  await expect(uncontrolled.locator('.mp-source-toast-sr')).toHaveText('Welcome. A local example');
+  await uncontrolled.getByRole('button', { name: 'Dismiss uncontrolled' }).click();
+  await expect(uncontrolled.locator('.mp-source-toast-sr')).toBeEmpty();
+});
+
+test('the surface grows from and returns to the fixed source and can reverse mid-flight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const initial = await shape(section);
+  expect(initial.leading).toBe(initial.origin);
+  expect(initial.radius).toBe(22);
+  expect(initial.button.width).toBe(44);
+  expect(initial.button.height).toBe(44);
+
+  await trigger.click();
+  await page.clock.runFor(80);
+  const during = await shape(section);
+  expect(during.leading).toBeLessThan(during.origin);
+  expect(during.radius).toBeGreaterThan(22);
+  expect(during.radius).toBeLessThan(32);
+  expect(during.filter).toContain('url(');
+  expect(during.seam).toBe(true);
+  expect(during.arc?.match(/ A/g)).toHaveLength(2);
+  expect(during.button).toEqual(initial.button);
+  expect(during.titleOpacity).toBeGreaterThanOrEqual(during.descriptionOpacity);
+  expect(await trigger.evaluate((element) => getComputedStyle(element).filter)).toBe('none');
+  expect(
+    await section.locator('.mp-source-toast-content').evaluate((element) => getComputedStyle(element).filter),
+  ).toBe('none');
+
+  await page.clock.runFor(32);
+  const titleFirst = await shape(section);
+  expect(titleFirst.titleOpacity).toBeGreaterThan(0);
+  expect(titleFirst.descriptionOpacity).toBe(0);
+  await trigger.click();
+  const closingStart = await shape(section);
+  expect(closingStart.leading).toBeCloseTo(titleFirst.leading, 3);
+  await page.clock.runFor(32);
+  const interrupted = await shape(section);
+  await trigger.click();
+  const reopeningStart = await shape(section);
+  expect(reopeningStart.leading).toBeCloseTo(interrupted.leading, 3);
+  await page.clock.runFor(1000);
+  const full = await shape(section);
+  expect(full.leading).toBeLessThan(full.origin - 200);
+  expect(full.radius).toBe(32);
+  expect(full.seam).toBe(false);
+  expect(full.button).toEqual(initial.button);
+  expect(full.titleOpacity).toBe(1);
+  expect(full.descriptionOpacity).toBe(1);
+
+  await trigger.click();
+  await page.clock.runFor(1000);
+  const closed = await shape(section);
+  expect(closed.leading).toBeCloseTo(closed.origin, 1);
+  expect(closed.radius).toBeCloseTo(22, 1);
+  expect(closed.button).toEqual(initial.button);
+});
+
+test('timed notifications preserve remaining time while hovered or focused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Timed notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const send = page.getByRole('button', { name: 'Send timed notification' });
+  await send.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(400);
+  const bounds = await trigger.boundingBox();
+  if (!bounds) throw new Error('Timed notification is not measurable');
+  const surface = await section.locator('.mp-source-toast').boundingBox();
+  if (!surface) throw new Error('Timed surface is not measurable');
+  await page.mouse.move(surface.x + 20, bounds.y + bounds.height / 2);
+  await page.clock.runFor(4000);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+  await page.mouse.move(1, 1);
+  await page.clock.runFor(200);
+  await trigger.focus();
+  await page.clock.runFor(4000);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await send.focus();
+  await page.clock.runFor(300);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(200);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('timed-event')).toHaveText('timeout');
+});
+
+test('a new notification restarts its own timeout without remounting the source', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Timed notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const send = page.getByRole('button', { name: 'Send timed notification' });
+  await send.click();
+  await page.clock.runFor(700);
+  await send.click();
+  await page.clock.runFor(700);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(400);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('closing under a stationary pointer does not leave the next notification paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Timed notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const send = page.getByRole('button', { name: 'Send timed notification' });
+  await send.click();
+  const bounds = await section.locator('.mp-source-toast').boundingBox();
+  if (!bounds) throw new Error('Timed surface is not measurable');
+  await page.mouse.move(bounds.x + 20, bounds.y + 40);
+  await page
+    .getByRole('button', { name: 'Close timed from host' })
+    .evaluate((element: HTMLButtonElement) => element.click());
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await page.mouse.move(1, 1);
+  await send.evaluate((element: HTMLButtonElement) => element.click());
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(1100);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('manual notifications stay open and timeouts pause while the page is hidden', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const manual = page.getByRole('region', { name: 'Manual notification' }).locator('.mp-source-toast-button');
+  await page.getByRole('button', { name: 'Open confirmed notification' }).click();
+  await page.clock.runFor(60_000);
+  await expect(manual).toHaveAttribute('aria-expanded', 'true');
+
+  const timed = page.getByRole('region', { name: 'Timed notification' }).locator('.mp-source-toast-button');
+  await page.getByRole('button', { name: 'Send timed notification' }).click();
+  await page.clock.runFor(250);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(3000);
+  await expect(timed).toHaveAttribute('aria-expanded', 'true');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(850);
+  await expect(timed).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Escape dismisses the most recently opened notification first', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, true);
+  const manual = page.getByRole('region', { name: 'Manual notification' }).locator('.mp-source-toast-button');
+  const timed = page.getByRole('region', { name: 'Timed notification' }).locator('.mp-source-toast-button');
+  await page.getByRole('button', { name: 'Open confirmed notification' }).click();
+  await page.getByRole('button', { name: 'Send timed notification' }).click();
+  await page.getByRole('slider', { name: 'Width' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(timed).toHaveAttribute('aria-expanded', 'true');
+  await expect(manual).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Send timed notification' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(timed).toHaveAttribute('aria-expanded', 'false');
+  await expect(manual).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(manual).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a closed notification leaves the rest of an overlapping toolbar clickable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page);
+  await page.getByRole('button', { name: 'Underlying action' }).click();
+  await expect(page.getByTestId('underlying-count')).toHaveText('1');
+  await page.getByRole('button', { name: 'Layered source' }).click();
+  await expect(page.getByRole('button', { name: 'Dismiss notification' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+});
+
+test('themes, shared blur setting, reduced motion and 260–430px widths are honored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const trigger = section.locator('.mp-source-toast-button');
+  const width = page.getByRole('slider', { name: 'Width' });
+  await width.focus();
+  await page.keyboard.press('Home');
+  await expect(width).toHaveValue('260');
+  await page.getByRole('button', { name: 'Toggle blur' }).click();
+  await trigger.click();
+  await page.clock.runFor(80);
+  const noBlur = await shape(section);
+  expect(noBlur.seam).toBe(false);
+  expect(noBlur.filter).toBeNull();
+  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-mp-theme', 'dark');
+  const sourceColor = await trigger.evaluate((element) => getComputedStyle(element).color);
+  expect(sourceColor).toBe('rgb(34, 23, 56)');
+  await page.getByRole('button', { name: 'Use reduced motion' }).click();
+  await expect.poll(async () => (await shape(section)).radius).toBe(32);
+  await width.focus();
+  await page.keyboard.press('End');
+  await expect(width).toHaveValue('430');
+  await expect.poll(async () => (await shape(section)).leading).toBeCloseTo(32, 0);
+});
+
+test('an operating-system motion change completes an in-flight notification immediately', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, true);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  await section.getByRole('button', { name: 'Manual source' }).click();
+  await page.clock.runFor(80);
+  expect((await shape(section)).radius).toBeLessThan(32);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(async () => (await shape(section)).radius).toBe(32);
+  expect((await shape(section)).seam).toBe(false);
+});
+
+test('notification content passes automated accessibility checks in both themes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page);
+  await page.getByRole('button', { name: 'Manual source' }).click();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.mpTheme = value;
+    }, theme);
+    const result = await new AxeBuilder({ page })
+      .include('section[aria-label="Manual notification"]')
+      .analyze();
+    expect(result.violations).toEqual([]);
+  }
+});
+
+test.describe('touch input', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+  test('the circular source opens and dismisses on touch', async ({ page }) => {
+    await visit(page);
+    const section = page.getByRole('region', { name: 'Manual notification' });
+    const trigger = section.locator('.mp-source-toast-button');
+    await trigger.tap();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await trigger.tap();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+});

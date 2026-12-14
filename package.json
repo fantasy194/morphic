@@ -1,6 +1,6 @@
 {
   "name": "@fantasy194/morphic",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Flat, fluid React components with shared elements, staggered springs and rolling numbers.",
   "license": "MIT",

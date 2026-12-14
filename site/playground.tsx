@@ -10,7 +10,16 @@ import {
   RotateCcw,
   Shapes,
 } from 'lucide-react';
-import { Dialog, RollingNumber, SegmentedControl, Switch, useMotion, useSpring } from '@fantasy194/morphic';
+import {
+  Dialog,
+  FusionPair,
+  RollingNumber,
+  SegmentedControl,
+  Select,
+  Switch,
+  useMotion,
+  useSpring,
+} from '@fantasy194/morphic';
 import { fillet, materialDefaults, threshold } from '@fantasy194/morphic/core';
 import { catalog, Code, Demo, route, title, useText } from './commons';
 import LiquidSlider from './examples/LiquidSlider';
@@ -18,15 +27,27 @@ import RollingNumberExample from './examples/RollingNumber';
 import GooeyTabs from './examples/GooeyTabs';
 import SharedElement from './examples/SharedElement';
 import Stagger from './examples/Stagger';
-import MagneticButton from './examples/MagneticButton';
+import SelectExample from './examples/Select';
+import ChatComposer from './examples/ChatComposer';
+import GooeyDraggable from './examples/GooeyDraggable';
+import FilterChips from './examples/FilterChips';
+import LiquidMenu from './examples/LiquidMenu';
+import SourceToast from './examples/SourceToast';
+import MetaballLoader from './examples/MetaballLoader';
 
 const featured = {
+  Select: SelectExample,
   LiquidSlider,
-  RollingNumber: RollingNumberExample,
   GooeyTabs,
+  LiquidMenu,
+  GooeyDraggable,
+  MetaballLoader,
+  ChatComposer,
+  FilterChips,
+  SourceToast,
+  RollingNumber: RollingNumberExample,
   SharedElement,
   Stagger,
-  MagneticButton,
 };
 
 export type Material = { -readonly [K in keyof typeof materialDefaults]: number };
@@ -105,7 +126,7 @@ function Field({
   fields: boolean;
 }) {
   const t = useText();
-  const { radius, attraction } = useMotion();
+  const { radius, attraction, fusionBlur } = useMotion();
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ id: number; x: number; distance: number; original: number; sign: number } | null>(
     null,
@@ -202,6 +223,7 @@ function Field({
           <filter id={id} x="-30%" y="-45%" width="160%" height="190%" colorInterpolationFilters="sRGB">
             <feGaussianBlur stdDeviation={radius * 0.2 + 2.4} />
             <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -11" />
+            <feGaussianBlur stdDeviation={fusionBlur * 0.35} />
           </filter>
         </defs>
         {fields && (
@@ -211,11 +233,14 @@ function Field({
             <path d={`M${a} 79H${b}`} />
           </g>
         )}
-        <g fill="var(--blob)" filter={geometry ? undefined : `url(#${id})`}>
-          {g && <path data-testid="bridge" d={g.d} />}
-          <circle cx={a} cy="79" r="52" />
-          <circle cx={b} cy="79" r="43" />
-        </g>
+        {geometry ? (
+          <FusionPair x1={a} y1={79} r1={52} x2={b} y2={79} r2={43} fill="var(--blob)" />
+        ) : (
+          <g fill="var(--blob)" filter={`url(#${id})`}>
+            <circle cx={a} cy="79" r="52" />
+            <circle cx={b} cy="79" r="43" />
+          </g>
+        )}
         <Grab x={a} />
         <Grab x={b} />
       </svg>
@@ -272,9 +297,29 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
     }
     const target = distance;
     setDistance(target < 145 ? 195 : initial);
-    replay.current = window.setTimeout(() => setDistance(target), 580);
+    replay.current = window.setTimeout(() => {
+      replay.current = undefined;
+      setDistance(target);
+    }, 580);
   };
   const fieldLabel = fields ? t('Hide fields', '隐藏范围') : t('Show fields', '显示范围');
+  const presets = [
+    { value: 'balanced', label: t('Balanced', '均衡'), settings: materialDefaults },
+    {
+      value: 'elastic',
+      label: t('Elastic', '弹性'),
+      settings: { attraction: 0.48, stiffness: 430, damping: 0.48, radius: 12, fusionBlur: 3 },
+    },
+    {
+      value: 'viscous',
+      label: t('Viscous', '黏稠'),
+      settings: { attraction: 0.92, stiffness: 148, damping: 0.89, radius: 28, fusionBlur: 7 },
+    },
+  ];
+  const preset = presets.find(({ settings }) =>
+    (Object.keys(settings) as (keyof Material)[]).every((key) => material[key] === settings[key]),
+  );
+  const options = presets.map(({ value, label }) => ({ value, label }));
   return (
     <section className="lab" aria-label={t('Physics lab', '物理实验室')}>
       <div className="stage">
@@ -328,7 +373,22 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
       </div>
       <div className="parameters">
         <div className="params-head">
-          <h2>{t('Material', '材质参数')}</h2>
+          <Select
+            label={t('Material', '材质')}
+            value={preset?.value ?? 'custom'}
+            items={
+              preset
+                ? options
+                : [...options, { value: 'custom', label: t('Custom', '自定义'), disabled: true }]
+            }
+            onValueChange={(value) => {
+              const next = presets.find((item) => item.value === value);
+              if (next) {
+                onChange({ ...next.settings });
+                if (!reducedMotion && replay.current === undefined) animate();
+              }
+            }}
+          />
           <button type="button" className="reset" onClick={reset}>
             <RotateCcw size={14} />
             {t('Reset', '重置')}
@@ -343,12 +403,20 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
           onChange={changeDistance}
         />
         <Range
-          label={geometry ? t('Fillet radius', '内凹圆角半径') : t('Blur strength', '模糊强度')}
+          label={geometry ? t('Fillet radius', '内凹圆角半径') : t('Filter spread', '滤镜范围')}
           min={3}
           max={36}
           value={material.radius}
           suffix={geometry ? 'px' : ''}
           onChange={(radius) => onChange({ ...material, radius })}
+        />
+        <Range
+          label={t('Fusion blur', '融合柔焦')}
+          min={0}
+          max={10}
+          value={material.fusionBlur}
+          suffix="px"
+          onChange={(fusionBlur) => onChange({ ...material, fusionBlur })}
         />
         <Range
           label={t('Attraction', '吸引力')}
@@ -390,6 +458,7 @@ export default function Example() {
       stiffness={${material.stiffness}}
       damping={${material.damping}}
       radius={${material.radius}}
+      fusionBlur={${material.fusionBlur}}
       attraction={${material.attraction}}${reduce ? '\n      reducedMotion' : ''}
     >
       <LiquidSlider label="Intensity" defaultValue={100} />
@@ -404,8 +473,8 @@ export default function Example() {
           <h1>Liquid Motion</h1>
           <p>
             {t(
-              'Tune the physics and try it across the component library.',
-              '拖动双圆，调节弹簧，体验组件融合。',
+              'Drag the circles apart. Switch materials to change how they rejoin.',
+              '拖开双圆，切换材质，观察它们如何重新融合。',
             )}
           </p>
         </div>
@@ -448,18 +517,16 @@ export default function Example() {
           </a>
         </div>
         <div className="examples-grid">
-          {catalog
-            .filter((item) => Object.hasOwn(featured, item.name))
-            .map((item) => (
-              <article key={item.name}>
-                <h3>
-                  <a href={route(item.name)}>
-                    {title(item.name)} <CodeXml size={17} />
-                  </a>
-                </h3>
-                <Demo name={item.name} component={featured[item.name as keyof typeof featured]} />
-              </article>
-            ))}
+          {Object.entries(featured).map(([name, Example]) => (
+            <article key={name}>
+              <h3>
+                <a href={route(name)}>
+                  {title(name)} <CodeXml size={17} />
+                </a>
+              </h3>
+              <Demo name={name} component={Example} />
+            </article>
+          ))}
         </div>
       </section>
     </>

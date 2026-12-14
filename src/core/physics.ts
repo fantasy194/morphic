@@ -6,6 +6,7 @@ export const materialDefaults = Object.freeze({
   damping: 0.76,
   attraction: 0.65,
   radius: 16,
+  fusionBlur: 4,
 });
 
 export interface SpringOptions {

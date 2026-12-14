@@ -21,6 +21,7 @@
 .mp-segment,
 .mp-tab {
   position: relative;
+  z-index: 1;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -97,16 +98,27 @@
   pointer-events: none;
   position: absolute;
   inset: var(--active-tab-top) auto auto 0;
-  z-index: -1;
+  z-index: 0;
 }
-.mp-tabs-trail {
+.mp-segments-indicator {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  z-index: 0;
+}
+.mp-selection-surface {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   overflow: visible;
 }
 .mp-tab-panel:not([hidden]) {
   padding-block-start: 16px;
 }
-.mp-tab-panel[hidden] {
+.mp-tab-panel[hidden],
+.mp-tab-panel[data-ending-style] {
   display: none;
 }
 

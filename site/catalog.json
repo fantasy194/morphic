@@ -14,8 +14,8 @@
   {
     "name": "GooeyTabs",
     "group": "Navigation",
-    "description": "Switch between related panels with one trailing surface. Use the arrow keys to move between tabs. Keep a panel mounted to preserve its local state.",
-    "zh": "用带有拖尾的选中背景串联不同内容面板。方向键切换，keepMounted 可以保留面板状态。"
+    "description": "The active surface stretches between related panels. Arrow keys move through the tabs. Set keepMounted to preserve the local state of each panel.",
+    "zh": "选中背景在标签间拉伸、收拢。方向键切换，keepMounted 可以保留各面板状态。"
   },
   {
     "name": "SharedElement",
@@ -66,10 +66,22 @@
     "zh": "为输入框关联标签、提示和校验信息，错误显示时机由应用决定。"
   },
   {
+    "name": "ChatComposer",
+    "group": "Inputs",
+    "description": "Type to draw a send action out of the field. Enter sends, Shift+Enter starts a new line. An input method can finish composing before a send. A rejected send keeps the draft.",
+    "zh": "输入时，发送按钮从输入框中分离。按 Enter 发送，Shift+Enter 换行。输入法选字不会误发，发送失败会保留草稿。"
+  },
+  {
     "name": "Select",
     "group": "Inputs",
-    "description": "Choose a single value from a longer list. Provide a name for form submission. Escape closes the list and returns focus.",
-    "zh": "从较长的列表中选择一个值。设置 name 即可提交表单，Escape 关闭并返回焦点。"
+    "description": "A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.",
+    "zh": "列表从箭头处拉出，选定或按 Escape 后沿原路收回。移动的高亮表示预览，勾号表示当前值。设置 name 可以随表单提交。"
+  },
+  {
+    "name": "FilterChips",
+    "group": "Inputs",
+    "description": "Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard.",
+    "zh": "选择相邻的筛选条件后，同一行的标签会连在一起。每个标签仍可单独点击或用键盘切换。"
   },
   {
     "name": "SegmentedControl",
@@ -88,6 +100,12 @@
     "group": "Overlays",
     "description": "Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.",
     "zh": "从一个触发点展开最多四个快捷操作。项目更多时自动切换成列表菜单。"
+  },
+  {
+    "name": "SourceToast",
+    "group": "Overlays",
+    "description": "A notification grows from its source and returns there on dismissal. Hover or focus to pause the timer. Use notificationKey to restart it when another event arrives.",
+    "zh": "消息从通知按钮展开，关闭时收回原处。悬停或聚焦可暂停计时，下一条消息到达时更新 notificationKey 重新计时。"
   },
   {
     "name": "MorphingPopover",
@@ -114,9 +132,15 @@
     "zh": "用离散节点呈现已确认的步骤。示例每次点击模拟推进一步，实际业务请在事件确认后更新 active。"
   },
   {
+    "name": "FusionPair",
+    "group": "Motion",
+    "description": "Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group.",
+    "zh": "在自己的 SVG 中绘制一对圆。靠近时以相切的内凹圆弧连接，柔焦只出现在连接处。把文字和交互目标放在绘图组外。"
+  },
+  {
     "name": "MetaballLoader",
     "group": "Motion",
-    "description": "Use a bounded SVG mask for indeterminate work. Pausing preserves the phase. Reduced motion keeps a static, labelled status.",
-    "zh": "用限定范围的 SVG 蒙版表现耗时未知的操作。暂停时保留相位，减少动效时呈现带标签的静态状态。"
+    "description": "Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.",
+    "zh": "处理时间未知时，四颗液滴从中心依次分离、回流。暂停会保留当前位置，减少动效时只显示带标签的静态状态。"
   }
 ]

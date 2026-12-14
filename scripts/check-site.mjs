@@ -29,7 +29,8 @@ try {
   const index = await get('llms.txt');
   assert.deepEqual(index, await readFile(new URL('llms.txt', project)), 'llms.txt is stale');
   const links = Array.from(index.toString().matchAll(/\]\((https?:\/\/[^)]+)\)/g), (match) => match[1]);
-  assert.ok(links.length >= 25);
+  const catalog = JSON.parse(await readFile(new URL('site/catalog.json', project), 'utf8'));
+  assert.ok(links.length >= catalog.length + 5);
   const files = [
     'original.html',
     'morphic.svg',
@@ -50,9 +51,16 @@ try {
   }
   await page.goto(base.href);
   await page.getByTestId('lab').press('End');
-  await page.getByTestId('bridge').waitFor({ state: 'detached' });
+  await page.getByTestId('lab').locator('[data-mp-bridge]').waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
-  await page.getByTestId('bridge').waitFor();
+  await page.getByTestId('lab').locator('[data-mp-bridge]').waitFor();
+  const preset = page.getByRole('combobox', { name: 'Material' });
+  await preset.click();
+  await page.locator('.mp-select-sheet [data-mp-bridge]').waitFor();
+  await page.getByRole('option', { name: 'Viscous' }).click();
+  await page.locator('.mp-select-sheet').waitFor({ state: 'hidden' });
+  assert.equal(await preset.textContent(), 'Viscous');
+  assert.equal(await page.getByRole('slider', { name: 'Fusion blur' }).inputValue(), '7');
   await page.getByRole('link', { name: 'Components', exact: true }).click();
   await page.locator('[data-example="LiquidSlider"]').waitFor();
   await page.getByRole('link', { name: 'Showcase' }).click();

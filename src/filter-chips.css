@@ -1,0 +1,110 @@
+.mp-filter-chips {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 8px;
+  min-width: 0;
+  width: 100%;
+  font-family: var(--mp-font);
+}
+
+.mp-filter-chip-paint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mp-filter-chip {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: 999px;
+  color: var(--mp-text);
+  background: var(--mp-panel);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-filter-chip:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--mp-surface);
+  border-color: var(--mp-muted);
+}
+
+.mp-filter-chip[aria-pressed='true'] {
+  border-color: transparent;
+  color: var(--mp-accent-ink);
+  background: var(--mp-accent);
+}
+
+.mp-filter-chip:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 3px;
+}
+
+.mp-filter-chip:disabled {
+  cursor: not-allowed;
+}
+
+.mp-filter-chip:disabled:not([aria-pressed='true']) {
+  opacity: 0.65;
+}
+
+.mp-filter-chip:disabled[aria-pressed='true'] .mp-filter-chip-label {
+  opacity: 0.8;
+}
+
+.mp-filter-chip-mark {
+  display: inline-flex;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+}
+
+.mp-filter-chip-mark svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.mp-filter-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (forced-colors: active) {
+  .mp-filter-chip[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .mp-filter-chip[aria-pressed='true'] {
+    color: ButtonText;
+    background: ButtonFace;
+  }
+}

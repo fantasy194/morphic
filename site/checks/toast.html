@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notification verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        box-sizing: border-box;
+        width: min(100%, 720px);
+        margin: auto;
+        padding: 24px;
+      }
+      section {
+        padding: 12px;
+        margin: 14px 0;
+        border: 1px solid var(--mp-line);
+        border-radius: 14px;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      h1,
+      h2 {
+        font-size: 16px;
+      }
+      .stage {
+        width: min(100%, var(--stage-width, 360px));
+        margin: 12px 0;
+      }
+      output {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <script type="module" src="./toast.tsx"></script>
+  </body>
+</html>

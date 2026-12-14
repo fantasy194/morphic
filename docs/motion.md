@@ -9,7 +9,7 @@ import { MotionProvider, Switch } from '@fantasy194/morphic';
 
 export function Settings() {
   return (
-    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16}>
+    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16} fusionBlur={4}>
       <Switch label="Autoplay" defaultChecked />
     </MotionProvider>
   );
@@ -22,6 +22,7 @@ export function Settings() {
 | `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
+| `fusionBlur` | 4 | Softness of a joint in local drawing units, clamped to 0–10. Zero keeps the analytic edges sharp. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
 Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
@@ -58,6 +59,30 @@ export function Meter({ percent }: { percent: number }) {
 `Stagger` creates a div per child and delays entrance from the start, end or center. The wait is capped at 450 ms. Use it when inserting content. A new key replays the entrance and remounts the subtree, so avoid replaying a form with an unsaved draft.
 
 `RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+
+## Painting a joint
+
+`FusionPair` belongs inside an SVG. The two centers and the three radii use the SVG view box. The shape is decorative. Keep the interactive element in HTML, or put a keyboard-operable target beside the paint group. A foreground glyph can remain sharp even as the joint softens.
+
+```tsx
+import { FusionPair } from '@fantasy194/morphic';
+
+export function Pair({ distance }: { distance: number }) {
+  return (
+    <svg viewBox="0 0 240 100" aria-hidden="true" width={240}>
+      <FusionPair
+        x1={120 - distance / 2} y1={50} r1={36}
+        x2={120 + distance / 2} y2={50} r2={28}
+        fill="var(--mp-accent)" radius={16} fusionBlur={4}
+      />
+    </svg>
+  );
+}
+```
+
+Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge locally as the neck thins. It never changes the exact break distance. The component scales softness to the disk size and fades the effect out after separation. A provider can coordinate the setting across a form, and a pair can override it locally.
+
+The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 
 ## Headless core
 

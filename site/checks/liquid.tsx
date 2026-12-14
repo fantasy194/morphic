@@ -15,6 +15,7 @@ function LiquidChecks() {
   const [commits, setCommits] = React.useState(0);
   const [volumeChanges, setVolumeChanges] = React.useState(0);
   const [volumeCommits, setVolumeCommits] = React.useState(0);
+  const [rejectedSlider, setRejectedSlider] = React.useState(0);
   const [attached, setAttached] = React.useState(false);
   const [changes, setChanges] = React.useState(0);
   const [rejected, setRejected] = React.useState(0);
@@ -62,6 +63,14 @@ function LiquidChecks() {
             disabled
             maxActionLabel="Maximum disabled volume"
           />
+        </section>
+        <section aria-label="Rejected slider">
+          <LiquidSlider
+            label="Locked value"
+            value={25}
+            onValueChange={() => setRejectedSlider((count) => count + 1)}
+          />
+          <output data-testid="rejected-slider">{rejectedSlider}</output>
         </section>
         <section aria-label="Attach item">
           <GooeyDraggable
@@ -115,6 +124,12 @@ function LiquidChecks() {
             <MetaballLoader label="Quiet loader" />
           </MotionProvider>
         </section>
+        <MotionProvider fusionBlur={0}>
+          <section aria-label="Sharp fusion">
+            <LiquidSlider label="Sharp stop" defaultValue={100} />
+            <MetaballLoader label="Sharp loader" />
+          </section>
+        </MotionProvider>
       </main>
     </MotionProvider>
   );

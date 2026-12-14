@@ -166,13 +166,15 @@ The accordion samples its spring every 16ms up to the first crossing of its natu
 
 The default corner radius is 14px. Inputs use 12px, examples 16px and the playground workbench 24px. Panel borders typically use a 1px theme line.
 
-The signature shape joins two unequal disks with circular arcs tangent to both. The bridge disappears at the geometric threshold. The brand mark places the pair inside a fourth-order superellipse and softens the neck locally. Multi-object fusion can use a bounded SVG filter.
+The signature shape joins two unequal disks with circular arcs tangent to both. The bridge disappears at the geometric threshold. The shared fusionBlur setting defaults to 4 drawing units. Keep softness local to the joint. A value of 0 preserves the analytic arcs. The brand mark places the pair inside a fourth-order superellipse and softens the neck locally. Multi-object fusion can use a bounded SVG filter.
 
 ## Components
 
 - **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus uses a 2px outline.
 - **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
 - **Switches and selections** keep a stable hit target. A switch uses a 48 × 44px target around a 48 × 28px track. Segmented controls place the highlight on a surface track. Tabs use a soft track and a traveling selected surface.
+- **Select** joins a 48px-high field and its arrow with a concave neck. Grow the options from that disk. Keep the preview highlight distinct from the check on the selected row. On dismissal the sheet returns to the same disk.
+- **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A message grows from its notification source. All foreground content stays sharp.
 - **Navigation** uses a 3px accent underline to mark the current page. The selected link and hovered links use the main text color.
 - **Examples** use a flat panel, fine border, 16px corners and space for interacting with the control.
 - **Liquid geometry** offers both a geometric renderer and a filter preview. Arrow keys, Home, End and Escape complement pointer manipulation.

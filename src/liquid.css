@@ -118,6 +118,22 @@
   outline-offset: 3px;
 }
 
+@supports selector(:has(*)) {
+  .mp-liquid-slider-thumb:focus-within {
+    outline: none;
+  }
+
+  .mp-liquid-slider-surface:has(.mp-liquid-slider-thumb :focus-visible)::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 2px 0;
+    border: 2px solid var(--mp-focus, var(--mp-accent));
+    border-radius: 999px;
+    pointer-events: none;
+  }
+}
+
 .mp-liquid-slider[data-disabled] .mp-liquid-slider-art {
   opacity: 0.5;
 }
@@ -142,11 +158,14 @@
 }
 
 .mp-liquid-drag-art {
+  position: relative;
+  z-index: 2;
   height: 136px;
 }
 
 .mp-liquid-drag-hit {
   position: absolute;
+  z-index: 1;
   box-sizing: border-box;
   width: 46px;
   height: 46px;
@@ -169,6 +188,18 @@
 .mp-liquid-drag-hit:focus-visible {
   outline: 2px solid var(--mp-focus, var(--mp-accent));
   outline-offset: 3px;
+}
+
+@supports selector(:has(*)) {
+  .mp-liquid-drag-area[data-mp-overlap]:has(.mp-liquid-drag-hit:focus-visible)::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 1px;
+    border: 2px solid var(--mp-focus, var(--mp-accent));
+    border-radius: 16px;
+    pointer-events: none;
+  }
 }
 
 .mp-liquid-drag-caption {
@@ -241,6 +272,12 @@
   .mp-liquid-slider-stop:focus-visible,
   .mp-liquid-drag-hit:focus-visible {
     outline-color: Highlight;
+  }
+  .mp-liquid-slider-surface:has(.mp-liquid-slider-thumb :focus-visible)::after {
+    border-color: Highlight;
+  }
+  .mp-liquid-drag-area[data-mp-overlap]:has(.mp-liquid-drag-hit:focus-visible)::after {
+    border-color: Highlight;
   }
   .mp-liquid-slider-art,
   .mp-liquid-drag-art,

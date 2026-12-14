@@ -4,8 +4,7 @@ import * as React from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { Select as BaseSelect } from '@base-ui/react/select';
-import { useFormReset } from './form-state.js';
+import { fillet } from './core/index.js';
 import { useMotion, useSpring } from './motion.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
@@ -44,24 +43,28 @@ function CloseIcon() {
   );
 }
 
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m7 10 5 5 5-5" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m5 12 4 4L19 6" />
-    </svg>
-  );
-}
-
-type Origin = { x: number; y: number; width: number; height: number };
+type Origin = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  screenX: number;
+  screenY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+};
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+
+function fanFitsViewport(trigger: HTMLElement, count: number): boolean {
+  const rect = trigger.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const roomX = Math.max(centerX, window.innerWidth - centerX) - 30;
+  const roomY = Math.max(centerY, window.innerHeight - centerY) - 30;
+  // The middle pair in a four-item fan needs a little more separation.
+  const minimum = count === 4 ? 123 : count === 1 || count === 3 ? 69 : 48;
+  return Math.min(roomX, roomY) >= minimum;
+}
 
 /**
  * A compact radial action menu. Up to four actions emerge from the trigger.
@@ -69,25 +72,100 @@ const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : 
  */
 export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProps) {
   const [open, setOpen] = React.useState(false);
-  const { reducedMotion } = useMotion();
+  const [exiting, setExiting] = React.useState(false);
+  const [visibleFocus, setVisibleFocus] = React.useState(false);
+  const { reducedMotion, radius: filletRadius, fusionBlur } = useMotion();
+  const actionsRef = React.useRef<Menu.Root.Actions>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
-  const [origin, setOrigin] = React.useState<Origin>({ x: 24, y: 166, width: 190, height: 190 });
-  const radial = items.length <= 4;
+  const itemRefs = React.useRef<Array<HTMLElement | null>>([]);
+  const captionRef = React.useRef<HTMLSpanElement>(null);
+  const [activeItem, setActiveItem] = React.useState<number | null>(null);
+  const [captionPosition, setCaptionPosition] = React.useState<{ x: number; y: number } | null>(null);
+  const [origin, setOrigin] = React.useState<Origin>({
+    x: 24,
+    y: 166,
+    width: 190,
+    height: 190,
+    screenX: 24,
+    screenY: 166,
+    viewportWidth: 1280,
+    viewportHeight: 800,
+  });
+  const [canFan, setCanFan] = React.useState(true);
+  const radial = items.length <= 4 && canFan;
   const filterId = `mp-menu-goo-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const radialOpen = open && radial;
+  const actionCount = Math.min(items.length, 4);
+  const immediate = reducedMotion || (open && visibleFocus) || (!open && !exiting);
 
-  // The filter and action hit areas share exactly the same spring positions.
-  // Always call the same hooks, even when the number of actions changes.
-  // The first spring also drives the surface when a longer menu uses a list.
-  const p0 = useSpring(open ? 1 : 0, { from: 0 });
-  const p1 = useSpring(radialOpen ? 1 : 0, { from: 0, delay: radialOpen ? 30 : 0 });
-  const p2 = useSpring(radialOpen ? 1 : 0, { from: 0, delay: radialOpen ? 60 : 0 });
-  const p3 = useSpring(radialOpen ? 1 : 0, { from: 0, delay: radialOpen ? 90 : 0 });
+  // Keep a fixed number of hooks while staggering the outward and inward paths.
+  // Keyboard focus shows the settled controls immediately so focus remains clear.
+  const p0 = useSpring(open ? 1 : 0, {
+    from: 0,
+    immediate,
+    delay: radialOpen ? 0 : exiting ? Math.max(0, actionCount - 1) * 24 : 0,
+  });
+  const p1 = useSpring(radialOpen && actionCount > 1 ? 1 : 0, {
+    from: 0,
+    immediate,
+    delay: radialOpen ? 30 : exiting ? Math.max(0, actionCount - 2) * 24 : 0,
+  });
+  const p2 = useSpring(radialOpen && actionCount > 2 ? 1 : 0, {
+    from: 0,
+    immediate,
+    delay: radialOpen ? 60 : exiting ? Math.max(0, actionCount - 3) * 24 : 0,
+  });
+  const p3 = useSpring(radialOpen && actionCount > 3 ? 1 : 0, {
+    from: 0,
+    immediate,
+    delay: radialOpen ? 90 : 0,
+  });
   const progress = [p0, p1, p2, p3];
+
+  React.useEffect(() => {
+    if (!open && exiting && progress.slice(0, actionCount).every((value) => value <= 0.001)) {
+      // At this point every moving disk is visually inside the source disk.
+      setExiting(false);
+      actionsRef.current?.unmount();
+    }
+  }, [open, exiting, actionCount, p0, p1, p2, p3]);
+
+  const changeOpen = (next: boolean, details: Menu.Root.ChangeEventDetails) => {
+    if (!next && radial && !reducedMotion) {
+      details.preventUnmountOnClose();
+      setExiting(true);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && popupRef.current?.contains(focused)) {
+        if (
+          details.reason === 'escape-key' ||
+          details.reason === 'item-press' ||
+          details.reason === 'trigger-press'
+        ) {
+          triggerRef.current?.focus({ preventScroll: true });
+        } else {
+          focused.blur();
+        }
+      }
+    } else if (next) {
+      if (items.length <= 4 && triggerRef.current)
+        setCanFan(fanFitsViewport(triggerRef.current, items.length));
+      setExiting(false);
+    }
+    if (!next) {
+      setVisibleFocus(false);
+      setActiveItem(null);
+      setCaptionPosition(null);
+    }
+    setOpen(next);
+  };
 
   useClientLayoutEffect(() => {
     if (!open || !radial) return;
+    if (triggerRef.current && !fanFitsViewport(triggerRef.current, items.length)) {
+      setCanFan(false);
+      return;
+    }
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -99,12 +177,15 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
         y: trigger.top + trigger.height / 2 - popup.top,
         width: popup.width,
         height: popup.height,
+        screenX: trigger.left + trigger.width / 2,
+        screenY: trigger.top + trigger.height / 2,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
       };
       setOrigin((previous) =>
-        Math.abs(previous.x - next.x) < 0.25 &&
-        Math.abs(previous.y - next.y) < 0.25 &&
-        previous.width === next.width &&
-        previous.height === next.height
+        Object.keys(next).every(
+          (key) => Math.abs(previous[key as keyof Origin] - next[key as keyof Origin]) < 0.25,
+        )
           ? previous
           : next,
       );
@@ -118,40 +199,129 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleMeasure);
     if (popupRef.current) observer?.observe(popupRef.current);
     if (triggerRef.current) observer?.observe(triggerRef.current);
-    window.addEventListener('resize', scheduleMeasure);
+    const onResize = () => {
+      if (triggerRef.current && !fanFitsViewport(triggerRef.current, items.length)) setCanFan(false);
+      scheduleMeasure();
+    };
+    window.addEventListener('resize', onResize);
     window.addEventListener('scroll', scheduleMeasure, true);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       observer?.disconnect();
-      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
-  }, [open, radial]);
+  }, [open, radial, items.length]);
 
-  const rightward = origin.x <= origin.width / 2;
-  const downward = origin.y <= origin.height / 2;
-  const radius = Math.min(96, Math.max(42, origin.width - 48), Math.max(42, origin.height - 48));
+  useClientLayoutEffect(() => {
+    if (!open || !radial || activeItem === null || !popupRef.current || !captionRef.current) return;
+    const target = itemRefs.current[activeItem];
+    if (!target) return;
+    const popup = popupRef.current.getBoundingClientRect();
+    const anchor = target.getBoundingClientRect();
+    const caption = captionRef.current.getBoundingClientRect();
+    const centerX = anchor.left + anchor.width / 2;
+    const centerY = anchor.top + anchor.height / 2;
+    const gap = 8;
+    const candidates = [
+      { x: centerX - caption.width / 2, y: anchor.top - caption.height - gap },
+      { x: centerX - caption.width / 2, y: anchor.bottom + gap },
+      { x: anchor.right + gap, y: centerY - caption.height / 2 },
+      { x: anchor.left - caption.width - gap, y: centerY - caption.height / 2 },
+      { x: anchor.right + gap, y: anchor.top - caption.height - gap },
+      { x: anchor.left - caption.width - gap, y: anchor.top - caption.height - gap },
+      { x: anchor.right + gap, y: anchor.bottom + gap },
+      { x: anchor.left - caption.width - gap, y: anchor.bottom + gap },
+    ];
+    const occupied = [triggerRef.current, ...itemRefs.current.slice(0, actionCount)].flatMap((element) =>
+      element ? [element.getBoundingClientRect()] : [],
+    );
+    const clamp = (number: number, max: number) => Math.max(8, Math.min(number, Math.max(8, max)));
+    let best = { x: 8, y: 8, score: Infinity };
+    for (const candidate of candidates) {
+      const x = clamp(candidate.x, window.innerWidth - caption.width - 8);
+      const y = clamp(candidate.y, window.innerHeight - caption.height - 8);
+      const overlap = occupied.reduce((area, rect) => {
+        const width = Math.max(0, Math.min(x + caption.width, rect.right + 4) - Math.max(x, rect.left - 4));
+        const height = Math.max(0, Math.min(y + caption.height, rect.bottom + 4) - Math.max(y, rect.top - 4));
+        return area + width * height;
+      }, 0);
+      const score =
+        overlap * 1000 + Math.hypot(x + caption.width / 2 - centerX, y + caption.height / 2 - centerY);
+      if (score < best.score) best = { x, y, score };
+    }
+    const next = { x: best.x - popup.left, y: best.y - popup.top };
+    setCaptionPosition((previous) =>
+      previous && Math.abs(previous.x - next.x) < 0.25 && Math.abs(previous.y - next.y) < 0.25
+        ? previous
+        : next,
+    );
+  }, [open, radial, activeItem, actionCount, origin, p0, p1, p2, p3, items[activeItem ?? -1]?.label]);
+
+  const desiredRadius = actionCount === 4 ? 128 : 96;
+  const requiredRoom = desiredRadius + 30;
+  const leftRoom = origin.screenX;
+  const rightRoom = origin.viewportWidth - origin.screenX;
+  const topRoom = origin.screenY;
+  const bottomRoom = origin.viewportHeight - origin.screenY;
+  let rightward = origin.x <= origin.width / 2;
+  let downward = origin.y <= origin.height / 2;
+  if (rightward && rightRoom < requiredRoom && leftRoom > rightRoom) rightward = false;
+  if (!rightward && leftRoom < requiredRoom && rightRoom > leftRoom) rightward = true;
+  if (downward && bottomRoom < requiredRoom && topRoom > bottomRoom) downward = false;
+  if (!downward && topRoom < requiredRoom && bottomRoom > topRoom) downward = true;
+  const availableTravel = Math.max(
+    0,
+    Math.min(rightward ? rightRoom : leftRoom, downward ? bottomRoom : topRoom) - 30,
+  );
+  const radius = Math.min(desiredRadius, availableTravel);
+  const maxProgress = radius > 0 ? Math.min(1.12, availableTravel / radius) : 0;
   const points = items.slice(0, 4).map((_, index) => {
     const angle = items.length === 1 ? Math.PI / 4 : ((index / (items.length - 1)) * Math.PI) / 2;
     const xSign = rightward ? 1 : -1;
     const ySign = downward ? 1 : -1;
-    const t = Math.max(0, Math.min(progress[index], 1.12));
+    const t = Math.max(0, Math.min(progress[index], maxProgress));
     return {
       x: origin.x + xSign * radius * Math.sin(angle) * t,
       y: origin.y + ySign * radius * Math.cos(angle) * t,
       t,
     };
   });
+  const disks = [
+    { x: origin.x, y: origin.y, radius: 24, key: 'source', travel: 0 },
+    ...points.map((point, index) => ({
+      x: point.x,
+      y: point.y,
+      radius: 21,
+      key: items[index].value,
+      travel: point.t,
+    })),
+  ];
+  // Adjacent branches can also meet during the stagger. Fillet every nearby
+  // pair so their shared boundary remains smooth as the whole shape separates.
+  const bridges = disks.flatMap((first, index) =>
+    disks.slice(index + 1).flatMap((second) => {
+      // The source releases each branch at its destination. Neighbouring
+      // branches need only a small rounding at contact, so neither remains
+      // linked after it settles even with a larger shared fillet radius.
+      const release = Math.max(0, Math.min(1, (1 - second.travel) / 0.18));
+      const smoothRelease = release * release * (3 - 2 * release);
+      const pairRadius = index === 0 ? filletRadius * smoothRelease : Math.min(filletRadius, 4);
+      const bridge = fillet(first.x, first.y, first.radius, second.x, second.y, second.radius, pairRadius);
+      return bridge ? [{ key: `${index}-${second.key}`, d: bridge.d }] : [];
+    }),
+  );
+  const blurPad = Math.max(12, fusionBlur * 3);
 
   return (
-    <Menu.Root open={open} onOpenChange={setOpen}>
+    <Menu.Root open={open} onOpenChange={changeOpen} actionsRef={actionsRef} modal={false}>
       <Menu.Trigger
         ref={triggerRef}
         className={['mp-radial-trigger', className].filter(Boolean).join(' ')}
         aria-label={label}
         disabled={items.length === 0}
       >
-        <PlusIcon progress={p0} />
+        <PlusIcon progress={Math.max(0, Math.min(p0, 1))} />
       </Menu.Trigger>
       <Menu.Portal>
         {radial ? (
@@ -166,7 +336,16 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
               ref={popupRef}
               className="mp-radial-popup"
               aria-label={label}
+              aria-hidden={!open || undefined}
+              inert={!open || undefined}
               data-mp-reduced-motion={reducedMotion || undefined}
+              onFocusCapture={(event) => {
+                if (event.target instanceof Element && event.target.matches(':focus-visible'))
+                  setVisibleFocus(true);
+              }}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setVisibleFocus(false);
+              }}
             >
               <svg
                 className="mp-radial-shapes"
@@ -176,49 +355,76 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
                 <defs>
                   <filter
                     id={filterId}
-                    x="-25%"
-                    y="-25%"
-                    width="150%"
-                    height="150%"
+                    filterUnits="userSpaceOnUse"
+                    x={-blurPad}
+                    y={-blurPad}
+                    width={origin.width + blurPad * 2}
+                    height={origin.height + blurPad * 2}
                     colorInterpolationFilters="sRGB"
                   >
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
-                    <feColorMatrix
-                      in="blur"
-                      type="matrix"
-                      values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
-                    />
+                    <feGaussianBlur in="SourceGraphic" stdDeviation={fusionBlur * 0.65} />
                   </filter>
                 </defs>
-                <g filter={`url(#${filterId})`} fill="var(--mp-accent)">
-                  <circle cx={origin.x} cy={origin.y} r="24" />
-                  {points.map((point, index) => (
-                    <circle key={items[index].value} cx={point.x} cy={point.y} r="21" />
+                {fusionBlur > 0 && (
+                  <g
+                    className="mp-radial-joint-blur"
+                    filter={`url(#${filterId})`}
+                    fill="var(--mp-accent)"
+                    opacity="0.7"
+                  >
+                    {bridges.map((bridge) => (
+                      <path key={bridge.key} d={bridge.d} />
+                    ))}
+                  </g>
+                )}
+                <g className="mp-radial-solid" fill="var(--mp-accent)">
+                  {bridges.map((bridge) => (
+                    <path key={bridge.key} d={bridge.d} />
+                  ))}
+                  {disks.map((disk) => (
+                    <circle key={disk.key} cx={disk.x} cy={disk.y} r={disk.radius} />
                   ))}
                 </g>
                 <g
                   className="mp-radial-source-icon"
-                  transform={`translate(${origin.x} ${origin.y}) rotate(45)`}
+                  transform={`translate(${origin.x} ${origin.y}) rotate(${45 * Math.max(0, Math.min(p0, 1))})`}
                 >
                   <path d="M0 -7v14M-7 0H7" />
                 </g>
               </svg>
               {points.map((point, index) => {
                 const item = items[index];
+                const clearance = Math.min(
+                  Math.max(Math.abs(point.x - origin.x), Math.abs(point.y - origin.y)) - 46,
+                  ...points.flatMap((other, otherIndex) =>
+                    otherIndex === index
+                      ? []
+                      : [Math.max(Math.abs(point.x - other.x), Math.abs(point.y - other.y)) - 44],
+                  ),
+                );
+                const iconOpacity = Math.max(0, Math.min(1, clearance / 2));
                 return (
                   <Menu.Item
+                    ref={(node) => {
+                      itemRefs.current[index] = node;
+                    }}
                     key={item.value}
                     className="mp-radial-item"
                     label={item.label}
                     aria-label={item.label}
                     disabled={item.disabled}
-                    data-tip-side={point.x > origin.width / 2 ? 'left' : 'right'}
                     onClick={() => onSelect?.(item.value)}
+                    onFocus={() => setActiveItem(index)}
+                    onBlur={() => setActiveItem(null)}
+                    onMouseEnter={() => setActiveItem(index)}
+                    onMouseLeave={(event) => {
+                      if (!event.currentTarget.matches(':focus-visible')) setActiveItem(null);
+                    }}
                     style={{
                       left: point.x,
                       top: point.y,
-                      opacity: Math.min(1, Math.max(0, (point.t - 0.12) * 2.2)),
-                      pointerEvents: open && point.t > 0.48 ? 'auto' : 'none',
+                      opacity: iconOpacity * (item.disabled ? 0.4 : 1),
+                      pointerEvents: open && !item.disabled && iconOpacity >= 1 ? 'auto' : 'none',
                     }}
                   >
                     {item.icon ?? (
@@ -226,12 +432,23 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
                         {Array.from(item.label.trim())[0]?.toUpperCase()}
                       </span>
                     )}
-                    <span className="mp-radial-caption" aria-hidden="true">
-                      {item.label}
-                    </span>
                   </Menu.Item>
                 );
               })}
+              {activeItem !== null && items[activeItem] && (
+                <span
+                  ref={captionRef}
+                  className="mp-radial-caption"
+                  aria-hidden="true"
+                  style={{
+                    left: captionPosition?.x ?? 0,
+                    top: captionPosition?.y ?? 0,
+                    visibility: captionPosition ? 'visible' : 'hidden',
+                  }}
+                >
+                  {items[activeItem].label}
+                </span>
+              )}
             </Menu.Popup>
           </Menu.Positioner>
         ) : (
@@ -299,6 +516,7 @@ interface PopoverAnchorBox {
   height: number;
   popupWidth: number;
   popupHeight: number;
+  side: string;
 }
 
 /** A non-modal surface that grows from its trigger. */
@@ -313,9 +531,10 @@ export function MorphingPopover({
   onOpenChange,
 }: MorphingPopoverProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
-  const { reducedMotion } = useMotion();
+  const { reducedMotion, fusionBlur } = useMotion();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
+  const seamFilterId = `mp-popover-seam-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [anchorBox, setAnchorBox] = React.useState<PopoverAnchorBox | null>(null);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   // If a keyboard user enters the popup during its opening, make the whole
@@ -361,12 +580,20 @@ export function MorphingPopover({
           : side === 'top'
             ? popupRect.height - height
             : clamp(triggerRect.top - popupRect.top, popupRect.height - height);
-      const next = { x, y, width, height, popupWidth: popupRect.width, popupHeight: popupRect.height };
+      const next = {
+        x,
+        y,
+        width,
+        height,
+        popupWidth: popupRect.width,
+        popupHeight: popupRect.height,
+        side: side ?? 'bottom',
+      };
       setAnchorBox((previous) =>
         previous &&
-        Object.keys(next).every(
-          (key) =>
-            Math.abs(previous[key as keyof PopoverAnchorBox] - next[key as keyof PopoverAnchorBox]) < 0.25,
+        previous.side === next.side &&
+        (['x', 'y', 'width', 'height', 'popupWidth', 'popupHeight'] as const).every(
+          (key) => Math.abs(previous[key] - next[key]) < 0.25,
         )
           ? previous
           : next,
@@ -399,10 +626,36 @@ export function MorphingPopover({
         height: anchorBox.height + (anchorBox.popupHeight - anchorBox.height) * p,
       }
     : { visibility: reducedMotion || p >= 1 ? 'visible' : 'hidden' };
-  const contentOpacity = Math.max(0, Math.min(1, (p - 0.28) / 0.52));
+  const contentOpacity = Math.max(0, Math.min(1, (p - 0.9) / 0.1));
+  const seams: string[] = [];
+  let seamBand = '';
+  if (anchorBox && (anchorBox.side === 'top' || anchorBox.side === 'bottom')) {
+    const surfaceLeft = anchorBox.x * (1 - p);
+    const surfaceWidth = anchorBox.width + (anchorBox.popupWidth - anchorBox.width) * p;
+    const edge = anchorBox.side === 'bottom' ? 0 : anchorBox.popupHeight;
+    const sign = anchorBox.side === 'bottom' ? -1 : 1;
+    const rise = Math.min(10, anchorBox.height / 4);
+    const left = Math.min(12, Math.max(0, anchorBox.x - surfaceLeft));
+    const right = Math.min(12, Math.max(0, surfaceLeft + surfaceWidth - anchorBox.x - anchorBox.width));
+    const inset = Math.min(12, anchorBox.width / 4);
+    const bandWidth = Math.max(0, anchorBox.width - inset * 2);
+    seamBand = `M${anchorBox.x + inset} ${edge - 1.5} h${bandWidth} v3 h-${bandWidth} Z`;
+    if (left > 0.1)
+      seams.push(
+        `M${anchorBox.x} ${edge + sign * rise} Q${anchorBox.x} ${edge} ${anchorBox.x - left} ${edge} L${anchorBox.x + left} ${edge} Z`,
+      );
+    if (right > 0.1) {
+      const x = anchorBox.x + anchorBox.width;
+      seams.push(`M${x} ${edge + sign * rise} Q${x} ${edge} ${x + right} ${edge} L${x - right} ${edge} Z`);
+    }
+  }
   return (
     <Popover.Root open={isOpen} onOpenChange={changeOpen}>
-      <Popover.Trigger ref={triggerRef} className="mp-overlay-trigger" aria-label={triggerLabel}>
+      <Popover.Trigger
+        ref={triggerRef}
+        className="mp-overlay-trigger mp-popover-trigger"
+        aria-label={triggerLabel}
+      >
         {trigger}
       </Popover.Trigger>
       <Popover.Portal>
@@ -421,6 +674,40 @@ export function MorphingPopover({
             }}
           >
             <span className="mp-popover-surface" aria-hidden="true" style={surfaceStyle} />
+            {anchorBox && seamBand && (
+              <svg
+                className="mp-popover-seam"
+                viewBox={`0 0 ${anchorBox.popupWidth} ${anchorBox.popupHeight}`}
+                aria-hidden="true"
+              >
+                <defs>
+                  <filter
+                    id={seamFilterId}
+                    filterUnits="userSpaceOnUse"
+                    x={-Math.max(12, fusionBlur * 3)}
+                    y={-Math.max(12, fusionBlur * 3)}
+                    width={anchorBox.popupWidth + Math.max(12, fusionBlur * 3) * 2}
+                    height={anchorBox.popupHeight + Math.max(12, fusionBlur * 3) * 2}
+                    colorInterpolationFilters="sRGB"
+                  >
+                    <feGaussianBlur stdDeviation={fusionBlur * 0.45} />
+                  </filter>
+                </defs>
+                {fusionBlur > 0 && (
+                  <g className="mp-popover-seam-blur" filter={`url(#${seamFilterId})`} opacity="0.65">
+                    {seams.map((path, index) => (
+                      <path key={index} d={path} />
+                    ))}
+                  </g>
+                )}
+                <g>
+                  {seams.map((path, index) => (
+                    <path key={index} d={path} />
+                  ))}
+                  <path d={seamBand} />
+                </g>
+              </svg>
+            )}
             <div
               className="mp-popover-inner"
               style={{
@@ -502,119 +789,5 @@ export function Dialog({
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
     </BaseDialog.Root>
-  );
-}
-
-export interface SelectItem {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
-
-export interface SelectProps {
-  label: string;
-  items: SelectItem[];
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  name?: string;
-  form?: string;
-  disabled?: boolean;
-  placeholder?: string;
-}
-
-/** A labelled, form-compatible single-choice select. */
-export function Select({
-  label,
-  items,
-  value,
-  defaultValue,
-  onValueChange,
-  name,
-  form,
-  disabled,
-  placeholder = 'Select an option',
-}: SelectProps) {
-  const [open, setOpen] = React.useState(false);
-  const { reducedMotion } = useMotion();
-  const initialValue = React.useRef(defaultValue ?? null);
-  const [uncontrolled, setUncontrolled] = React.useState<string | null>(initialValue.current);
-  const currentValue = value === undefined ? uncontrolled : value;
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  useFormReset(
-    inputRef,
-    form,
-    () => {
-      const input = inputRef.current;
-      if (!input) return;
-      const next = value === undefined ? initialValue.current : value;
-      const previous = input.value;
-      input.defaultValue = next ?? '';
-      input.value = previous;
-    },
-    () => {
-      const next = value === undefined ? initialValue.current : value;
-      if (value === undefined) setUncontrolled(next);
-      if (inputRef.current) inputRef.current.value = next ?? '';
-    },
-  );
-
-  const progress = useSpring(open ? 1 : 0, { from: 0 });
-  const scale = 0.94 + Math.max(0, Math.min(progress, 1.12)) * 0.06;
-  return (
-    <BaseSelect.Root
-      items={items}
-      value={currentValue}
-      onValueChange={(next) => {
-        if (value === undefined) setUncontrolled(next);
-        if (next !== null) onValueChange?.(next);
-      }}
-      inputRef={inputRef}
-      name={name}
-      form={form}
-      disabled={disabled}
-      open={open}
-      onOpenChange={setOpen}
-    >
-      <div className="mp-select-field">
-        <BaseSelect.Label className="mp-select-label">{label}</BaseSelect.Label>
-        <BaseSelect.Trigger className="mp-select-trigger">
-          <BaseSelect.Value placeholder={placeholder} />
-          <BaseSelect.Icon className="mp-select-chevron">
-            <ChevronIcon />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
-      </div>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner
-          className="mp-overlay-positioner"
-          sideOffset={6}
-          align="start"
-          collisionPadding={8}
-        >
-          <BaseSelect.Popup
-            className="mp-select-popup"
-            style={{ transform: `scale(${scale})` }}
-            data-mp-reduced-motion={reducedMotion || undefined}
-          >
-            <BaseSelect.List className="mp-select-list">
-              {items.map((item) => (
-                <BaseSelect.Item
-                  key={item.value}
-                  value={item.value}
-                  disabled={item.disabled}
-                  className="mp-select-item"
-                >
-                  <BaseSelect.ItemText>{item.label}</BaseSelect.ItemText>
-                  <BaseSelect.ItemIndicator className="mp-select-check">
-                    <CheckIcon />
-                  </BaseSelect.ItemIndicator>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
   );
 }

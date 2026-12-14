@@ -6,6 +6,54 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('material presets retune live components and blur can be removed independently', async ({ page }) => {
+  await page.goto('/');
+  const preset = page.getByRole('combobox', { name: 'Material' });
+  const lab = page.getByTestId('lab');
+  const blur = page.getByRole('slider', { name: 'Fusion blur' });
+  await expect(preset).toHaveText('Balanced');
+  await expect(lab.locator('[data-mp-seam]')).toHaveCount(1);
+  await preset.click();
+  await page.getByRole('option', { name: 'Viscous' }).click();
+  await expect(preset).toHaveText('Viscous');
+  await expect(blur).toHaveValue('7');
+  await expect(page.getByRole('slider', { name: 'Damping' })).toHaveValue('0.89');
+  await expect(lab).toHaveAttribute('aria-valuenow', '102');
+  await blur.press('Home');
+  await expect(preset).toHaveText('Custom');
+  await expect(lab.locator('[data-mp-seam]')).toHaveCount(0);
+  await expect(lab.locator('[data-mp-bridge]')).toHaveCount(1);
+  await expect(preset.locator('[data-mp-seam]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'View code' }).click();
+  await expect(page.getByRole('dialog').locator('code')).toContainText('fusionBlur={0}');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(blur).toHaveValue('4');
+  await expect(preset).toHaveText('Balanced');
+});
+
+test('preview slow motion leaves the Select trigger fixed and respects the system preference', async ({
+  page,
+}) => {
+  await page.goto('/#/components/Select');
+  const slow = page.getByRole('switch', { name: 'Slow motion' });
+  await slow.click();
+  const field = page.getByRole('combobox', { name: 'Audio output' });
+  const start = (await field.boundingBox())!;
+  await field.click();
+  const sheet = page.locator('.mp-select-positioner:not([hidden]) .mp-select-sheet');
+  await expect(sheet).toHaveAttribute('data-extent', '1.000');
+  const end = (await field.boundingBox())!;
+  expect(Math.abs(start.y - end.y)).toBeLessThan(1);
+  const rect = (await sheet.boundingBox())!;
+  const stage = (await page.locator('.preview').boundingBox())!;
+  expect(stage.y + stage.height).toBeGreaterThanOrEqual(rect.y + rect.height - 1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(slow).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(field).toBeFocused();
+});
+
 test('lab switches renderers, cancels a drag, and exports the current material', async ({
   page,
   context,
@@ -13,7 +61,7 @@ test('lab switches renderers, cancels a drag, and exports the current material',
 }) => {
   await page.goto('/');
   const lab = page.getByTestId('lab');
-  const bridge = page.getByTestId('bridge');
+  const bridge = lab.locator('[data-mp-bridge]');
   await expect(bridge).toHaveCount(1);
   await lab.press('End');
   await expect(lab).toHaveAttribute('aria-valuenow', '215');
@@ -66,7 +114,7 @@ test('locale, theme and reduced motion survive navigation and reload', async ({ 
   await page.getByRole('button', { name: 'Dark mode' }).click();
   await page.getByRole('switch', { name: 'Reduce motion' }).click();
   await page.getByRole('button', { name: 'Step' }).click();
-  await expect(page.getByTestId('bridge')).toHaveCount(0);
+  await expect(page.getByTestId('lab').locator('[data-mp-bridge]')).toHaveCount(0);
   await page.getByRole('button', { name: '简体中文' }).click();
   await page.getByRole('link', { name: '文档', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('快速开始');
@@ -90,8 +138,10 @@ test('all live examples have source, public types and a working Markdown link', 
   await field.press('Enter');
   await expect(page).toHaveURL(/RollingNumber$/);
   await page.setViewportSize({ width: 360, height: 762 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const { name } of catalog) {
-    await page.getByLabel('Choose a component').selectOption(name);
+    await page.getByRole('combobox', { name: 'Choose a component' }).click();
+    await page.getByRole('option', { name: name.replace(/([a-z])([A-Z])/g, '$1 $2'), exact: true }).click();
     await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
     await expect(page.locator('pre code')).toContainText('@fantasy194/morphic');
     await page.getByRole('radio', { name: 'API', exact: true }).click();
@@ -217,13 +267,14 @@ test('tab trail catches up and rolling digits match the final target on reversal
     el.click();
     for (let i = 0; i < 24; i++) {
       await new Promise(requestAnimationFrame);
-      if (document.querySelectorAll('.mp-tabs-trail rect').length === 2) return true;
+      if (el.closest('[role="tablist"]')?.querySelector('.mp-selection-surface[data-moving="true"]'))
+        return true;
     }
     return false;
   });
   expect(trailing).toBe(true);
   await expect(page.getByRole('tabpanel')).toHaveText('5 recently played');
-  await expect(tabs.locator('.mp-tabs-trail rect')).toHaveCount(1);
+  await expect(tabs.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
   const digits = page.locator('[data-example="RollingNumber"]');
   await digits.getByRole('button', { name: 'Subtract 125' }).click();
   await digits.getByRole('button', { name: 'Subtract 125' }).click();

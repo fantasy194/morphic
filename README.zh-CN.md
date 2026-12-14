@@ -4,7 +4,7 @@
 
 **一套为 React 设计的扁平流体界面组件库。** 共享元素让用户看清对象移到了哪里，错峰动画表达阅读顺序，数字滚动显示哪些数位发生了变化。
 
-[在线实验室](https://fantasy194.github.io/morphic/) · [20 个组件示例](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
+[在线实验室](https://fantasy194.github.io/morphic/) · [24 个组件示例](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -15,12 +15,26 @@
 
 在实验室里拖开双圆，调节内凹圆角和阻尼，点击重播，再试试下方组件。页面右上角可以切换语言和明暗主题。想看三个动效怎样配合，可以打开[歌单示例](https://fantasy194.github.io/morphic/#/showcase)，切换封面时观察播放量和曲目列表。
 
+## 形变表达什么
+
+打开 [Select](https://fantasy194.github.io/morphic/#/components/Select)，试试「慢放」，也可以[观看操作录屏](assets/select.gif)。选项面板从箭头处伸展，移动的高亮跟随焦点，勾号保留在当前值上。选定或取消，列表沿原路收回。
+
+| 关系 | 可操作的例子 |
+| --- | --- |
+| 吸附 | [滑块](https://fantasy194.github.io/morphic/#/components/LiquidSlider)接近上限，[拖拽](https://fantasy194.github.io/morphic/#/components/GooeyDraggable)靠近有效目标 |
+| 融合 | [相邻筛选条件](https://fantasy194.github.io/morphic/#/components/FilterChips)连成一组，[处理中](https://fantasy194.github.io/morphic/#/components/MetaballLoader)的粒子聚拢、分开 |
+| 分离 | [快捷菜单](https://fantasy194.github.io/morphic/#/components/LiquidMenu)分出多个操作，[输入框](https://fantasy194.github.io/morphic/#/components/ChatComposer)在有内容时分出发送按钮 |
+| 派生 | [通知](https://fantasy194.github.io/morphic/#/components/SourceToast)从铃铛展开，关闭时回到铃铛 |
+| 状态转移 | [标签页](https://fantasy194.github.io/morphic/#/components/GooeyTabs)和[分段选择](https://fantasy194.github.io/morphic/#/components/SegmentedControl)共享同一块拉伸的选中背景 |
+
+局部柔焦由 `fusionBlur` 控制，范围 0 到 10，默认 4。设为 0 仍保留相切的圆弧。文字、图标和交互区域始终清晰。
+
 ## 安装
 
-首个组件库版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
+当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.2.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -36,7 +50,7 @@ export default function Level() {
   const [level, setLevel] = useState(85);
 
   return (
-    <MotionProvider stiffness={320} damping={0.76}>
+    <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
       <LiquidSlider
         label="强度"
         value={level}
@@ -55,10 +69,10 @@ export default function Level() {
 
 | 类别 | 公开示例 |
 | --- | --- |
-| 动效 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader` |
-| 输入与操作 | `Button`、`MagneticButton`、`Input`、`Switch`、`Checkbox`、`RadioGroup`、`Select`、`LiquidSlider` |
+| 动效 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` |
+| 输入与操作 | `Button`、`MagneticButton`、`Input`、`Switch`、`Checkbox`、`RadioGroup`、`Select`、`LiquidSlider`、`ChatComposer`、`FilterChips` |
 | 导航 | `SegmentedControl`、`GooeyTabs`、`Accordion` |
-| 浮层 | `LiquidMenu`、`MorphingPopover`、`Dialog` |
+| 浮层 | `LiquidMenu`、`MorphingPopover`、`Dialog`、`SourceToast` |
 
 [Base UI](https://base-ui.com/react/overview/quick-start) 处理键盘、焦点、表单和浮层定位。Morphic 的 Liquid Motion System 负责弹簧、共享元素、错峰与滚动数字。双圆用精确相切的内凹圆弧连接，多物体融合可用局部 SVG 滤镜。文字、图标和点击区域始终独立。
 

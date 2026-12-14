@@ -4,10 +4,9 @@ import AxeBuilder from '@axe-core/playwright';
 test.use({ reducedMotion: 'reduce' });
 
 test.beforeEach(async ({ page }) => {
-  const response = await page.goto('/checks/liquid.html');
-  expect(response?.ok()).toBe(true);
   // Browser engines assign different pointer IDs to their primary mouse.
-  await page.evaluate(() => {
+  // Reinstall on navigation so an active development server can reload safely.
+  await page.addInitScript(() => {
     document.addEventListener(
       'pointerdown',
       (e) => {
@@ -16,6 +15,8 @@ test.beforeEach(async ({ page }) => {
       true,
     );
   });
+  const response = await page.goto('/checks/liquid.html');
+  expect(response?.ok()).toBe(true);
 });
 
 async function mouseId(page: Page) {
@@ -136,6 +137,24 @@ test('native reset restores an uncontrolled slider and keeps a controlled value'
   await expect(level).toHaveValue('100');
 });
 
+test('a controlled slider can reject a maximum request without showing a false snap', async ({ page }) => {
+  const section = page.getByRole('region', { name: 'Rejected slider' });
+  const slider = section.getByRole('slider', { name: 'Locked value' });
+  const maximum = section.getByRole('button', { name: 'Set Locked value to maximum' });
+  const pair = section.locator('[data-mp-fusion]');
+  await expect(slider).toHaveValue('25');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  const x = await pair.locator('circle').first().getAttribute('cx');
+  await maximum.click();
+  await expect(page.getByTestId('rejected-slider')).toHaveText('1');
+  await expect(slider).toHaveValue('25');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  await expect(pair.locator('circle').first()).toHaveAttribute('cx', x!);
+  await maximum.click();
+  await expect(page.getByTestId('rejected-slider')).toHaveText('2');
+  await expect(slider).toHaveValue('25');
+});
+
 test('draggable previews without committing, supports keyboard and respects controlled state', async ({
   page,
 }) => {
@@ -146,6 +165,13 @@ test('draggable previews without committing, supports keyboard and respects cont
   await item.focus();
   for (let i = 0; i < 20; i++) await page.keyboard.press('Shift+ArrowRight');
   await expect(status).toContainText('Release or press Enter');
+  await expect
+    .poll(() =>
+      area
+        .locator('.mp-liquid-drag-area')
+        .evaluate((node) => getComputedStyle(node, '::after').borderTopStyle),
+    )
+    .toBe('solid');
   await expect(page.getByTestId('attached')).toHaveText('false');
   await expect(page.getByTestId('changes')).toHaveText('0');
   await page.keyboard.press('Escape');
@@ -163,6 +189,7 @@ test('draggable previews without committing, supports keyboard and respects cont
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('rejected')).toHaveText('1');
   await expect(refusedArea.locator('.mp-liquid-drag-status')).toContainText('separate');
+  await expect(refusedArea.locator('[data-mp-fusion]')).toHaveAttribute('data-mp-fusion', 'apart');
 });
 
 test('pointer cancellation preserves the previous attachment and release commits', async ({ page }) => {
@@ -258,6 +285,106 @@ test('the infinity marker sets the maximum and honours cancellation and disabled
   await expect(page.getByRole('button', { name: 'Maximum disabled volume' })).toBeDisabled();
 });
 
+test('the slider shows a reversible attraction preview and keeps the analytic bridge', async ({ page }) => {
+  const slider = page.getByRole('slider', { name: 'Level' });
+  const form = page.locator('#slider-form');
+  const surface = form.locator('.mp-liquid-slider-surface');
+  const pair = surface.locator('[data-mp-fusion]');
+  const stop = pair.locator('circle').last();
+  const shortcut = form.getByRole('button', { name: 'Set Level to maximum' });
+  const track = form.locator('.mp-liquid-slider-control');
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  const rest = Number(await stop.getAttribute('cx'));
+  const originalShortcut = await bounds(shortcut);
+  const rect = await bounds(track);
+  await page.mouse.move(rect.x + rect.width * 0.85, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await expect(slider).toHaveValue('85');
+  expect(Number(await stop.getAttribute('cx'))).toBeLessThan(rest);
+  const previewShortcut = await shortcut.boundingBox();
+  expect(previewShortcut?.x).toBeCloseTo(originalShortcut.x);
+  expect(previewShortcut?.width).toBeCloseTo(originalShortcut.width);
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  await expect(page.getByTestId('committed')).toHaveText('0');
+  await track.dispatchEvent('pointercancel', {
+    pointerId: await mouseId(page),
+    pointerType: 'mouse',
+    bubbles: true,
+  });
+  await page.mouse.up();
+  await expect(slider).toHaveValue('0');
+  await expect.poll(async () => Number(await stop.getAttribute('cx'))).toBeCloseTo(rest, 2);
+
+  await slider.focus();
+  await page.keyboard.press('End');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
+  await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
+  await expect(pair.locator('[data-mp-seam] use[filter]')).toHaveCount(1);
+  await expect(surface.locator('svg > path')).not.toHaveAttribute('filter');
+  await expect
+    .poll(() => surface.evaluate((node) => getComputedStyle(node, '::after').borderTopStyle))
+    .toBe('solid');
+});
+
+test('draggable target bends only during preview and returns on cancellation', async ({ page }) => {
+  const area = page.getByRole('region', { name: 'Attach item' });
+  const hit = area.locator('.mp-liquid-drag-hit');
+  const drawing = area.locator('.mp-liquid-drag-area');
+  const pair = drawing.locator('[data-mp-fusion]');
+  const target = pair.locator('circle').last();
+  const rect = await bounds(drawing);
+  const restX = Number(await target.getAttribute('cx'));
+  const initialHit = await bounds(hit);
+  await moveByPointer(page, hit, rect.x + rect.width - 164, rect.y + 68);
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  expect(Number(await target.getAttribute('cx'))).toBeLessThan(restX);
+  expect(Number(await target.getAttribute('r'))).toBeGreaterThan(28);
+  const previewHit = await hit.boundingBox();
+  expect(previewHit?.width).toBeCloseTo(initialHit.width);
+  expect(previewHit?.height).toBeCloseTo(initialHit.height);
+  await expect(page.getByTestId('attached')).toHaveText('false');
+  await expect(page.getByTestId('changes')).toHaveText('0');
+
+  await page.mouse.move(rect.x + rect.width - 118, rect.y + 68, { steps: 5 });
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
+  await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
+  await expect(pair.locator('[data-mp-seam] use[filter]')).toHaveCount(1);
+  await expect(area.locator('.mp-liquid-drag-art > g[stroke]')).not.toHaveAttribute('filter');
+  await page.mouse.move(rect.x + rect.width - 64, rect.y + 68, { steps: 5 });
+  await expect(area.locator('.mp-liquid-drag-art > g[stroke] > path')).toHaveAttribute('opacity', '0');
+  await expect(page.getByTestId('attached')).toHaveText('false');
+  await dragCancel(page, hit);
+  await expect(page.getByTestId('attached')).toHaveText('false');
+  await expect(page.getByTestId('changes')).toHaveText('0');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
+  await expect.poll(async () => Number(await target.getAttribute('cx'))).toBeCloseTo(restX, 2);
+  await expect(target).toHaveAttribute('r', '28');
+});
+
+async function dragCancel(page: Page, hit: Locator) {
+  await hit.dispatchEvent('pointercancel', {
+    pointerId: await mouseId(page),
+    pointerType: 'mouse',
+    bubbles: true,
+  });
+  await page.mouse.up();
+}
+
+test('zero fusion blur keeps geometric joins and removes the optional soft edge', async ({ page }) => {
+  const sharp = page.getByRole('region', { name: 'Sharp fusion' });
+  const pair = sharp.locator('.mp-liquid-slider-art [data-mp-fusion]');
+  await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
+  await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
+  await expect(pair.locator('[data-mp-seam]')).toHaveCount(0);
+  const filter = page.getByRole('status', { name: 'Sharp loader' }).locator('filter feGaussianBlur');
+  await expect(filter.first()).toHaveAttribute('stdDeviation', '4');
+  await expect(filter.last()).toHaveAttribute('stdDeviation', '0');
+  const normal = page.getByRole('status', { name: 'Loading data' }).locator('filter feGaussianBlur').last();
+  await expect(normal).toHaveAttribute('stdDeviation', '0.48');
+});
+
 test('progress reflects confirmed steps and reduced motion keeps the loader static', async ({ page }) => {
   await expect(page.locator('[aria-current="step"]')).toHaveText('Pending');
   await page.getByRole('button', { name: 'Advance' }).click();
@@ -291,6 +418,59 @@ test('the four components pass a scoped accessibility scan in both themes', asyn
 
 test.describe('motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
+
+  test('the slider stop springs toward a preview and settles back after cancellation', async ({ page }) => {
+    const form = page.locator('#slider-form');
+    const track = form.locator('.mp-liquid-slider-control');
+    const stop = form.locator('[data-mp-fusion] circle').last();
+    const rect = await bounds(track);
+    const rest = Number(await stop.getAttribute('cx'));
+    await page.mouse.move(rect.x + rect.width * 0.85, rect.y + rect.height / 2);
+    await page.mouse.down();
+    await expect.poll(async () => Number(await stop.getAttribute('cx'))).toBeLessThan(rest - 0.2);
+    await expect(page.getByTestId('commits')).toHaveText('0');
+    await track.dispatchEvent('pointercancel', {
+      pointerId: await mouseId(page),
+      pointerType: 'mouse',
+      bubbles: true,
+    });
+    await page.mouse.up();
+    await expect(page.getByRole('slider', { name: 'Level' })).toHaveValue('40');
+    await expect.poll(async () => Number(await stop.getAttribute('cx'))).toBeCloseTo(rest, 1);
+    await expect(page.getByTestId('commits')).toHaveText('0');
+  });
+
+  test('the loader separates its four particles and gathers them back inside the paint box', async ({
+    page,
+  }) => {
+    const loader = page.getByRole('status', { name: 'Loading data' });
+    await loader.scrollIntoViewIfNeeded();
+    const data = await loader.evaluate(async (root) => {
+      const balls = [...root.querySelectorAll<SVGCircleElement>('mask circle')];
+      const separated = new Set<number>(),
+        rejoined = new Set<number>();
+      let extent = 0;
+      const start = performance.now();
+      do {
+        await new Promise(requestAnimationFrame);
+        const [center, ...outer] = balls.map((b) => ({
+          x: b.cx.baseVal.value,
+          y: b.cy.baseVal.value,
+          r: b.r.baseVal.value,
+        }));
+        outer.forEach((b, i) => {
+          const gap = Math.hypot(center.x - b.x, center.y - b.y) - center.r - b.r;
+          if (gap > 10) separated.add(i);
+          if (gap < 0 && separated.has(i)) rejoined.add(i);
+          extent = Math.max(extent, Math.hypot(b.x - 60, b.y - 60) + b.r);
+        });
+      } while (rejoined.size < 4 && performance.now() - start < 8500);
+      return { separated: separated.size, rejoined: rejoined.size, extent };
+    });
+    expect(data.separated).toBe(4);
+    expect(data.rejoined).toBe(4);
+    expect(data.extent).toBeLessThan(48);
+  });
 
   test('loader advances, freezes on pause and resumes', async ({ page }) => {
     const loader = page.getByRole('status', { name: 'Loading data' });

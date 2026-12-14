@@ -21,6 +21,8 @@ export interface MotionSettings {
   attraction: number;
   /** Concave fillet radius in the SVG's coordinate units. */
   radius: number;
+  /** Local joint softness in drawing units, from 0 (sharp) to 10. */
+  fusionBlur: number;
   reducedMotion: boolean;
 }
 
@@ -38,6 +40,7 @@ export function MotionProvider({
   damping,
   attraction,
   radius,
+  fusionBlur,
   reducedMotion,
 }: MotionProviderProps) {
   const parent = useContext(MotionContext);
@@ -50,11 +53,12 @@ export function MotionProvider({
       damping: Number.isFinite(damping) && damping! > 0 ? damping! : parent.damping,
       attraction: Number.isFinite(attraction) ? Math.max(0, Math.min(1, attraction!)) : parent.attraction,
       radius: Number.isFinite(radius) && radius! > 0 ? radius! : parent.radius,
+      fusionBlur: Number.isFinite(fusionBlur) ? Math.max(0, Math.min(10, fusionBlur!)) : parent.fusionBlur,
       // A nested provider cannot accidentally re-enable motion that an outer
       // provider has explicitly disabled.
       reducedMotion: parent.reducedMotion || reducedMotion === true,
     };
-  }, [parent, stiffness, damping, attraction, radius, reducedMotion]);
+  }, [parent, stiffness, damping, attraction, radius, fusionBlur, reducedMotion]);
   return <MotionContext.Provider value={settings}>{children}</MotionContext.Provider>;
 }
 

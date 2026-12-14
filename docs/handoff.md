@@ -1,5 +1,13 @@
 # Maintainer handoff
 
+## v0.3.0
+
+The current release expresses five relationships through shape. The [design language](design-language.md) describes how attraction, fusion, separation, derivation and state transfer behave with motion on or off. The playground exposes three material presets and a joint softness control. Component previews can slow their springs independently of the production default.
+
+The 24 examples include `ChatComposer`, `FilterChips`, `SourceToast` and the `FusionPair` SVG building block. The picker in the mobile catalog and the material picker both use the same public `Select` implementation as the interactive example. The moving highlight previews an option. A check stays on the committed value.
+
+The loader's four satellites leave a common center at different times. Its mask needs enough free space to show a real gap before they return. Keep both the per-frame composer bounds check and the particle separation check when changing these paths.
+
 ## v0.2.0
 
 The first library version is maintained in [fantasy194/morphic](https://github.com/fantasy194/morphic) under MIT. The package specifier is `@fantasy194/morphic`. The initial distribution uses a Git tag and local npm tarballs. No registry account is needed to run the project.

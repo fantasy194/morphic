@@ -4,7 +4,7 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-The examples use React and Base UI. Components support a live system reduced-motion preference. Business state must follow the application’s confirmed events.
+Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs and fusionBlur (0–10, default 4). Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.
 
 ## Guides
 
@@ -23,7 +23,9 @@ The examples use React and Base UI. Components support a live system reduced-mot
 - [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission.
 - [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.
 - [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Connect a field to its label, hint and validation message. Let the application decide when an error should appear.
-- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — Choose a single value from a longer list. Provide a name for form submission. Escape closes the list and returns focus.
+- [ChatComposer](https://fantasy194.github.io/morphic/docs/components/ChatComposer.md) — Type to draw a send action out of the field. Enter sends, Shift+Enter starts a new line. An input method can finish composing before a send. A rejected send keeps the draft.
+- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.
+- [FilterChips](https://fantasy194.github.io/morphic/docs/components/FilterChips.md) — Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard.
 
 ## Motion
 
@@ -32,16 +34,18 @@ The examples use React and Base UI. Components support a live system reduced-mot
 - [Stagger](https://fantasy194.github.io/morphic/docs/components/Stagger.md) — Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
 - [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.
 - [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
-- [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Use a bounded SVG mask for indeterminate work. Pausing preserves the phase. Reduced motion keeps a static, labelled status.
+- [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group.
+- [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
 
 ## Navigation
 
-- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels with one trailing surface. Use the arrow keys to move between tabs. Keep a panel mounted to preserve its local state.
+- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — The active surface stretches between related panels. Arrow keys move through the tabs. Set keepMounted to preserve the local state of each panel.
 - [SegmentedControl](https://fantasy194.github.io/morphic/docs/components/SegmentedControl.md) — Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.
 - [Accordion](https://fantasy194.github.io/morphic/docs/components/Accordion.md) — Expand related details in place. Pass multiple when several sections should stay open together.
 
 ## Overlays
 
 - [LiquidMenu](https://fantasy194.github.io/morphic/docs/components/LiquidMenu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.
+- [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — A notification grows from its source and returns there on dismissal. Hover or focus to pause the timer. Use notificationKey to restart it when another event arrives.
 - [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.

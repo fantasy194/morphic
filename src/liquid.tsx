@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import { Slider } from '@base-ui/react/slider';
-import { fillet, onFrame } from './core/index.js';
+import { materialDefaults, onFrame } from './core/index.js';
 import { useFormReset } from './form-state.js';
+import { FusionPair } from './fusion.js';
 import { useMotion, useSpring } from './motion.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -114,9 +115,14 @@ export function LiquidSlider({
   const right = Math.max(left, width - 55);
   const diskX = left + (right - left) * displayed;
   const targetX = Math.max(left, width - 23);
-  const bridge = fillet(diskX, 34, 21, targetX, 34, 17, radius * 0.8);
-  const gradientId = useStableId('mp-slider-gradient');
-  const dots = [0.06, 0.13, 0.21, 0.29, 0.38, 0.48, 0.57, 0.66, 0.76, 0.85];
+  // The end stop responds only to the approaching thumb. Its hit area stays put.
+  const sliderActive = dragging || Math.abs(fraction - animatedFraction) > 0.002;
+  const sliderAffinity =
+    !disabled && sliderActive ? clamp((100 - Math.abs(targetX - diskX)) / 65, 0, 1) * attraction : 0;
+  const sliderSurface = clamp(useSpring(sliderAffinity), 0, 1);
+  const visualTargetX = targetX - 5 * sliderSurface;
+  const thumbRadius = 21 - 1.2 * sliderSurface;
+  const stopRadius = 17 + 1.2 * sliderSurface;
 
   const resetValue = () => {
     const requested = value ?? initialDefault.current;
@@ -225,38 +231,26 @@ export function LiquidSlider({
           aria-hidden="true"
           focusable="false"
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#3e5deb" />
-              <stop offset="0.58" stopColor="#ae86ff" />
-              <stop offset="1" stopColor="#8b5cf1" />
-            </linearGradient>
-          </defs>
           <rect
             x={left}
             y="19"
             width={Math.max(0, targetX - left)}
             height="30"
             rx="15"
-            fill={`url(#${gradientId})`}
+            fill="var(--mp-accent)"
           />
-          {dots.map((p, i) => (
-            <circle
-              key={p}
-              cx={left + (targetX - left) * p}
-              cy={i % 2 ? 38 : 30}
-              r={i % 3 === 0 ? 1.8 : 1.3}
-              fill="white"
-              opacity=".54"
-            />
-          ))}
-          <g fill="var(--mp-text)">
-            {bridge && <path d={bridge.d} />}
-            <circle cx={diskX} cy="34" r="21" />
-            <circle cx={targetX} cy="34" r="17" />
-          </g>
+          <FusionPair
+            x1={diskX}
+            y1={34}
+            r1={thumbRadius}
+            x2={visualTargetX}
+            y2={34}
+            r2={stopRadius}
+            radius={radius * 0.8}
+            fill="var(--mp-text)"
+          />
           <path
-            d={`M${targetX} 34c-3.5-5.5-8-5.5-8 0s4.5 5.5 8 0 8-5.5 8 0-4.5 5.5-8 0Z`}
+            d={`M${visualTargetX} 34c-3.5-5.5-8-5.5-8 0s4.5 5.5 8 0 8-5.5 8 0-4.5 5.5-8 0Z`}
             fill="none"
             stroke="var(--mp-bg)"
             strokeWidth="1.7"
@@ -347,8 +341,17 @@ export function GooeyDraggable({
   const springY = useSpring(preview?.y ?? 0, { immediate: preview !== null });
   const x = 32 + (preview?.x ?? springX) * travel;
   const y = 68 + (preview?.y ?? springY);
-  const valid = preview !== null && Math.hypot(x - targetX, y - 68) < 49 + attraction * 29;
-  const bridge = fillet(x, y, 21, targetX, 68, 28, radius * 0.9);
+  const distance = Math.hypot(x - targetX, y - 68);
+  const valid = preview !== null && distance < 49 + attraction * 29;
+  // Deform the two surfaces as a reversible preview. Attachment is committed separately.
+  const approach = preview ? clamp((145 - distance) / 105, 0, 1) * attraction : 0;
+  const surface = clamp(useSpring(approach), 0, 1);
+  const targetVisualX = targetX + clamp((x - targetX) * 0.12, -8, 8) * surface;
+  const targetVisualY = 68 + clamp((y - 68) * 0.12, -5, 5) * surface;
+  const objectRadius = 21 - 1.2 * surface;
+  const targetRadius = 28 + 1.8 * surface;
+  // Keep the foreground legible if the dragged object crosses the target icon.
+  const targetIconOpacity = preview ? clamp((distance - 14) / 14, 0, 1) : 1;
   const setPosition = (point: DragPoint | null) => {
     previewRef.current = point;
     setPreview(point);
@@ -400,7 +403,11 @@ export function GooeyDraggable({
       : text.separate;
   return (
     <div className={cx('mp-liquid-drag', className)}>
-      <div className="mp-liquid-drag-area" ref={areaRef}>
+      <div
+        className="mp-liquid-drag-area"
+        ref={areaRef}
+        data-mp-overlap={preview && distance < 28 ? '' : undefined}
+      >
         <svg viewBox={`0 0 ${width} 136`} className="mp-liquid-drag-art" aria-hidden="true" focusable="false">
           <circle
             cx={targetX}
@@ -411,16 +418,24 @@ export function GooeyDraggable({
             strokeDasharray="3 6"
             opacity={preview ? 0.75 : 0.35}
           />
-          <g fill="var(--mp-text)">
-            {bridge && <path d={bridge.d} />}
-            <circle cx={targetX} cy="68" r="28" />
-            <circle cx={x} cy={y} r="21" />
-          </g>
+          <FusionPair
+            x1={x}
+            y1={y}
+            r1={objectRadius}
+            x2={targetVisualX}
+            y2={targetVisualY}
+            r2={targetRadius}
+            radius={radius * 0.9}
+            fill="var(--mp-text)"
+          />
           <g stroke="var(--mp-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none">
             {selected && !preview ? (
-              <path d={`M${targetX - 5} 68l4 4 8-9`} />
+              <path opacity={targetIconOpacity} d={`M${targetVisualX - 5} ${targetVisualY}l4 4 8-9`} />
             ) : (
-              <path d={`M${targetX - 6} 68h12M${targetX} 62v12`} />
+              <path
+                opacity={targetIconOpacity}
+                d={`M${targetVisualX - 6} ${targetVisualY}h12M${targetVisualX} ${targetVisualY - 6}v12`}
+              />
             )}
             <g transform={`translate(${x} ${y})`}>
               <path d="M-7 -6h14v12h-14zM-3 -6v-3h6v3" />
@@ -549,7 +564,6 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
   const at = (i: number) => (steps.length === 1 ? width / 2 : 18 + ((width - 36) * i) / (steps.length - 1));
   const currentX = at(clamp(animatedIndex, 0, steps.length - 1));
   const targetX = at(index);
-  const bridge = fillet(currentX, 24, 15, targetX, 24, 14, radius * 0.7);
   return (
     <div className={cx('mp-liquid-transition', className)} ref={ref}>
       <svg
@@ -577,11 +591,16 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
             fill={i < index ? 'var(--mp-accent)' : 'var(--mp-track)'}
           />
         ))}
-        <g fill="var(--mp-accent)">
-          {bridge && <path d={bridge.d} />}
-          <circle cx={targetX} cy="24" r="14" />
-          <circle cx={currentX} cy="24" r="15" />
-        </g>
+        <FusionPair
+          x1={currentX}
+          y1={24}
+          r1={15}
+          x2={targetX}
+          y2={24}
+          r2={14}
+          radius={radius * 0.7}
+          fill="var(--mp-accent)"
+        />
         {steps.map(
           (_, i) =>
             i < index && (
@@ -619,6 +638,29 @@ export interface MetaballLoaderProps {
   className?: string;
 }
 
+const initialPhase = 0.95;
+const wave = (angle: number) => 0.5 - 0.5 * Math.cos(angle);
+
+// Four phase-shifted drops leave a common center. The radius of the core
+// falls while they separate, so a split does not look like new work arriving.
+function loaderPoint(index: number, phase: number) {
+  if (index === 0)
+    return {
+      x: 60 + 1.5 * Math.sin(phase * 2),
+      y: 60 - 1.5 * Math.sin(phase),
+      r: 20.5 - 6.5 * wave(phase),
+    };
+  const u = wave(phase - (index - 2.5) * 0.72);
+  const travel = u * u * (3 - 2 * u);
+  const distance = 11 + 28 * travel;
+  const angle = phase * 0.25 + ((index - 1) * Math.PI) / 2 + Math.PI / 4 + 0.18 * travel;
+  return {
+    x: 60 + Math.cos(angle) * distance,
+    y: 60 + Math.sin(angle) * distance,
+    r: 10 - 1.9 * travel,
+  };
+}
+
 /** A bounded SVG-filtered loading indicator. Text stays outside the filter. */
 export function MetaballLoader({
   paused = false,
@@ -626,15 +668,14 @@ export function MetaballLoader({
   label = 'Loading',
   className,
 }: MetaballLoaderProps) {
-  const { reducedMotion } = useMotion();
+  const { reducedMotion, fusionBlur, stiffness } = useMotion();
   const rootRef = React.useRef<HTMLSpanElement>(null);
   const circles = React.useRef<Array<SVGCircleElement | null>>([]);
-  const phase = React.useRef(0);
+  const phase = React.useRef(initialPhase);
   const [visible, setVisible] = React.useState(true);
   const [pageVisible, setPageVisible] = React.useState(true);
   const filterId = useStableId('mp-loader-filter');
   const maskId = useStableId('mp-loader-mask');
-  const gradientId = useStableId('mp-loader-gradient');
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === 'undefined') return;
@@ -650,32 +691,31 @@ export function MetaballLoader({
   }, []);
   React.useEffect(() => {
     if (paused || reducedMotion || !visible || !pageVisible) return;
+    const rate = clamp(Math.sqrt(stiffness / materialDefaults.stiffness), 0.25, 2);
     return onFrame((dt) => {
-      phase.current += dt * 1.2;
-      const t = phase.current;
+      phase.current = (phase.current + dt * ((2 * Math.PI) / 3.4) * rate) % (Math.PI * 8);
       circles.current.forEach((circle, i) => {
         if (!circle) return;
-        if (i === 0) {
-          circle.setAttribute('cx', String(60 + Math.cos(t * 0.8) * 4));
-          circle.setAttribute('cy', String(60 + Math.sin(t * 1.2) * 4));
-          circle.setAttribute('r', String(20 + 3 * Math.sin(t)));
-        } else {
-          const a = t * (0.6 + i * 0.08) + i * Math.PI * 0.5;
-          const distance = 25 + 10 * Math.sin(t * (1 + i * 0.08) + i * 2.4);
-          circle.setAttribute('cx', String(60 + Math.cos(a) * distance));
-          circle.setAttribute('cy', String(60 + Math.sin(a) * distance * 0.8));
-          circle.setAttribute('r', String(11 + 2.5 * Math.sin(t * 1.2 + i)));
-        }
+        const point = loaderPoint(i, phase.current);
+        circle.setAttribute('cx', String(point.x));
+        circle.setAttribute('cy', String(point.y));
+        circle.setAttribute('r', String(point.r));
       });
     });
-  }, [paused, reducedMotion, visible, pageVisible]);
+  }, [paused, reducedMotion, visible, pageVisible, stiffness]);
   return (
     <span className={cx('mp-liquid-loader', className)} role="status" aria-label={label} ref={rootRef}>
       <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
         <defs>
           <filter id={filterId} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
-            <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -10" />
+            <feColorMatrix
+              in="blur"
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -10"
+              result="shape"
+            />
+            <feGaussianBlur in="shape" stdDeviation={fusionBlur * 0.12} />
           </filter>
           <mask
             id={maskId}
@@ -687,13 +727,7 @@ export function MetaballLoader({
             style={{ maskType: 'alpha' }}
           >
             <g fill="white" filter={`url(#${filterId})`}>
-              {[
-                { x: 60, y: 60, r: 22 },
-                { x: 35, y: 60, r: 13 },
-                { x: 85, y: 60, r: 12 },
-                { x: 60, y: 35, r: 10 },
-                { x: 60, y: 85, r: 9 },
-              ].map((circle, i) => (
+              {Array.from({ length: 5 }, (_, i) => loaderPoint(i, initialPhase)).map((circle, i) => (
                 <circle
                   key={i}
                   ref={(node) => {
@@ -706,14 +740,9 @@ export function MetaballLoader({
               ))}
             </g>
           </mask>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#4566ef" />
-            <stop offset=".54" stopColor="#b18aff" />
-            <stop offset="1" stopColor="#7446db" />
-          </linearGradient>
         </defs>
         <circle cx="60" cy="60" r="48" fill="var(--mp-soft)" />
-        <rect width="120" height="120" fill={`url(#${gradientId})`} mask={`url(#${maskId})`} />
+        <rect width="120" height="120" fill="var(--mp-accent)" mask={`url(#${maskId})`} />
       </svg>
       <span className="mp-liquid-sr-only">{label}</span>
     </span>

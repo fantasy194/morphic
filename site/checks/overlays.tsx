@@ -14,6 +14,9 @@ function OverlayChecks() {
     <MotionProvider reducedMotion={reduced}>
       <main>
         <h1>Overlay verification</h1>
+        <label>
+          Outside target <input />
+        </label>
         <section className="menu-space">
           <h2>Quick actions</h2>
           <LiquidMenu
@@ -38,6 +41,35 @@ function OverlayChecks() {
             }))}
             onSelect={setSelection}
           />
+        </section>
+        <section>
+          <h2>Unblurred actions</h2>
+          <MotionProvider stiffness={90} damping={0.8} fusionBlur={0}>
+            <LiquidMenu
+              label="Unblurred actions"
+              items={[
+                { value: 'one', label: 'First' },
+                { value: 'two', label: 'Second' },
+              ]}
+              onSelect={setSelection}
+            />
+            <MorphingPopover trigger="Unblurred panel" title="Quiet panel">
+              No soft layer
+            </MorphingPopover>
+          </MotionProvider>
+        </section>
+        <section>
+          <h2>Soft narrow actions</h2>
+          <MotionProvider radius={100} fusionBlur={10}>
+            <LiquidMenu
+              label="Soft narrow actions"
+              items={[
+                { value: 'a', label: 'Alpha' },
+                { value: 'b', label: 'Beta' },
+              ]}
+              onSelect={setSelection}
+            />
+          </MotionProvider>
         </section>
         <section>
           <h2>Popover</h2>

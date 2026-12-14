@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chat composer verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        display: grid;
+        gap: 1.5rem;
+        max-width: 48rem;
+        margin: auto;
+        padding: 1rem;
+      }
+      section {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+      .stage {
+        width: min(100%, 430px);
+        min-width: 0;
+        padding: 10px;
+        box-sizing: border-box;
+        background: var(--mp-panel);
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./composer.tsx"></script>
+  </body>
+</html>
