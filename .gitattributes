@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+*.tgz binary
+/index.html -text
+/reference/gooey-slider-demo.html -text

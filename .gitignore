@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.tgz
+*.tsbuildinfo
+*.log
+.local/
+.vite/
+.idea/
+.vscode/
+# Original third-party visual references stay on the author's machine.
+/reference/*.png

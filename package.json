@@ -1,0 +1,12 @@
+{
+  "name": "morphic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Physics-inspired design language and Liquid Motion playground",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

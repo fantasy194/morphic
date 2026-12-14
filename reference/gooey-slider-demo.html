@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gooey Slider Demo</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#242423;color:#f7f7f7}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.demo{width:min(100%,480px)}.panel{background:linear-gradient(150deg,#3c3c3b,#393938);border:1px solid #535352;border-radius:28px;padding:22px 20px 12px;box-shadow:0 18px 48px #0003}.header{display:flex;align-items:center;justify-content:space-between;gap:16px}.header .mark{color:#a36bff;font-size:25px;line-height:1}.title{text-align:center;font-size:23px;font-weight:650;color:#a36bff}.sub{color:#b5b5b5;font-size:13px;text-align:center;margin-top:5px}.btn{font:inherit;color:#d5d5d5;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;padding:0}.btn:hover{background:#ffffff12}.btn:focus-visible,.slider:focus-visible{outline:2px solid #ba9aff;outline-offset:4px}.slider{display:block;width:100%;height:auto;touch-action:none;cursor:grab;outline:none;margin-top:9px}.slider:active{cursor:grabbing}.readout{display:flex;justify-content:space-between;font-size:12px;color:#aaa;padding:10px 5px 0}.note{font-size:13px;color:#aaa;text-align:center;margin:15px 0 0;line-height:1.6}
+</style>
+</head>
+<body><main class="demo">
+<section class="panel">
+<div class="header"><span class="mark" aria-hidden="true">ϟ</span><div><div class="title" id="mode">Ultra</div><div class="sub">Gooey slider</div></div><button class="btn" id="replay" aria-label="播放融合动画" title="播放融合动画"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.8 9A8.5 8.5 0 1 1 4 16"/></svg></button></div>
+<svg id="slider" class="slider" viewBox="0 0 440 88" role="slider" aria-label="融合滑块" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0">
+<defs><linearGradient id="track"><stop stop-color="#2449d7"/><stop offset=".52" stop-color="#b07cff"/><stop offset="1" stop-color="#7335de"/></linearGradient><filter id="goo" x="-30%" y="-100%" width="160%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"/><feMerge><feMergeNode in="goo"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="trackClip"><rect x="10" y="23" width="404" height="42" rx="21"/></clipPath></defs>
+<rect x="10" y="23" width="404" height="42" rx="21" fill="url(#track)"/>
+<g id="particles" fill="#fff" clip-path="url(#trackClip)" opacity=".66"><circle cx="47" cy="43" r="2"/><circle cx="77" cy="48" r="2.2"/><circle cx="109" cy="37" r="2.1"/><circle cx="116" cy="51" r="2.5"/><circle cx="140" cy="44" r="2.3"/><circle cx="170" cy="38" r="3"/><circle cx="186" cy="47" r="2"/><circle cx="200" cy="34" r="2.5"/><circle cx="230" cy="51" r="2.3"/><circle cx="255" cy="39" r="2.7"/><circle cx="291" cy="48" r="2.5"/><circle cx="310" cy="37" r="2.1"/><circle cx="335" cy="44" r="2.2"/></g>
+<g fill="#fff" filter="url(#goo)"><circle id="thumb" cx="374" cy="44" r="27"/><circle cx="410" cy="44" r="23"/></g>
+<path d="M410 44c-4.5-7.3-12-6.8-12 0s7.5 7.3 12 0c4.5-7.3 12-6.8 12 0s-7.5 7.3-12 0Z" stroke="#6530b3" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" fill="none" pointer-events="none"/>
+</svg>
+<div class="readout"><span>拖动白色滑块</span><span id="distance">100% · 已融合</span></div>
+</section><p class="note">向右缓慢拖动，观察圆与圆之间的液态桥接；点击右上角重播。</p>
+</main>
+<script>
+const svg=document.getElementById('slider'),thumb=document.getElementById('thumb'),out=document.getElementById('distance'),mode=document.getElementById('mode');
+const min=37,max=374;let v=1,drag=null,raf=0,offset=0;
+function render(next){v=Math.max(0,Math.min(1,next));const x=min+(max-min)*v,d=410-x;thumb.setAttribute('cx',x);svg.setAttribute('aria-valuenow',Math.round(v*100));out.textContent=`${Math.round(v*100)}% · ${d<=51?'已融合':d<65?'接近 / 桥接':'已分离'}`;mode.textContent=v>.92?'Ultra':v>.55?'High':'Standard';}
+function localX(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x;}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+svg.addEventListener('pointerdown',e=>{if(drag!==null||e.button>0)return;stop();drag=e.pointerId;svg.setPointerCapture(drag);const x=localX(e),cx=min+(max-min)*v;offset=Math.abs(x-cx)<27?x-cx:0;render((x-offset-min)/(max-min));});
+svg.addEventListener('pointermove',e=>{if(e.pointerId===drag)render((localX(e)-offset-min)/(max-min));});
+function end(e){if(e.pointerId===drag)drag=null;}
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',end);
+svg.addEventListener('keydown',e=>{let next=v;if(e.key==='ArrowLeft'||e.key==='ArrowDown')next-=.015;else if(e.key==='ArrowRight'||e.key==='ArrowUp')next+=.015;else if(e.key==='Home')next=0;else if(e.key==='End')next=1;else return;e.preventDefault();stop();render(next);});
+document.getElementById('replay').addEventListener('click',()=>{stop();const start=performance.now(),from=v;function frame(now){const t=Math.min((now-start)/2800,1);let next;if(t<.42){const u=t/.42;next=from+(.70-from)*(.5-.5*Math.cos(Math.PI*u));}else{const u=(t-.42)/.58;next=.70+.30*(.5-.5*Math.cos(Math.PI*u));}render(next);if(t<1)raf=requestAnimationFrame(frame);else raf=0;}raf=requestAnimationFrame(frame);});
+render(1);
+</script></body></html>
