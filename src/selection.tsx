@@ -6,6 +6,8 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useSurfaceTravel } from './use-surface-travel.js';
+import { useMotion } from './motion.js';
+import { cornerStyle } from './corners.js';
 import { selectionOutline } from './selection-outline.js';
 import { useRadioState } from './form-state.js';
 
@@ -47,27 +49,58 @@ function railMetrics(group: HTMLElement) {
   return { groupRect, style, scaleX, scaleY };
 }
 
+// A narrow end item cannot contain the normal inset of a wider outer corner.
+// Limit both surfaces to the same feasible x radius, without altering typical
+// controls whose end items already have enough room.
+function railCornerRadius(group: HTMLElement, boxes: DOMRect[], style: CSSStyleDeclaration, scaleX: number) {
+  const width = parseFloat(style.width) || group.offsetWidth;
+  const height = parseFloat(style.height) || group.offsetHeight;
+  const sorted = [...boxes].sort((a, b) => a.left - b.left);
+  const left = sorted[0];
+  const right = sorted[sorted.length - 1];
+  return Math.min(
+    width / 2,
+    height * 0.625,
+    left ? left.width / (2 * scaleX) + (parseFloat(style.paddingLeft) || 0) : Infinity,
+    right ? right.width / (2 * scaleX) + (parseFloat(style.paddingRight) || 0) : Infinity,
+  );
+}
+
 // Clip the viewport, not the scrollable content. A rail has an outline even
-// without a selected item. It only needs a new contour when its size changes.
+// without a selected item. Rebuild when the track, end labels or profile change.
 function useTrackOutline(ref: RefObject<HTMLElement | null>) {
+  const { superellipse } = useMotion();
   useClientLayoutEffect(() => {
     const rail = ref.current;
     if (!rail) return;
     const measure = () => {
-      const { width, height } = getComputedStyle(rail);
-      const d = selectionOutline(parseFloat(width), parseFloat(height));
+      const { style, scaleX } = railMetrics(rail);
+      const boxes = Array.from(rail.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]'))
+        .map((item) => item.getBoundingClientRect())
+        .filter((box) => box.width && box.height);
+      const maxRadiusX = scaleX ? railCornerRadius(rail, boxes, style, scaleX) : Infinity;
+      const d = selectionOutline(
+        parseFloat(style.width),
+        parseFloat(style.height),
+        0,
+        superellipse,
+        maxRadiusX,
+      );
       if (d) rail.style.setProperty('--mp-selection-clip', `path("${d}")`);
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(rail);
+    rail
+      .querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')
+      .forEach((item) => observer?.observe(item));
     if (!observer) window.addEventListener('resize', measure);
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', measure);
       rail.style.removeProperty('--mp-selection-clip');
     };
-  }, [ref]);
+  }, [ref, superellipse]);
 }
 
 // Measure the actual checked radio. Base UI remains responsible for the
@@ -121,7 +154,7 @@ function useCheckedBounds(
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-type RailLimits = { left: number; right: number; topRoom: number; bottomRoom: number };
+type RailLimits = { left: number; right: number; topRoom: number; bottomRoom: number; radiusX: number };
 
 // Keep the growing surface inside the real scrollable track, including RTL
 // tracks whose content origin may be negative.
@@ -154,6 +187,7 @@ function useRailLimits(ref: RefObject<SVGSVGElement | null>, left: number, width
         right: max + (parseFloat(style.paddingRight) || 0),
         topRoom: Math.max(0, top),
         bottomRoom: Math.max(0, group.clientHeight - bottom),
+        radiusX: railCornerRadius(group, boxes, style, scaleX),
       };
       setLimits((previous) =>
         previous &&
@@ -179,6 +213,7 @@ function useRailLimits(ref: RefObject<SVGSVGElement | null>, left: number, width
 
 /** A single, flat highlight. Foreground labels and hit targets never move. */
 function SelectionSurface({ left, width, height, className }: Omit<Bounds, 'top'> & { className: string }) {
+  const { superellipse } = useMotion();
   const ref = useRef<SVGSVGElement>(null);
   const frame = useSurfaceTravel(left, width, height);
   const limits = useRailLimits(ref, left, width, height);
@@ -193,7 +228,7 @@ function SelectionSurface({ left, width, height, className }: Omit<Bounds, 'top'
   const drawLeft = limits
     ? clamp(center - drawWidth / 2, limits.left + inset, limits.right - drawWidth - inset)
     : center - drawWidth / 2;
-  const path = selectionOutline(drawWidth, drawHeight, inset);
+  const path = selectionOutline(drawWidth, drawHeight, inset, superellipse, limits?.radiusX);
 
   return (
     <svg
@@ -230,6 +265,7 @@ export function SegmentedControl({
   className,
   dir,
 }: SegmentedControlProps) {
+  const { superellipse } = useMotion();
   const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
   const { groupRef, actualValue, select } = useRadioState(value, initial, onValueChange, form);
   useTrackOutline(groupRef);
@@ -242,6 +278,7 @@ export function SegmentedControl({
       form={form}
       disabled={disabled}
       dir={dir}
+      style={cornerStyle(superellipse)}
       value={actualValue}
       onValueChange={(next) => select(next as string)}
       className={`mp-segments ${className ?? ''}`.trim()}
@@ -294,12 +331,14 @@ export function GooeyTabs({
   activateOnFocus = true,
   dir,
 }: GooeyTabsProps) {
+  const { superellipse } = useMotion();
   const listRef = useRef<HTMLDivElement>(null);
   useTrackOutline(listRef);
   const control = (
     <Tabs.Root
       className={`mp-tabs ${className ?? ''}`.trim()}
       dir={dir}
+      style={cornerStyle(superellipse)}
       value={value}
       defaultValue={defaultValue ?? items.find((item) => !item.disabled)?.value ?? null}
       onValueChange={(next) => {

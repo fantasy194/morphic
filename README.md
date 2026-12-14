@@ -31,14 +31,22 @@ Try [Select](https://fantasy194.github.io/morphic/#/components/Select) with Slow
 
 Press **Add reminder** again while a [toast](https://fantasy194.github.io/morphic/#/components/SourceToast) is open. The capsule flexes as the update arrives. The close button and text stay in place. [Watch four arrivals](assets/source-toast.gif) or [see nine controls in motion](assets/relationships.gif).
 
-Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Zero preserves the tangent arcs and turns off the speed-dependent blur on moving digits. The rest of the text, icons and hit targets stay sharp.
+## Tune the shape
+
+[Watch the same controls change from rounder to squarer corners](assets/contours.gif)
+
+In the [playground](https://fantasy194.github.io/morphic/), drag **Superellipse** or type a value into the field beside it. Watch the field itself, the renderer control and the [composer](https://fantasy194.github.io/morphic/#/components/ChatComposer) change together. An exponent of 2 gives circular corners, 3 is the default and 5 leaves more of each side straight. Motion presets preserve the exponent.
+
+Set `superellipse` on `MotionProvider` to coordinate a whole interface. Nested providers can change it for one part of the page. The circular ends that meet a liquid joint stay round.
+
+Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Geometry, Select and Filter Chips soften the connecting arc while the two bodies stay crisp. Zero preserves the tangent arcs and turns off the speed-dependent blur on moving digits. The rest of the text, icons and hit targets stay sharp.
 
 ## Install
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
 ```
 
 ```tsx

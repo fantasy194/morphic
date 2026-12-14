@@ -15,6 +15,10 @@
   font-size: 13px;
   font-weight: 600;
 }
+/* Keep the accessible label in place while the returning sheet covers it. */
+.mp-select-label:has(+ .mp-select-trigger[data-popup-side='top']) {
+  opacity: clamp(0, 1 - var(--mp-open) * 6, 1);
+}
 .mp-select-trigger,
 .mp-select-item {
   position: relative;
@@ -36,6 +40,8 @@
   height: 48px;
   padding: 0 0 0 17px;
   border-radius: 24px;
+  border-start-start-radius: calc(24px * var(--mp-corner-scale, 1));
+  border-end-start-radius: calc(24px * var(--mp-corner-scale, 1));
   border: 0;
   background: transparent;
   color: inherit;
@@ -149,7 +155,7 @@
   --mp-offset: -10px;
   min-height: 44px;
   padding: 8px 11px;
-  border-radius: 20px;
+  border-radius: calc(18px * var(--mp-corner-scale, 1));
   outline: none;
 }
 .mp-select-positioner[data-side='top'] .mp-select-item {
@@ -169,6 +175,23 @@
   background: var(--mp-panel);
   opacity: var(--mp-visibility);
   pointer-events: none;
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-select-trigger {
+    border-radius: 24px;
+    corner-start-start-shape: superellipse(var(--mp-corner-k));
+    corner-end-start-shape: superellipse(var(--mp-corner-k));
+  }
+  .mp-select-list,
+  .mp-select-item {
+    corner-shape: superellipse(var(--mp-corner-k));
+  }
+  .mp-select-item {
+    border-radius: 18px;
+  }
+  .mp-select-highlight {
+    corner-shape: inherit;
+  }
 }
 .mp-select-item:focus-visible {
   outline: 2px solid var(--mp-focus);

@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import {
   Accordion,
   Button,
@@ -131,4 +132,87 @@ function FormChecks() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<FormChecks />);
+function ShapeChecks() {
+  const [exponent, setExponent] = React.useState(2);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const accordionRef = React.useRef<HTMLDivElement>(null);
+  return (
+    <main id="shape-harness" style={{ display: 'grid', gap: 12, padding: 24, maxWidth: 480 }}>
+      <Input label="Project" defaultValue="Default exponent" />
+      <MotionProvider superellipse={exponent}>
+        <button type="button" onClick={() => setExponent(2)}>
+          Set exponent 2
+        </button>
+        <button type="button" onClick={() => setExponent(5)}>
+          Set exponent 5
+        </button>
+        <button type="button" onClick={() => inputRef.current?.focus()}>
+          Focus custom input
+        </button>
+        <button type="button" onClick={() => buttonRef.current?.focus()}>
+          Focus primary button
+        </button>
+        <button type="button" onClick={() => accordionRef.current?.setAttribute('data-ref-ok', 'yes')}>
+          Inspect accordion ref
+        </button>
+        <Input label="Adaptive input" id="adaptive-input" name="adaptive" defaultValue="Example" />
+        <Input
+          label="Custom input"
+          id="custom-input"
+          ref={inputRef}
+          error="Needs attention"
+          style={{
+            width: '234px',
+            backgroundColor: 'rgb(225, 242, 249)',
+            border: '3px solid rgb(22, 60, 94)',
+            borderRadius: '19px',
+            color: 'rgb(24, 38, 58)',
+          }}
+        />
+        <Input label="Disabled input" disabled />
+        <Button
+          ref={buttonRef}
+          data-testid="shape-primary"
+          onClick={() => document.body.setAttribute('data-primary-clicked', 'yes')}
+        >
+          Primary
+        </Button>
+        <Button variant="secondary" data-testid="shape-secondary">
+          Secondary
+        </Button>
+        <Button variant="ghost" data-testid="shape-ghost">
+          Ghost
+        </Button>
+        <MagneticButton data-testid="shape-magnetic">Magnetic</MagneticButton>
+        <Button
+          aria-label="Circle action"
+          data-testid="shape-circle"
+          style={{ width: 44, height: 44, borderRadius: '50%' }}
+        >
+          +
+        </Button>
+        <Checkbox label="Adaptive checkbox" />
+        <Switch label="Circular switch" />
+        <Accordion
+          ref={accordionRef}
+          headingLevel={2}
+          items={[{ value: 'one', title: 'Panel', content: 'Details' }]}
+        />
+      </MotionProvider>
+    </main>
+  );
+}
+
+const root = document.getElementById('root')!;
+const shapeMode = new URLSearchParams(window.location.search).get('shape');
+if (shapeMode === 'hydrate') {
+  const content = <ShapeChecks />;
+  root.innerHTML = renderToString(content);
+  root.setAttribute('data-hydration-errors', '0');
+  hydrateRoot(root, content, {
+    onRecoverableError: () => root.setAttribute('data-hydration-errors', '1'),
+  });
+} else {
+  createRoot(root).render(shapeMode === '1' ? <ShapeChecks /> : <FormChecks />);
+}

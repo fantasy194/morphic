@@ -252,7 +252,7 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
-    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs and fusionBlur (0–10, default 4). Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
+    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     '## Guides',
     '',

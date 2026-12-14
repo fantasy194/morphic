@@ -13,6 +13,7 @@ import {
 import {
   Dialog,
   FusionPair,
+  Input,
   RollingNumber,
   SegmentedControl,
   Select,
@@ -34,6 +35,9 @@ import FilterChips from './examples/FilterChips';
 import LiquidMenu from './examples/LiquidMenu';
 import SourceToast from './examples/SourceToast';
 import MetaballLoader from './examples/MetaballLoader';
+import InputExample from './examples/Input';
+import Button from './examples/Button';
+import Accordion from './examples/Accordion';
 
 const featured = {
   Select: SelectExample,
@@ -48,6 +52,9 @@ const featured = {
   RollingNumber: RollingNumberExample,
   SharedElement,
   Stagger,
+  Input: InputExample,
+  Button,
+  Accordion,
 };
 
 export type Material = { -readonly [K in keyof typeof materialDefaults]: number };
@@ -68,6 +75,7 @@ function Range({
   max,
   step = 1,
   suffix = '',
+  showValue = true,
   onChange,
 }: {
   label: string;
@@ -76,6 +84,7 @@ function Range({
   max: number;
   step?: number;
   suffix?: string;
+  showValue?: boolean;
   onChange: (value: number) => void;
 }) {
   const id = useId();
@@ -84,10 +93,12 @@ function Range({
     <div className="range">
       <div>
         <label htmlFor={id}>{label}</label>
-        <span aria-hidden="true">
-          <RollingNumber value={value} format={step < 1 ? decimals : undefined} stagger={10} />
-          {suffix && <span className="unit">{suffix}</span>}
-        </span>
+        {showValue && (
+          <span aria-hidden="true">
+            <RollingNumber value={value} format={step < 1 ? decimals : undefined} stagger={10} />
+            {suffix && <span className="unit">{suffix}</span>}
+          </span>
+        )}
       </div>
       <input
         type="range"
@@ -99,6 +110,46 @@ function Range({
         aria-valuetext={suffix ? value + ' ' + suffix : undefined}
         onChange={(event) => onChange(event.target.valueAsNumber)}
         style={{ '--fill': percent + '%' } as CSSProperties}
+      />
+    </div>
+  );
+}
+
+// The numeric editor doubles as a real Input preview next to the slider.
+// Preserve an unfinished decimal while typing and commit it on blur.
+function SuperellipseControl({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const t = useText();
+  const [draft, setDraft] = useState<string | null>(null);
+  const limits = { min: 2, max: 5, step: 0.1 };
+  return (
+    <div className="shape-control">
+      <Range
+        label={t('Superellipse', '超椭圆')}
+        {...limits}
+        showValue={false}
+        value={value}
+        onChange={onChange}
+      />
+      <Input
+        type="number"
+        aria-label={t('Superellipse exponent', '超椭圆指数')}
+        inputMode="decimal"
+        {...limits}
+        value={draft ?? value.toFixed(1)}
+        onChange={(event) => {
+          const input = event.currentTarget;
+          setDraft(input.value);
+          if (input.validity.valid && Number.isFinite(input.valueAsNumber)) onChange(input.valueAsNumber);
+        }}
+        onBlur={(event) => {
+          const n = event.currentTarget.valueAsNumber;
+          if (Number.isFinite(n))
+            onChange(Math.min(limits.max, Math.max(limits.min, Math.round(n * 10) / 10)));
+          setDraft(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.currentTarget.blur();
+        }}
       />
     </div>
   );
@@ -219,13 +270,15 @@ function Field({
           }
         }}
       >
-        <defs>
-          <filter id={id} x="-30%" y="-45%" width="160%" height="190%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur stdDeviation={radius * 0.2 + 2.4} />
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -11" />
-            <feGaussianBlur stdDeviation={fusionBlur * 0.35} />
-          </filter>
-        </defs>
+        {!geometry && (
+          <defs>
+            <filter id={id} x="-30%" y="-45%" width="160%" height="190%" colorInterpolationFilters="sRGB">
+              <feGaussianBlur stdDeviation={radius * 0.2 + 2.4} />
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -11" />
+              <feGaussianBlur stdDeviation={fusionBlur * 0.35} />
+            </filter>
+          </defs>
+        )}
         {fields && (
           <g fill="none" className="orbits" strokeWidth=".65" strokeDasharray="2 3">
             <circle cx={a} cy="79" r={52 + 10 + attraction * 13} />
@@ -303,8 +356,10 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
     }, 580);
   };
   const fieldLabel = fields ? t('Hide fields', '隐藏范围') : t('Show fields', '显示范围');
+  // Shape belongs to the entire interface, independent of the motion preset.
+  const { superellipse, ...balanced } = materialDefaults;
   const presets = [
-    { value: 'balanced', label: t('Balanced', '均衡'), settings: materialDefaults },
+    { value: 'balanced', label: t('Balanced', '均衡'), settings: balanced },
     {
       value: 'elastic',
       label: t('Elastic', '弹性'),
@@ -317,7 +372,7 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
     },
   ];
   const preset = presets.find(({ settings }) =>
-    (Object.keys(settings) as (keyof Material)[]).every((key) => material[key] === settings[key]),
+    (Object.keys(settings) as (keyof typeof balanced)[]).every((key) => material[key] === settings[key]),
   );
   const options = presets.map(({ value, label }) => ({ value, label }));
   return (
@@ -384,7 +439,7 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
             onValueChange={(value) => {
               const next = presets.find((item) => item.value === value);
               if (next) {
-                onChange({ ...next.settings });
+                onChange({ ...next.settings, superellipse: material.superellipse });
                 if (!reducedMotion && replay.current === undefined) animate();
               }
             }}
@@ -441,6 +496,10 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
           value={material.damping}
           onChange={(damping) => onChange({ ...material, damping })}
         />
+        <SuperellipseControl
+          value={material.superellipse}
+          onChange={(superellipse) => onChange({ ...material, superellipse })}
+        />
       </div>
     </section>
   );
@@ -449,7 +508,7 @@ function Lab({ material, onChange }: Pick<LabProps, 'material' | 'onChange'>) {
 export function Playground({ material, onChange, reduce, setReduce }: LabProps) {
   const t = useText();
   const { reducedMotion } = useMotion();
-  const config = `import { LiquidSlider, MotionProvider } from '@fantasy194/morphic';
+  const config = `import { Input, LiquidSlider, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 export default function Example() {
@@ -459,9 +518,11 @@ export default function Example() {
       damping={${material.damping}}
       radius={${material.radius}}
       fusionBlur={${material.fusionBlur}}
+      superellipse={${material.superellipse}}
       attraction={${material.attraction}}${reduce ? '\n      reducedMotion' : ''}
     >
       <LiquidSlider label="Intensity" defaultValue={100} />
+      <Input label="Collection name" placeholder="Evening mix" />
     </MotionProvider>
   );
 }`;

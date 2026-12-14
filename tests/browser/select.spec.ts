@@ -76,13 +76,13 @@ test('the sheet grows from the trailing disk, keeps the content sharp and return
         await page.evaluate(() => {
           const pop = document.querySelector('.mp-select-positioner:not([hidden]) .mp-select-popup');
           const sheet = pop?.querySelector('.mp-select-sheet');
-          const body = sheet?.querySelector('[data-mp-sheet]');
+          const body = sheet?.querySelector<SVGPathElement>('[data-mp-sheet]')?.getBBox();
           return {
             extent: Number(sheet?.getAttribute('data-extent') || 0),
-            width: Number(body?.getAttribute('width') || 0),
-            height: Number(body?.getAttribute('height') || 0),
+            width: body?.width ?? 0,
+            height: body?.height ?? 0,
             neck: sheet?.querySelector('[data-mp-bridge]')?.getAttribute('d'),
-            blur: !!sheet?.querySelector('[data-mp-seam] use[filter]'),
+            blur: !!sheet?.querySelector('[data-mp-seam] path[data-mp-bridge][filter]'),
           };
         }),
       );
@@ -150,6 +150,34 @@ test('preview, accepted value, disabled options and rejected controlled choices 
   await expect(locked).toHaveText('Option 0');
 });
 
+test('the open sheet meets the visible neck of the trigger and the straight panel edge tangentially', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/checks/select.html');
+  const field = audio(page);
+  await field.click();
+  const joint = popup(page).locator('.mp-select-sheet [data-mp-bridge]');
+  await expect(joint).toBeAttached();
+  const path = (await joint.getAttribute('d'))!;
+  const numbers = (part: string) => part.trim().split(/\s+/).map(Number);
+  const [endX, endY] = numbers(path.split('L')[1].split('A')[0]);
+  const [rx, ry, , , , rootX, rootY] = numbers(path.split('A')[2].split('L')[0]);
+  const [cx, cy] = numbers(path.split('L')[2].split('Z')[0]);
+  // The open trigger has 24px caps 40px apart, joined by the 12.8px fillet.
+  const radius = 16 * 0.8;
+  expect(rootX).toBeCloseTo(cx - 20, 4);
+  expect(rootY).toBeCloseTo(cy + Math.sqrt((24 + radius) ** 2 - 20 ** 2) - radius, 4);
+  expect(endX).toBeCloseTo(rootX, 4);
+  expect(endY).toBeCloseTo(0, 4);
+  expect(rx).toBeCloseTo(ry, 4);
+  expect(2 * rx).toBeCloseTo(endY - rootY, 4);
+  await expect(page.locator('.mp-select-label').filter({ hasText: 'Audio output' })).toHaveCSS(
+    'opacity',
+    '1',
+  );
+});
+
 test('retargeting the spring before release reuses the same sheet', async ({ page }) => {
   await page.goto('/checks/select.html?spring=70');
   const field = audio(page);
@@ -179,6 +207,8 @@ test('narrow layouts flip toward the available space, scroll and honor reduced m
   await last.click();
   const pop = popup(page);
   await expect(page.locator('.mp-select-positioner:not([hidden])')).toHaveAttribute('data-side', 'top');
+  const label = page.locator('.mp-select-label').filter({ hasText: 'Choose a color' });
+  await expect(label).toHaveCSS('opacity', '0');
   await expect(pop.locator('.mp-select-sheet')).toHaveAttribute('data-extent', '1.000');
   await expect(pop.locator('[data-mp-seam]')).toHaveCount(0);
   await expect(pop.locator('[data-mp-bridge]')).toHaveCount(1);
@@ -188,6 +218,7 @@ test('narrow layouts flip toward the available space, scroll and honor reduced m
   expect(p.x).toBeGreaterThanOrEqual(0);
   expect(p.x + p.width).toBeLessThanOrEqual(320);
   await page.keyboard.press('Escape');
+  await expect(label).toHaveCSS('opacity', '1');
   const long = page.getByRole('combobox', { name: 'Destination' });
   await long.press('Enter');
   await page.keyboard.press('End');

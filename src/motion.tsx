@@ -23,6 +23,8 @@ export interface MotionSettings {
   radius: number;
   /** Local joint softness, 0–10. Zero also disables motion blur on rolling digits. */
   fusionBlur: number;
+  /** Lamé exponent of rectangular control corners. 2 is round, 5 is squarer. */
+  superellipse: number;
   reducedMotion: boolean;
 }
 
@@ -41,6 +43,7 @@ export function MotionProvider({
   attraction,
   radius,
   fusionBlur,
+  superellipse,
   reducedMotion,
 }: MotionProviderProps) {
   const parent = useContext(MotionContext);
@@ -54,11 +57,14 @@ export function MotionProvider({
       attraction: Number.isFinite(attraction) ? Math.max(0, Math.min(1, attraction!)) : parent.attraction,
       radius: Number.isFinite(radius) && radius! > 0 ? radius! : parent.radius,
       fusionBlur: Number.isFinite(fusionBlur) ? Math.max(0, Math.min(10, fusionBlur!)) : parent.fusionBlur,
+      superellipse: Number.isFinite(superellipse)
+        ? Math.max(2, Math.min(5, superellipse!))
+        : parent.superellipse,
       // A nested provider cannot accidentally re-enable motion that an outer
       // provider has explicitly disabled.
       reducedMotion: parent.reducedMotion || reducedMotion === true,
     };
-  }, [parent, stiffness, damping, attraction, radius, fusionBlur, reducedMotion]);
+  }, [parent, stiffness, damping, attraction, radius, fusionBlur, superellipse, reducedMotion]);
   return <MotionContext.Provider value={settings}>{children}</MotionContext.Provider>;
 }
 

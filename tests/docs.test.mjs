@@ -19,6 +19,8 @@ test('LLM index links to every component and every linked document exists', () =
   assert.match(text, /^# Morphic\n\n> /);
   assert.equal(output('site/public/llms.txt'), text);
   assert.equal(output('site/public/llms-full.txt'), output('llms-full.txt'));
+  assert.match(text, /superellipse .*2–5, default 3/);
+  assert.match(output('llms-full.txt'), /superellipse=\{3\.5\}/);
   const homepage = new URL(result.homepage);
   const links = [...text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((match) => new URL(match[1]));
   assert.ok(links.length >= result.catalog.length + 4);

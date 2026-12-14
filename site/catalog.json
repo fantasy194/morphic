@@ -62,8 +62,8 @@
   {
     "name": "Input",
     "group": "Inputs",
-    "description": "Connect a field to its label, hint and validation message. Let the application decide when an error should appear.",
-    "zh": "为输入框关联标签、提示和校验信息，错误显示时机由应用决定。"
+    "description": "Connect a field to its label, hint and validation message. Set superellipse on MotionProvider to match the corners of the other controls.",
+    "zh": "为输入框关联标签、提示和校验信息。在 MotionProvider 上调整 superellipse，让输入框与其他控件共用同一套转角。"
   },
   {
     "name": "ChatComposer",

@@ -47,7 +47,10 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   const [dark, setDark] = useState(document.documentElement.dataset.mpTheme === 'dark');
   const explicitTheme = useRef(Boolean(preference('theme')));
   const [reduce, setReduce] = useState(() => preference('reduce') === 'true');
-  const [material, setMaterial] = useState<Material>({ ...materialDefaults });
+  const [material, setMaterial] = useState<Material>(() => {
+    const n = Number(preference('superellipse'));
+    return { ...materialDefaults, superellipse: n >= 2 && n <= 5 ? n : materialDefaults.superellipse };
+  });
   const component = catalog.find((item) => item.name === slug) ?? catalog[0];
   const nav = [
     ['playground', t('Playground', '动效实验室'), '#/playground'],
@@ -69,6 +72,12 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
     document.documentElement.dataset.mpTheme = dark ? 'dark' : 'light';
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
   }, [dark, zh]);
+  useEffect(() => {
+    const n = material.superellipse;
+    save('superellipse', String(n));
+    document.documentElement.style.setProperty('--mp-corner-k', String(Math.log2(n)));
+    document.documentElement.style.setProperty('--mp-corner-scale', String(2 / n));
+  }, [material.superellipse]);
   useEffect(() => {
     const heading =
       page === 'components'

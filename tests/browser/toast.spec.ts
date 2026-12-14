@@ -23,7 +23,7 @@ async function shape(section: Locator) {
       leading: Number(leading.getAttribute('cx')),
       origin: Number(origin.getAttribute('cx')),
       radius: Number(leading.getAttribute('r')),
-      filter: svg.querySelector('[data-mp-seam] use')?.getAttribute('filter') ?? null,
+      filter: svg.querySelector('[data-mp-seam] path[data-mp-bridge]')?.getAttribute('filter') ?? null,
       arc: svg.querySelector('[data-mp-bridge]')?.getAttribute('d'),
       seam: Boolean(svg.querySelector('[data-mp-seam]')),
       titleOpacity: text.title,

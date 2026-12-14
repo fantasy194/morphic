@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { fillet } from './core/index.js';
-import { SeamBlur } from './joint-paint.js';
+import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
 export interface FilterChipItem {
@@ -147,7 +147,6 @@ function ChipBridge({
 }) {
   const motion = useMotion();
   const progress = clamp01(useSpring(connected ? 1 : 0));
-  const filterId = `mp-chip-blur-${useId().replace(/[^\w-]/g, '')}`;
   const left = a.x <= b.x ? a : b;
   const right = a.x <= b.x ? b : a;
   const leftRadius = left.height / 2;
@@ -160,34 +159,18 @@ function ChipBridge({
   // As the spring retracts the radius, the neck narrows until it separates.
   const bridge = fillet(x1, y1, leftRadius, x2, y2, rightRadius, motion.radius * progress);
   if (!bridge) return null;
-  const blur = motion.fusionBlur * (0.16 + (1 - progress) * 0.3);
-  const pad = Math.ceil(blur * 4 + 2);
   return (
-    <g>
-      {blur > 0 && (
-        <defs>
-          <filter
-            id={filterId}
-            x={x1 - leftRadius - pad}
-            y={Math.min(y1 - leftRadius, y2 - rightRadius) - pad}
-            width={x2 - x1 + leftRadius + rightRadius + pad * 2}
-            height={Math.max(left.height, right.height) + pad * 2}
-            filterUnits="userSpaceOnUse"
-            colorInterpolationFilters="sRGB"
-          >
-            <SeamBlur sigma={blur} />
-          </filter>
-        </defs>
-      )}
-      <path
-        data-mp-chip-bridge=""
-        data-from={from}
-        data-to={to}
-        d={bridge.d}
-        fill="var(--mp-accent)"
-        filter={blur > 0 ? `url(#${filterId})` : undefined}
-      />
-    </g>
+    <FilletPaint
+      data-mp-chip-bridge=""
+      data-from={from}
+      data-to={to}
+      bridge={bridge}
+      first={{ x: x1, y: y1 }}
+      second={{ x: x2, y: y2 }}
+      fill="var(--mp-accent)"
+      blur={motion.fusionBlur}
+      release={1 - progress}
+    />
   );
 }
 

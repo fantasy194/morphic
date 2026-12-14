@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
 import { fillet } from './core/index.js';
 import { Ripple, useImpulse } from './impulse.js';
-import { JointPaint } from './joint-paint.js';
+import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
 export type SourceToastChangeReason = 'trigger' | 'escape' | 'timeout';
@@ -301,25 +301,21 @@ export function SourceToast({
       />
       <svg className="mp-source-toast-art" viewBox={`0 0 ${width} 80`} aria-hidden="true" focusable="false">
         <g fill="var(--mp-accent)">
-          <JointPaint
-            x={(leftX + sourceX) / 2}
-            y={40}
-            ux={1}
-            uy={0}
-            span={Math.min(56, travel * 0.48)}
-            sigma={bridge ? amount * fusionBlur : 0}
-            bounds={{ x: -16, y: -12, width: width + 32, height: 104 }}
-          >
-            <circle className="mp-source-toast-origin" cx={sourceX} cy="40" r={radius} />
-            <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
-            {bridge ? (
-              <path data-mp-bridge="" d={bridge.d} />
-            ) : showWave ? (
-              <path data-mp-wave="" d={waveBand(leftX, sourceX, radius, waveStrength, pulse.sample)} />
-            ) : (
-              <rect x={leftX} y={40 - radius} width={travel} height={2 * radius} />
-            )}
-          </JointPaint>
+          {bridge ? (
+            <FilletPaint
+              bridge={bridge}
+              first={{ x: leftX, y: 40 }}
+              second={{ x: sourceX, y: 40 }}
+              blur={amount * fusionBlur}
+              release={tension}
+            />
+          ) : showWave ? (
+            <path data-mp-wave="" d={waveBand(leftX, sourceX, radius, waveStrength, pulse.sample)} />
+          ) : (
+            <rect x={leftX} y={40 - radius} width={travel} height={2 * radius} />
+          )}
+          <circle className="mp-source-toast-origin" cx={sourceX} cy="40" r={radius} />
+          <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
         </g>
       </svg>
       <div className="mp-source-toast-content" aria-hidden="true" style={{ left: leftEdge + 15, right: 62 }}>

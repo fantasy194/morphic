@@ -14,6 +14,7 @@ function ComposerChecks() {
   const [attempts, setAttempts] = React.useState(0);
   const [replaceDraft, setReplaceDraft] = React.useState('Original');
   const [clearRequests, setClearRequests] = React.useState(0);
+  const [cornerExponent, setCornerExponent] = React.useState(3);
   const resolver = React.useRef<{
     resolve: (accepted: boolean) => void;
     reject: (error: Error) => void;
@@ -24,7 +25,7 @@ function ComposerChecks() {
       <section>
         <h2>Interactive</h2>
         <div className="stage" data-testid="primary-stage">
-          <MotionProvider stiffness={10} damping={0.85}>
+          <MotionProvider stiffness={10} damping={0.85} superellipse={cornerExponent}>
             <ChatComposer
               label="Message"
               value={draft}
@@ -38,6 +39,17 @@ function ComposerChecks() {
             />
           </MotionProvider>
         </div>
+        <label>
+          Corner exponent
+          <input
+            type="range"
+            min="2"
+            max="5"
+            step="0.5"
+            value={cornerExponent}
+            onChange={(event) => setCornerExponent(Number(event.currentTarget.value))}
+          />
+        </label>
         <output data-testid="sent">{JSON.stringify(sent)}</output>
         <output data-testid="voice">{voice}</output>
       </section>

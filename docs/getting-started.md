@@ -7,7 +7,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -52,6 +52,8 @@ The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `
 ```
 
 Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
+
+Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](motion.md) to compare that setting with the fillet radius and joint softness.
 
 ## A list that grows from its field
 

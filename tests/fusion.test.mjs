@@ -56,7 +56,7 @@ test('multiple pairs have independent paint servers and never filter their label
   assert.match(result, /<\/g><text>Ready<\/text><\/svg>$/);
 });
 
-test('the soft band stays inside the projected neck tangencies, including diagonal joints', () => {
+test('only the analytic bridge is filtered with tight bounds, including diagonal joints', () => {
   const scenes = [
     pair,
     { x1: 0, y1: 0, r1: 52, x2: 102, y2: 0, r2: 43, radius: 16 },
@@ -65,21 +65,43 @@ test('the soft band stays inside the projected neck tangencies, including diagon
   ];
   for (const scene of scenes) {
     const { x1, y1, r1, x2, y2, r2, radius } = scene;
-    const d = Math.hypot(x2 - x1, y2 - y1);
-    const ux = (x2 - x1) / d,
-      uy = (y2 - y1) / d;
-    const project = ({ x, y }) => (x - x1) * ux + (y - y1) * uy;
-    const [a, b] = fillet(x1, y1, r1, x2, y2, r2, radius).points.map(project);
+    const filleted = fillet(x1, y1, r1, x2, y2, r2, radius);
     const markup = paint(scene, { fusionBlur: 10 });
+    const sigma = softness(markup);
     assert.match(markup, /<feFuncA type="table"/);
-    const gradients = [...markup.matchAll(/<linearGradient [^>]+>/g)];
-    assert.equal(gradients.length, 2);
-    for (const [gradient] of gradients) {
-      const read = (name) => Number(gradient.match(new RegExp(name + '="([^"]+)"'))[1]);
-      const start = project({ x: read('x1'), y: read('y1') });
-      const end = project({ x: read('x2'), y: read('y2') });
-      assert.ok(start >= a - 1e-6 && end <= b + 1e-6 && end > start);
-      assert.ok(Math.abs(start + end - a - b) < 1e-6);
+    assert.doesNotMatch(markup, /<mask|<use|Gradient|<circle[^>]+filter=/);
+    assert.equal(markup.match(/<path /g)?.length, 1);
+    assert.match(markup, /<path data-mp-bridge="" [^>]*filter="url\(#mp-joint-/);
+    assert.ok(markup.includes(filleted.d));
+    const filter = markup.match(/<filter [^>]*>/)[0];
+    const read = (name) => Number(filter.match(new RegExp(name + '="([^"]+)"'))[1]);
+    for (const [axis, size] of [
+      ['x', 'width'],
+      ['y', 'height'],
+    ]) {
+      const coords = filleted.points.map((p) => p[axis]);
+      const padding = sigma * 4 + 1;
+      assert.ok(Math.abs(Math.min(...coords) - read(axis) - padding) < 1e-5);
+      assert.ok(Math.abs(read(axis) + read(size) - Math.max(...coords) - padding) < 1e-5);
+    }
+  }
+});
+
+test('a thin neck backs its hidden chords inside the disks, leaving both visible arcs unchanged', () => {
+  const thin = { x1: 0, y1: 0, r1: 52, x2: 100, y2: 0, r2: 43, radius: 3 };
+  const arc = fillet(0, 0, 52, 100, 0, 43, 3).d;
+  const path = (blur) => paint(thin, { fusionBlur: blur }).match(/<path [^>]*d="([^"]*)"/)[1];
+  assert.equal(path(0), arc);
+  for (const blur of [4, 10]) {
+    const d = path(blur);
+    assert.ok(d.startsWith(arc));
+    const backing = d.slice(arc.length).trim().split(' Z').filter(Boolean);
+    assert.equal(backing.length, 2);
+    for (const [index, polygon] of backing.entries()) {
+      const [cx, radius] = index === 0 ? [100, 43] : [0, 52];
+      const points = [...polygon.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)];
+      assert.equal(points.length, 4);
+      for (const [, x, y] of points) assert.ok(Math.hypot(Number(x) - cx, Number(y)) <= radius + 0.001);
     }
   }
 });

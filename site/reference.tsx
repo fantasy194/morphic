@@ -211,7 +211,7 @@ export function Guide() {
         <p>
           {t(
             'Import the stylesheet once at the application entry point. A motion provider is optional.',
-            '在应用入口引入一次样式表即可。需要统一调整弹簧参数时，再添加 MotionProvider。',
+            '在应用入口引入一次样式表即可。需要统一调整弹簧或轮廓时，可添加 MotionProvider。',
           )}
         </p>
       </section>
@@ -238,6 +238,30 @@ export function Guide() {
           )}
         </p>
         <Code label="CSS" code={theme} />
+      </section>
+      <section>
+        <h2>{t('Tune the corners and joins', '调整轮廓与连接')}</h2>
+        <p>
+          {t(
+            'Wrap the app or a single form in MotionProvider. Set superellipse to 2 for round corners or 5 for squarer ones. The default is 3. Fusion blur softens the joins and leaves labels sharp.',
+            '用 MotionProvider 包住整个应用或一组表单。超椭圆指数默认为 3，调到 2 时转角更圆，调到 5 时更方。融合模糊只柔化连接处，文字保持清晰。',
+          )}
+        </p>
+        <Code
+          code={`import { Input, MotionProvider } from '@fantasy194/morphic';
+
+export function Form() {
+  return (
+    <MotionProvider superellipse={3.5} fusionBlur={4}>
+      <Input label="Name" name="name" />
+    </MotionProvider>
+  );
+}`}
+        />
+        <a className="jump" href="#/playground">
+          {t('Try the superellipse slider', '试试超椭圆滑块')}
+          <ArrowRight size={16} />
+        </a>
       </section>
       <section>
         <h2>{t('Motion and accessibility', '动效与无障碍')}</h2>

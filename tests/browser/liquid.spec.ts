@@ -323,7 +323,7 @@ test('the slider shows a reversible attraction preview and keeps the analytic br
   await page.keyboard.press('ArrowLeft');
   await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
   await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
-  await expect(pair.locator('[data-mp-seam] use[filter]')).toHaveCount(1);
+  await expect(pair.locator('[data-mp-seam] path[data-mp-bridge][filter]')).toHaveCount(1);
   await page.keyboard.press('ArrowRight');
   await expect(pair.locator('circle')).toHaveCount(1);
   await expect(pair.locator('circle')).toHaveAttribute('r', '17');
@@ -378,8 +378,10 @@ test('draggable target bends only during preview and returns on cancellation', a
   const restX = Number(await target.getAttribute('cx'));
   const initialHit = await bounds(hit);
   await moveByPointer(page, hit, rect.x + rect.width - 164, rect.y + 68);
+  // Both the initial and preview states are apart. Wait for the pointer move
+  // to reach the surface before checking its radius and the unchanged target.
+  await expect.poll(async () => Number(await target.getAttribute('cx'))).toBeLessThan(restX);
   await expect(pair).toHaveAttribute('data-mp-fusion', 'apart');
-  expect(Number(await target.getAttribute('cx'))).toBeLessThan(restX);
   expect(Number(await target.getAttribute('r'))).toBeGreaterThan(28);
   const previewHit = await hit.boundingBox();
   expect(previewHit?.width).toBeCloseTo(initialHit.width);
@@ -390,7 +392,7 @@ test('draggable target bends only during preview and returns on cancellation', a
   await page.mouse.move(rect.x + rect.width - 118, rect.y + 68, { steps: 5 });
   await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
   await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
-  await expect(pair.locator('[data-mp-seam] use[filter]')).toHaveCount(1);
+  await expect(pair.locator('[data-mp-seam] path[data-mp-bridge][filter]')).toHaveCount(1);
   await expect(area.locator('.mp-liquid-drag-art > g[stroke]')).not.toHaveAttribute('filter');
   await page.mouse.move(rect.x + rect.width - 64, rect.y + 68, { steps: 5 });
   await expect(area.locator('.mp-liquid-drag-art > g[stroke] > path')).toHaveAttribute('opacity', '0');

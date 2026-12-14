@@ -2,7 +2,7 @@
 
 ## Current
 
-v0.1 is the standalone reference. v0.3.0 extends the first reusable release with local joint blur, a shape-driven select and 24 interactive examples. It includes React components, an independent geometry and motion entry point, light and dark tokens, a bilingual playground, a composition and generated Markdown for coding assistants.
+v0.1 is the standalone reference. v0.4.0 unifies the soft connections used by Filter Chips, Geometry and Select. A shared superellipse exponent controls rectangular surfaces across the 24 examples. It includes React components, an independent geometry and motion entry point, light and dark tokens, a bilingual playground, a composition and generated Markdown for coding assistants.
 
 ## Candidates
 

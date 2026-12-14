@@ -1,8 +1,16 @@
 # Maintainer handoff
 
+## v0.4.0
+
+Use `MotionProvider superellipse={n}` for rectangular corners, with a default of 3 and a range of 2–5. The playground keeps this preference across material changes and reloads. Reset returns to 3. Check the number field, the renderer control, the composer and Select together. Keep the bounds of hit targets independent of the painted surface.
+
+Existing provider props remain optional. Consumers that construct a complete `MotionSettings` object should add `superellipse: 3` or spread `materialDefaults` before applying their overrides. Keep the brand mark at its fixed fourth-order contour. Circular contact points need their original tangents.
+
+Filter Chips is the reference for joining. Draw one softened bridge behind the solid surfaces. In Geometry, compare distances 91 and 102 at radius 16, then distance 100 at radius 3 to catch thin seams. Select starts its inner return at the visible neck of the trigger. Check both opening directions and reverse the spring while the panel is still expanding.
+
 ## v0.3.0
 
-The current release expresses five relationships through shape. The [design language](design-language.md) describes how attraction, fusion, separation, derivation and state transfer behave with motion on or off. The playground exposes three material presets and a joint softness control. Component previews can slow their springs independently of the production default.
+This release expresses five relationships through shape. The [design language](design-language.md) describes how attraction, fusion, separation, derivation and state transfer behave with motion on or off. The playground exposes three material presets and a joint softness control. Component previews can slow their springs independently of the production default.
 
 The 24 examples include `ChatComposer`, `FilterChips`, `SourceToast` and the `FusionPair` SVG building block. The picker in the mobile catalog and the material picker both use the same public `Select` implementation as the interactive example. The moving highlight previews an option. A check stays on the committed value.
 

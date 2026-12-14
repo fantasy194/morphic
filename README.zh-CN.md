@@ -31,14 +31,22 @@
 
 在[消息示例](https://fantasy194.github.io/morphic/#/components/SourceToast)里连续点按 **Add reminder**。第一条从铃铛展开，后续提醒沿胶囊传递一阵波动，文字与关闭按钮留在原位。[观看连续四次提醒](assets/source-toast.gif) · [观看九个组件的交互](assets/relationships.gif)
 
-局部柔焦由 `fusionBlur` 控制，范围 0 到 10，默认 4。设为 0 仍保留相切的圆弧，同时关闭数位滚动时的动态柔焦。其余文字、图标与交互区域始终清晰。
+## 调整轮廓与连接
+
+[观看同一组控件的超椭圆指数从 2 调到 5](assets/contours.gif)
+
+在[动效实验室](https://fantasy194.github.io/morphic/)拖动**超椭圆**滑杆，或在右侧输入指数。数值框本身、渲染模式选择器和[聊天输入框](https://fantasy194.github.io/morphic/#/components/ChatComposer)会一起变化。指数 2 对应圆弧，默认值是 3，调到 5 会保留更长的直边。切换弹性材质会保留这个设置。
+
+在 `MotionProvider` 上设置 `superellipse` 可以统一整套界面的轮廓。为某个区域嵌套一层 `MotionProvider`，即可单独调整。需要和液滴相切的端点仍保持圆形。
+
+Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持清晰。`fusionBlur` 的范围是 0 到 10，默认 4。设为 0 仍保留相切的圆弧，同时关闭数位滚动时的动态柔焦。其余文字、图标与交互区域始终清晰。
 
 ## 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。

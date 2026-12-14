@@ -5,7 +5,8 @@ import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { fillet } from './core/index.js';
-import { SeamBlur } from './joint-paint.js';
+import { cornerStyle } from './corners.js';
+import { FilletPaint, JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
@@ -75,7 +76,7 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
   const [open, setOpen] = React.useState(false);
   const [exiting, setExiting] = React.useState(false);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
-  const { reducedMotion, radius: filletRadius, fusionBlur } = useMotion();
+  const { reducedMotion, radius: filletRadius, fusionBlur, superellipse } = useMotion();
   const actionsRef = React.useRef<Menu.Root.Actions>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
@@ -95,7 +96,6 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
   });
   const [canFan, setCanFan] = React.useState(true);
   const radial = items.length <= 4 && canFan;
-  const filterId = `mp-menu-goo-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const radialOpen = open && radial;
   const actionCount = Math.min(items.length, 4);
   const immediate = reducedMotion || (open && visibleFocus) || (!open && !exiting);
@@ -309,10 +309,9 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
       const smoothRelease = release * release * (3 - 2 * release);
       const pairRadius = index === 0 ? filletRadius * smoothRelease : Math.min(filletRadius, 4);
       const bridge = fillet(first.x, first.y, first.radius, second.x, second.y, second.radius, pairRadius);
-      return bridge ? [{ key: `${index}-${second.key}`, d: bridge.d }] : [];
+      return bridge ? [{ key: `${index}-${second.key}`, bridge, first, second }] : [];
     }),
   );
-  const blurPad = Math.max(12, fusionBlur * 3);
 
   return (
     <Menu.Root open={open} onOpenChange={changeOpen} actionsRef={actionsRef} modal={false}>
@@ -336,6 +335,7 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
             <Menu.Popup
               ref={popupRef}
               className="mp-radial-popup"
+              style={cornerStyle(superellipse)}
               aria-label={label}
               aria-hidden={!open || undefined}
               inert={!open || undefined}
@@ -353,34 +353,9 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
                 viewBox={`0 0 ${origin.width} ${origin.height}`}
                 aria-hidden="true"
               >
-                <defs>
-                  <filter
-                    id={filterId}
-                    filterUnits="userSpaceOnUse"
-                    x={-blurPad}
-                    y={-blurPad}
-                    width={origin.width + blurPad * 2}
-                    height={origin.height + blurPad * 2}
-                    colorInterpolationFilters="sRGB"
-                  >
-                    <SeamBlur sigma={fusionBlur * 0.65} />
-                  </filter>
-                </defs>
-                {fusionBlur > 0 && (
-                  <g
-                    className="mp-radial-joint-blur"
-                    filter={`url(#${filterId})`}
-                    fill="var(--mp-accent)"
-                    opacity="0.7"
-                  >
-                    {bridges.map((bridge) => (
-                      <path key={bridge.key} d={bridge.d} />
-                    ))}
-                  </g>
-                )}
                 <g className="mp-radial-solid" fill="var(--mp-accent)">
-                  {bridges.map((bridge) => (
-                    <path key={bridge.key} d={bridge.d} />
+                  {bridges.map(({ key, ...join }) => (
+                    <FilletPaint key={key} {...join} blur={fusionBlur} />
                   ))}
                   {disks.map((disk) => (
                     <circle key={disk.key} cx={disk.x} cy={disk.y} r={disk.radius} />
@@ -462,7 +437,10 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
             <Menu.Popup
               className="mp-menu-popup"
               aria-label={label}
-              style={{ transform: `scale(${0.94 + Math.max(0, Math.min(p0, 1.12)) * 0.06})` }}
+              style={{
+                ...cornerStyle(superellipse),
+                transform: `scale(${0.94 + Math.max(0, Math.min(p0, 1.12)) * 0.06})`,
+              }}
               data-mp-reduced-motion={reducedMotion || undefined}
             >
               {items.map((item) => (
@@ -532,10 +510,9 @@ export function MorphingPopover({
   onOpenChange,
 }: MorphingPopoverProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
-  const { reducedMotion, fusionBlur } = useMotion();
+  const { reducedMotion, fusionBlur, superellipse } = useMotion();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
-  const seamFilterId = `mp-popover-seam-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [anchorBox, setAnchorBox] = React.useState<PopoverAnchorBox | null>(null);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   // If a keyboard user enters the popup during its opening, make the whole
@@ -655,6 +632,7 @@ export function MorphingPopover({
       <Popover.Trigger
         ref={triggerRef}
         className="mp-overlay-trigger mp-popover-trigger"
+        style={cornerStyle(superellipse)}
         aria-label={triggerLabel}
       >
         {trigger}
@@ -664,6 +642,7 @@ export function MorphingPopover({
           <Popover.Popup
             ref={popupRef}
             className="mp-popover-popup"
+            style={cornerStyle(superellipse)}
             data-mp-reduced-motion={reducedMotion || undefined}
             data-mp-focus-visible={(isOpen && visibleFocus) || undefined}
             onFocusCapture={(event) => {
@@ -681,32 +660,20 @@ export function MorphingPopover({
                 viewBox={`0 0 ${anchorBox.popupWidth} ${anchorBox.popupHeight}`}
                 aria-hidden="true"
               >
-                <defs>
-                  <filter
-                    id={seamFilterId}
-                    filterUnits="userSpaceOnUse"
-                    x={-Math.max(12, fusionBlur * 3)}
-                    y={-Math.max(12, fusionBlur * 3)}
-                    width={anchorBox.popupWidth + Math.max(12, fusionBlur * 3) * 2}
-                    height={anchorBox.popupHeight + Math.max(12, fusionBlur * 3) * 2}
-                    colorInterpolationFilters="sRGB"
-                  >
-                    <SeamBlur sigma={fusionBlur * 0.45} />
-                  </filter>
-                </defs>
-                {fusionBlur > 0 && (
-                  <g className="mp-popover-seam-blur" filter={`url(#${seamFilterId})`} opacity="0.65">
-                    {seams.map((path, index) => (
-                      <path key={index} d={path} />
-                    ))}
-                  </g>
+                {seams.length > 0 && (
+                  <JointPaint
+                    d={seams.join(' ')}
+                    bounds={{
+                      x: anchorBox.x - 12,
+                      y: anchorBox.side === 'top' ? anchorBox.popupHeight : -10,
+                      width: anchorBox.width + 24,
+                      height: 10,
+                    }}
+                    blur={fusionBlur}
+                    release={Math.sin(Math.PI * p)}
+                  />
                 )}
-                <g>
-                  {seams.map((path, index) => (
-                    <path key={index} d={path} />
-                  ))}
-                  <path d={seamBand} />
-                </g>
+                <path d={seamBand} />
               </svg>
             )}
             <div
@@ -757,12 +724,16 @@ export function Dialog({
   onOpenChange,
 }: DialogProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
-  const { reducedMotion } = useMotion();
+  const { reducedMotion, superellipse } = useMotion();
   const progress = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
   const p = Math.max(0, Math.min(progress, 1.12));
   return (
     <BaseDialog.Root open={isOpen} onOpenChange={changeOpen}>
-      <BaseDialog.Trigger className="mp-overlay-trigger" aria-label={triggerLabel}>
+      <BaseDialog.Trigger
+        className="mp-overlay-trigger"
+        style={cornerStyle(superellipse)}
+        aria-label={triggerLabel}
+      >
         {trigger}
       </BaseDialog.Trigger>
       <BaseDialog.Portal>
@@ -773,7 +744,10 @@ export function Dialog({
         <BaseDialog.Viewport className="mp-dialog-viewport">
           <BaseDialog.Popup
             className="mp-dialog-popup"
-            style={{ transform: `translateY(${(1 - p) * 12}px) scale(${0.96 + p * 0.04})` }}
+            style={{
+              ...cornerStyle(superellipse),
+              transform: `translateY(${(1 - p) * 12}px) scale(${0.96 + p * 0.04})`,
+            }}
             data-mp-reduced-motion={reducedMotion || undefined}
           >
             <div className="mp-overlay-heading">

@@ -11,7 +11,10 @@ function OverlayChecks() {
   const [reduced, setReduced] = React.useState(false);
   const [formResult, setFormResult] = React.useState('');
   return (
-    <MotionProvider reducedMotion={reduced}>
+    <MotionProvider
+      reducedMotion={reduced}
+      superellipse={Number(new URLSearchParams(location.search).get('superellipse')) || undefined}
+    >
       <main>
         <h1>Overlay verification</h1>
         <label>

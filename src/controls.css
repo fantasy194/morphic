@@ -12,7 +12,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6666667));
   color: var(--mp-text, #f4f1fa);
   background: transparent;
   cursor: pointer;
@@ -177,7 +177,7 @@
 }
 
 .mp-checkbox__root::before {
-  border-radius: 7px;
+  border-radius: calc(7px * var(--mp-corner-scale, 0.6666667));
 }
 .mp-radio__root::before {
   border-radius: 50%;
@@ -240,7 +240,7 @@
   min-height: 44px;
   padding: 0.65rem 0.85rem;
   border: 1px solid var(--mp-line, #46414f);
-  border-radius: 12px;
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
   background: var(--mp-surface, #26232d);
   color: var(--mp-text, #f4f1fa);
   caret-color: var(--mp-accent, #b99eff);
@@ -274,7 +274,7 @@
 .mp-accordion {
   color: var(--mp-text, #f4f1fa);
   border: 1px solid var(--mp-line, #46414f);
-  border-radius: var(--mp-radius, 14px);
+  border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));
 }
 
 .mp-accordion__item + .mp-accordion__item {
@@ -295,7 +295,7 @@
   min-height: 52px;
   padding: 0.8rem 1rem;
   border: 0;
-  border-radius: var(--mp-radius, 14px);
+  border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));
   color: inherit;
   background: transparent;
   cursor: pointer;
@@ -334,6 +334,29 @@
 }
 .mp-accordion[data-mp-reduced] .mp-accordion__panel {
   transition: none;
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-button:not([data-mp-round]) {
+    border-radius: 14px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-button__surface {
+    corner-shape: inherit;
+  }
+  .mp-input {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-checkbox__root::before {
+    border-radius: 7px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-accordion,
+  .mp-accordion__trigger {
+    border-radius: var(--mp-radius, 14px);
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

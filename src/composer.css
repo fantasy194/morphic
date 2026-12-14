@@ -58,7 +58,7 @@
   margin: 0 4px;
   padding: 10px 6px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--mp-corner-scale, 1));
   outline-offset: 1px;
   background: transparent;
   color: var(--mp-text, #201e2c);
@@ -68,6 +68,13 @@
   line-height: 24px;
   resize: none;
   overflow-y: auto;
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-composer__input {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k));
+  }
 }
 
 .mp-composer__input::placeholder {

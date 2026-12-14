@@ -38,7 +38,7 @@ The same timing can serve different tasks. A selection expands before it moves s
 | Intent | Motion | Use |
 | --- | --- | --- |
 | Select a value | One highlight grows and travels to the checked option | `SegmentedControl` |
-| Switch content | A single capsule travels to the tab for the active panel | `GooeyTabs` |
+| Switch content | A shared highlight travels to the tab for the active panel | `GooeyTabs` |
 | Move between views | A visual keeps its bounds and velocity across layouts | `SharedLayout` with `SharedElement` |
 | Change a binary setting | The thumb swells on its way to the new end | `Switch` |
 | Choose independent or exclusive items | A local mark shows the accepted choice | `Checkbox`, `RadioGroup` |
@@ -63,11 +63,11 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
 
-A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
+Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
 
-For a moving selection, pair the outer track and inner highlight. A cubic superellipse eases each straight edge into the turn. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
+For a moving selection, pair the outer track and inner highlight. The global `superellipse` exponent controls the turn, from round (2) to more rectangular (5), with 3 as the default. Apply the same exponent to the free corners of fields, buttons, sheets and the composer. Keep the circular contact points that define a fillet. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
 
 ## Design references
 

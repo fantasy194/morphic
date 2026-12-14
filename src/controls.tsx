@@ -10,6 +10,7 @@ import { proximity, stepSpring } from './core/index.js';
 import { useMotion, useSpring } from './motion.js';
 import { useSurfaceTravel } from './use-surface-travel.js';
 import { useFormReset, useRadioState } from './form-state.js';
+import { cornerStyle } from './corners.js';
 
 const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
@@ -77,6 +78,7 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
     type = 'button',
     disabled,
     className,
+    style,
     children,
     onPointerDown,
     onPointerUp,
@@ -90,7 +92,7 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   },
   ref,
 ) {
-  const { attraction, reducedMotion } = useMotion();
+  const { attraction, reducedMotion, superellipse } = useMotion();
   const elementRef = React.useRef<HTMLButtonElement>(null);
   React.useImperativeHandle(ref, () => elementRef.current as HTMLButtonElement, []);
   const [pressed, setPressed] = React.useState(false);
@@ -98,6 +100,8 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   const scale = useSpring(pressed && !disabled ? 0.96 : 1);
   const x = useSpring(offset.x, { precision: 0.01 });
   const y = useSpring(offset.y, { precision: 0.01 });
+  const round =
+    typeof style?.borderRadius === 'string' && /^50%(?:\s+50%){0,3}$/.test(style.borderRadius.trim());
 
   React.useEffect(() => {
     if (disabled || reducedMotion || !magnetic) {
@@ -136,6 +140,8 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
       ref={elementRef}
       type={type}
       disabled={disabled}
+      style={{ ...cornerStyle(superellipse), ...style }}
+      data-mp-round={round || (props as Record<string, unknown>)['data-mp-round'] != null ? '' : undefined}
       className={join('mp-button', `mp-button--${variant}`, magnetic && 'mp-button--magnetic', className)}
       onPointerDown={(event) => {
         onPointerDown?.(event);
@@ -311,9 +317,10 @@ function CheckboxIndicator({
 
 /** An accessible checkbox, including indeterminate and form states. */
 export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(function Checkbox(
-  { label, className, onCheckedChange, disabled, checked, defaultChecked, form, ...props },
+  { label, className, onCheckedChange, disabled, checked, defaultChecked, form, style, ...props },
   ref,
 ) {
+  const { superellipse } = useMotion();
   const labelRef = React.useRef<HTMLLabelElement>(null);
   const initial = React.useRef(Boolean(defaultChecked));
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
@@ -336,6 +343,11 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
         ref={ref}
         disabled={disabled}
         form={form}
+        style={
+          typeof style === 'function'
+            ? (state) => ({ ...cornerStyle(superellipse), ...style(state) })
+            : { ...cornerStyle(superellipse), ...style }
+        }
         checked={actualChecked}
         onCheckedChange={(next) => {
           if (checked === undefined) setUncontrolled(next);
@@ -458,12 +470,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     error,
     id,
     className,
+    style,
     'aria-describedby': describedBy,
     'aria-invalid': ariaInvalid,
     ...props
   },
   ref,
 ) {
+  const { superellipse } = useMotion();
   const generatedId = React.useId();
   const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
@@ -484,6 +498,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         {...props}
         ref={ref}
         id={inputId}
+        style={{ ...cornerStyle(superellipse), ...style }}
         className={join('mp-input', className)}
         aria-invalid={hasError ? true : ariaInvalid}
         aria-describedby={description}
@@ -569,7 +584,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
   { items, className, onValueChange, headingLevel = 3, ...props },
   ref,
 ) {
-  const { reducedMotion, stiffness, damping } = useMotion();
+  const { reducedMotion, stiffness, damping, superellipse } = useMotion();
   const timing = React.useMemo(
     () => (reducedMotion ? undefined : panelTiming(stiffness, damping)),
     [reducedMotion, stiffness, damping],
@@ -580,7 +595,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
       {...props}
       ref={ref}
       className={join('mp-accordion', className)}
-      style={timing}
+      style={{ ...cornerStyle(superellipse), ...timing }}
       onValueChange={(value) => onValueChange?.(value as string[])}
       data-mp-reduced={reducedMotion ? '' : undefined}
     >

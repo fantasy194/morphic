@@ -12,6 +12,31 @@ test.afterEach(async ({ page }) => {
 test.describe('keyboard and form behavior', () => {
   test.use({ reducedMotion: 'reduce' });
 
+  test('portals inherit a scoped profile without setting document-wide styles', async ({ page }) => {
+    await page.goto('/checks/overlays.html?superellipse=5');
+    const surfaces = [
+      ['Quick actions', '.mp-radial-caption'],
+      ['More actions', '.mp-menu-popup'],
+      ['More filters', '.mp-popover-surface'],
+      ['Open settings', '.mp-dialog-popup .mp-overlay-close'],
+    ];
+    for (const [name, selector] of surfaces) {
+      const button = page.getByRole('button', { name, exact: true });
+      await button.focus();
+      await page.keyboard.press('Enter');
+      const element = page.locator(selector).first();
+      await expect(element).toBeVisible();
+      await expect(element).toHaveCSS('--mp-corner-scale', '0.4');
+      const power = await element.evaluate((node) =>
+        Number(getComputedStyle(node).getPropertyValue('--mp-corner-k')),
+      );
+      expect(2 ** power).toBeCloseTo(5, 5);
+      await page.keyboard.press('Escape');
+      await expect(element).toBeHidden();
+    }
+    await expect(page.locator('html')).toHaveCSS('--mp-corner-scale', '');
+  });
+
   test('menu exposes actions, supports keyboard selection, and restores focus on Escape', async ({
     page,
   }) => {
@@ -351,7 +376,7 @@ test('FAB branches fuse and retract completely without overlapping visible hit t
             }
             frames.push({
               bridges: popup.querySelectorAll('.mp-radial-solid path').length,
-              blurredBridges: popup.querySelectorAll('.mp-radial-joint-blur path').length,
+              blurredBridges: popup.querySelectorAll('.mp-radial-solid [data-mp-seam] path[filter]').length,
               blur: Number(popup.querySelector('feGaussianBlur')?.getAttribute('stdDeviation')),
               overlaps,
             });
@@ -475,8 +500,8 @@ test('zero fusion blur keeps the fillet while disabling the soft layer', async (
   // out, a settled menu correctly has no fillet left to inspect.
   await page.clock.runFor(144);
   const popup = page.locator('.mp-radial-popup');
-  await expect(popup.locator('.mp-radial-joint-blur')).toHaveCount(0);
-  await expect(popup.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0');
+  await expect(popup.locator('.mp-radial-solid [data-mp-seam]')).toHaveCount(0);
+  await expect(popup.locator('filter')).toHaveCount(0);
   expect(await popup.locator('.mp-radial-solid path').count()).toBeGreaterThan(0);
   await page.clock.runFor(1600);
   await expect(popup.locator('.mp-radial-solid path')).toHaveCount(0);
@@ -486,14 +511,24 @@ test('zero fusion blur keeps the fillet while disabling the soft layer', async (
 test('a large fillet radius still releases branches on a narrow viewport', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 180, height: 568 });
+  await page.clock.install({ time: 0 });
+  await page.reload();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
   const trigger = page.getByRole('button', { name: 'Soft narrow actions' });
   await trigger.evaluate((element) => {
     element.closest('section')!.style.justifyItems = 'center';
   });
   await trigger.click();
   const popup = page.locator('.mp-radial-popup');
+  await page.clock.runFor(144);
   await expect(popup).toBeVisible();
-  await expect(popup.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '6.5');
+  const sigmas = await popup
+    .locator('feGaussianBlur')
+    .evaluateAll((items) => items.map((item) => Number(item.getAttribute('stdDeviation'))));
+  expect(sigmas.length).toBeGreaterThan(0);
+  expect(sigmas.every((sigma) => sigma >= 1.6 && sigma <= 4.6)).toBe(true);
+  await page.clock.runFor(1600);
+  await expect(popup.locator('filter')).toHaveCount(0);
   const alpha = page.getByRole('menuitem', { name: 'Alpha' });
   const beta = page.getByRole('menuitem', { name: 'Beta' });
   await expect.poll(() => alpha.evaluate((element) => getComputedStyle(element).pointerEvents)).toBe('auto');
@@ -512,8 +547,10 @@ test('popover seam stays flat and keeps text unfiltered in both themes', async (
     const trigger = page.getByRole('button', { name: 'More filters' });
     await trigger.click();
     const popup = page.getByRole('dialog', { name: 'Filters' });
-    await expect(popup.locator('.mp-popover-seam-blur path').first()).toBeVisible();
-    await expect(popup.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '1.8');
+    await expect(popup.locator('.mp-popover-seam [data-mp-seam] path[filter]').first()).toBeVisible();
+    await expect
+      .poll(async () => Number(await popup.locator('feGaussianBlur').getAttribute('stdDeviation')))
+      .toBeCloseTo(0.64, 3);
     const appearance = await popup.evaluate((element) => {
       const surface = getComputedStyle(element.querySelector('.mp-popover-surface')!);
       const inner = getComputedStyle(element.querySelector('.mp-popover-inner')!);
@@ -533,9 +570,9 @@ test('popover seam stays flat and keeps text unfiltered in both themes', async (
   }
   await page.getByRole('button', { name: 'Unblurred panel' }).click();
   const unblurred = page.getByRole('dialog', { name: 'Quiet panel' });
-  await expect(unblurred.locator('.mp-popover-seam > g:last-child path').first()).toBeVisible();
-  await expect(unblurred.locator('.mp-popover-seam-blur')).toHaveCount(0);
-  await expect(unblurred.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0');
+  await expect(unblurred.locator('.mp-popover-seam path[data-mp-bridge]').first()).toBeVisible();
+  await expect(unblurred.locator('.mp-popover-seam [data-mp-seam]')).toHaveCount(0);
+  await expect(unblurred.locator('filter')).toHaveCount(0);
 });
 
 test('keyboard captions avoid the trigger and all action targets', async ({ page }) => {

@@ -76,7 +76,7 @@ test('bridge paths use exact arcs and connect adjacent selected chips only on th
   expect(await expectedCount()).toBeLessThan(4);
   for (const path of await paths.all()) {
     await expect(path).toHaveAttribute('d', /^M.+ A.+ 0 0 0 .+ L.+ A.+ 0 0 0 .+ Z$/);
-    await expect(path).toHaveAttribute('filter', /^url\(#mp-chip-blur-/);
+    await expect(path).toHaveAttribute('filter', /^url\(#mp-joint-/);
     const endpoints = await path.evaluate((element) => ({
       from: element.getAttribute('data-from'),
       to: element.getAttribute('data-to'),

@@ -5,11 +5,12 @@ The motion layer follows the same rule across controls. Update the accessible va
 ## MotionProvider
 
 ```tsx
-import { MotionProvider, Switch } from '@fantasy194/morphic';
+import { Input, MotionProvider, Switch } from '@fantasy194/morphic';
 
 export function Settings() {
   return (
-    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16} fusionBlur={4}>
+    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16} fusionBlur={4} superellipse={3.5}>
+      <Input label="Collection name" />
       <Switch label="Autoplay" defaultChecked />
     </MotionProvider>
   );
@@ -23,9 +24,29 @@ export function Settings() {
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
 | `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
+| `superellipse` | 3 | Lamé exponent from 2 to 5 for rectangular corners. Higher values keep the edges straight for longer. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
 Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
+
+## Corner shape
+
+Adjust **Superellipse** in the playground to compare the field, the selector and the live examples. You can type a fractional value like 3.5. The site remembers the exponent on this device. Presets only change the material. Reset restores the default 3.
+
+An exponent of 2 produces circular or elliptical corners. At 3 the corner eases into both straight edges. At 5 the surface is closer to a rectangle. The exponent controls the profile inside each corner. The `radius` setting separately controls the concave arc between two bodies.
+
+`Input`, `Button`, `MagneticButton`, `Accordion`, `Checkbox` and overlay surfaces use the native CSS corner shape where supported. On other engines a smaller circular radius approximates higher exponents. `SegmentedControl`, `GooeyTabs`, `ChatComposer` and `Select` use SVG curves for the main surfaces in every engine. The arrow disk of a Select, slider stops, switch thumbs and the ends of Filter Chips retain the circles needed for exact tangency.
+
+To give one part of an app a different profile, nest a provider. Finite values are clamped to 2–5. An omitted or non-finite value inherits the nearest provider.
+
+```tsx
+<MotionProvider superellipse={3.5} fusionBlur={4}>
+  <Input label="Collection name" />
+  <MotionProvider superellipse={2}>
+    <Input label="Search" type="search" />
+  </MotionProvider>
+</MotionProvider>
+```
 
 ## Hooks
 
@@ -62,7 +83,7 @@ An active surface expands where it is, moves as one piece, then contracts to fit
 | `GooeyTabs` | A tab selects its associated panel | All tracks or favorites |
 | `SharedLayout` and `SharedElement` | An object moves between containers | A thumbnail becomes the large preview |
 
-Segments and tabs use the same cubic superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
+Segments and tabs use the same adjustable superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
 
 `SharedLayout` scopes IDs. Render a single `SharedElement` with the same `layoutId` in a new location in one React commit. The outgoing visual hands its viewport bounds and current velocity to the incoming visual. Snapshot storage expires after that commit. It works for in-page changes, with unscaled parents, rather than cross-document navigation. Put transforms on a child and keep the moving visual out of clipping ancestors. Set `resize={false}` for position-only motion.
 
@@ -98,7 +119,7 @@ export function Pair({ distance }: { distance: number }) {
 }
 ```
 
-Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge between the two tangent points as the neck thins. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
+Try distances of 78 and 140. A larger fillet radius extends the joining range. The same renderer as Filter Chips softens the bridge before drawing the two crisp disks. A thinning bridge briefly gains extra softness. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 

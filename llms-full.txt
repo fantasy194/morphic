@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.3.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.4.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -15,7 +15,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.3.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -61,6 +61,8 @@ The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `
 
 Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
 
+Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](motion.md) to compare that setting with the fillet radius and joint softness.
+
 ## A list that grows from its field
 
 The field owns the current value. The highlight can move independently until the user confirms an option. The accessible name comes from `label`, and the native form field uses `name`.
@@ -103,11 +105,12 @@ The motion layer follows the same rule across controls. Update the accessible va
 ## MotionProvider
 
 ```tsx
-import { MotionProvider, Switch } from '@fantasy194/morphic';
+import { Input, MotionProvider, Switch } from '@fantasy194/morphic';
 
 export function Settings() {
   return (
-    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16} fusionBlur={4}>
+    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16} fusionBlur={4} superellipse={3.5}>
+      <Input label="Collection name" />
       <Switch label="Autoplay" defaultChecked />
     </MotionProvider>
   );
@@ -121,9 +124,29 @@ export function Settings() {
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
 | `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
+| `superellipse` | 3 | Lamé exponent from 2 to 5 for rectangular corners. Higher values keep the edges straight for longer. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
 Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
+
+## Corner shape
+
+Adjust **Superellipse** in the playground to compare the field, the selector and the live examples. You can type a fractional value like 3.5. The site remembers the exponent on this device. Presets only change the material. Reset restores the default 3.
+
+An exponent of 2 produces circular or elliptical corners. At 3 the corner eases into both straight edges. At 5 the surface is closer to a rectangle. The exponent controls the profile inside each corner. The `radius` setting separately controls the concave arc between two bodies.
+
+`Input`, `Button`, `MagneticButton`, `Accordion`, `Checkbox` and overlay surfaces use the native CSS corner shape where supported. On other engines a smaller circular radius approximates higher exponents. `SegmentedControl`, `GooeyTabs`, `ChatComposer` and `Select` use SVG curves for the main surfaces in every engine. The arrow disk of a Select, slider stops, switch thumbs and the ends of Filter Chips retain the circles needed for exact tangency.
+
+To give one part of an app a different profile, nest a provider. Finite values are clamped to 2–5. An omitted or non-finite value inherits the nearest provider.
+
+```tsx
+<MotionProvider superellipse={3.5} fusionBlur={4}>
+  <Input label="Collection name" />
+  <MotionProvider superellipse={2}>
+    <Input label="Search" type="search" />
+  </MotionProvider>
+</MotionProvider>
+```
 
 ## Hooks
 
@@ -160,7 +183,7 @@ An active surface expands where it is, moves as one piece, then contracts to fit
 | `GooeyTabs` | A tab selects its associated panel | All tracks or favorites |
 | `SharedLayout` and `SharedElement` | An object moves between containers | A thumbnail becomes the large preview |
 
-Segments and tabs use the same cubic superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
+Segments and tabs use the same adjustable superellipse at both ends of the track. The highlight follows the curve with a 4px gap at rest, or 3px in the compact playground. During travel it expands into that space. The track, labels and pointer targets stay still.
 
 `SharedLayout` scopes IDs. Render a single `SharedElement` with the same `layoutId` in a new location in one React commit. The outgoing visual hands its viewport bounds and current velocity to the incoming visual. Snapshot storage expires after that commit. It works for in-page changes, with unscaled parents, rather than cross-document navigation. Put transforms on a child and keep the moving visual out of clipping ancestors. Set `resize={false}` for position-only motion.
 
@@ -196,7 +219,7 @@ export function Pair({ distance }: { distance: number }) {
 }
 ```
 
-Try distances of 78 and 140. A larger fillet radius extends the joining range. The blur softens the edge between the two tangent points as the neck thins. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
+Try distances of 78 and 140. A larger fillet radius extends the joining range. The same renderer as Filter Chips softens the bridge before drawing the two crisp disks. A thinning bridge briefly gains extra softness. It never changes the exact break distance. The effect ends on separation or containment. A provider can coordinate the setting across a form, and a pair can override it locally.
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 
@@ -261,7 +284,7 @@ The same timing can serve different tasks. A selection expands before it moves s
 | Intent | Motion | Use |
 | --- | --- | --- |
 | Select a value | One highlight grows and travels to the checked option | `SegmentedControl` |
-| Switch content | A single capsule travels to the tab for the active panel | `GooeyTabs` |
+| Switch content | A shared highlight travels to the tab for the active panel | `GooeyTabs` |
 | Move between views | A visual keeps its bounds and velocity across layouts | `SharedLayout` with `SharedElement` |
 | Change a binary setting | The thumb swells on its way to the new end | `Switch` |
 | Choose independent or exclusive items | A local mark shows the accepted choice | `Checkbox`, `RadioGroup` |
@@ -286,11 +309,11 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
 
-A soft seam makes a thinning bridge easier to follow. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
+Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
 
-For a moving selection, pair the outer track and inner highlight. A cubic superellipse eases each straight edge into the turn. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
+For a moving selection, pair the outer track and inner highlight. The global `superellipse` exponent controls the turn, from round (2) to more rectangular (5), with 3 as the default. Apply the same exponent to the free corners of fields, buttons, sheets and the composer. Keep the circular contact points that define a fillet. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
 
 ## Design references
 
@@ -1295,7 +1318,7 @@ export declare const RadioGroup: React.ForwardRefExoticComponent<RadioGroupProps
 
 # Input
 
-Connect a field to its label, hint and validation message. Let the application decide when an error should appear.
+Connect a field to its label, hint and validation message. Set superellipse on MotionProvider to match the corners of the other controls.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -2292,13 +2315,15 @@ export interface MotionSettings {
     radius: number;
     /** Local joint softness, 0–10. Zero also disables motion blur on rolling digits. */
     fusionBlur: number;
+    /** Lamé exponent of rectangular control corners. 2 is round, 5 is squarer. */
+    superellipse: number;
     reducedMotion: boolean;
 }
 export interface MotionProviderProps extends Partial<MotionSettings> {
     children: ReactNode;
 }
 /** Provide shared material settings without adding a DOM element. */
-export declare function MotionProvider({ children, stiffness, damping, attraction, radius, fusionBlur, reducedMotion, }: MotionProviderProps): import("react").JSX.Element;
+export declare function MotionProvider({ children, stiffness, damping, attraction, radius, fusionBlur, superellipse, reducedMotion, }: MotionProviderProps): import("react").JSX.Element;
 /** Shared settings with the live operating-system motion preference applied. */
 export declare function useMotion(): MotionSettings;
 export interface UseSpringOptions {
@@ -2368,6 +2393,7 @@ export declare const materialDefaults: Readonly<{
     attraction: 0.65;
     radius: 16;
     fusionBlur: 4;
+    superellipse: 3;
 }>;
 export interface SpringOptions {
     /** Stiffness in s^-2. Must be positive. */

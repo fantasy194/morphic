@@ -164,15 +164,15 @@ The accordion samples its spring every 16ms up to the first crossing of its natu
 
 ## Shapes
 
-The default corner radius is 14px. Inputs use 12px, examples 16px and the playground workbench 24px. Panel borders typically use a 1px theme line.
+The default corner radius is 14px. Inputs use 12px, examples 16px and the playground workbench 28px. Panel borders typically use a 1px theme line. A single Lamé exponent sets the corner profile for fields, buttons, rectangular overlays and selection tracks. Use 3 by default, 2 for circular corners or up to 5 for straighter sides. Circular contact points stay round.
 
-The signature shape joins two unequal disks with circular arcs tangent to both. The bridge disappears at the geometric threshold. The shared fusionBlur setting defaults to 4 drawing units. Keep softness local to the joint. A value of 0 preserves the analytic arcs. The brand mark places the pair inside a fourth-order superellipse and softens the neck locally. Multi-object fusion can use a bounded SVG filter.
+The signature shape joins two unequal disks with circular arcs tangent to both. The bridge disappears at the geometric threshold. The shared fusionBlur setting defaults to 4 drawing units. Keep softness local to the joint. Follow Filter Chips by softening one connecting path beneath the solid bodies. A value of 0 preserves the analytic arcs. The brand mark places the pair inside a fourth-order superellipse and softens the neck locally. Multi-object fusion can use a bounded SVG filter.
 
 ## Components
 
 - **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus uses a 2px outline.
 - **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
-- **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. Segmented controls and tabs pair a cubic superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
+- **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. Segmented controls and tabs pair an adjustable superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
 - **Select** joins a 48px-high field and its arrow with a concave neck. Grow the options from that disk. Keep the preview highlight distinct from the check on the selected row. On dismissal the sheet returns to the same disk.
 - **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A highlight expands before it travels and contracts on arrival. Keep its text and hit targets fixed.
 - **Organic motion** follows an event. A new notification sends a wave along its existing capsule. A drop target rebounds only on acceptance. A slider contracts after the disks become one. Allow these responses to settle completely.

@@ -14,7 +14,7 @@
   background: var(--mp-surface);
   color: var(--mp-muted);
   font-family: var(--mp-font);
-  clip-path: var(--mp-selection-clip, inset(0 round 16px));
+  clip-path: var(--mp-selection-clip, inset(0 round calc(24px * var(--mp-corner-scale, 0.6667))));
   vertical-align: middle;
 }
 
@@ -27,7 +27,7 @@
   box-sizing: border-box;
   flex: 1 0 auto;
   padding: 0 14px;
-  border-radius: 13px;
+  border-radius: calc(19.5px * var(--mp-corner-scale, 0.6667));
   min-height: 36px;
   min-width: 42px;
   background: transparent;
@@ -91,7 +91,7 @@
 }
 .mp-tab {
   min-height: 42px;
-  border-radius: 15px;
+  border-radius: calc(22.5px * var(--mp-corner-scale, 0.6667));
 }
 /* Follow the inset curve on the keyboard outline and the pre-measurement
    fill too. The two painted surfaces use the same paths in every engine. */
@@ -99,7 +99,7 @@
   .mp-segment,
   .mp-tab {
     border-radius: 23.5px / 50%;
-    corner-shape: superellipse(1.5);
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
   }
   .mp-tab {
     border-radius: 27px / 50%;

@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { fillet } from './core/index.js';
-import { SeamBlur } from './joint-paint.js';
+import { cornerStyle } from './corners.js';
+import { JointPaint } from './joint-paint.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
+import { createSuperellipseCorner, superellipsePath, type SuperellipseCubic } from './superellipse.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const fmt = (value: number) => Number(value.toFixed(3));
@@ -63,14 +64,29 @@ function useComposerSize(ref: React.RefObject<HTMLDivElement | null>) {
   return size;
 }
 
-function roundedSurface(width: number, height: number, r: number) {
-  return `M${fmt(r)} 0 H${fmt(width - r)} A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(width)} ${fmt(r)} V${fmt(height - r)} A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(width - r)} ${fmt(height)} H${fmt(r)} A${fmt(r)} ${fmt(r)} 0 0 1 0 ${fmt(height - r)} V${fmt(r)} A${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(r)} 0 Z`;
+function cornerPath(
+  segments: SuperellipseCubic[],
+  centerX: number,
+  centerY: number,
+  sx: 1 | -1,
+  sy: 1 | -1,
+  reverse = false,
+) {
+  const transform = (point: { x: number; y: number }) =>
+    `${fmt(centerX + sx * point.x)} ${fmt(centerY + sy * point.y)}`;
+  const list = reverse ? [...segments].reverse() : segments;
+  return list
+    .map((segment) => {
+      const controls = reverse ? [segment[2], segment[1], segment[0]] : [segment[1], segment[2], segment[3]];
+      return `C ${controls.map(transform).join(' ')}`;
+    })
+    .join(' ');
 }
 
 /** One stroked outline follows the exact tangencies while the button detaches. */
-function surfaceGeometry(width: number, height: number, progress: number, radius: number) {
-  const bodyWidth = width - 58 * progress;
-  const bodyRadius = Math.min(28, height / 2);
+function surfaceGeometry(width: number, height: number, progress: number, radius: number, exponent: number) {
+  const bodyWidth = Math.max(1, width - 58 * progress);
+  const bodyRadius = Math.min(28, height / 2, bodyWidth / 2);
   const bodyX = bodyWidth - bodyRadius;
   const cy = height / 2;
   const buttonX = width - 28;
@@ -84,10 +100,37 @@ function surfaceGeometry(width: number, height: number, progress: number, radius
   const filletRadius = Math.max(2, Math.min(18, radius * 0.62)) * (1 - ending) + 2 * ending;
   const xy = (point: { x: number; y: number }) => `${fmt(point.x)} ${fmt(point.y)}`;
   const arc = `A${fmt(filletRadius)} ${fmt(filletRadius)} 0 0 0`;
-  const outer = `A${fmt(bodyRadius)} ${fmt(bodyRadius)} 0 0 1`;
-  const end = `H${fmt(bodyRadius)} ${outer} 0 ${fmt(height - bodyRadius)} V${fmt(bodyRadius)} ${outer} ${fmt(bodyRadius)} 0 Z`;
+  const mayConnect = fromEdge > -buttonRadius && fromEdge < buttonRadius + 2 * filletRadius;
+  const corner = mayConnect ? createSuperellipseCorner(bodyRadius, bodyRadius, exponent) : null;
 
-  if (fromEdge > -buttonRadius && fromEdge < buttonRadius + 2 * filletRadius) {
+  const joined = (a: { x: number; y: number }, b: { x: number; y: number }, t: number, onSide: boolean) => {
+    const fullCorner = corner?.segments() ?? [];
+    const finish = `H${fmt(bodyRadius)} ${cornerPath(fullCorner, bodyRadius, height - bodyRadius, -1, -1)} V${fmt(bodyRadius)} ${cornerPath(fullCorner, bodyRadius, bodyRadius, -1, 1, true)} Z`;
+    const c = { x: b.x, y: height - b.y };
+    const d = { x: a.x, y: height - a.y };
+    const upper = corner?.segments(t) ?? [];
+    const lower = cornerPath(upper, bodyX, height - bodyRadius, 1, -1, true);
+    const top = cornerPath(upper, bodyX, bodyRadius, 1, 1);
+    const before = onSide ? `V${fmt(a.y)}` : '';
+    const after = onSide ? `V${fmt(height - bodyRadius)}` : '';
+    const outline = `M${fmt(bodyRadius)} 0 H${fmt(bodyX)} ${top} ${before} ${arc} ${xy(b)} ${cap(b.x)} ${xy(c)} ${arc} ${xy(d)} ${after} ${lower} ${finish}`;
+    const bridge = `M${xy(a)} ${arc} ${xy(b)} L${xy(c)} ${arc} ${xy(d)} Z`;
+    const minX = Math.min(a.x, b.x, c.x, d.x) - filletRadius;
+    const maxX = Math.max(a.x, b.x, c.x, d.x) + filletRadius;
+    const minY = Math.min(a.y, b.y, c.y, d.y) - filletRadius;
+    const maxY = Math.max(a.y, b.y, c.y, d.y) + filletRadius;
+    return {
+      state: 'fused' as const,
+      outline,
+      bridge,
+      bridgeBounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+      bodyWidth,
+      buttonX,
+      cy,
+    };
+  };
+
+  if (mayConnect) {
     // The center of a circle tangent to the right edge lies one fillet radius
     // outside it. Intersect that line with the expanded action circle.
     const dx = fromEdge - filletRadius;
@@ -100,30 +143,44 @@ function surfaceGeometry(width: number, height: number, progress: number, radius
         x: buttonX - (dx * buttonRadius) / (buttonRadius + filletRadius),
         y: cy - (h * buttonRadius) / (buttonRadius + filletRadius),
       };
-      const c = { x: b.x, y: height - b.y };
-      const d = { x: a.x, y: height - a.y };
-      const outline = `M${fmt(bodyRadius)} 0 H${fmt(bodyX)} ${outer} ${fmt(bodyWidth)} ${fmt(bodyRadius)} V${fmt(a.y)} ${arc} ${xy(b)} ${cap(b.x)} ${xy(c)} ${arc} ${xy(d)} V${fmt(height - bodyRadius)} ${outer} ${fmt(bodyX)} ${fmt(height)} ${end}`;
-      const bridge = `M${xy(a)} ${arc} ${xy(b)} L${xy(c)} ${arc} ${xy(d)} Z`;
-      return { state: 'fused' as const, outline, bridge, bodyWidth, buttonX, cy };
+      return joined(a, b, 1, true);
     }
 
-    // Where the connection reaches a rounded corner, use the shared exact
-    // circle-to-circle fillet and mirror it around the horizontal centerline.
-    const corner = fillet(bodyX, bodyRadius, bodyRadius, buttonX, cy, buttonRadius, filletRadius);
-    if (corner && corner.points[0].x >= bodyX - 0.001 && corner.points[0].y <= bodyRadius + 0.001) {
-      const [a, b] = corner.points;
-      const c = { x: b.x, y: height - b.y };
-      const d = { x: a.x, y: height - a.y };
-      const outline = `M${fmt(bodyRadius)} 0 H${fmt(bodyX)} ${outer} ${xy(a)} ${arc} ${xy(b)} ${cap(b.x)} ${xy(c)} ${arc} ${xy(d)} ${outer} ${fmt(bodyX)} ${fmt(height)} ${end}`;
-      const bridge = `M${xy(a)} ${arc} ${xy(b)} L${xy(c)} ${arc} ${xy(d)} Z`;
-      return { state: 'fused' as const, outline, bridge, bodyWidth, buttonX, cy };
+    // Find where the outward-offset rendered superellipse meets the button's
+    // expanded circle. Both the point and normal come from the actual Bézier.
+    if (corner) {
+      const at = (t: number) => {
+        const point = corner.point(t);
+        const a = { x: bodyX + point.x, y: bodyRadius + point.y };
+        const center = { x: a.x + filletRadius * point.nx, y: a.y + filletRadius * point.ny };
+        return {
+          a,
+          center,
+          error: (center.x - buttonX) ** 2 + (center.y - cy) ** 2 - (buttonRadius + filletRadius) ** 2,
+        };
+      };
+      if (at(0).error >= 0 && at(1).error <= 0) {
+        let low = 0;
+        let high = 1;
+        for (let i = 0; i < 32; i++) {
+          const middle = (low + high) / 2;
+          if (at(middle).error > 0) low = middle;
+          else high = middle;
+        }
+        const t = (low + high) / 2;
+        const { a, center } = at(t);
+        const factor = buttonRadius / (buttonRadius + filletRadius);
+        const b = { x: buttonX + (center.x - buttonX) * factor, y: cy + (center.y - cy) * factor };
+        return joined(a, b, t, false);
+      }
     }
   }
   const contained = fromEdge < buttonRadius;
   return {
     state: contained ? ('contained' as const) : ('separate' as const),
-    outline: roundedSurface(bodyWidth, height, bodyRadius),
+    outline: superellipsePath(bodyWidth, height, exponent, bodyRadius),
     bridge: null,
+    bridgeBounds: null,
     bodyWidth,
     buttonX,
     cy,
@@ -198,7 +255,6 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const actionRef = React.useRef<HTMLButtonElement>(null);
   const uniqueId = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const filterId = `mp-composer-blur-${uniqueId}`;
   const errorId = `mp-composer-error-${uniqueId}`;
   const { width, height } = useComposerSize(controlRef);
   const settings = useMotion();
@@ -206,8 +262,12 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
   const showSend = hasText || pending;
   const animated = useSpring(showSend ? 1 : 0);
   const progress = clamp(animated, 0, 1);
-  const geometry = surfaceGeometry(width, height, progress, settings.radius);
-  const blur = clamp(settings.fusionBlur, 0, 10) * 0.15;
+  // Typing into an already open composer usually leaves the outline unchanged.
+  const geometry = React.useMemo(
+    () => surfaceGeometry(width, height, progress, settings.radius, settings.superellipse),
+    [width, height, progress, settings.radius, settings.superellipse],
+  );
+  const blur = clamp(settings.fusionBlur, 0, 10);
   const accented = showSend && geometry.state === 'separate';
   const actionDisabled = disabled || pending || (!hasText && !onVoice);
 
@@ -286,7 +346,11 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
   const description = [describedBy, failed ? errorId : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div ref={rootRef} className={['mp-composer', className].filter(Boolean).join(' ')}>
+    <div
+      ref={rootRef}
+      className={['mp-composer', className].filter(Boolean).join(' ')}
+      style={cornerStyle(settings.superellipse)}
+    >
       <div ref={controlRef} className="mp-composer__control" data-disabled={disabled ? '' : undefined}>
         <svg
           className="mp-composer__surface"
@@ -296,19 +360,6 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
           data-mp-geometry={geometry.state}
           data-mp-progress={fmt(progress)}
         >
-          <defs>
-            <filter
-              id={filterId}
-              filterUnits="userSpaceOnUse"
-              colorInterpolationFilters="sRGB"
-              x={geometry.bodyWidth - 46}
-              y={0}
-              width="110"
-              height={height}
-            >
-              <SeamBlur sigma={blur} />
-            </filter>
-          </defs>
           <path d={geometry.outline} className="mp-composer__shape" />
           {geometry.state === 'separate' && (
             <circle
@@ -318,12 +369,12 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
               className={accented ? 'mp-composer__shape mp-composer__shape--active' : 'mp-composer__shape'}
             />
           )}
-          {geometry.bridge && blur > 0 && (
-            <path
+          {geometry.bridge && geometry.bridgeBounds && blur > 0 && (
+            <JointPaint
               d={geometry.bridge}
+              bounds={geometry.bridgeBounds}
+              blur={blur}
               className="mp-composer__join"
-              filter={`url(#${filterId})`}
-              data-mp-bridge
             />
           )}
         </svg>

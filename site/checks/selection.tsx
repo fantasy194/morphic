@@ -12,6 +12,7 @@ const items = [
 function Fields() {
   const [value, setValue] = useState('short');
   const [wide, setWide] = useState(false);
+  const [shape, setShape] = useState(3);
   return (
     <>
       <form id="settings">
@@ -112,6 +113,46 @@ function Fields() {
               { value: 'b', label: 'Far' },
             ]}
           />
+        </MotionProvider>
+        <label>
+          Corner exponent
+          <input
+            type="range"
+            aria-label="Corner exponent"
+            min={2}
+            max={5}
+            step={1}
+            value={shape}
+            onChange={(event) => setShape(Number(event.currentTarget.value))}
+          />
+        </label>
+        <MotionProvider superellipse={shape}>
+          <div data-testid="shape-fixture" style={{ width: 320 }}>
+            <SegmentedControl
+              label="Lamé values"
+              items={[
+                { value: 'one', label: 'One' },
+                { value: 'two', label: 'Longer two' },
+                { value: 'three', label: 'Three' },
+              ]}
+            />
+            <SegmentedControl
+              label="Short values"
+              items={[
+                { value: 'one', label: 'A' },
+                { value: 'two', label: 'B' },
+                { value: 'three', label: 'C' },
+              ]}
+            />
+            <GooeyTabs
+              label="Lamé tabs"
+              items={[
+                { value: 'one', label: 'One', content: 'One panel' },
+                { value: 'two', label: 'Longer two', content: 'Two panel' },
+                { value: 'three', label: 'Three', content: 'Three panel' },
+              ]}
+            />
+          </div>
         </MotionProvider>
       </details>
     </>

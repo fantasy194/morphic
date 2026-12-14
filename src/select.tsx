@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -60,7 +61,7 @@ export function Select({
   placeholder = 'Select an option',
 }: SelectProps) {
   const [open, setOpen] = React.useState(false);
-  const { reducedMotion, stiffness } = useMotion();
+  const { reducedMotion, stiffness, superellipse } = useMotion();
   const initialValue = React.useRef(defaultValue ?? null);
   const [uncontrolled, setUncontrolled] = React.useState<string | null>(initialValue.current);
   const currentValue = value === undefined ? uncontrolled : value;
@@ -206,7 +207,7 @@ export function Select({
       <div
         ref={field}
         className={['mp-select-field', className].filter(Boolean).join(' ')}
-        style={{ '--mp-open': p } as React.CSSProperties}
+        style={{ ...cornerStyle(superellipse), '--mp-open': p } as React.CSSProperties}
       >
         <BaseSelect.Label className="mp-select-label">{label}</BaseSelect.Label>
         <BaseSelect.Trigger
@@ -256,6 +257,7 @@ export function Select({
             data-phase={open ? 'open' : 'returning'}
             style={
               {
+                ...cornerStyle(superellipse),
                 '--mp-reveal': p,
                 '--mp-inset': `calc((100% + ${gap}px) * ${1 - p})`,
                 '--mp-spread': `calc((100% - 48px) * ${1 - ramp(0.08, 0.67, p)})`,
