@@ -1,0 +1,47 @@
+# Morphic
+
+> Morphic is an MIT-licensed React component library for flat, fluid interfaces with shared elements, staggered springs, rolling numbers and precise liquid geometry.
+
+Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
+
+The examples use React and Base UI. Components support a live system reduced-motion preference. Business state must follow the application’s confirmed events.
+
+## Guides
+
+- [Getting started](https://fantasy194.github.io/morphic/docs/getting-started.md) — installation, theme and the first component.
+- [Motion](https://fantasy194.github.io/morphic/docs/motion.md) — shared settings, springs, layout, stagger and geometry.
+- [Design language](https://fantasy194.github.io/morphic/docs/design-language.md) — interaction principles and guardrails.
+- [Playlist explorer](https://fantasy194.github.io/morphic/docs/composition.md) — combine shared covers, rolling counts and staggered tracks.
+- [Complete LLM context](https://fantasy194.github.io/morphic/llms-full.txt) — all guides, examples and TypeScript declarations in one file.
+
+## Inputs
+
+- [LiquidSlider](https://fantasy194.github.io/morphic/docs/components/LiquidSlider.md) — Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.
+- [MagneticButton](https://fantasy194.github.io/morphic/docs/components/MagneticButton.md) — Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.
+- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Give a deliberate action a spring press and release. This native button defaults to type="button". Set type="submit" for forms.
+- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.
+- [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission.
+- [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.
+- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Connect a field to its label, hint and validation message. Let the application decide when an error should appear.
+- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — Choose a single value from a longer list. Provide a name for form submission. Escape closes the list and returns focus.
+
+## Motion
+
+- [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.
+- [SharedElement](https://fantasy194.github.io/morphic/docs/components/SharedElement.md) — Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.
+- [Stagger](https://fantasy194.github.io/morphic/docs/components/Stagger.md) — Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
+- [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.
+- [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
+- [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Use a bounded SVG mask for indeterminate work. Pausing preserves the phase. Reduced motion keeps a static, labelled status.
+
+## Navigation
+
+- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels with one trailing surface. Use the arrow keys to move between tabs. Keep a panel mounted to preserve its local state.
+- [SegmentedControl](https://fantasy194.github.io/morphic/docs/components/SegmentedControl.md) — Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.
+- [Accordion](https://fantasy194.github.io/morphic/docs/components/Accordion.md) — Expand related details in place. Pass multiple when several sections should stay open together.
+
+## Overlays
+
+- [LiquidMenu](https://fantasy194.github.io/morphic/docs/components/LiquidMenu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.
+- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
+- [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.

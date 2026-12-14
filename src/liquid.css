@@ -1,0 +1,250 @@
+.mp-liquid-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mp-liquid-slider,
+.mp-liquid-drag,
+.mp-liquid-transition {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--mp-text);
+  font-family: var(--mp-font, inherit);
+}
+
+.mp-liquid-slider-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mp-liquid-slider-label {
+  color: var(--mp-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mp-liquid-slider-value {
+  color: var(--mp-accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-liquid-slider-surface {
+  position: relative;
+  height: 68px;
+}
+
+.mp-liquid-slider-art,
+.mp-liquid-drag-art,
+.mp-liquid-transition-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mp-liquid-slider-art {
+  position: absolute;
+  inset: 0;
+  height: 68px;
+}
+
+.mp-liquid-slider-control {
+  position: absolute;
+  z-index: 2;
+  inset: 0 55px 0 23px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.mp-liquid-slider-stop {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 1px;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-liquid-slider-stop:focus-visible {
+  outline: 2px solid var(--mp-focus, var(--mp-accent));
+  outline-offset: 3px;
+}
+
+.mp-liquid-slider-stop:disabled {
+  cursor: not-allowed;
+}
+
+.mp-liquid-slider-track {
+  position: relative;
+  width: 100%;
+  height: 30px;
+}
+
+.mp-liquid-slider-thumb {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.mp-liquid-slider-thumb:focus-within {
+  outline: 2px solid var(--mp-focus, var(--mp-accent));
+  outline-offset: 3px;
+}
+
+.mp-liquid-slider[data-disabled] .mp-liquid-slider-art {
+  opacity: 0.5;
+}
+
+.mp-liquid-slider-control[data-disabled] {
+  cursor: not-allowed;
+}
+
+.mp-liquid-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.mp-liquid-drag-area {
+  position: relative;
+  width: 100%;
+  height: 136px;
+}
+
+.mp-liquid-drag-art {
+  height: 136px;
+}
+
+.mp-liquid-drag-hit {
+  position: absolute;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-liquid-drag-hit:active {
+  cursor: grabbing;
+}
+.mp-liquid-drag-hit:disabled {
+  cursor: not-allowed;
+}
+.mp-liquid-drag-hit:focus-visible {
+  outline: 2px solid var(--mp-focus, var(--mp-accent));
+  outline-offset: 3px;
+}
+
+.mp-liquid-drag-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.mp-liquid-drag-status {
+  margin: 8px 0 0;
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.mp-liquid-transition-art {
+  height: 48px;
+}
+
+.mp-liquid-transition-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 0 0;
+  margin: 0;
+  list-style: none;
+  color: var(--mp-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.mp-liquid-transition-labels li {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.mp-liquid-transition-labels li:first-child {
+  text-align: left;
+}
+.mp-liquid-transition-labels li:last-child {
+  text-align: right;
+}
+.mp-liquid-transition-labels li:only-child {
+  text-align: center;
+}
+.mp-liquid-transition-active {
+  color: var(--mp-text);
+  font-weight: 600;
+}
+
+.mp-liquid-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.mp-liquid-loader svg {
+  display: block;
+  max-width: 100%;
+}
+
+@media (forced-colors: active) {
+  .mp-liquid-slider-thumb:focus-within,
+  .mp-liquid-slider-stop:focus-visible,
+  .mp-liquid-drag-hit:focus-visible {
+    outline-color: Highlight;
+  }
+  .mp-liquid-slider-art,
+  .mp-liquid-drag-art,
+  .mp-liquid-transition-art {
+    forced-color-adjust: auto;
+  }
+}

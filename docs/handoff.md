@@ -1,0 +1,24 @@
+# Maintainer handoff
+
+## v0.2.0
+
+The first library version is maintained in [fantasy194/morphic](https://github.com/fantasy194/morphic) under MIT. The package specifier is `@fantasy194/morphic`. The initial distribution uses a Git tag and local npm tarballs. No registry account is needed to run the project.
+
+The starting point was an independent HTML/SVG slider experiment and a standalone Liquid Motion System playground. The original eight interactions remain in `index.html`. The React implementation lives in `src/` and the playground in `site/`. The [live site](https://fantasy194.github.io/morphic/) keeps the original document at `original.html`. The compact slider study is available in `reference/gooey-slider-demo.html`.
+
+## Decisions to preserve
+
+- Use the exact concave fillet for two disks. Use a bounded filter for several surfaces. Foreground elements remain crisp.
+- Use a shared layout identity for the selected surface, delayed springs for a meaningful sequence and place-value reels for numerical changes.
+- Preserve pointer cancellation, native form reset, keyboard focus and reduced motion. A preview can be interrupted. A confirmed action belongs to its owner.
+- Keep both the original demo and the new ESM package testable on their own. Keep source-only experiments out of the distribution.
+- Keep the brand mark reproducible from `scripts/assets.mjs` and the underlying geometry. Its central blur is deliberately localized.
+
+## Adding a component
+
+1. Implement it in `src/` and export it from `src/index.ts`. Add any stylesheet to `src/styles.css`.
+2. Add a bilingual entry to `site/catalog.json` and a working default export in `site/examples/Name.tsx`. Use public imports.
+3. When introducing a new module, add the declaration filename to `scripts/docs.mjs`. Build the guides with `npm run build` and commit both LLM files.
+4. Test semantics, interruption, both motion modes and small viewports. Run the checks in [validation](validation.md).
+
+The generated API and example files under `site/public/` and `site/generated/` are build outputs. Do not edit them directly. Store contributor-facing behavior in the guides and the component source.

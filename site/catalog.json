@@ -1,0 +1,122 @@
+[
+  {
+    "name": "LiquidSlider",
+    "group": "Inputs",
+    "description": "Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.",
+    "zh": "将滑块拖向终点，或点按无穷符号设为最大值。方向键可以微调，松开后再通过 onValueCommitted 提交。"
+  },
+  {
+    "name": "RollingNumber",
+    "group": "Motion",
+    "description": "Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.",
+    "zh": "只有变化的数位会滚动。千分位、符号与货币由 Intl.NumberFormat 处理，读屏器只读取当前值。"
+  },
+  {
+    "name": "GooeyTabs",
+    "group": "Navigation",
+    "description": "Switch between related panels with one trailing surface. Use the arrow keys to move between tabs. Keep a panel mounted to preserve its local state.",
+    "zh": "用带有拖尾的选中背景串联不同内容面板。方向键切换，keepMounted 可以保留面板状态。"
+  },
+  {
+    "name": "SharedElement",
+    "group": "Motion",
+    "description": "Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.",
+    "zh": "为同一 SharedLayout 内的元素提供相同 layoutId，在一次更新中交换位置。始终让按钮的点击区域保持稳定。"
+  },
+  {
+    "name": "Stagger",
+    "group": "Motion",
+    "description": "Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.",
+    "zh": "让一组元素按阅读顺序、倒序或从中心依次出现。稳定的 key 能在插入新项目时保留已有项目。"
+  },
+  {
+    "name": "MagneticButton",
+    "group": "Inputs",
+    "description": "Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.",
+    "zh": "鼠标靠近时，按钮表面跟随指针，点击区域保持固定。适用于值得强调的主要操作。"
+  },
+  {
+    "name": "Button",
+    "group": "Inputs",
+    "description": "Give a deliberate action a spring press and release. This native button defaults to type=\"button\". Set type=\"submit\" for forms.",
+    "zh": "按下和松开时给出弹簧反馈。原生按钮默认为普通操作，提交表单时请设置 type=\"submit\"。"
+  },
+  {
+    "name": "Switch",
+    "group": "Inputs",
+    "description": "Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.",
+    "zh": "立即切换一个设置。使用 checked 和 onCheckedChange 管理受控状态，或通过 defaultChecked 指定初始值。"
+  },
+  {
+    "name": "Checkbox",
+    "group": "Inputs",
+    "description": "Choose independent options. Use indeterminate for a mixed group and name for native form submission.",
+    "zh": "独立勾选多个选项。用 indeterminate 表示部分选中，使用 name 提交表单。"
+  },
+  {
+    "name": "RadioGroup",
+    "group": "Inputs",
+    "description": "Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.",
+    "zh": "从带有标签的一组选项中选择一个。方向键会跳过禁用项。"
+  },
+  {
+    "name": "Input",
+    "group": "Inputs",
+    "description": "Connect a field to its label, hint and validation message. Let the application decide when an error should appear.",
+    "zh": "为输入框关联标签、提示和校验信息，错误显示时机由应用决定。"
+  },
+  {
+    "name": "Select",
+    "group": "Inputs",
+    "description": "Choose a single value from a longer list. Provide a name for form submission. Escape closes the list and returns focus.",
+    "zh": "从较长的列表中选择一个值。设置 name 即可提交表单，Escape 关闭并返回焦点。"
+  },
+  {
+    "name": "SegmentedControl",
+    "group": "Navigation",
+    "description": "Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.",
+    "zh": "用同一块选中背景表示互斥选择，适合切换当前视图的显示方式。"
+  },
+  {
+    "name": "Accordion",
+    "group": "Navigation",
+    "description": "Expand related details in place. Pass multiple when several sections should stay open together.",
+    "zh": "在原位展开详情。设置 multiple 可以同时保留多个已展开区域。"
+  },
+  {
+    "name": "LiquidMenu",
+    "group": "Overlays",
+    "description": "Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.",
+    "zh": "从一个触发点展开最多四个快捷操作。项目更多时自动切换成列表菜单。"
+  },
+  {
+    "name": "MorphingPopover",
+    "group": "Overlays",
+    "description": "Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.",
+    "zh": "从触发器展开非模态面板，适合筛选和上下文设置。按 Escape 返回。"
+  },
+  {
+    "name": "Dialog",
+    "group": "Overlays",
+    "description": "Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.",
+    "zh": "需要用户集中操作时打开带标题的模态框。业务确认交给应用，按 Escape 返回触发器。"
+  },
+  {
+    "name": "GooeyDraggable",
+    "group": "Motion",
+    "description": "Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.",
+    "zh": "点按圆形可切换吸附状态。拖动时只预览，松开才确认。也可以用方向键移动、Enter 确认、Escape 取消。"
+  },
+  {
+    "name": "LiquidTransition",
+    "group": "Motion",
+    "description": "Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.",
+    "zh": "用离散节点呈现已确认的步骤。示例每次点击模拟推进一步，实际业务请在事件确认后更新 active。"
+  },
+  {
+    "name": "MetaballLoader",
+    "group": "Motion",
+    "description": "Use a bounded SVG mask for indeterminate work. Pausing preserves the phase. Reduced motion keeps a static, labelled status.",
+    "zh": "用限定范围的 SVG 蒙版表现耗时未知的操作。暂停时保留相位，减少动效时呈现带标签的静态状态。"
+  }
+]

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Explore the Morphic React component library. Tune springs, pull liquid shapes apart, and copy working examples for shared elements, stagger and rolling digits." />
+    <link rel="icon" href="./morphic.svg" type="image/svg+xml" />
+    <link rel="describedby" href="./llms.txt" type="text/plain" />
+    <link rel="alternate" href="./index.md" type="text/markdown" />
+    <title>Liquid Motion · Morphic</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('morphic-theme');
+        document.documentElement.dataset.mpTheme =
+          theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

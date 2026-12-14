@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Overlay verification</title>
+    <style>
+      body { margin: 0; background: var(--mp-bg); color: var(--mp-text); font-family: var(--mp-font); }
+      main { display: grid; gap: 2rem; max-width: 38rem; margin: auto; padding: 2rem; }
+      section, form { display: grid; justify-items: start; gap: .75rem; }
+      h1, h2 { margin: 0; }
+      .menu-space { padding-top: 7rem; }
+      .long-content { display: grid; gap: 1rem; }
+      .long-content label { min-height: 2.5rem; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./overlays.tsx"></script>
+  </body>
+</html>

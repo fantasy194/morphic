@@ -1,0 +1,192 @@
+---
+name: Morphic
+description: "A flat, fluid design language for meaningful motion."
+colors:
+  background-light: "#f8f8fb"
+  panel-light: "#ffffff"
+  surface-light: "#f1f1f6"
+  track-light: "#d8d6e3"
+  line-light: "#e0dfe8"
+  text-light: "#201e2c"
+  muted-light: "#645f76"
+  accent-light: "#6740db"
+  accent-ink-light: "#ffffff"
+  soft-light: "#eae4ff"
+  focus-light: "#6031d7"
+  danger-light: "#af2645"
+  background-dark: "#141419"
+  panel-dark: "#1e1e25"
+  surface-dark: "#292932"
+  track-dark: "#454251"
+  line-dark: "#393843"
+  text-dark: "#f4f3fb"
+  muted-dark: "#b1adbf"
+  accent-dark: "#bba3ff"
+  accent-ink-dark: "#221738"
+  soft-dark: "#3b3059"
+  focus-dark: "#c0adff"
+  danger-dark: "#ff94a7"
+  stage-light: "#e8e4ff"
+  stage-ink-light: "#4c3a80"
+  disk-light: "#7351eb"
+  stage-dark: "#2c2547"
+  stage-ink-dark: "#dccfff"
+  disk-dark: "#b49aff"
+typography:
+  display:
+    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "clamp(2.2rem, 4.3vw, 3.4rem)"
+    fontWeight: 780
+    lineHeight: 1.14
+    letterSpacing: "-0.04em"
+  headline:
+    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "25px"
+    fontWeight: 760
+    lineHeight: 1.14
+    letterSpacing: "-0.032em"
+  title:
+    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "16px"
+    fontWeight: 720
+    lineHeight: 1.14
+    letterSpacing: "-0.018em"
+  body:
+    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "15px"
+    lineHeight: 1.65
+  control:
+    fontFamily: "system-ui, -apple-system, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "0.9rem"
+    fontWeight: 650
+    lineHeight: 1.2
+  code:
+    fontFamily: "SFMono-Regular, Consolas, Liberation Mono, monospace"
+    fontSize: "13.5px"
+    lineHeight: 1.7
+rounded:
+  input: "12px"
+  control: "14px"
+  card: "16px"
+  workbench: "24px"
+  round: "50%"
+spacing:
+  space-8: "8px"
+  space-12: "12px"
+  space-16: "16px"
+  space-24: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent-light}"
+    textColor: "{colors.accent-ink-light}"
+    rounded: "{rounded.control}"
+    padding: "0.65rem 1.1rem"
+  button-secondary:
+    backgroundColor: "{colors.surface-light}"
+    textColor: "{colors.text-light}"
+    rounded: "{rounded.control}"
+    padding: "0.65rem 1.1rem"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-light}"
+    rounded: "{rounded.control}"
+    padding: "0.65rem 1.1rem"
+  input:
+    backgroundColor: "{colors.surface-light}"
+    textColor: "{colors.text-light}"
+    rounded: "{rounded.input}"
+    padding: "0.65rem 0.85rem"
+  example-card:
+    backgroundColor: "{colors.panel-light}"
+    textColor: "{colors.text-light}"
+    rounded: "{rounded.card}"
+    padding: "19px 24px 16px"
+---
+
+# Morphic design system
+
+## Overview
+
+**Motion serves meaning**
+
+Morphic gives a flat interface a sense of continuity. Keep a selection recognizable when it moves. Use position, shape and timing to explain a change. The playground pairs cool neutrals with violet controls and a lavender work area.
+
+Liquid Motion System provides direct manipulation, ordered entrances, shared elements and rolling numbers. With reduced motion, the same state and actions remain available immediately.
+
+- Flat, tonal surfaces with a violet accent in light and dark themes.
+- Two unequal disks meet along a precise concave fillet. The brand mark softens only the neck.
+- Stable text, icons, focus outlines and hit targets around moving surfaces.
+- Interruptible, purposeful motion that respects the system preference for reduced motion.
+
+## Colors
+
+**Color roles.** Use the theme accent for active controls, selection and focus. Keep the surrounding surfaces neutral.
+
+| Pair | Function |
+| --- | --- |
+| `--mp-accent` and `--mp-accent-ink` | Primary control and its foreground |
+| `--mp-soft` and `--mp-text` | Selected backgrounds and readable labels |
+| `--mp-bg` and `--mp-panel` | Page and primary work surfaces |
+| `--mp-surface`, `--mp-track` and `--mp-line` | Control backgrounds, tracks and fine separators |
+| `--mp-text` and `--mp-muted` | Main text and supporting information |
+| `--mp-focus` and `--mp-danger` | Keyboard outlines and validation feedback |
+
+The site also defines `--stage`, `--stage-ink` and `--blob` for the large experiment. The frontmatter records the exact values for both themes.
+
+## Typography
+
+The site uses variable Manrope for headings, body and controls. Library components inherit the system sans stack through `--mp-font`. Code uses SFMono-Regular, Consolas and Liberation Mono with a monospace fallback.
+
+- The responsive playground title uses the `display` token. Component reference titles range from 35px to 47px.
+- The `headline` and `title` tokens describe section and example headings.
+- Site body copy uses `body`. Guide paragraphs are 16px.
+- The `control` token describes a library button. Site labels and navigation use 13–14px. Code uses `code`. Rolling digits use tabular figures to stabilize column widths.
+
+## Layout
+
+The playground shell is at most 1200px wide with 50px desktop gutters. Its workbench pairs a flexible stage with a settings panel (`1.93fr` and `minmax(315px, 1fr)`). Examples occupy three columns with 16px gaps. The reference layout pairs a 238px sidebar with a flexible content column.
+
+At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examples use two columns. At 780px the workbench stacks, gutters become 20px and a select replaces the reference sidebar. At 570px examples become one column. At 385px gutters narrow to 13px.
+
+## Elevation and depth
+
+Adjacent panel colors and thin borders establish depth. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
+
+**Foreground clarity.** Keep labels, icons, focus outlines and interactive targets outside fusion filters.
+
+## Motion
+
+**Confirmation.** Use an animation to show a relationship or a confirmed state. Wait for the operation to succeed before showing success.
+
+The shared defaults are stiffness 320, damping ratio 0.76, attraction 0.65 and fillet radius 16 SVG units. Springs accept new targets during a transition. Stagger defaults to 45ms between items with a 450ms cap. Number reels start 18ms apart by default.
+
+The accordion samples its spring every 16ms up to the first crossing of its natural height or a 768ms limit. It passes these samples to CSS `linear()` and uses `ease-out` as a fallback. The menu icon follows the same spring as the first action. Reduced motion reveals final state immediately.
+
+## Shapes
+
+The default corner radius is 14px. Inputs use 12px, examples 16px and the playground workbench 24px. Panel borders typically use a 1px theme line.
+
+The signature shape joins two unequal disks with circular arcs tangent to both. The bridge disappears at the geometric threshold. The brand mark places the pair inside a fourth-order superellipse and softens the neck locally. Multi-object fusion can use a bounded SVG filter.
+
+## Components
+
+- **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus uses a 2px outline.
+- **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
+- **Switches and selections** keep a stable hit target. A switch uses a 48 × 44px target around a 48 × 28px track. Segmented controls place the highlight on a surface track. Tabs use a soft track and a traveling selected surface.
+- **Navigation** uses a 3px accent underline to mark the current page. The selected link and hovered links use the main text color.
+- **Examples** use a flat panel, fine border, 16px corners and space for interacting with the control.
+- **Liquid geometry** offers both a geometric renderer and a filter preview. Arrow keys, Home, End and Escape complement pointer manipulation.
+- **Overlays** use panel surfaces, line borders and a shared corner radius. Dialogs add a backdrop and 24px content padding.
+
+## Implementation checklist
+
+- Do inherit the light or dark `--mp-*` theme tokens together, including accent ink and focus.
+- Do keep interaction targets stable and a 2px focus outline visible. Base buttons and form controls use a 44px minimum height.
+- Do use the shared spring defaults of stiffness 320 and damping ratio 0.76 unless the interaction needs an override.
+- Do preserve cancellation, keyboard operation and the same semantic result under reduced motion.
+- Do keep text and hit targets crisp when disks or surfaces fuse.
+
+- Don't imply a saved, uploaded or purchased result before the owning operation confirms it.
+- Don't replace the exact two-disk fillet with a rounded rectangle or overlapped circles.
+- Don't blur the entire brand mark or apply a gooey filter to text, icons or focus rings.
+- Don't add motion to unrelated or destructive actions merely for decoration.

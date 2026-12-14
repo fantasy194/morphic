@@ -17,3 +17,12 @@ Thumbs.db
 .vscode/
 # Original third-party visual references stay on the author's machine.
 /reference/*.png
+/site/public/
+/site/generated/
+/site-dist/
+/.impeccable/hook.cache.json
+/.impeccable/review/
+/.impeccable/mocks/
+/.impeccable/surfaces/
+/.impeccable/questions/
+/.impeccable/build/

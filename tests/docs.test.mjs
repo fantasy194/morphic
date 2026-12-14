@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkDocs, prepareDocs } from '../scripts/docs.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const result = await prepareDocs(root);
+const output = (file) => {
+  const text = result.outputs.get(file);
+  assert.ok(text, 'Missing generated document ' + file);
+  return text;
+};
+
+test('LLM index links to every component and every linked document exists', () => {
+  const text = output('llms.txt');
+  assert.match(text, /^# Morphic\n\n> /);
+  assert.equal(output('site/public/llms.txt'), text);
+  assert.equal(output('site/public/llms-full.txt'), output('llms-full.txt'));
+  const homepage = new URL(result.homepage);
+  const links = [...text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((match) => new URL(match[1]));
+  assert.ok(links.length >= result.catalog.length + 4);
+  for (const link of links) {
+    assert.equal(link.origin, homepage.origin);
+    assert.ok(link.pathname.startsWith(homepage.pathname));
+    const path = decodeURIComponent(link.pathname.slice(homepage.pathname.length));
+    assert.ok(result.outputs.has('site/public/' + path), 'Broken local documentation link ' + link.href);
+  }
+  for (const item of result.catalog) {
+    assert.ok(text.includes('/docs/components/' + item.name + '.md)'));
+  }
+});
+
+test('every public component is documented with its runnable example and declaration', async () => {
+  const full = output('llms-full.txt');
+  const catalogNames = new Set(result.catalog.map((item) => item.name));
+  const api = await import('../dist/index.js');
+  const runtime = Object.keys(api).filter((name) => /^[A-Z]/.test(name));
+  assert.deepEqual(runtime.sort(), [...result.exportedComponents].sort());
+  for (const name of result.exportedComponents) {
+    assert.ok(
+      catalogNames.has(name) ||
+        name === 'MotionProvider' ||
+        (name === 'SharedLayout' && catalogNames.has('SharedElement')),
+      name + ' is missing',
+    );
+    assert.match(full, new RegExp('\\b' + name + '\\b'));
+  }
+  for (const item of result.catalog) {
+    const page = output('site/public/docs/components/' + item.name + '.md');
+    const example = (await readFile(join(root, 'site/examples', item.name + '.tsx'), 'utf8'))
+      .replace(/\r\n?/g, '\n')
+      .trimEnd();
+    assert.ok(page.includes(example), item.name + ' example is absent or stale');
+    assert.ok(page.includes('## TypeScript API'), item.name + ' lacks its API');
+    assert.match(page, new RegExp('\\b' + item.name + '\\b'));
+    assert.ok(full.includes(page.trimEnd()), item.name + ' is missing from full context');
+  }
+  for (const name of ['useMotion', 'useSpring', 'useSpringEffect']) {
+    assert.match(full, new RegExp('\\b' + name + '\\b'));
+  }
+  const core = await import('../dist/core/index.js');
+  for (const name of Object.keys(core)) assert.match(full, new RegExp('\\b' + name + '\\b'));
+});
+
+test('committed LLM context is up to date', async () => {
+  const check = await checkDocs(root);
+  assert.deepEqual(
+    check.stale,
+    [],
+    'Run npm run build:docs after changing guides, examples or the public API',
+  );
+});
+
+test('freshness check catches an example change without relying on git', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'morphic-docs-'));
+  assert.ok(resolve(temp).startsWith(resolve(tmpdir()) + sep) && basename(temp).startsWith('morphic-docs-'));
+  try {
+    const inputs = [
+      'package.json',
+      'docs/getting-started.md',
+      'docs/motion.md',
+      'docs/design-language.md',
+      'site/catalog.json',
+      'site/examples',
+      'site/recipes',
+      'dist',
+    ];
+    for (const input of inputs) {
+      const target = join(temp, input);
+      await mkdir(dirname(target), { recursive: true });
+      await cp(join(root, input), target, { recursive: true });
+    }
+    await writeFile(join(temp, 'llms.txt'), output('llms.txt'));
+    await writeFile(join(temp, 'llms-full.txt'), output('llms-full.txt'));
+    assert.deepEqual((await checkDocs(temp)).stale, []);
+
+    const example = join(temp, 'site/examples', result.catalog[0].name + '.tsx');
+    await writeFile(example, (await readFile(example, 'utf8')) + '\n// A changed example\n');
+    assert.deepEqual((await checkDocs(temp)).stale, ['llms-full.txt']);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});

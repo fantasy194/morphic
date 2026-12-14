@@ -1,0 +1,262 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import catalog from '../../site/catalog.json' with { type: 'json' };
+
+test.afterEach(async ({ page }) => {
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('lab switches renderers, cancels a drag, and exports the current material', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await page.goto('/');
+  const lab = page.getByTestId('lab');
+  const bridge = page.getByTestId('bridge');
+  await expect(bridge).toHaveCount(1);
+  await lab.press('End');
+  await expect(lab).toHaveAttribute('aria-valuenow', '215');
+  await expect(bridge).toHaveCount(0);
+  await lab.press('Home');
+  await expect(bridge).toHaveCount(1);
+  await lab.press('Shift+ArrowRight');
+  await expect(lab).toHaveAttribute('aria-valuenow', '44');
+  await page.getByRole('radio', { name: 'Filter' }).click();
+  await expect(bridge).toHaveCount(0);
+  await expect(lab.locator('g[filter]')).toHaveCount(1);
+  await expect(lab.locator('g[filter] text')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hide fields' }).click();
+  await expect(lab.locator('.orbits')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(lab).toHaveAttribute('aria-valuenow', '102');
+  await expect(bridge).toHaveCount(1);
+  await expect(lab.locator('.orbits')).toHaveCount(1);
+
+  const bounds = (await lab.boundingBox())!;
+  const x = bounds.x + bounds.width * 0.65;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 88, y, { steps: 4 });
+  await expect(lab).not.toHaveAttribute('aria-valuenow', '102');
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(lab).toHaveAttribute('aria-valuenow', '102');
+
+  await page.getByRole('slider', { name: 'Stiffness' }).press('End');
+  const open = page.getByRole('button', { name: 'View code' });
+  await open.click();
+  const modal = page.getByRole('dialog');
+  await expect(modal).toHaveAccessibleName('Motion settings');
+  await expect(modal.locator('code')).toContainText('stiffness={560}');
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await modal.getByRole('button', { name: 'Copy' }).click();
+    await expect(modal.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const pasted = await page.evaluate(() => navigator.clipboard.readText());
+    expect(pasted.replace(/\r\n/g, '\n')).toBe(await modal.locator('code').textContent());
+  }
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+});
+
+test('locale, theme and reduced motion survive navigation and reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await page.getByRole('switch', { name: 'Reduce motion' }).click();
+  await page.getByRole('button', { name: 'Step' }).click();
+  await expect(page.getByTestId('bridge')).toHaveCount(0);
+  await page.getByRole('button', { name: '简体中文' }).click();
+  await page.getByRole('link', { name: '文档', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('快速开始');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('html')).toHaveAttribute('data-mp-theme', 'dark');
+  await page.getByRole('link', { name: '动效实验室' }).click();
+  await expect(page.getByRole('switch', { name: '减少动效' })).toBeChecked();
+  await page.getByRole('switch', { name: '减少动效' }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.getByRole('switch', { name: '系统已减少动效' })).toBeDisabled();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.getByRole('switch', { name: '减少动效' })).not.toBeChecked();
+});
+
+test('all live examples have source, public types and a working Markdown link', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/#/components/LiquidSlider');
+  const field = page.getByRole('searchbox');
+  await field.fill('number');
+  await field.press('Enter');
+  await expect(page).toHaveURL(/RollingNumber$/);
+  await page.setViewportSize({ width: 360, height: 762 });
+  for (const { name } of catalog) {
+    await page.getByLabel('Choose a component').selectOption(name);
+    await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
+    await expect(page.locator('pre code')).toContainText('@fantasy194/morphic');
+    await page.getByRole('radio', { name: 'API', exact: true }).click();
+    await expect(page.locator('pre code')).toContainText(name);
+    const href = `./docs/components/${name}.md`;
+    await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', href);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBeTruthy();
+    expect(await response.text()).toContain('## TypeScript API');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      name,
+    ).toBeLessThanOrEqual(0);
+    await page.getByRole('radio', { name: 'Example' }).click();
+  }
+});
+
+test('segment reset respects form owner, controlled values and preventDefault', async ({ page }) => {
+  await page.goto('/checks/selection.html');
+  const group = (name: string) => page.getByRole('radiogroup', { name });
+  await group('Period').getByRole('radio', { name: 'Day' }).press('ArrowRight');
+  await expect(group('Period').getByRole('radio', { name: 'Full month' })).toBeChecked();
+  await group('Controlled').getByText('Full month').click();
+  await group('External').getByText('Day').click();
+  await group('Refused').getByText('Full month').click();
+  const reset = (cancel: boolean) =>
+    page.locator('form').evaluate((form: HTMLFormElement, cancel) => {
+      if (cancel) form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+      form.reset();
+      return Object.fromEntries(new FormData(form));
+    }, cancel);
+  expect(await reset(true)).toMatchObject({
+    period: 'long',
+    controlled: 'long',
+    linked: 'short',
+    refused: 'short',
+  });
+  expect(await reset(false)).toMatchObject({
+    period: 'short',
+    controlled: 'long',
+    linked: 'long',
+    refused: 'short',
+  });
+  await expect(group('Period').getByRole('radio', { name: 'Day' })).toBeChecked();
+  await expect(group('External').getByRole('radio', { name: 'Full month' })).toBeChecked();
+});
+
+test('disabled tabs accept focus without activation and switching keeps a draft', async ({ page }) => {
+  await page.goto('/checks/selection.html');
+  await page.getByRole('textbox').fill('A draft');
+  const edit = page.getByRole('tab', { name: 'Edit', exact: true });
+  const preview = page.getByRole('tab', { name: 'Preview' });
+  const disabled = page.getByRole('tab', { name: 'Unavailable' });
+  await edit.press('ArrowRight');
+  await expect(disabled).toBeFocused();
+  await disabled.press('Enter');
+  await expect(edit).toHaveAttribute('aria-selected', 'true');
+  await disabled.press('ArrowRight');
+  await expect(preview).toBeFocused();
+  await expect(edit).toHaveAttribute('aria-selected', 'true');
+  await preview.press('Enter');
+  await expect(page.getByRole('tabpanel')).toHaveText('Preview panel');
+  await edit.click();
+  await expect(page.getByRole('textbox')).toHaveValue('A draft');
+});
+
+test('cover, digits and stagger move together and still match the last choice after rapid changes', async ({
+  page,
+}) => {
+  await page.goto('/#/showcase');
+  const sun = page.getByRole('button', { name: /Solar Radio/ });
+  await expect(sun).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const frames = await sun.evaluate(async (button) => {
+    const read = () => {
+      const cover = document.querySelector<HTMLElement>('.mix-header .mix-cover')!;
+      const items = Array.from(document.querySelectorAll<HTMLElement>('.mix-track')).map((item) =>
+        Number(item.parentElement!.style.opacity),
+      );
+      const wheels = Array.from(document.querySelectorAll<HTMLElement>('.mp-rolling-track'));
+      return {
+        width: cover.getBoundingClientRect().width,
+        opacity: items,
+        moving: wheels.some((el) => el.style.transform !== 'translateY(-1em)'),
+        count: document.querySelector('.mix-count .mp-rolling-sr')!.textContent,
+        flipping: Boolean(cover.style.getPropertyValue('--mp-flip')),
+      };
+    };
+    const before = read();
+    button.click();
+    const frames = [];
+    for (let i = 0; i < 45; i++) {
+      await new Promise(requestAnimationFrame);
+      frames.push(read());
+      if (i > 12 && !frames.at(-1)!.flipping && !frames.at(-1)!.moving) break;
+    }
+    return { before, frames };
+  });
+  expect(frames.frames.some((f) => f.flipping && f.width < frames.before.width - 5)).toBe(true);
+  expect(frames.frames.some((f) => f.moving && f.count === '183,604')).toBe(true);
+  expect(frames.frames.some((f) => f.opacity[0] > f.opacity.at(-1)!)).toBe(true);
+  await page.getByRole('button', { name: /Spring Tide/ }).click();
+  await page.getByRole('button', { name: /Echo Park/ }).click();
+  await expect(page.locator('.mix-header h2')).toHaveText('Echo Park');
+  await expect(page.locator('.mix-count .mp-rolling-sr')).toHaveText('90,732');
+  await expect(page.locator('.mix-cover[style*="--mp-flip"]')).toHaveCount(0);
+  await expect(page.locator('.mix-track')).toHaveCount(4);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await sun.press('Enter');
+  await expect(page.locator('.mix-header h2')).toHaveText('Solar Radio');
+  await expect(page.locator('.mix-track')).toHaveCount(5);
+  await expect(page.locator('.mix-detail .mp-stagger-item').last()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.mix-cover[style*="--mp-flip"]')).toHaveCount(0);
+  await expect(sun).toBeFocused();
+});
+
+test('tab trail catches up and rolling digits match the final target on reversal', async ({ page }) => {
+  await page.goto('/');
+  const tabs = page.getByRole('tablist', { name: 'Library' });
+  await tabs.scrollIntoViewIfNeeded();
+  await expect(tabs.locator('svg')).toHaveCount(1);
+  const trailing = await tabs.getByRole('tab', { name: 'Recent' }).evaluate(async (el) => {
+    el.click();
+    for (let i = 0; i < 24; i++) {
+      await new Promise(requestAnimationFrame);
+      if (document.querySelectorAll('.mp-tabs-trail rect').length === 2) return true;
+    }
+    return false;
+  });
+  expect(trailing).toBe(true);
+  await expect(page.getByRole('tabpanel')).toHaveText('5 recently played');
+  await expect(tabs.locator('.mp-tabs-trail rect')).toHaveCount(1);
+  const digits = page.locator('[data-example="RollingNumber"]');
+  await digits.getByRole('button', { name: 'Subtract 125' }).click();
+  await digits.getByRole('button', { name: 'Subtract 125' }).click();
+  await expect(digits.locator('.mp-rolling-sr')).toHaveText('9,990');
+  await digits.getByRole('button', { name: 'Add 125' }).click();
+  await expect(digits.locator('.mp-rolling-sr')).toHaveText('10,115');
+  await expect(digits.locator('.mp-rolling-selectable')).toHaveText('10,115');
+});
+
+async function checkLayout(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const excess = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(excess).toBeLessThanOrEqual(0);
+}
+
+test('navigation stays usable at 320px and intermediate widths, with no axe violations in both themes', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  for (const [width, path, heading] of [
+    [320, '/', 'Liquid Motion'],
+    [390, '/#/showcase', 'Playlist explorer'],
+    [792, '/#/docs', 'Get started'],
+    [1280, '/', 'Liquid Motion'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: width < 700 ? 'dark' : 'light' });
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-mp-theme', width < 700 ? 'dark' : 'light');
+    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+    await checkLayout(page);
+    const report = await new AxeBuilder({ page }).analyze();
+    expect(report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+  }
+});

@@ -1,0 +1,119 @@
+.mp-segments,
+.mp-tab-list {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+  gap: 2px;
+  background: var(--mp-surface);
+  color: var(--mp-muted);
+  font-family: var(--mp-font);
+  border-radius: var(--mp-radius);
+  vertical-align: middle;
+}
+
+.mp-segment,
+.mp-tab {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  padding: 0 14px;
+  border-radius: calc(var(--mp-radius) - 3px);
+  min-height: 36px;
+  min-width: 42px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mp-selection-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 7px;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.mp-segment-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--mp-panel);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+.mp-segment[data-checked],
+.mp-segment:hover,
+.mp-tab[data-active],
+.mp-tab:hover {
+  color: var(--mp-text);
+}
+.mp-segment[data-disabled],
+.mp-tab[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mp-segment:focus-visible,
+.mp-tab:focus-visible,
+.mp-tab-panel:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 1px;
+}
+
+.mp-tabs {
+  min-width: 0;
+  color: var(--mp-text);
+  font-family: var(--mp-font);
+}
+.mp-tab-list {
+  width: 100%;
+  border-radius: 36px;
+  background: var(--mp-soft);
+}
+.mp-tab[data-active] {
+  color: var(--mp-accent);
+}
+.mp-tab {
+  min-height: 42px;
+  border-radius: 32px;
+}
+.mp-tabs-indicator {
+  pointer-events: none;
+  position: absolute;
+  inset: var(--active-tab-top) auto auto 0;
+  z-index: -1;
+}
+.mp-tabs-trail {
+  display: block;
+  overflow: visible;
+}
+.mp-tab-panel:not([hidden]) {
+  padding-block-start: 16px;
+}
+.mp-tab-panel[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .mp-segment[data-checked],
+  .mp-tab[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

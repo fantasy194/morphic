@@ -1,0 +1,1883 @@
+# Morphic — complete documentation
+
+> Package @fantasy194/morphic, version 0.2.0. Generated from the guides, runnable examples and TypeScript declaration files.
+
+The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
+
+---
+
+# Get started with Morphic
+
+Morphic is a set of flat, fluid React controls. Start with a single import and the stylesheet. The geometry and spring core can also be used independently of React.
+
+## Install
+
+Use React and React DOM 18.2+ or 19 in an ESM project. For this first release, install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
+
+```sh
+npm install git+https://github.com/fantasy194/morphic.git#v0.2.0
+```
+
+The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
+
+## A controlled slider
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { LiquidSlider, MotionProvider, RollingNumber } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+
+export default function Level() {
+  const [level, setLevel] = useState(85);
+  return (
+    <MotionProvider stiffness={320} damping={0.76}>
+      <LiquidSlider
+        label="Intensity"
+        value={level}
+        onValueChange={setLevel}
+        formatValue={value => <RollingNumber value={value} suffix="%" />}
+      />
+    </MotionProvider>
+  );
+}
+```
+
+Import the CSS once at the application entry point. The provider is optional. Use `onValueChange` for a live preview and `onValueCommitted` for release or keyboard commits. Confirm successful work in application state before showing completion. In React Server Components projects, put interactive state and callbacks inside a client component.
+
+## Theme
+
+The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `data-mp-theme="light"` on `html` to theme the whole page, including popups portaled to the document body. A nested attribute only affects descendants of that element. The library does not change the page background or reset global typography.
+
+```css
+:root[data-mp-theme="light"] {
+  --mp-accent: #5a39c8;
+  --mp-accent-ink: #ffffff;
+  --mp-radius: 14px;
+  --mp-font: system-ui, sans-serif;
+}
+```
+
+Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
+
+## Choosing a pattern
+
+- Use `GooeyTabs` to change panels and `SegmentedControl` to change a setting.
+- Use `SharedLayout` with `SharedElement` when a visual identity moves. Keep buttons and hit targets stable.
+- Use `Stagger` to introduce related items. Give each item a stable key.
+- Use `RollingNumber` to show a changing measurement. Use an explicit locale on both server and client.
+- Use a native or Morphic `Button` for routine actions. Reserve magnetism and fusion for a real relationship.
+- The operating system's reduced-motion preference is respected automatically and reacts to changes.
+
+The original standalone HTML remains usable without installing any packages. The React controls do not load that HTML, make requests, or load external fonts.
+
+---
+
+# Liquid Motion System
+
+The motion layer follows the same rule across controls. Update the accessible value when the application confirms it. Let an interruptible spring take the visual to that value.
+
+## MotionProvider
+
+```tsx
+import { MotionProvider, Switch } from '@fantasy194/morphic';
+
+export function Settings() {
+  return (
+    <MotionProvider stiffness={320} damping={0.76} attraction={0.65} radius={16}>
+      <Switch label="Autoplay" defaultChecked />
+    </MotionProvider>
+  );
+}
+```
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `stiffness` | 320 | Positive spring constant for unit mass. Higher values respond faster. |
+| `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
+| `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
+| `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
+| `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
+
+Nested providers inherit omitted settings. `useMotion()` returns the effective settings. In server output the system preference defaults to reduced so the markup represents the current value.
+
+## Hooks
+
+`useSpring(target, options?)` returns a number. `useSpringEffect(target, onUpdate, options?)` writes values without rerendering a React component each frame. Options include `from` for an entrance, `immediate` to jump while dragging, `delay` in milliseconds, `precision`, `stiffness` and `damping`. A new target interrupts the old one. Do not derive an operation's success from spring progress.
+
+```tsx
+'use client';
+
+import { useRef } from 'react';
+import { useSpringEffect } from '@fantasy194/morphic';
+
+export function Meter({ percent }: { percent: number }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const value = Math.min(100, Math.max(0, percent));
+  useSpringEffect(value / 100, x => {
+    if (bar.current) bar.current.style.transform = 'scaleX(' + Math.min(1, Math.max(0, x)) + ')';
+  });
+  return (
+    <div role="meter" aria-label="Level" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+      <div ref={bar} style={{ height: 6, transformOrigin: 'left',
+        transform: 'scaleX(' + value / 100 + ')', background: 'currentColor' }} />
+    </div>
+  );
+}
+```
+
+## Shared elements, stagger and digits
+
+`SharedLayout` scopes IDs. Render a single `SharedElement` with the same `layoutId` in a new location in one React commit. The outgoing visual hands its viewport bounds and current velocity to the incoming visual. Snapshot storage expires after that commit. It works for in-page changes, with unscaled parents, rather than cross-document navigation. Put transforms on a child and keep the moving visual out of clipping ancestors. Set `resize={false}` for position-only motion.
+
+`Stagger` creates a div per child and delays entrance from the start, end or center. The wait is capped at 450 ms. Use it when inserting content. A new key replays the entrance and remounts the subtree, so avoid replaying a form with an unsaved draft.
+
+`RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
+
+## Headless core
+
+```ts
+import { fillet, threshold, createSpring } from '@fantasy194/morphic/core';
+
+const bridge = fillet(0, 0, 52, 92, 0, 43, 16);
+const cutoff = threshold(52, 43, 16);
+const x = createSpring(92);
+const unsubscribe = x.subscribe(value => console.log(value));
+x.set(cutoff + 12);
+// On teardown, call unsubscribe() and x.destroy().
+```
+
+Render `bridge?.d` with both source disks in the same fill. `fillet(x1,y1,r1,x2,y2,r2,radius)` returns four tangent points, the arc center offset `h`, neck width `neck` and bridge path `d`. It returns null for containment, zero or invalid radii and a detached neck. `threshold(r1,r2,radius)` is the upper center distance for a positive neck. `proximity(distance,range)` returns a clamped falloff from 1 to 0.
+
+`materialDefaults` exposes shared settings. `stepSpring({value,velocity}, target, seconds, options?)` is a pure analytic step. Its zero-damping case is for explicit simulations. The interactive `createSpring(initial, options?)` controller requires positive damping. Read `value`, `velocity` and `target`, use `set(target, {immediate, delay})` to retarget, `configure(options)` to update parameters and `destroy()` when done. `onFrame(listener)` returns an unsubscribe function. The shared loop passes seconds and stops when its final subscriber leaves. The controller needs a browser animation-frame scheduler to advance.
+
+The SVG filter renderer is separate. Apply it only to bounded background shapes or a mask. Keep text, icons, focus rings and interactive elements outside.
+
+---
+
+# Morphic design language
+
+Morphic is a flat, fluid interface library. A control can change its shape and position while someone still recognizes it. Liquid Motion System is the layer that makes these changes continuous.
+
+**Motion serves meaning.** When motion is disabled, the same accessible name, state, action and outcome must remain.
+
+## Six principles
+
+1. **Give related controls a common material.** Set damping, stiffness, proximity and curvature once. Change them locally when the interaction needs it.
+2. **Make proximity meaningful.** A slider can join its maximum stop. An unrelated nearby action should remain unaffected.
+3. **Preserve identity.** Move an existing highlight or cover between locations. Hold the actual focus target still.
+4. **Follow the input.** Direct manipulation tracks the pointer. A release can settle on a valid destination. Cancellation restores the previous choice.
+5. **Keep state honest.** Let a parent refuse a change. A finished animation cannot confirm a save, upload or purchase.
+6. **Show the relationship with the least motion that works.** A stagger can suggest reading order. A rolling place value can explain a change in magnitude. Routine and destructive actions benefit from stable boundaries.
+
+## Patterns
+
+| Intent | Motion | Use |
+| --- | --- | --- |
+| Select a value | A surface changes location and width | `SegmentedControl` |
+| Switch content | The leading edge moves first and the trailing edge catches up | `GooeyTabs` |
+| Move between views | The previous bounds and velocity travel to a new destination | `SharedLayout` with `SharedElement` |
+| Read a collection | The first visible item leads the rest | `Stagger` |
+| Compare quantities | Place values roll, separators remain readable | `RollingNumber` |
+| Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
+| Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
+| Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |
+| Show confirmed progress | A marker travels between named steps | `LiquidTransition` |
+
+In the playlist example, the cover answers “which playlist?”, the digits answer “how many plays?” and the track entrance sets the new reading order. All three use the same selected playlist. A second selection can interrupt the first transition.
+
+## Shape and legibility
+
+Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
+
+The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
+
+## Design references
+
+- [Base UI](https://base-ui.com/react/overview/quick-start) supplies unstyled interaction primitives for the React layer.
+- [Motion layout animations](https://motion.dev/docs/react-layout-animations) illustrate how layout can preserve visual identity.
+- [NumberFlow](https://number-flow.barvian.me/) demonstrates the readability of digit-level transitions.
+
+Morphic implements its own spring loop, layout handoff, SVG geometry and number reels. The model is tuned for interface feedback and makes no claim of fluid simulation.
+
+---
+
+# Playlist explorer
+
+Copy both files into the same directory after following the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md).
+
+Choosing a playlist changes one piece of state. Two covers exchange places in the same SharedLayout. Each cover has a stable layoutId and a single destination. Only the artwork moves, leaving button focus and hit targets intact.
+
+Keep RollingNumber mounted to preserve digit positions. Key Stagger by the selected playlist to reveal the new tracks in order. The track names and counts are sample data.
+
+## Mixes.tsx
+
+```tsx
+import { useState } from 'react';
+import { RollingNumber, SharedElement, SharedLayout, Stagger } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+import './mixes.css';
+
+const mixes = [
+  {
+    id: 'tide',
+    title: 'Spring Tide',
+    genre: 'Ambient',
+    plays: 42816,
+    tracks: [
+      ['Soft Landing', '3:15'],
+      ['Paper Boats', '4:08'],
+      ['Ripple', '2:41'],
+      ['Blue Hour', '5:22'],
+    ],
+  },
+  {
+    id: 'sun',
+    title: 'Solar Radio',
+    genre: 'House',
+    plays: 183604,
+    tracks: [
+      ['Eastbound', '3:45'],
+      ['Long Shadows', '3:56'],
+      ['August Air', '4:20'],
+      ['Tangerine', '3:52'],
+      ['After Sun', '2:42'],
+    ],
+  },
+  {
+    id: 'echo',
+    title: 'Echo Park',
+    genre: 'Jazz',
+    plays: 90732,
+    tracks: [
+      ['Fern', '3:34'],
+      ['Side Street', '3:15'],
+      ['Palm Reader', '6:21'],
+      ['Second Nature', '4:17'],
+    ],
+  },
+];
+
+function Cover({ id }: { id: string }) {
+  return (
+    <SharedElement layoutId={id} aria-hidden className="mix-cover">
+      <svg viewBox="0 0 100 100">
+        {id === 'tide' && (
+          <>
+            <rect width="100" height="100" fill="#b8a4ff" />
+            <circle cx="68" cy="32" r="21" fill="#fff2b1" />
+            {Array.from({ length: 9 }, (_, i) => (
+              <path
+                key={i}
+                d="M-5 31 C33 0 56 85 105 40"
+                transform={`translate(0 ${i * 8})`}
+                fill="none"
+                stroke="#4622b8"
+                strokeWidth="5"
+              />
+            ))}
+          </>
+        )}
+        {id === 'sun' && (
+          <>
+            <rect width="100" height="100" fill="#ffbd44" />
+            {Array.from({ length: 24 }, (_, i) => (
+              <path key={i} d="M50 50 45 -24H55Z" fill="#fb5626" transform={`rotate(${i * 15} 50 50)`} />
+            ))}
+            <circle cx="50" cy="50" r="27" fill="#fff3c8" />
+            <circle cx="50" cy="50" r="8" fill="#3d1c4e" />
+          </>
+        )}
+        {id === 'echo' && (
+          <>
+            <rect width="100" height="100" fill="#103d36" />
+            {[0, 90, 180, 270].map((angle) => (
+              <path
+                key={angle}
+                transform={`rotate(${angle} 50 50)`}
+                d="M50 50C19 49 9 35 9 9C34 9 50 21 50 50Z"
+                fill="#75eac2"
+              />
+            ))}
+            <circle cx="50" cy="50" r="11" fill="#f5ff92" />
+          </>
+        )}
+      </svg>
+    </SharedElement>
+  );
+}
+
+export default function Mixes({ zh = false }: { zh?: boolean }) {
+  const [current, setCurrent] = useState(mixes[0]);
+  return (
+    <SharedLayout>
+      <div className="mixes">
+        <div className="mix-options" role="group" aria-label={zh ? '选择歌单' : 'Choose a mix'}>
+          {mixes.map((mix) => {
+            const active = mix.id === current.id;
+            return (
+              <button key={mix.id} type="button" aria-pressed={active} onClick={() => setCurrent(mix)}>
+                <span className="mix-thumb">
+                  {active ? <span className="mix-disc" aria-hidden /> : <Cover id={mix.id} />}
+                </span>
+                <span>
+                  {mix.title}
+                  <small>{mix.genre}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mix-detail">
+          <div className="mix-header">
+            <Cover key={current.id} id={current.id} />
+            <div aria-live="polite" aria-atomic="true">
+              <h2>{current.title}</h2>
+              <div className="mix-meta">
+                <small>{current.genre}</small>
+                <span className="mix-count">
+                  <RollingNumber value={current.plays} stagger={30} locale={zh ? 'zh-CN' : 'en-US'} />
+                  {zh ? ' 次播放' : ' plays'}
+                </span>
+              </div>
+            </div>
+          </div>
+          <Stagger
+            key={current.id}
+            interval={58}
+            distance={14}
+            role="list"
+            aria-label={zh ? '曲目' : 'Tracks'}
+          >
+            {current.tracks.map(([title, time], index) => (
+              <div key={title} className="mix-track" role="listitem">
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                {title}
+                <span>{time}</span>
+              </div>
+            ))}
+          </Stagger>
+        </div>
+      </div>
+    </SharedLayout>
+  );
+}
+```
+
+## mixes.css
+
+```css
+.mixes {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  font: 600 1rem/1.4 var(--mp-font);
+  color: var(--mp-text);
+  background: var(--mp-panel);
+  border: 1px solid var(--mp-line);
+  border-radius: 24px;
+}
+.mix-options,
+.mix-detail {
+  padding: clamp(20px, 3.2vw, 44px);
+  min-width: 0;
+}
+.mix-options {
+  display: flex;
+  flex-direction: column;
+  background: var(--mp-surface);
+  border-radius: 24px 0 0 24px;
+  gap: 8px;
+}
+.mix-options button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: transparent;
+  border-radius: 16px;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.mix-options button:hover {
+  background: var(--mp-panel);
+}
+.mix-options button:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+.mix-options button[aria-pressed='true'] {
+  color: var(--mp-accent);
+  background: var(--mp-panel);
+}
+.mix-thumb {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+.mix-disc {
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--mp-panel) 7%,
+    var(--mp-accent) 8% 30%,
+    var(--mp-text) 31% 49%,
+    var(--mp-muted) 50% 51%,
+    var(--mp-text) 52%
+  );
+}
+.mix-cover {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.mix-cover svg {
+  display: block;
+  width: 100%;
+  border-radius: 15%;
+}
+.mix-header {
+  display: grid;
+  grid-template-columns: min(36%, 178px) 1fr;
+  align-items: center;
+  gap: clamp(16px, 3.2vw, 42px);
+  margin-bottom: 26px;
+}
+.mix-header .mix-cover {
+  z-index: 3;
+}
+.mix-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+}
+.mix-count {
+  white-space: nowrap;
+}
+.mix-header h2 {
+  margin: 6px 0 15px;
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+.mixes small,
+.mix-count,
+.mix-track span {
+  font-size: 0.875rem;
+  font-weight: 540;
+  color: var(--mp-muted);
+}
+.mixes small {
+  display: block;
+}
+.mix-count .mp-rolling-number {
+  font-size: 1.15em;
+  font-weight: 720;
+  color: var(--mp-text);
+}
+.mix-track {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--mp-line);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.mix-detail .mp-stagger {
+  min-height: 245px;
+}
+@media (max-width: 810px) {
+  .mixes {
+    grid-template-columns: 1fr;
+  }
+  .mix-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 24px 24px 0 0;
+    padding: 12px;
+  }
+  .mix-options button {
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 2px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .mix-options small {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .mix-options {
+    padding: 7px;
+    gap: 2px;
+  }
+  .mix-options button {
+    font-size: 0.72rem;
+  }
+  .mix-header h2 {
+    font-size: 1.32rem;
+    margin: 4px 0 8px;
+  }
+  .mix-track {
+    min-height: 44px;
+  }
+  .mix-detail .mp-stagger {
+    min-height: 225px;
+  }
+}
+```
+
+---
+
+# Components
+
+# LiquidSlider
+
+Drag toward the upper stop or press the infinity mark to select the maximum. Arrow keys keep fine control. Use onValueCommitted for work that should wait until release.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { LiquidSlider, RollingNumber } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <LiquidSlider
+      label="Intensity"
+      defaultValue={100}
+      getAriaValueText={(value) => value + '%'}
+      formatValue={(value) => <RollingNumber value={value} suffix="%" />}
+      startLabel="Low"
+      endLabel="Ultra"
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface LiquidSliderProps {
+    /** Accessible name for the slider. */
+    label: string;
+    hideLabel?: boolean;
+    value?: number;
+    defaultValue?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    disabled?: boolean;
+    name?: string;
+    /** Accessible name for the maximum-value shortcut. */
+    maxActionLabel?: string;
+    className?: string;
+    /** The value is emitted immediately for keyboard, pointer and form input. */
+    onValueChange?: (value: number) => void;
+    /** Called when a changed value is committed, never for a cancelled drag. */
+    onValueCommitted?: (value: number) => void;
+    /** The end of the range attracts the thumb within this fraction of the range. */
+    snapThreshold?: number;
+    showValue?: boolean;
+    formatValue?: (value: number) => React.ReactNode;
+    /** Accessible value text when the visual formatter returns a non-text node. */
+    getAriaValueText?: (value: number) => string;
+    startLabel?: React.ReactNode;
+    endLabel?: React.ReactNode;
+}
+
+/** A single-value slider with a circular-fillet connection at the upper stop. */
+export declare function LiquidSlider({ label, hideLabel, value, defaultValue, min, max, step, disabled, name, maxActionLabel, className, onValueChange, onValueCommitted, snapThreshold, showValue, formatValue, getAriaValueText, startLabel, endLabel, }: LiquidSliderProps): React.JSX.Element;
+```
+
+---
+
+# RollingNumber
+
+Roll only the digits that change. Grouping, signs and currency follow Intl.NumberFormat. Screen readers get one current value.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, RollingNumber } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [count, setCount] = useState(10240);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <Button variant="secondary" aria-label="Subtract 125" onClick={() => setCount((n) => n - 125)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <path d="M2 8h12" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </Button>
+      <output style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 700 }}>
+        <RollingNumber value={count} stagger={32} />
+      </output>
+      <Button variant="secondary" aria-label="Add 125" onClick={() => setCount((n) => n + 125)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef } from 'react';
+
+/**
+ * A formatted number whose individual digits roll when the value changes.
+ *
+ * The accessible text updates with `value` and does not wait for the visual
+ * springs to settle. Place the component in a live region when updates need
+ * to be announced; it does not announce frequent changes on its own.
+ */
+export interface RollingNumberProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children' | 'prefix'> {
+    value: number;
+    locale?: string | string[];
+    format?: Intl.NumberFormatOptions;
+    /** Delay in milliseconds between adjacent digit positions. Defaults to 18. */
+    stagger?: number;
+    prefix?: string;
+    suffix?: string;
+}
+
+export declare function RollingNumber({ value, locale, format, stagger, prefix, suffix, className, ...spanProps }: RollingNumberProps): import("react").JSX.Element;
+```
+
+---
+
+# GooeyTabs
+
+Switch between related panels with one trailing surface. Use the arrow keys to move between tabs. Keep a panel mounted to preserve its local state.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { GooeyTabs } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <GooeyTabs
+      label="Library"
+      items={[
+        { value: 'all', label: 'All', content: '24 tracks' },
+        { value: 'liked', label: 'Liked', content: '8 favorites' },
+        { value: 'recent', label: 'Recent', content: '5 recently played' },
+      ]}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ReactNode } from 'react';
+
+export interface Choice {
+    value: string;
+    label: ReactNode;
+    disabled?: boolean;
+}
+
+interface SelectionProps {
+    label: string;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    className?: string;
+}
+
+export interface GooeyTabsProps extends SelectionProps {
+    items: readonly (Choice & {
+        content: ReactNode;
+    })[];
+    /** Keep inactive panels in the DOM, for example to retain a form draft. */
+    keepMounted?: boolean;
+    activateOnFocus?: boolean;
+}
+
+/** Tabs for switching content. Use SegmentedControl for changing a value. */
+export declare function GooeyTabs({ label, items, value, defaultValue, className, onValueChange, keepMounted, activateOnFocus, }: GooeyTabsProps): import("react").JSX.Element;
+```
+
+---
+
+# SharedElement
+
+Move a visual between two locations in one React update. Wrap the pair in SharedLayout and share a layoutId. The buttons stay in place throughout the handoff.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { SharedLayout, SharedElement } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [active, setActive] = useState('Week');
+  return (
+    <SharedLayout>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {['Day', 'Week', 'Month'].map((period) => (
+          <button
+            type="button"
+            key={period}
+            onClick={() => setActive(period)}
+            aria-pressed={active === period}
+            style={{
+              position: 'relative',
+              padding: '12px 14px',
+              border: 0,
+              background: 'transparent',
+              cursor: 'pointer',
+              font: 'inherit',
+              color: active === period ? 'var(--mp-accent)' : 'inherit',
+            }}
+          >
+            {active === period && (
+              <SharedElement
+                layoutId="period"
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: 24,
+                  background: 'color-mix(in srgb, var(--mp-accent) 11%, transparent)',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            <span style={{ position: 'relative', zIndex: 1 }}>{period}</span>
+          </button>
+        ))}
+      </div>
+    </SharedLayout>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
+
+/** A local namespace for pairs of elements that trade places in a React commit. */
+export declare function SharedLayout({ children }: {
+    children: ReactNode;
+}): import("react").JSX.Element;
+
+export interface SharedElementProps extends ComponentPropsWithoutRef<'span'> {
+    /** One mounted destination per id in the nearest SharedLayout. */
+    layoutId: string;
+    /** Set to false to move without stretching the contents. */
+    resize?: boolean;
+}
+
+/**
+ * Preserve the position, size and velocity of the outgoing visual. Put the
+ * element inside a stable button or link, so the hit target never moves.
+ */
+export declare function SharedElement({ layoutId, resize, className, ...props }: SharedElementProps): import("react").JSX.Element;
+```
+
+---
+
+# Stagger
+
+Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useReducer } from 'react';
+import { Button, Stagger } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [version, replay] = useReducer((n) => n + 1, 0);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
+      <Stagger
+        key={version}
+        from="center"
+        interval={65}
+        distance={24}
+        style={{ display: 'flex', gap: 6, alignItems: 'center' }}
+      >
+        {[21, 34, 56, 38, 72, 48, 30, 52, 27, 36, 18].map((height, i) => (
+          <div
+            key={i}
+            style={{
+              height,
+              width: 11,
+              background: 'var(--mp-accent)',
+              borderRadius: 6,
+              opacity: 1 - Math.abs(i - 5) * 0.105,
+            }}
+          />
+        ))}
+      </Stagger>
+      <Button variant="secondary" onClick={replay}>
+        Replay
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
+
+export interface StaggerProps extends ComponentPropsWithoutRef<'div'> {
+    /** Delay per item in milliseconds. Total wait is capped for large collections. */
+    interval?: number;
+    /** Vertical travel in CSS pixels. Negative values enter from above. */
+    distance?: number;
+    from?: 'start' | 'end' | 'center';
+}
+
+/** Mount a group in order. Keys preserve identity when items are inserted or removed. */
+export declare function Stagger({ interval, distance, from, children, className, ...props }: StaggerProps): import("react").JSX.Element;
+```
+
+---
+
+# MagneticButton
+
+Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MagneticButton, RollingNumber } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [stars, setStars] = useState(24);
+  return (
+    <MagneticButton onClick={() => setStars((n) => n + 1)}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+        <path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z" fill="currentColor" />
+      </svg>
+      Star <RollingNumber value={stars} />
+    </MagneticButton>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: ButtonVariant;
+}
+
+export interface MagneticButtonProps extends ButtonProps {
+    /** Relative strength of the attraction, from 0 to 1. Defaults to the provider setting. */
+    strength?: number;
+}
+
+/** The visual surface follows the pointer while the native hit target remains fixed. */
+export declare const MagneticButton: React.ForwardRefExoticComponent<MagneticButtonProps & React.RefAttributes<HTMLButtonElement>>;
+```
+
+---
+
+# Button
+
+Give a deliberate action a spring press and release. This native button defaults to type="button". Set type="submit" for forms.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <Button variant={saved ? 'secondary' : 'primary'} aria-pressed={saved} onClick={() => setSaved(!saved)}>
+      {saved ? 'Remove bookmark' : 'Bookmark'}
+    </Button>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: ButtonVariant;
+}
+
+/** A native button with a spring-driven press state. */
+export declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
+```
+
+---
+
+# Switch
+
+Change a setting immediately. Pass checked and onCheckedChange for controlled state, or defaultChecked for an initial value.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { Switch } from '@fantasy194/morphic';
+
+export default function Example() {
+  return <Switch name="autoplay" label="Autoplay" defaultChecked />;
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+import { Switch as BaseSwitch } from '@base-ui/react/switch';
+
+type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
+
+export interface SwitchProps extends Omit<SwitchRootProps, 'children' | 'className' | 'render' | 'onCheckedChange'> {
+    label?: React.ReactNode;
+    className?: string;
+    onCheckedChange?: (checked: boolean) => void;
+}
+
+/** An accessible switch with a springing thumb and a native form value. */
+export declare const Switch: React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLSpanElement>>;
+```
+
+---
+
+# Checkbox
+
+Choose independent options. Use indeterminate for a mixed group and name for native form submission.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { Checkbox } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <div style={{ display: 'grid' }}>
+      <Checkbox name="updates" label="Release notes" defaultChecked />
+      <Checkbox name="previews" label="Early previews" />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+
+type CheckboxRootProps = React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>;
+
+export interface CheckboxProps extends Omit<CheckboxRootProps, 'children' | 'className' | 'render' | 'onCheckedChange'> {
+    label?: React.ReactNode;
+    className?: string;
+    onCheckedChange?: (checked: boolean) => void;
+}
+
+/** An accessible checkbox, including indeterminate and form states. */
+export declare const Checkbox: React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<HTMLSpanElement>>;
+```
+
+---
+
+# RadioGroup
+
+Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { RadioGroup } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <RadioGroup
+      name="quality"
+      label="Playback quality"
+      defaultValue="high"
+      items={[
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' },
+        { value: 'lossless', label: 'Lossless' },
+      ]}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface RadioItem {
+    value: string;
+    label: React.ReactNode;
+    disabled?: boolean;
+}
+
+export interface RadioGroupProps {
+    label: string;
+    items: RadioItem[];
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string) => void;
+    name?: string;
+    form?: string;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    className?: string;
+}
+
+/** A labelled radio group with keyboard navigation and native form values. */
+export declare const RadioGroup: React.ForwardRefExoticComponent<RadioGroupProps & React.RefAttributes<HTMLDivElement>>;
+```
+
+---
+
+# Input
+
+Connect a field to its label, hint and validation message. Let the application decide when an error should appear.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Input } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [name, setName] = useState('');
+  return (
+    <Input
+      label="Collection name"
+      name="collection"
+      value={name}
+      onChange={(event) => setName(event.target.value)}
+      placeholder="Evening mix"
+      hint="Up to 24 characters"
+      error={name.length > 24 ? 'Try a shorter name.' : undefined}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+    label?: React.ReactNode;
+    hint?: React.ReactNode;
+    error?: React.ReactNode;
+}
+
+/** A labelled input that connects its hint and validation message to assistive technology. */
+export declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# Select
+
+Choose a single value from a longer list. Provide a name for form submission. Escape closes the list and returns focus.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { Select } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <Select
+      name="output"
+      label="Audio output"
+      defaultValue="studio"
+      items={[
+        { value: 'studio', label: 'Studio speakers' },
+        { value: 'headphones', label: 'Headphones' },
+        { value: 'phone', label: 'Phone', disabled: true },
+      ]}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface SelectItem {
+    value: string;
+    label: string;
+    disabled?: boolean;
+}
+
+export interface SelectProps {
+    label: string;
+    items: SelectItem[];
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    name?: string;
+    form?: string;
+    disabled?: boolean;
+    placeholder?: string;
+}
+
+/** A labelled, form-compatible single-choice select. */
+export declare function Select({ label, items, value, defaultValue, onValueChange, name, form, disabled, placeholder, }: SelectProps): React.JSX.Element;
+```
+
+---
+
+# SegmentedControl
+
+Move one shared highlight between mutually exclusive options. Use this for settings that change the current view.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { SegmentedControl } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <SegmentedControl
+      name="view"
+      label="Layout"
+      defaultValue="grid"
+      items={[
+        { label: 'Grid', value: 'grid' },
+        { label: 'List', value: 'list' },
+        { label: 'Stack', value: 'stack' },
+      ]}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ReactNode } from 'react';
+
+export interface Choice {
+    value: string;
+    label: ReactNode;
+    disabled?: boolean;
+}
+
+interface SelectionProps {
+    label: string;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    className?: string;
+}
+
+export interface SegmentedControlProps extends SelectionProps {
+    items: readonly Choice[];
+    name?: string;
+    form?: string;
+    disabled?: boolean;
+}
+
+export declare function SegmentedControl({ label, items, value, defaultValue, onValueChange, name, form, disabled, className, }: SegmentedControlProps): import("react").JSX.Element;
+```
+
+---
+
+# Accordion
+
+Expand related details in place. Pass multiple when several sections should stay open together.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { Accordion } from '@fantasy194/morphic';
+
+export default function Example() {
+  return (
+    <Accordion
+      items={[
+        {
+          value: 'spring',
+          title: 'What is stiffness?',
+          content: 'Higher stiffness moves a spring toward its target faster.',
+        },
+        {
+          value: 'damping',
+          title: 'What is damping?',
+          content: 'Higher damping reduces oscillation after a change.',
+        },
+      ]}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface AccordionItem {
+    value: string;
+    title: React.ReactNode;
+    content: React.ReactNode;
+    disabled?: boolean;
+}
+
+export interface AccordionProps {
+    items: AccordionItem[];
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[]) => void;
+    multiple?: boolean;
+    disabled?: boolean;
+    className?: string;
+    /** Heading level for each disclosure trigger. Defaults to 3. */
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+}
+
+/** A list of independent disclosure panels. */
+export declare const Accordion: React.ForwardRefExoticComponent<AccordionProps & React.RefAttributes<HTMLDivElement>>;
+```
+
+---
+
+# LiquidMenu
+
+Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { LiquidMenu } from '@fantasy194/morphic';
+
+const actions = [
+  { label: 'Note', path: 'M5 3h14v12l-6 6H5z M13 21v-6h6 M9 8h6 M9 11h3' },
+  { label: 'Image', path: 'M4 4h16v16H4z M4 16l5-5 4 4 2-2 5 5 M15 8h1' },
+  { label: 'Link', path: 'M9 15l6-6 M8 10l-3 3a4 4 0 0 0 6 6l3-3 M10 8l3-3a4 4 0 0 1 6 6l-3 3' },
+];
+
+export default function Example() {
+  const [selected, setSelected] = useState('Add an item');
+  return (
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
+      <LiquidMenu
+        label="Quick actions"
+        onSelect={setSelected}
+        items={actions.map(({ label, path }) => ({
+          value: label,
+          label,
+          icon: (
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+              <path
+                d={path}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </svg>
+          ),
+        }))}
+      />
+      <output>{selected}</output>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+/** A menu action. The label is always exposed to assistive technology. */
+export interface LiquidMenuItem {
+    value: string;
+    label: string;
+    icon?: React.ReactNode;
+    disabled?: boolean;
+}
+
+export interface LiquidMenuProps {
+    label: string;
+    items: LiquidMenuItem[];
+    onSelect?: (value: string) => void;
+    className?: string;
+}
+
+/**
+ * A compact radial action menu. Up to four actions emerge from the trigger.
+ * Larger sets use a readable list instead of shrinking interactive targets.
+ */
+export declare function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProps): React.JSX.Element;
+```
+
+---
+
+# MorphingPopover
+
+Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Checkbox, MorphingPopover } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [pinned, setPinned] = useState(true);
+  return (
+    <MorphingPopover title="Filter tracks" trigger="More filters">
+      <Checkbox label="Favorites only" checked={pinned} onCheckedChange={setPinned} />
+    </MorphingPopover>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MorphingPopoverProps {
+    trigger: React.ReactNode;
+    /** Accessible name for an icon-only trigger. */
+    triggerLabel?: string;
+    title: React.ReactNode;
+    children: React.ReactNode;
+    closeLabel?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+
+/** A non-modal surface that grows from its trigger. */
+export declare function MorphingPopover({ trigger, triggerLabel, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
+```
+
+---
+
+# Dialog
+
+Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, Dialog, Input } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('Daydream');
+  const [draft, setDraft] = useState(name);
+  return (
+    <Dialog
+      title="Rename playlist"
+      trigger={name}
+      open={open}
+      onOpenChange={(next) => {
+        setDraft(name);
+        setOpen(next);
+      }}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) {
+            setName(draft.trim());
+            setOpen(false);
+          }
+        }}
+        style={{ display: 'grid', gap: 16 }}
+      >
+        <Input
+          label="Playlist name"
+          value={draft}
+          required
+          maxLength={32}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <Button type="submit" disabled={!draft.trim()}>
+          Apply
+        </Button>
+      </form>
+    </Dialog>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface DialogProps {
+    trigger: React.ReactNode;
+    /** Accessible name for an icon-only trigger. */
+    triggerLabel?: string;
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    children: React.ReactNode;
+    closeLabel?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+
+/** An accessible modal dialog with interruptible surface motion. */
+export declare function Dialog({ trigger, triggerLabel, title, description, children, closeLabel, open, defaultOpen, onOpenChange, }: DialogProps): React.JSX.Element;
+```
+
+---
+
+# GooeyDraggable
+
+Click or tap the disk to toggle attachment. Drag to preview and release in the target to attach. Move with arrow keys and confirm with Enter, or cancel with Escape.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { GooeyDraggable } from '@fantasy194/morphic';
+
+export default function Example() {
+  return <GooeyDraggable label="Track" targetLabel="Playlist" />;
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+/** Optional text overrides for localizing the draggable and its instructions. */
+export interface GooeyDraggableMessages {
+    attach: string;
+    detach: string;
+    attached: string;
+    separate: string;
+    releaseToAttach: string;
+    moveToward: string;
+    instructions: string;
+}
+
+export interface GooeyDraggableProps {
+    label?: string;
+    targetLabel?: string;
+    attached?: boolean;
+    defaultAttached?: boolean;
+    disabled?: boolean;
+    className?: string;
+    messages?: Partial<GooeyDraggableMessages>;
+    onAttachedChange?: (attached: boolean) => void;
+}
+
+/** Drag or move the object with arrow keys. Enter commits, Escape cancels. */
+export declare function GooeyDraggable({ label, targetLabel, attached, defaultAttached, disabled, className, messages, onAttachedChange, }: GooeyDraggableProps): React.JSX.Element;
+```
+
+---
+
+# LiquidTransition
+
+Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, LiquidTransition } from '@fantasy194/morphic';
+
+export default function Example() {
+  const steps = ['Queued', 'Mixing', 'Export', 'Ready'];
+  const [active, setActive] = useState(0);
+  return (
+    <div style={{ display: 'grid', width: '100%', gap: 24 }}>
+      <LiquidTransition label="Simulated export" steps={steps} active={active} />
+      <Button variant="secondary" onClick={() => setActive((active + 1) % steps.length)}>
+        {active === steps.length - 1 ? 'Restart' : 'Simulate next step'}
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface LiquidTransitionProps {
+    steps: string[];
+    /** Index of the step confirmed by the application. */
+    active: number;
+    label?: string;
+    className?: string;
+}
+
+/** Displays application-confirmed progress with a spring between steps. */
+export declare function LiquidTransition({ steps, active, label, className }: LiquidTransitionProps): React.JSX.Element | null;
+```
+
+---
+
+# MetaballLoader
+
+Use a bounded SVG mask for indeterminate work. Pausing preserves the phase. Reduced motion keeps a static, labelled status.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, MetaballLoader } from '@fantasy194/morphic';
+
+export default function Example() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
+      <MetaballLoader label="Processing" size={104} paused={paused} />
+      <Button variant="secondary" onClick={() => setPaused(!paused)}>
+        {paused ? 'Resume' : 'Pause'}
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MetaballLoaderProps {
+    paused?: boolean;
+    size?: number;
+    label?: string;
+    className?: string;
+}
+
+/** A bounded SVG-filtered loading indicator. Text stays outside the filter. */
+export declare function MetaballLoader({ paused, size, label, className, }: MetaballLoaderProps): React.JSX.Element;
+```
+
+---
+
+# Motion API declarations
+
+```ts
+import { type ReactNode } from 'react';
+export interface MotionSettings {
+    stiffness: number;
+    /** Damping ratio, where 1 is critically damped. */
+    damping: number;
+    /** Attraction strength on the interval [0, 1]. */
+    attraction: number;
+    /** Concave fillet radius in the SVG's coordinate units. */
+    radius: number;
+    reducedMotion: boolean;
+}
+export interface MotionProviderProps extends Partial<MotionSettings> {
+    children: ReactNode;
+}
+/** Provide shared material settings without adding a DOM element. */
+export declare function MotionProvider({ children, stiffness, damping, attraction, radius, reducedMotion, }: MotionProviderProps): import("react").JSX.Element;
+/** Shared settings with the live operating-system motion preference applied. */
+export declare function useMotion(): MotionSettings;
+export interface UseSpringOptions {
+    stiffness?: number;
+    damping?: number;
+    precision?: number;
+    /** Render this initial value and animate to the target on mount. */
+    from?: number;
+    /** Jump to the target and cancel any pending animation. */
+    immediate?: boolean;
+    /** Delay before moving, in milliseconds. */
+    delay?: number;
+}
+/** Animate a number and rerender the caller as it changes. */
+export declare function useSpring(target: number, options?: UseSpringOptions): number;
+/** Animate a number without causing a React render for every animation frame. */
+export declare function useSpringEffect(target: number, onUpdate: (value: number) => void, options?: UseSpringOptions): void;
+```
+
+# Geometry and spring core declarations
+
+Import these APIs from `@fantasy194/morphic/core`.
+
+## geometry
+
+```ts
+/** A point in the coordinate space of the source SVG. */
+export interface Point {
+    x: number;
+    y: number;
+}
+export interface Fillet {
+    /** A bridge path to render together with the original disks. */
+    d: string;
+    /** Distance from the line of centers to either fillet-circle center. */
+    h: number;
+    /** Width of the neck at the line of centers. */
+    neck: number;
+    /** Tangencies on disk A, disk B, disk B, and disk A, in path order. */
+    points: [Point, Point, Point, Point];
+}
+/**
+ * The maximum center distance at which a pair of disks can have a positive
+ * neck for this circular fillet radius. Returns 0 for invalid radii.
+ */
+export declare function threshold(r1: number, r2: number, radius: number): number;
+/**
+ * Compute the exact concave circular fillet between two disks.
+ *
+ * Intersections of the disks expanded by `radius` are the centers of the
+ * two fillet arcs. Each tangency point lies on its disk's radius towards that
+ * center. The path is only the bridge. Draw it and both disks in the same fill.
+ * Returns null for containment, zero/invalid radii, or a detached pair.
+ */
+export declare function fillet(x1: number, y1: number, r1: number, x2: number, y2: number, r2: number, radius: number): Fillet | null;
+/** Linear attraction strength, clamped to the interval [0, 1]. */
+export declare function proximity(distance: number, range: number): number;
+```
+
+## physics
+
+```ts
+/** Shared defaults for animation and the liquid geometry. */
+export declare const materialDefaults: Readonly<{
+    stiffness: 320;
+    damping: 0.76;
+    attraction: 0.65;
+    radius: 16;
+}>;
+export interface SpringOptions {
+    /** Stiffness in s^-2. Must be positive. */
+    stiffness?: number;
+    /** Damping ratio. 1 is critically damped. */
+    damping?: number;
+    /** Distance at which a spring is considered settled. */
+    precision?: number;
+}
+export interface SpringState {
+    value: number;
+    velocity: number;
+}
+export interface SpringStep extends SpringState {
+    settled: boolean;
+}
+/**
+ * Advance a damped spring by a time step in seconds. The closed-form solution
+ * supports underdamped, critically damped, and overdamped motion. The function
+ * is pure, so a caller can integrate and test it without a browser.
+ */
+export declare function stepSpring(state: SpringState, target: number, deltaSeconds: number, options?: SpringOptions): SpringStep;
+export interface SpringSetOptions {
+    /** Skip interpolation and notify listeners with the new target immediately. */
+    immediate?: boolean;
+    /** Delay the new movement in milliseconds. Replaced when retargeted. */
+    delay?: number;
+}
+export interface SpringController {
+    readonly value: number;
+    readonly velocity: number;
+    readonly target: number;
+    set(target: number, options?: SpringSetOptions): void;
+    configure(options: SpringOptions): void;
+    subscribe(listener: (value: number) => void): () => void;
+    destroy(): void;
+}
+/** Create an interruptible spring backed by the shared, demand-driven loop. */
+export declare function createSpring(initial: number, options?: SpringOptions): SpringController;
+```
+
+## scheduler
+
+```ts
+/** One shared animation-frame loop for active consumers only. */
+export type FrameListener = (deltaSeconds: number) => void;
+/**
+ * Subscribe to frame updates. Disposing the last subscriber cancels the
+ * pending frame. No window access occurs until this function is called.
+ */
+export declare function onFrame(callback: FrameListener): () => void;
+```
+
+## index
+
+```ts
+export { fillet, threshold, proximity } from './geometry.js';
+export type { Fillet, Point } from './geometry.js';
+export { onFrame } from './scheduler.js';
+export type { FrameListener } from './scheduler.js';
+export { materialDefaults, stepSpring, createSpring } from './physics.js';
+export type { SpringOptions, SpringState, SpringStep, SpringSetOptions, SpringController, } from './physics.js';
+```

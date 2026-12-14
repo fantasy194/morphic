@@ -1,0 +1,98 @@
+.mp-rolling-number {
+  display: inline-block;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-rolling-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  user-select: none;
+}
+
+.mp-rolling-visual {
+  display: inline;
+  user-select: none;
+}
+
+.mp-rolling-selectable {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  forced-color-adjust: none;
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: text;
+}
+
+.mp-rolling-selectable::selection {
+  color: transparent;
+  background: var(--mp-focus, #8462e8);
+  background: color-mix(in srgb, var(--mp-focus, #8462e8) 40%, transparent);
+}
+
+.mp-rolling-bidi-marker {
+  font-size: 0;
+  line-height: 0;
+  user-select: none;
+}
+
+.mp-rolling-digits {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.mp-rolling-digit {
+  position: relative;
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  vertical-align: -0.06em;
+}
+
+.mp-rolling-measure {
+  display: inline-grid;
+  visibility: hidden;
+  height: 1em;
+  line-height: 1em;
+  user-select: none;
+}
+
+.mp-rolling-measure > span {
+  grid-area: 1 / 1;
+}
+
+.mp-rolling-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mp-rolling-track {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  line-height: 1em;
+  text-align: center;
+}
+
+.mp-rolling-track > span {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+}
+
+.mp-rolling-track > span:not(:nth-child(2)) {
+  user-select: none;
+}

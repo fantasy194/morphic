@@ -1,0 +1,23 @@
+# Contributing
+
+Start with `npm ci` and `npm run dev`. Read the [design language](docs/design-language.md) and [architecture](docs/architecture.md) before adding motion.
+
+## A useful change
+
+Describe the state or relationship the user needs to see. Include a small example and explain what happens on interruption, cancellation and reduced motion. Keep a focusable target stable while its decoration moves. A controlled value can change only when its owner accepts the update.
+
+Add new components to the [catalog](site/catalog.json), provide an English description and a Chinese description, and include a runnable example. See the [handoff](docs/handoff.md) for the full checklist.
+
+## Before opening a pull request
+
+```sh
+npm run build
+npm test
+npx playwright install chromium --only-shell
+npm run test:browser
+npm run test:package
+```
+
+Commit regenerated `llms.txt` and `llms-full.txt` when an API, guide or example changes. Keep private reference images, credentials, build outputs and local browser reports out of the repository. The original `index.html` is the standalone reference.
+
+For interaction changes, include the tested browsers, viewport sizes, themes and any untested cases. A recording of the relevant state change is helpful. For a bug, include the shortest reproduction you have, the version, expected behavior and actual result.

@@ -1,0 +1,35 @@
+/* Import once. Tokens inherit. Scope themes locally or put data-mp-theme on html for portals. */
+:root {
+  --mp-font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --mp-radius: 14px;
+  --mp-ink: #221738;
+}
+:root,
+[data-mp-theme='light'] {
+  --mp-bg: #f8f8fb;
+  --mp-panel: #ffffff;
+  --mp-surface: #f1f1f6;
+  --mp-track: #d8d6e3;
+  --mp-line: #e0dfe8;
+  --mp-text: #201e2c;
+  --mp-muted: #645f76;
+  --mp-accent: #6740db;
+  --mp-accent-ink: #ffffff;
+  --mp-soft: #eae4ff;
+  --mp-focus: #6031d7;
+  --mp-danger: #af2645;
+}
+[data-mp-theme='dark'] {
+  --mp-bg: #141419;
+  --mp-panel: #1e1e25;
+  --mp-surface: #292932;
+  --mp-track: #454251;
+  --mp-line: #393843;
+  --mp-text: #f4f3fb;
+  --mp-muted: #b1adbf;
+  --mp-accent: #bba3ff;
+  --mp-accent-ink: #221738;
+  --mp-soft: #3b3059;
+  --mp-focus: #c0adff;
+  --mp-danger: #ff94a7;
+}

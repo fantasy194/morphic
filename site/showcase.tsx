@@ -1,0 +1,44 @@
+import { useContext, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { SegmentedControl } from '@fantasy194/morphic';
+import { Code, language, useText } from './commons';
+import Mixes from './recipes/Mixes';
+import source from './recipes/Mixes.tsx?raw';
+import styles from './recipes/mixes.css?raw';
+
+export default function Showcase() {
+  const t = useText();
+  const zh = useContext(language);
+  const [file, setFile] = useState('tsx');
+  return (
+    <article className="showcase">
+      <header className="page-heading">
+        <div>
+          <h1>{t('Playlist explorer', '切换歌单')}</h1>
+          <p>
+            {t(
+              'Switch playlists to follow the cover as it moves. The playlists, tracks and play counts are sample data.',
+              '切换歌单，观察封面、数字和曲目的变化。歌单、曲目及播放量均为示例数据。',
+            )}
+          </p>
+        </div>
+      </header>
+      <Mixes zh={zh} />
+      <div className="source-bar">
+        <SegmentedControl
+          label={t('Source files', '源文件')}
+          value={file}
+          onValueChange={setFile}
+          items={[
+            { value: 'tsx', label: 'Mixes.tsx' },
+            { value: 'css', label: 'mixes.css' },
+          ]}
+        />
+        <a href="./docs/composition.md" target="_blank" rel="noreferrer">
+          Markdown <ArrowUpRight size={15} />
+        </a>
+      </div>
+      <Code code={(file === 'tsx' ? source : styles).trimEnd()} label={file.toUpperCase()} />
+    </article>
+  );
+}
