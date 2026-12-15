@@ -59,8 +59,6 @@
 
 .mp-filter-chip:focus-visible {
   z-index: 2;
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 3px;
 }
 
 .mp-filter-chip:disabled {

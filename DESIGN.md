@@ -115,7 +115,7 @@ Liquid Motion System provides direct manipulation, ordered entrances, shared ele
 
 - Flat, tonal surfaces with a violet accent in light and dark themes.
 - Two unequal disks meet along a precise concave fillet. The brand mark softens only the neck.
-- Stable text, icons, focus outlines and hit targets around moving surfaces.
+- Stable text, icons, focus marks and hit targets around moving surfaces.
 - Interruptible, purposeful motion that respects the system preference for reduced motion.
 
 ## Colors
@@ -129,7 +129,7 @@ Liquid Motion System provides direct manipulation, ordered entrances, shared ele
 | `--mp-bg` and `--mp-panel` | Page and primary work surfaces |
 | `--mp-surface`, `--mp-track` and `--mp-line` | Control backgrounds, tracks and fine separators |
 | `--mp-text` and `--mp-muted` | Main text and supporting information |
-| `--mp-focus` and `--mp-danger` | Keyboard outlines and validation feedback |
+| `--mp-focus` and `--mp-danger` | Focus indicators and validation feedback |
 
 The site also defines `--stage`, `--stage-ink` and `--blob` for the large experiment. The frontmatter records the exact values for both themes.
 
@@ -152,7 +152,7 @@ At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examp
 
 Adjacent panel colors and thin borders establish depth. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
 
-**Foreground clarity.** Keep labels, icons, focus outlines and interactive targets outside fusion filters.
+**Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters.
 
 ## Motion
 
@@ -162,6 +162,12 @@ The shared defaults are stiffness 320, damping ratio 0.76, attraction 0.65 and f
 
 The accordion samples its spring every 16ms up to the first crossing of its natural height or a 768ms limit. It passes these samples to CSS `linear()` and uses `ease-out` as a fallback. The menu icon follows the same spring as the first action. Reduced motion reveals final state immediately.
 
+**Press feedback.** Hover hints at the target. Press compresses only its material. Release returns the surface to rest. Use `--mp-feedback` as a unitless multiplier, default 1, range 0–1.5. CSS surfaces use `--mp-feedback-duration` (200ms) and `--mp-feedback-ease` (`cubic-bezier(0.2, 1.3, 0.3, 1)`). Spring-driven surfaces share the provider. Zero and reduced motion preserve state, focus and contrast. Disabled and destructive controls remain still.
+
+**Focus and selection.** Focus identifies the next keyboard action. A short filled mark grows below the focused control. Text fields also take on a light tint. Two-disk grips reverse their fill. Keep the selected surface with the committed value when focus moves. `--mp-focus-size` (4px), `--mp-focus-span` (44px), `--mp-focus-wash` (6%) and `--mp-focus-time` (260ms) tune this treatment. Keep a high-contrast outline in forced colors.
+
+**Content-driven growth.** When lines wrap, measure the text or tokens at the natural width. Move the field height with the same spring as its material, even on a reversal. Keep the native editing surface mounted. Never stretch text, caret, selection or icons. Restore the initial height directly and respect reduced motion.
+
 ## Shapes
 
 The default corner radius is 14px. Inputs use 12px, examples 16px and the playground workbench 28px. Panel borders typically use a 1px theme line. A single Lamé exponent sets the corner profile for fields, buttons, rectangular overlays and selection tracks. Use 3 by default, 2 for circular corners or up to 5 for straighter sides. Circular contact points stay round.
@@ -170,27 +176,30 @@ The signature shape joins two unequal disks with circular arcs tangent to both. 
 
 ## Components
 
-- **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus uses a 2px outline.
+- **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus leaves a short mark near the bottom. Use foreground ink on primary buttons and a system outline in forced colors.
 - **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
 - **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. Segmented controls and tabs pair an adjustable superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
 - **Select** joins a 48px-high field and its arrow with a concave neck. Grow the options from that disk. Keep the preview highlight distinct from the check on the selected row. On dismissal the sheet returns to the same disk.
 - **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A highlight expands before it travels and contracts on arrival. Keep its text and hit targets fixed.
 - **Organic motion** follows an event. A new notification sends a wave along its existing capsule. A drop target rebounds only on acceptance. A slider contracts after the disks become one. Allow these responses to settle completely.
+- **Input surfaces** keep text, icons, placeholder and caret outside the moving paint. The native field owns selection and composition. Connected buttons can separate without changing the field's hit rectangle.
+- **Data surfaces** keep a stable reading grid. Use a 54px row in the task example. Pair the selection fill with a continuous leading rail. The row focus mark stays on the visible trailing edge during horizontal scrolling. Draw dividers only between unselected rows. Reserve the same space for a transparent edge where a selection starts or ends. Inline controls can use the 36px compact picker. Show a distinct label and mark for each status.
 - **Rolling digits** soften briefly in proportion to speed. Keep punctuation, units and stationary digits sharp. Reduced motion and zero fusion blur remove that effect.
-- **Navigation** uses a 3px accent underline to mark the current page. The selected link and hovered links use the main text color.
+- **Navigation** uses a 3px accent underline to mark the current page. The selected link and hovered links use the main text color. Keep component families under Components and show the current entry in the vertical index.
 - **Examples** use a flat panel, fine border, 16px corners and space for interacting with the control.
 - **Liquid geometry** offers both a geometric renderer and a filter preview. Arrow keys, Home, End and Escape complement pointer manipulation.
 - **Overlays** use panel surfaces, line borders and a shared corner radius. Dialogs add a backdrop and 24px content padding.
 
 ## Implementation checklist
 
+- Do build the site from the public components. Keep routing, page layout and example data in the site. Extend a library primitive when the site needs a reusable behavior.
 - Do inherit the light or dark `--mp-*` theme tokens together, including accent ink and focus.
-- Do keep interaction targets stable and a 2px focus outline visible. Base buttons and form controls use a 44px minimum height.
+- Do keep interaction targets stable and show keyboard focus even with reduced motion. Base buttons and form controls use a 44px minimum height.
 - Do use the shared spring defaults of stiffness 320 and damping ratio 0.76 unless the interaction needs an override.
 - Do preserve cancellation, keyboard operation and the same semantic result under reduced motion.
 - Do keep text and hit targets crisp when disks or surfaces fuse.
 
 - Don't imply a saved, uploaded or purchased result before the owning operation confirms it.
 - Don't replace the exact two-disk fillet with a rounded rectangle or overlapped circles.
-- Don't blur the entire brand mark or apply a gooey filter to text, icons or focus rings.
+- Don't blur the entire brand mark or apply a gooey filter to text, icons or focus marks.
 - Don't add motion to unrelated or destructive actions merely for decoration.

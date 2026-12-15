@@ -1,0 +1,318 @@
+.mp-table-group-zone {
+  --mp-feedback-effective: clamp(0, var(--mp-feedback, 1), 1.5);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  padding: 6px 8px;
+  min-width: 0;
+  color: var(--mp-text);
+  font-family: var(--mp-font);
+  font-size: 0.8rem;
+}
+.mp-table-group-material {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-line);
+  border-radius: calc(15px * var(--mp-corner-scale, 0.6667));
+  pointer-events: none;
+}
+.mp-table-group-zone[data-mp-group-near] .mp-table-group-material {
+  background: var(--mp-soft);
+  border-color: transparent;
+}
+.mp-table-group-zone[data-mp-group-preview] .mp-table-group-material {
+  border-color: var(--mp-accent);
+}
+.mp-table-group-main,
+.mp-table-column-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.mp-table-group-label {
+  flex: 1 1 140px;
+  color: var(--mp-muted);
+}
+.mp-table-group-short {
+  display: none;
+}
+.mp-table-group-select,
+.mp-table-order-select {
+  flex: 0 1 138px;
+  min-width: 120px;
+  max-width: 100%;
+}
+.mp-table-group-select > .mp-select-label,
+.mp-table-order-select > .mp-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done) {
+  box-sizing: border-box;
+  min-height: 36px;
+  border: 0;
+  color: var(--mp-text);
+  background: transparent;
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6667));
+  font: inherit;
+  position: relative;
+  isolation: isolate;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6667));
+  background: var(--mp-panel);
+  content: '';
+  pointer-events: none;
+  transition: transform var(--mp-feedback-duration, 200ms)
+    var(--mp-feedback-ease, cubic-bezier(0.2, 1.25, 0.35, 1));
+}
+.mp-table-group-zone
+  :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done):hover:not(:disabled)::before {
+  transform: translateY(calc(-1px * var(--mp-feedback-effective)));
+}
+.mp-table-group-zone
+  :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done):is(
+    :active,
+    [data-mp-feedback-pressed]
+  ):not(:disabled)::before {
+  transform: scale(calc(1 - 0.025 * var(--mp-feedback-effective)));
+}
+.mp-table-group-zone
+  :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done):hover:not(:disabled) {
+  color: var(--mp-accent);
+}
+.mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mp-table-column-controls {
+  padding-top: 6px;
+}
+.mp-table-column-controls[hidden] {
+  display: none;
+}
+.mp-table-column-controls > .mp-table-column-move {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  padding: 4px;
+}
+.mp-table-column-controls > button svg,
+.mp-table-column-options svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mp-table-column-controls:dir(rtl) > .mp-table-column-move svg {
+  transform: scaleX(-1);
+}
+.mp-table-column-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@container (max-width: 460px) {
+  .mp-table-group-long {
+    display: none;
+  }
+  .mp-table-group-short {
+    display: inline;
+  }
+  .mp-table-group-label {
+    flex-basis: 100%;
+  }
+}
+.mp-table-column-head {
+  --mp-feedback-effective: clamp(0, var(--mp-feedback, 1), 1.5);
+  position: relative;
+}
+.mp-table-column-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.mp-table-column-grip {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mp-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.mp-table-column-grip::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mp-soft);
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition:
+    transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, cubic-bezier(0.2, 1.25, 0.35, 1)),
+    opacity 120ms ease;
+}
+.mp-table-column-grip:hover,
+.mp-table-column-grip:focus-visible {
+  color: var(--mp-accent);
+}
+.mp-table-column-grip:hover::before,
+.mp-table-column-grip:focus-visible::before {
+  opacity: 1;
+}
+.mp-table-column-grip:hover::before {
+  transform: translateY(calc(-1px * var(--mp-feedback-effective)));
+}
+.mp-table-column-grip:active {
+  cursor: grabbing;
+}
+.mp-table-column-grip:is(:active, [data-mp-feedback-pressed])::before {
+  transform: scale(calc(1 - 0.025 * var(--mp-feedback-effective)));
+}
+.mp-table-column-grip svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  pointer-events: none;
+}
+.mp-table-column-head[data-mp-column-dragging] .mp-table-column-inner {
+  opacity: 0.5;
+}
+.mp-table-column-marker {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  bottom: 5px;
+  width: 8px;
+  border-radius: 4px;
+  background: var(--mp-accent);
+  transform-origin: center;
+  pointer-events: none;
+}
+.mp-table-column-marker[data-side='left'] {
+  left: -4px;
+}
+.mp-table-column-marker[data-side='right'] {
+  right: -4px;
+}
+.mp-table-drag-bridge,
+.mp-table-drag-preview {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+}
+.mp-table-drag-bridge {
+  display: block;
+  overflow: visible;
+}
+.mp-table-drag-preview {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  color: var(--mp-text);
+  font: 650 0.8rem/1.2 var(--mp-font);
+}
+.mp-table-drag-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(18px * var(--mp-corner-scale, 0.6667));
+  background: var(--mp-soft);
+}
+.mp-table-drag-label {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding-inline: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-table-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-table-group-material {
+    border-radius: 15px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done),
+  .mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done)::before {
+    border-radius: 14px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-table-drag-surface {
+    border-radius: 18px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+.mp-table-group-zone[data-mp-reduced-motion],
+.mp-table-column-head[data-mp-reduced-motion] {
+  --mp-feedback-effective: 0;
+}
+.mp-table-group-zone[data-mp-reduced-motion]
+  :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done)::before,
+.mp-table-column-head[data-mp-reduced-motion] .mp-table-column-grip::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-table-group-zone,
+  .mp-table-column-head {
+    --mp-feedback-effective: 0;
+  }
+  .mp-table-group-zone :is(.mp-table-column-options, .mp-table-column-move, .mp-table-column-done)::before,
+  .mp-table-column-grip::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .mp-table-column-marker {
+    background: Highlight;
+  }
+  .mp-table-drag-surface {
+    background: Highlight;
+  }
+  .mp-table-drag-label {
+    color: HighlightText;
+  }
+}

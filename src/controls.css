@@ -8,7 +8,9 @@
 }
 
 .mp-button {
-  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -25,6 +27,9 @@
 }
 
 .mp-button__surface {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: -1;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -36,6 +41,58 @@
   border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* Only the painted surface moves. The button's content and native target stay put. */
+.mp-button__content {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  pointer-events: none;
+}
+
+.mp-button--compact {
+  min-height: 36px;
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
+  font-size: 0.8125rem;
+}
+
+.mp-button--compact :is(.mp-button__surface, .mp-button__content) {
+  min-height: 36px;
+  padding: 0.4rem 0.75rem;
+}
+
+.mp-icon-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.mp-icon-button.mp-button--compact {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.mp-icon-button :is(.mp-button__surface, .mp-button__content) {
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+}
+
+.mp-button--primary {
+  color: var(--mp-accent-ink, #19132e);
+}
+.mp-button--secondary,
+.mp-button--ghost {
+  color: var(--mp-text, #f4f1fa);
 }
 
 .mp-button--primary .mp-button__surface {
@@ -54,6 +111,11 @@
   background: transparent;
 }
 
+.mp-button--ghost[data-mp-pressed]:not(:disabled) .mp-button__surface,
+.mp-button--ghost[aria-pressed='true'] .mp-button__surface {
+  background: var(--mp-soft, #a888ff22);
+}
+
 @media (hover: hover) {
   .mp-button--primary:hover:not(:disabled) .mp-button__surface {
     filter: brightness(1.08);
@@ -64,19 +126,6 @@
   .mp-button--ghost:hover:not(:disabled) .mp-button__surface {
     background: var(--mp-soft, #a888ff22);
   }
-}
-
-.mp-button:focus-visible,
-.mp-switch__root:focus-visible,
-.mp-checkbox__root:focus-visible,
-.mp-radio__root:focus-visible,
-.mp-input:focus-visible,
-.mp-accordion__trigger:focus-visible,
-.mp-switch:has(:focus-visible) .mp-switch__root,
-.mp-checkbox:has(:focus-visible) .mp-checkbox__root,
-.mp-radio:has(:focus-visible) .mp-radio__root {
-  outline: 2px solid var(--mp-focus, #b99eff);
-  outline-offset: 3px;
 }
 
 .mp-button:disabled,
@@ -286,6 +335,7 @@
 }
 
 .mp-accordion__trigger {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -340,6 +390,12 @@
   .mp-button:not([data-mp-round]) {
     border-radius: 14px;
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-button--compact:not([data-mp-round]) {
+    border-radius: 12px;
+  }
+  .mp-icon-button {
+    corner-shape: round;
   }
   .mp-button__surface {
     corner-shape: inherit;

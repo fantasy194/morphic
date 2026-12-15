@@ -4,7 +4,7 @@
 
 **一套为 React 设计的扁平流体界面组件库。** 共享元素让用户看清对象移到了哪里，错峰动画表达阅读顺序，数字滚动显示哪些数位发生了变化。
 
-[在线实验室](https://fantasy194.github.io/morphic/) · [24 个组件示例](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
+[在线实验室](https://fantasy194.github.io/morphic/) · [45 个组件示例](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -14,6 +14,16 @@
 </a>
 
 在实验室里拖开双圆，调节内凹圆角和阻尼，点击重播，再试试下方组件。页面右上角可以切换语言和明暗主题。想看三个动效怎样配合，可以打开[歌单示例](https://fantasy194.github.io/morphic/#/showcase)，切换封面时观察播放量和曲目列表。
+
+## 输入与结构化数据
+
+[Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) 让背景随操作形变，文字、选区和光标保持稳定。可以并排试用清空、搜索筛选、标签聚合、数字步进、校验反馈和提示词吸收。[输入设计指南](docs/inputs.md) · [观看聊天输入框随换行伸展、删行回弹的实录](assets/composer-height.gif)
+
+[项目任务表](https://fantasy194.github.io/morphic/#/components/data) 是 **Morphic Data** 的第一个组合示例。勾选相邻任务可以看到连续选区，拖动列头可排序或分组，双击任务名可在原处编辑。选中状态跟随任务 ID，位置改变后仍对应原记录。[复制完整表格示例](https://fantasy194.github.io/morphic/docs/data.md) · [数据接口](docs/data.md)
+
+[![项目任务表展示连续选区、进度和批量操作](assets/project-tasks.png)](https://fantasy194.github.io/morphic/#/components/data)
+
+站点本身使用组件库的公开接口搭建。可以从[组件目录](https://fantasy194.github.io/morphic/#/components)查看[双圆交互](https://fantasy194.github.io/morphic/#/components/FusionField)和[代码面板](https://fantasy194.github.io/morphic/#/components/CodeBlock)的用法。
 
 ## 形变表达什么
 
@@ -41,12 +51,16 @@
 
 Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持清晰。`fusionBlur` 的范围是 0 到 10，默认 4。设为 0 仍保留相切的圆弧，同时关闭数位滚动时的动态柔焦。其余文字、图标与交互区域始终清晰。
 
+在容器上设置 `--mp-feedback`，可以调节悬停和按下时的形变强度。取值为 0 到 1.5，默认 1。在实验室拖动**按压力度**，试按右侧复选框。开启减少动效后，焦点和状态仍清晰可辨。
+
+按 Tab 把焦点移到实验室的双圆上，用方向键调整间距，[两个抓手会变成实心圆，跟着液滴一起移动](assets/keyboard-focus.gif)。在其他控件上，短标记跟着焦点移动，勾选和已选背景保留在原位。输入框编辑时底色微变，发送按钮分离后，标记仍跟着文字区域。可用 `--mp-focus-size`、`--mp-focus-span` 和 `--mp-focus-wash` [调整焦点反馈](docs/motion.md#focus-and-selection)。
+
 ## 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -81,9 +95,12 @@ export default function Level() {
 
 | 类别 | 公开示例 |
 | --- | --- |
-| 动效 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` |
-| 输入与操作 | `Button`、`MagneticButton`、`Input`、`Switch`、`Checkbox`、`RadioGroup`、`Select`、`LiquidSlider`、`ChatComposer`、`FilterChips` |
-| 导航 | `SegmentedControl`、`GooeyTabs`、`Accordion` |
+| 基础组件 | `IconButton`、`Surface`、`CopyButton`、`CodeBlock` |
+| 动效 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair`、`FusionField` |
+| 输入与操作 | `Slider`、`Button`、`MagneticButton`、`Input`、`Switch`、`Checkbox`、`RadioGroup`、`Select`、`LiquidSlider`、`ChatComposer`、`FilterChips` |
+| Morphic Input | `LiquidInput`、`FluidSearch`、`LiquidTokens`、`MagneticStepper`、`AdaptiveValidation`、`AIComposer` |
+| Morphic Data | `MorphicTable`、`MorphicCheckbox`、`MorphicCell`、`MorphicFilter`、`MorphicProgress`、`MorphicPagination`、`MorphicContextMenu` |
+| 导航 | `Navigation`、`Link`、`SegmentedControl`、`GooeyTabs`、`Accordion` |
 | 浮层 | `LiquidMenu`、`MorphingPopover`、`Dialog`、`SourceToast` |
 
 [Base UI](https://base-ui.com/react/overview/quick-start) 处理键盘、焦点、表单和浮层定位。Morphic 的 Liquid Motion System 负责弹簧、共享元素、错峰与滚动数字。双圆用精确相切的内凹圆弧连接，多物体融合可用局部 SVG 滤镜。文字、图标和点击区域始终独立。
@@ -93,7 +110,7 @@ export default function Level() {
 ## 给开发者和编程助手
 
 - [llms.txt](https://fantasy194.github.io/morphic/llms.txt) 提供可按需读取的指南和组件索引。
-- [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) 包含完整示例、歌单组合和构建生成的 TypeScript 声明。
+- [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) 包含完整示例、任务表与歌单组合和构建生成的 TypeScript 声明。
 - [项目架构](docs/architecture.md)、[验证记录](docs/validation.md)和[贡献指南](CONTRIBUTING.md)介绍源码结构、测试和边界。
 
 ```sh

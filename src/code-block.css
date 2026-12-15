@@ -1,0 +1,114 @@
+.mp-code-block {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: calc(15px * var(--mp-corner-scale, 0.6667));
+  background: var(--mp-code-bg, #21202c);
+  color: var(--mp-code-ink, #f0ecfc);
+  font-size: 14px;
+}
+
+.mp-code-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px 7px 19px;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  color: var(--mp-code-label, #c3bcd5);
+  font: 13px var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
+}
+
+.mp-copy-button {
+  white-space: nowrap;
+}
+
+.mp-copy-button .mp-button__content {
+  gap: 7px;
+}
+
+.mp-code-block .mp-copy-button {
+  color: var(--mp-code-label, #d7d0e6);
+}
+
+@media (hover: hover) {
+  .mp-code-block .mp-copy-button:hover:not(:disabled) {
+    color: #fff;
+  }
+  .mp-code-block .mp-copy-button:hover:not(:disabled) .mp-button__surface {
+    background: rgb(255 255 255 / 9%);
+  }
+}
+
+.mp-code-block pre {
+  max-width: 100%;
+  max-height: 650px;
+  max-height: min(60svh, 650px);
+  margin: 0;
+  padding: 20px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8a849c transparent;
+}
+
+.mp-code-block pre:focus-visible {
+  outline: none;
+  box-shadow: inset var(--mp-focus-size, 4px) 0 var(--mp-code-focus, #d3baff);
+  scrollbar-color: var(--mp-code-focus, #d3baff) transparent;
+}
+@media (forced-colors: active) {
+  .mp-code-block pre:focus-visible {
+    outline: var(--mp-focus-width, 2px) solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.mp-code-block code {
+  font: 13.5px/1.7 var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
+}
+
+.mp-code-block .mp-code-name {
+  color: #b7d6ff;
+}
+.mp-code-block .mp-code-string {
+  color: #b6ebd8;
+}
+.mp-code-block .mp-code-keyword {
+  color: #d3baff;
+}
+.mp-code-block .mp-code-number {
+  color: #ffcc95;
+}
+.mp-code-block .mp-code-comment {
+  color: #b3aec5;
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-code-block {
+    border-radius: 15px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-code-label {
+    padding-inline: 14px 8px;
+  }
+  .mp-code-block pre {
+    padding: 14px;
+  }
+  .mp-code-block code {
+    font-size: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .mp-code-block {
+    border: 1px solid CanvasText;
+  }
+  .mp-code-block pre:focus-visible,
+  .mp-code-block .mp-copy-button:focus-visible {
+    outline-color: Highlight;
+  }
+}

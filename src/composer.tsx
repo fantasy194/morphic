@@ -2,9 +2,12 @@
 
 import * as React from 'react';
 import { cornerStyle } from './corners.js';
+import { FocusContour } from './field-focus.js';
 import { JointPaint } from './joint-paint.js';
+import { useHeightSpring } from './height-spring.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
 import { createSuperellipseCorner, superellipsePath, type SuperellipseCubic } from './superellipse.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -37,31 +40,81 @@ export interface ChatComposerProps extends Omit<
   className?: string;
 }
 
-function useComposerSize(ref: React.RefObject<HTMLDivElement | null>) {
-  const [size, setSize] = React.useState({ width: 320, height: 56 });
+function useComposerSize(
+  control: React.RefObject<HTMLDivElement | null>,
+  input: React.RefObject<HTMLTextAreaElement | null>,
+  draft: string,
+  placeholder: string | undefined,
+  wrap: string | undefined,
+  hasAttachment: boolean,
+) {
+  const [size, setSize] = React.useState<{
+    width: number;
+    target: number;
+    min: number;
+    max: number;
+    scroll: boolean;
+  }>();
+
+  const measure = React.useCallback(() => {
+    const node = control.current;
+    const field = input.current;
+    if (!node || !field || !field.clientWidth) return;
+    const width = Number.parseFloat(getComputedStyle(node).width);
+    const style = getComputedStyle(field);
+    const min = Math.max(44, Number.parseFloat(style.minHeight) || 0);
+    const max = Math.max(min, Number.parseFloat(style.maxHeight) || 132);
+    // Read the native line breaks, including IME text. Never leave a scrollbar
+    // in the measuring width or feed the animated height back into the spring.
+    const { height, overflowY } = field.style;
+    const top = field.scrollTop;
+    field.style.overflowY = 'hidden';
+    field.style.height = '0px';
+    const natural = field.scrollHeight;
+    field.style.height = height;
+    field.style.overflowY = overflowY;
+    field.scrollTop = top;
+    const target = clamp(natural, min, max);
+    const scroll = natural > max;
+    setSize((old) =>
+      old?.width === width &&
+      old.target === target &&
+      old.min === min &&
+      old.max === max &&
+      old.scroll === scroll
+        ? old
+        : { width, target, min, max, scroll },
+    );
+  }, [control, input]);
+
+  useClientLayoutEffect(measure, [measure, draft, placeholder, wrap, hasAttachment]);
   useClientLayoutEffect(() => {
-    const node = ref.current;
+    const node = control.current;
     if (!node) return;
-    const measure = () => {
-      const rect = node.getBoundingClientRect();
-      const width = Math.round(rect.width * 10) / 10;
-      const height = Math.round(rect.height * 10) / 10;
-      if (width > 0 && height > 0) {
-        setSize((previous) =>
-          previous.width === width && previous.height === height ? previous : { width, height },
-        );
-      }
+    const fonts = node.ownerDocument.fonts;
+    fonts?.addEventListener('loadingdone', measure);
+    let lastWidth = node.clientWidth;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(([entry]) => {
+            const width = entry.borderBoxSize?.[0]?.inlineSize ?? node.clientWidth;
+            if (width === lastWidth) return;
+            lastWidth = width;
+            measure();
+          });
+    observer?.observe(node);
+    if (!observer) window.addEventListener('resize', measure);
+    return () => {
+      fonts?.removeEventListener('loadingdone', measure);
+      observer?.disconnect();
+      if (!observer) window.removeEventListener('resize', measure);
     };
-    measure();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', measure);
-      return () => window.removeEventListener('resize', measure);
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [ref]);
-  return size;
+  }, [control, measure]);
+
+  const animated = useHeightSpring(size?.target);
+  const inputHeight = size && animated !== undefined ? clamp(animated, size.min, size.max) : undefined;
+  return { width: size?.width ?? 320, height: (inputHeight ?? 44) + 12, inputHeight, scroll: size?.scroll };
 }
 
 function cornerPath(
@@ -256,7 +309,14 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
   const actionRef = React.useRef<HTMLButtonElement>(null);
   const uniqueId = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const errorId = `mp-composer-error-${uniqueId}`;
-  const { width, height } = useComposerSize(controlRef);
+  const { width, height, inputHeight, scroll } = useComposerSize(
+    controlRef,
+    textareaRef,
+    draft,
+    placeholder,
+    textareaProps.wrap,
+    Boolean(onAttach),
+  );
   const settings = useMotion();
   const hasText = draft.trim().length > 0;
   const showSend = hasText || pending;
@@ -284,12 +344,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
       previousValue.current = draft;
       revision.current += 1;
     }
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${clamp(textarea.scrollHeight, 44, 132)}px`;
-    }
-  }, [draft, width]);
+  }, [draft]);
 
   useFormReset(
     rootRef,
@@ -349,6 +404,8 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
     <div
       ref={rootRef}
       className={['mp-composer', className].filter(Boolean).join(' ')}
+      data-mp-feedback-reduced={settings.reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       style={cornerStyle(settings.superellipse)}
     >
       <div ref={controlRef} className="mp-composer__control" data-disabled={disabled ? '' : undefined}>
@@ -377,6 +434,9 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
               className="mp-composer__join"
             />
           )}
+          <FocusContour width={width} height={height} centerX={geometry.bodyWidth / 2}>
+            <path d={geometry.outline} />
+          </FocusContour>
         </svg>
         {onAttach && (
           <button
@@ -391,6 +451,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
         )}
         <textarea
           {...textareaProps}
+          style={{ ...textareaProps.style, height: inputHeight, overflowY: scroll ? 'auto' : 'hidden' }}
           ref={textareaRef}
           className="mp-composer__input"
           aria-label={label}

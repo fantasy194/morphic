@@ -1,0 +1,74 @@
+.mp-fusion-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+  --mp-field-pressure: calc(clamp(0, var(--mp-feedback, 1), 1.5) * var(--mp-feedback-motion, 1));
+}
+.mp-fusion-field:focus {
+  /* The paired handles show keyboard focus, never the surrounding SVG viewport. */
+  outline: none;
+}
+.mp-fusion-field[aria-disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.mp-fusion-field__orbits {
+  opacity: 0.43;
+}
+.mp-fusion-field__contact {
+  opacity: 0;
+  transform-origin: center;
+  transform-box: fill-box;
+  transform: scale(calc(1 - 0.22 * var(--mp-field-pressure)));
+  transition:
+    transform calc(var(--mp-feedback-duration) * var(--mp-feedback-motion, 1)) var(--mp-feedback-ease),
+    opacity 120ms ease;
+}
+@media (hover: hover) {
+  .mp-fusion-field:not([aria-disabled]):hover .mp-fusion-field__contact {
+    opacity: 0.1;
+    transform: scale(1);
+  }
+}
+.mp-fusion-field[data-dragging] {
+  cursor: grabbing;
+}
+/* The six grip marks reverse into a solid drop so focus stays with both
+   handles throughout a split. The hover/drag surface remains translucent. */
+.mp-fusion-field:focus-visible:not([data-pointer-focus], [data-dragging], [aria-disabled])
+  .mp-fusion-field__contact {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform var(--mp-focus-time, 260ms) var(--mp-feedback-ease),
+    opacity calc(0.35 * var(--mp-focus-time, 260ms)) ease;
+}
+.mp-fusion-field:focus-visible:not([data-pointer-focus], [data-dragging], [aria-disabled])
+  .mp-fusion-field__contact
+  ~ circle {
+  fill: var(--mp-fusion-fill, var(--mp-accent));
+}
+.mp-fusion-field[data-mp-feedback-reduced] .mp-fusion-field__contact {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-fusion-field .mp-fusion-field__contact,
+  .mp-fusion-field:focus-visible .mp-fusion-field__contact {
+    transition: none;
+  }
+}
+.mp-fusion-field[data-dragging]:not([aria-disabled]) .mp-fusion-field__contact {
+  opacity: 0.22;
+  transform: scale(calc(1 - 0.16 * var(--mp-field-pressure)), calc(1 - 0.24 * var(--mp-field-pressure)));
+}
+@media (forced-colors: active) {
+  .mp-fusion-field {
+    forced-color-adjust: none;
+    --mp-fusion-fill: ButtonText;
+    --mp-fusion-mark: ButtonFace;
+  }
+}

@@ -1,0 +1,269 @@
+/*
+ * Feedback is local to the material. These derived values are computed on
+ * each target so an inherited --mp-feedback can be overridden in a subtree.
+ * Foreground content and native hit targets do not move.
+ */
+:where(
+  .mp-checkbox__root,
+  .mp-radio__root,
+  .mp-switch__root,
+  .mp-segment,
+  .mp-tab,
+  .mp-filter-chip,
+  .mp-select-trigger,
+  .mp-select-item,
+  .mp-menu-item,
+  .mp-overlay-trigger,
+  .mp-overlay-close,
+  .mp-radial-trigger,
+  .mp-radial-item,
+  .mp-composer__attach,
+  .mp-composer__action,
+  .mp-source-toast-button,
+  .mp-accordion__trigger,
+  .mp-liquid-slider-thumb,
+  .mp-liquid-slider-stop,
+  .mp-liquid-drag-hit,
+  .mp-feedback-target
+) {
+  --mp-feedback-amount: clamp(0, var(--mp-feedback, 1), 1.5);
+  --mp-feedback-x: calc(1 - 0.045 * var(--mp-feedback-amount) * var(--mp-feedback-motion, 1));
+  --mp-feedback-y: calc(1 - 0.08 * var(--mp-feedback-amount) * var(--mp-feedback-motion, 1));
+  --mp-feedback-time: calc(var(--mp-feedback-duration, 200ms) * var(--mp-feedback-motion, 1));
+}
+
+/* An explicit provider preference is projected onto each component root. */
+:where([data-mp-feedback-reduced]) {
+  --mp-feedback-motion: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mp-feedback-motion: 0;
+  }
+}
+
+/* Checkbox, radio and switch already have a separate painted ::before. */
+.mp-checkbox__root::before,
+.mp-radio__root::before,
+.mp-switch__root::before {
+  transition:
+    transform var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out),
+    border-color var(--mp-feedback-time, 200ms) ease-out,
+    background-color var(--mp-feedback-time, 200ms) ease-out;
+}
+
+@media (hover: hover) {
+  .mp-checkbox:not(.mp-control--disabled):hover .mp-checkbox__root:not([data-mp-feedback='off'])::before,
+  .mp-radio:not(.mp-control--disabled):hover .mp-radio__root:not([data-mp-feedback='off'])::before,
+  .mp-switch:not(.mp-control--disabled):hover .mp-switch__root:not([data-mp-feedback='off'])::before {
+    border-color: var(--mp-accent);
+  }
+  .mp-input:not(:disabled):not([readonly]):not([aria-invalid='true']):hover {
+    border-color: var(--mp-accent);
+  }
+}
+
+.mp-checkbox:not(.mp-control--disabled):active .mp-checkbox__root:not([data-mp-feedback='off'])::before,
+.mp-checkbox__root:not([data-disabled]):not([data-mp-feedback='off']):is(
+    :active,
+    [data-mp-feedback-pressed]
+  )::before,
+.mp-radio:not(.mp-control--disabled):active .mp-radio__root:not([data-mp-feedback='off'])::before,
+.mp-radio__root:not([data-disabled]):not([data-mp-feedback='off']):is(
+    :active,
+    [data-mp-feedback-pressed]
+  )::before {
+  transform: translate(-50%, -50%) scale(var(--mp-feedback-x, 1), var(--mp-feedback-y, 1));
+}
+.mp-switch:not(.mp-control--disabled):active .mp-switch__root:not([data-mp-feedback='off'])::before,
+.mp-switch__root:not([data-disabled]):not([data-mp-feedback='off']):is(
+    :active,
+    [data-mp-feedback-pressed]
+  )::before {
+  transform: scale(var(--mp-feedback-x, 1), var(--mp-feedback-y, 1));
+}
+
+/*
+ * Paint a small translucent response under each label or icon. This leaves
+ * selection geometry and the native target in place while it is pressed.
+ */
+:where(.mp-menu-item, .mp-overlay-trigger, .mp-overlay-close, .mp-radial-trigger, .mp-feedback-target) {
+  position: relative;
+}
+:where(
+  .mp-segment,
+  .mp-tab,
+  .mp-filter-chip,
+  .mp-select-item,
+  .mp-menu-item,
+  .mp-overlay-trigger,
+  .mp-overlay-close,
+  .mp-radial-trigger,
+  .mp-radial-item,
+  .mp-composer__attach,
+  .mp-composer__action,
+  .mp-source-toast-button,
+  .mp-accordion__trigger,
+  .mp-feedback-target
+) {
+  isolation: isolate;
+}
+:where(
+  .mp-segment,
+  .mp-tab,
+  .mp-filter-chip,
+  .mp-select-item,
+  .mp-menu-item,
+  .mp-overlay-trigger,
+  .mp-overlay-close,
+  .mp-radial-trigger,
+  .mp-radial-item,
+  .mp-composer__attach,
+  .mp-composer__action,
+  .mp-source-toast-button,
+  .mp-accordion__trigger,
+  .mp-feedback-target
+)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1);
+  transition:
+    opacity var(--mp-feedback-time, 200ms) ease-out,
+    transform var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out);
+}
+@supports (corner-shape: superellipse(1)) {
+  :where(
+    .mp-segment,
+    .mp-tab,
+    .mp-filter-chip,
+    .mp-select-item,
+    .mp-menu-item,
+    .mp-overlay-trigger,
+    .mp-overlay-close,
+    .mp-radial-trigger,
+    .mp-radial-item,
+    .mp-composer__attach,
+    .mp-composer__action,
+    .mp-source-toast-button,
+    .mp-accordion__trigger,
+    .mp-feedback-target
+  )::before {
+    corner-shape: inherit;
+  }
+}
+@media (hover: hover) {
+  :where(
+      .mp-segment,
+      .mp-tab,
+      .mp-filter-chip,
+      .mp-select-item,
+      .mp-menu-item,
+      .mp-overlay-trigger,
+      .mp-overlay-close,
+      .mp-radial-trigger,
+      .mp-radial-item,
+      .mp-composer__attach,
+      .mp-composer__action,
+      .mp-source-toast-button,
+      .mp-accordion__trigger,
+      .mp-feedback-target
+    ):not(:disabled):not([data-disabled]):not([aria-disabled='true']):not(
+      [data-mp-feedback='off']
+    ):hover::before {
+    opacity: 0.06;
+  }
+}
+:where(
+    .mp-segment,
+    .mp-tab,
+    .mp-filter-chip,
+    .mp-select-item,
+    .mp-menu-item,
+    .mp-overlay-trigger,
+    .mp-overlay-close,
+    .mp-radial-trigger,
+    .mp-radial-item,
+    .mp-composer__attach,
+    .mp-composer__action,
+    .mp-source-toast-button,
+    .mp-accordion__trigger,
+    .mp-feedback-target
+  ):not(:disabled):not([data-disabled]):not([aria-disabled='true']):not([data-mp-feedback='off']):is(
+    :active,
+    [data-mp-feedback-pressed]
+  )::before {
+  opacity: 0.13;
+  transform: scale(var(--mp-feedback-x, 1), var(--mp-feedback-y, 1));
+}
+
+/* The field SVG is separate from Select's text and focus target. */
+.mp-select-field-surface {
+  transition: scale var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out);
+  transform-origin: center;
+}
+.mp-select-trigger:not(:disabled):not([data-popup-open]):not([data-mp-feedback='off']):is(
+    :active,
+    [data-mp-feedback-pressed]
+  )
+  .mp-select-field-surface {
+  scale: var(--mp-feedback-x, 1) var(--mp-feedback-y, 1);
+}
+
+/* Direct manipulation keeps its own geometry. A small ring tracks contact. */
+:where(.mp-liquid-slider-thumb, .mp-liquid-slider-stop, .mp-liquid-drag-hit)::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 2px solid var(--mp-panel);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1);
+  transition:
+    opacity var(--mp-feedback-time, 200ms) ease-out,
+    transform var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out);
+}
+@media (hover: hover) {
+  .mp-liquid-slider:not([data-disabled])
+    :where(.mp-liquid-slider-thumb, .mp-liquid-slider-stop):not(:disabled):not([data-disabled]):not(
+      [data-mp-feedback='off']
+    ):hover::before,
+  .mp-liquid-drag-hit:not(:disabled):not([data-disabled]):not([data-mp-feedback='off']):hover::before {
+    opacity: 0.32;
+  }
+}
+:where(.mp-liquid-slider-thumb, .mp-liquid-slider-stop, .mp-liquid-drag-hit):not(:disabled):not(
+    [data-disabled]
+  ):not([data-mp-feedback='off']):is(:active, [data-mp-feedback-pressed])::before {
+  opacity: 0.6;
+  transform: scale(var(--mp-feedback-x, 1), var(--mp-feedback-y, 1));
+}
+
+@media (forced-colors: active) {
+  :where(
+    .mp-segment,
+    .mp-tab,
+    .mp-filter-chip,
+    .mp-select-item,
+    .mp-menu-item,
+    .mp-overlay-trigger,
+    .mp-overlay-close,
+    .mp-radial-trigger,
+    .mp-radial-item,
+    .mp-composer__attach,
+    .mp-composer__action,
+    .mp-source-toast-button,
+    .mp-accordion__trigger,
+    .mp-feedback-target
+  )::before {
+    background: transparent;
+    border: 1px solid Highlight;
+  }
+}

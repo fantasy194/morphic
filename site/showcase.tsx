@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { SegmentedControl } from '@fantasy194/morphic';
-import { Code, language, useText } from './commons';
+import { CodeBlock, Link, SegmentedControl } from '@fantasy194/morphic';
+import { language, useText } from './commons';
 import Mixes from './recipes/Mixes';
 import source from './recipes/Mixes.tsx?raw';
 import styles from './recipes/mixes.css?raw';
@@ -34,11 +34,15 @@ export default function Showcase() {
             { value: 'css', label: 'mixes.css' },
           ]}
         />
-        <a href="./docs/composition.md" target="_blank" rel="noreferrer">
+        <Link variant="plain" href="./docs/composition.md" target="_blank" rel="noreferrer">
           Markdown <ArrowUpRight size={15} />
-        </a>
+        </Link>
       </div>
-      <Code code={(file === 'tsx' ? source : styles).trimEnd()} label={file.toUpperCase()} />
+      <CodeBlock
+        language={zh ? 'zh' : 'en'}
+        code={(file === 'tsx' ? source : styles).trimEnd()}
+        label={file.toUpperCase()}
+      />
     </article>
   );
 }

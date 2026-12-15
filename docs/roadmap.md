@@ -2,7 +2,20 @@
 
 ## Current
 
-v0.1 is the standalone reference. v0.4.0 unifies the soft connections used by Filter Chips, Geometry and Select. A shared superellipse exponent controls rectangular surfaces across the 24 examples. It includes React components, an independent geometry and motion entry point, light and dark tokens, a bilingual playground, a composition and generated Markdown for coding assistants.
+v0.5.0 adds six input surfaces, a shared feedback token and the first Morphic Data component. The 45 examples include the table, six reusable table parts and the same controls used to build the site. Discover input and data collections under Components. The original v0.1 demo stays standalone. The shared superellipse profile and the two fusion renderers remain available throughout the library.
+
+## Morphic Data
+
+**Fluid interaction for structured data.** The common requirement is that movement preserves both scanning density and a keyboard path to each action. Only Morphic Table ships in this family today. The following directions describe separate future components.
+
+| Component | Relationship to explore | Acceptance check |
+| --- | --- | --- |
+| Morphic Table | Selection, grouping, editing and actions in a semantic table | Keep IDs stable through filtering, reordering and pagination. Retain rejected drafts. |
+| Morphic Data Grid | A moving active cell and an adjacent range | Preserve the active coordinate through virtualization and support keyboard ranges and paste. |
+| Morphic Tree | A child branch grows from its parent | Preserve indentation and parent focus when a branch collapses. |
+| Morphic Kanban | A card joins a target lane | Keep a placeholder while dragging, offer keyboard moves and restore the card on rejection. |
+| Morphic Chart | A shared mark follows a data point across views | Retain accessible values and units and supply a table alternative. |
+| Morphic Timeline | Events share a time scale and expand in place | Keep timestamps aligned and retain the focused event after an update. |
 
 ## Candidates
 

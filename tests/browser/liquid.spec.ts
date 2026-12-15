@@ -167,11 +167,22 @@ test('draggable previews without committing, supports keyboard and respects cont
   await expect(status).toContainText('Release or press Enter');
   await expect
     .poll(() =>
-      area
-        .locator('.mp-liquid-drag-area')
-        .evaluate((node) => getComputedStyle(node, '::after').borderTopStyle),
+      area.locator('.mp-liquid-drag-area').evaluate((node) => getComputedStyle(node, '::after').height),
     )
-    .toBe('solid');
+    .toBe('4px');
+  const marker = await area.locator('.mp-liquid-drag-area').evaluate((node) => {
+    const ring = getComputedStyle(node, '::after');
+    return {
+      x: parseFloat(ring.left),
+      size: parseFloat(ring.width),
+      radius: ring.borderRadius,
+      center: parseFloat((node.querySelector('.mp-liquid-drag-hit') as HTMLElement).style.left),
+    };
+  });
+  expect(marker.x).toBeCloseTo(marker.center, 0);
+  expect(marker.size).toBeGreaterThan(10);
+  expect(marker.size).toBeLessThan(24);
+  expect(marker.radius).toBe('999px');
   await expect(page.getByTestId('attached')).toHaveText('false');
   await expect(page.getByTestId('changes')).toHaveText('0');
   await page.keyboard.press('Escape');
@@ -329,9 +340,11 @@ test('the slider shows a reversible attraction preview and keeps the analytic br
   await expect(pair.locator('circle')).toHaveAttribute('r', '17');
   await expect(pair.locator('[data-mp-bridge], [data-mp-seam]')).toHaveCount(0);
   await expect(surface.locator('svg > path')).not.toHaveAttribute('filter');
-  await expect
-    .poll(() => surface.evaluate((node) => getComputedStyle(node, '::after').borderTopStyle))
-    .toBe('solid');
+  await expect.poll(() => surface.evaluate((node) => getComputedStyle(node, '::after').height)).toBe('4px');
+  expect(await surface.evaluate((node) => parseFloat(getComputedStyle(node, '::after').width))).toBeCloseTo(
+    34 * 0.46,
+    1,
+  );
 });
 
 test('the compact end stop can be grabbed, canceled and dragged back out', async ({ page }) => {

@@ -36,15 +36,6 @@
   stroke-linejoin: round;
 }
 
-.mp-radial-trigger:focus-visible,
-.mp-radial-item:focus-visible,
-.mp-overlay-trigger:focus-visible,
-.mp-overlay-close:focus-visible,
-.mp-menu-item:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 3px;
-}
-
 .mp-radial-positioner {
   z-index: 1000;
   pointer-events: none;
@@ -95,8 +86,7 @@
 }
 
 .mp-radial-item[data-highlighted] {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 1px;
+  background: color-mix(in srgb, var(--mp-accent-ink) 16%, transparent);
   z-index: 1;
 }
 

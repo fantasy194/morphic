@@ -50,6 +50,14 @@
   outline: 2px solid var(--mp-focus);
   outline-offset: 4px;
 }
+@supports (mask-type: luminance) {
+  .mp-select-trigger:focus-visible {
+    outline: none;
+  }
+  .mp-select-trigger:focus-visible .mp-select-field-surface .mp-focus-contour {
+    display: inline;
+  }
+}
 .mp-select-trigger:disabled,
 .mp-select-item[data-disabled] {
   cursor: not-allowed;
@@ -194,8 +202,23 @@
   }
 }
 .mp-select-item:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: -2px;
+  outline: none;
+}
+.mp-select-item:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 3px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: var(--mp-focus-size, 4px);
+  border-radius: 99px;
+  background: var(--mp-focus);
+  transform-origin: center;
+  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out) both;
+  pointer-events: none;
+}
+.mp-select-popup[data-mp-feedback-reduced] .mp-select-item:focus-visible::after {
+  animation: none;
 }
 .mp-select-check {
   width: 20px;
@@ -220,12 +243,65 @@
 .mp-select-positioner:dir(rtl) .mp-select-sheet {
   scale: -1 1;
 }
+
+/* A compact field keeps its text and targets unscaled. Its SVG geometry is
+   computed at the same 36px height by Select. */
+.mp-select-field[data-mp-select-size='compact'] .mp-select-trigger {
+  height: 36px;
+  padding-inline-start: 12px;
+  border-radius: 18px;
+  font-size: 13px;
+}
+.mp-select-field[data-mp-select-size='compact'] .mp-select-trigger:focus-visible {
+  outline-offset: 2px;
+}
+.mp-select-field[data-mp-select-size='compact'] .mp-select-chevron {
+  width: 36px;
+  height: 36px;
+}
+.mp-select-field[data-mp-select-size='compact'] .mp-select-chevron svg {
+  width: 18px;
+  height: 18px;
+}
+.mp-select-popup[data-mp-select-size='compact'] .mp-select-list {
+  border-radius: 18px;
+  clip-path: inset(var(--mp-sheet-top) 0 var(--mp-sheet-bottom) var(--mp-spread) round 18px);
+}
+.mp-select-popup[data-mp-select-size='compact'] .mp-select-list:dir(rtl) {
+  clip-path: inset(var(--mp-sheet-top) var(--mp-spread) var(--mp-sheet-bottom) 0 round 18px);
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-select-field[data-mp-select-size='compact'] .mp-select-trigger {
+    border-start-start-radius: 18px;
+    border-end-start-radius: 18px;
+  }
+}
 @media (forced-colors: active) {
-  .mp-select-field-surface,
+  .mp-select-item:focus-visible::after {
+    display: none;
+  }
   .mp-select-sheet {
     display: none;
   }
-  .mp-select-trigger,
+  .mp-select-field-surface {
+    display: block;
+    color: Canvas;
+    forced-color-adjust: none;
+  }
+  .mp-select-trigger {
+    background: transparent;
+    border: 0;
+  }
+  .mp-select-trigger .mp-focus-contour {
+    display: inline;
+  }
+  .mp-select-trigger .mp-focus-contour__ring {
+    fill: CanvasText;
+    forced-color-adjust: none;
+  }
+  .mp-select-trigger:focus-visible .mp-focus-contour__ring {
+    fill: Highlight;
+  }
   .mp-select-popup {
     background: Canvas;
     border: 1px solid ButtonText;

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interaction feedback verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        display: grid;
+        gap: 1rem;
+        max-width: 56rem;
+        padding: 2rem;
+        margin: auto;
+      }
+      section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid var(--mp-line);
+      }
+      section > h2 {
+        flex-basis: 100%;
+        font-size: 1rem;
+        margin: 0;
+      }
+      .wide {
+        flex: 1 1 16rem;
+        max-width: 23rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./feedback05.tsx"></script>
+  </body>
+</html>

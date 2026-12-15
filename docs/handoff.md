@@ -1,5 +1,23 @@
 # Maintainer handoff
 
+## v0.5.0
+
+The site uses the public library for navigation, fields, interactive material controls, panels, actions and source viewers. Input and Data live under Components. Use the catalogue to add examples and review both the directory and the detail picker when adding a family. A selected table block has no line through or touching its curved ends. Keep the width of the transparent border so selection never moves a row.
+
+The input and table examples use fictional project work. The public APIs contain no task fields, service URLs or hotel-specific models. Both example families have English and Chinese labels, independent reset controls and the existing motion and theme settings.
+
+The visual feedback of a click belongs to the material. Use the inherited `--mp-feedback` multiplier for the library and the live playground, keeping the document and popup surfaces in sync. The value scales visual pressure, not the data change or a device vibration. A host may refuse the new value.
+
+For keyboard focus, use the visible material. Check the two grips in `FusionField`, the editable body in a separating composer and the trailing mark on a focused row. Scroll the table horizontally and confirm the mark stays visible. Preserve the separate selection cue and the forced-colors fallback. Import the public stylesheet in browser fixtures so those checks exercise the complete component.
+
+Six input patterns keep the text element mounted during shape changes. `MorphicTable` composes the first Morphic Data surface. `MorphicColumn<Row>` and `MorphicGroup` describe the data and groups, respectively. A table uses stable row IDs for selection and a separate controlled or local view. A group crossing a page boundary keeps its total. The select picker has a 36px compact size for dense controls and the previous 48px default.
+
+Keep the first measured height immediate. Subsequent changes use the same spring settings in `ChatComposer`, `AIComposer` and `LiquidTokens`. Verify both soft wrapping and explicit line breaks in the real examples. A multiline join must still be tangent while the height and send action move together.
+
+An open cell editor is keyed by row and column ID. Filtering or paging may hide the draft. Returning to the row restores it without stealing focus. Forget the draft on acceptance, cancellation or removal of its underlying ID.
+
+Keep the task example in `site/recipes/Tasks.tsx` and `tasks.css`. The data guide includes both files at build time. A task edit, a status change and its history are local to that example. The longer-term data components are scoped in the roadmap.
+
 ## v0.4.0
 
 Use `MotionProvider superellipse={n}` for rectangular corners, with a default of 3 and a range of 2–5. The playground keeps this preference across material changes and reloads. Reset returns to 3. Check the number field, the renderer control, the composer and Select together. Keep the bounds of hit targets independent of the painted surface.

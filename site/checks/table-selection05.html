@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Selection surface verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        box-sizing: border-box;
+        max-width: 860px;
+        margin: auto;
+        padding: 24px;
+        background: var(--mp-panel);
+        color: var(--mp-text);
+      }
+      .settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .sample-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: start;
+      }
+      .sample-table th,
+      .sample-table td {
+        box-sizing: border-box;
+        height: 53px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--mp-line);
+      }
+      .sample-table th:first-child,
+      .sample-table td:first-child {
+        width: 46px;
+        padding: 0 9px;
+      }
+      .sample-table td:last-child {
+        text-align: end;
+      }
+      .sample-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 8px 0;
+      }
+      output {
+        display: block;
+        margin: 12px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./table-selection05.tsx"></script>
+  </body>
+</html>

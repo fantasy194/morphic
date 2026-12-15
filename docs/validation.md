@@ -1,14 +1,16 @@
 # Verification
 
-These are local checks for the v0.4.0 release on Windows with Node 22.17 and npm 10.9. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
+These are local checks for the v0.5.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
 
 | Check | Local result |
 | --- | --- |
 | `npm run build` | TypeScript library and declarations, generated guides, strict site type check and Vite build passed |
-| `npm test` | 39 tests passed, including the four original baseline checks |
-| `npm run test:browser:all` | 418 passed across Chromium, Firefox and WebKit. Two protocol-specific cases skipped |
-| `npm run test:package` | Installed the tarball in separate React 18.2.0 and 19.3.1 consumers, checked TypeScript and rendered the 24 examples through React DOM Server in both |
-| `node scripts/check-site.mjs` | Verified the four routes, the original HTML, the mark and all 29 links from `llms.txt` against the built files |
+| `npm test` | 49 tests passed, including the four original baseline checks and links in each published copy of the guides |
+| `npm run test:browser:all` | 846 cases across Chromium, Firefox and WebKit. 839 passed on the first run, 3 passed on retry and 4 were skipped. No failures remained. |
+| `npm run test:package` | Installed the tarball in separate React 18.2.0 and 19.3.1 consumers, checked TypeScript and rendered the 45 examples through React DOM Server in both |
+| `node scripts/check-site.mjs` | Verified the four main routes, six input patterns, growing composer, task table, original HTML, mark and all 52 links from `llms.txt` against the built files |
+
+The full run used two workers and one retry on a separate Vite port with file watching disabled. A Firefox check of the input focus tint reached its 30-second test timeout. Two WebKit checks of Shared Element and Switch reached the five-second visibility timeout while the route still showed its loading message. Each of the three cases then passed five consecutive runs with a single worker and retries disabled.
 
 ## Reproduce
 
@@ -27,6 +29,11 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 
 ## What the tests cover
 
+- Test six input patterns with controlled refusals, reset, composition, keyboard controls, focus return, interrupted transitions, content wrapping and slow motion. Confirm a new line retargets the height spring without scaling or filtering text.
+- Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the mark under editable text, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
+- Check search, facet counts, sorting, grouping, column movement, selection across pages and inline editing. Resolve and reject pending edits while a record is hidden, re-ordered or removed. Ensure selection keeps cell alignment and rounded boundaries free of dividing lines.
+- Verify that the directory includes both collections, legacy deep links resolve, and labels and examples remain usable in English and Chinese. Copying code should reproduce the displayed source.
+
 - Sweep 3,001 exponents between 2 and 5 to detect invalid coordinates or a folded profile. With a browser clock paused, switch among six exponents at six spring positions in a single-line and a multiline composer. Check the tangent, action radius and bounds without advancing the spring.
 - Verify live editing, keyboard bounds, English and Chinese labels, material changes, code export, reload, route navigation and reset. Render the provider on the server and hydrate form controls. Check that portals receive the local profile without changing the document.
 - Check that the geometry playground, Select and Filter Chips use the same resting blur, that zero leaves the exact arcs in place and that only a bridge path carries the filter. The open Select sheet also meets the visible trigger neck with a common tangent.
@@ -44,6 +51,18 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 
 ## Visual checks
 
+An independent Vite app installed the tarball and built a production bundle using the package exports. It rendered all 45 examples and checked input actions, growing fields, navigation, task editing, selection, pagination, a notification and the two-disk control.
+
+The same consumer built the full `Tasks.tsx` and `tasks.css` example from the generated data guide using just the public component styles and the recipe. At widths of 320, 680 and 1366 CSS pixels, Shift+F10 opened the row menu, Escape restored row focus, and a renamed task appeared in its activity history. The focus mark also stayed at the visible trailing edge in a 375px right-to-left layout.
+
+The production preview in Chromium was checked at 1440px (English, light), 320px (Chinese, dark, reduced motion) and 390px (Chinese, light). Each pass visited 45 component previews plus the playground, directory, input collection, task table, showcase and guide. No document-level horizontal overflow, invalid SVG path data or page errors appeared in those 153 visits. The table keeps an internal horizontal scroll area on narrow screens.
+
+The [keyboard recording](../assets/keyboard-focus.gif) shows the two grip fills appearing, staying on the moving disks during separation and fusion, and disappearing on focus exit. The 87 frames cover 5.95 seconds of playback. The row focus check scrolls a 375px viewport to the start, middle and end of a wide table. At all three offsets the mark stays within 1.5px of its intended position. A separate check selects and deletes part of a mixed Latin and Chinese draft in each theme.
+
+The [composer recording](../assets/composer-height.gif) has 104 frames from the production build. At this text size the measured height goes from 56px through 80px and 104px to 128px and returns to 56px. The mark stays under the editable body while the send button separates. The [project task image](../assets/project-tasks.png) shows joined and isolated selected rows in the same table.
+
+## Earlier v0.4.0 visual checks
+
 The five README recordings come from running components in Chromium. The contour recording puts the slider, two-disk playground and form controls side by side. It uses the same provider and live components as the site. The comparison puts the three live previews side by side and interrupts the last change. The toast recording triggers four reminders before dismissal. Each GIF was decoded and sampled against the captured frames.
 
 The production preview was exercised in English at 1400px and in Chinese at 390px with touch emulation. Both visited all 24 examples. A slow-motion Select stress check canceled 72 pointer requests with Escape at delays from 0 to 32ms, with no sheet left open.
@@ -56,6 +75,8 @@ Native CSS superellipse corners were available in the tested Chromium and WebKit
 
 ## Limits
 
-Earlier two-worker runs on Windows hit Firefox context teardown timeouts. The table records a full run using the default three local workers, with retries disabled. An early WebKit run exposed a race in the drag check. It now waits for the receiving disk to move before measuring the preview radius. The revised test passed five consecutive WebKit runs.
+The touchscreen cancellation case uses Chromium’s DevTools Protocol. The real clipboard case uses Chromium’s clipboard permissions. Firefox and WebKit skip those two cases each. Tap, pointer cancellation and clipboard success and failure with a test clipboard have separate checks.
 
-The touch-cancellation case uses the Chromium DevTools Protocol, so the Firefox and WebKit runs skip that one case each. Tap and mouse cancellation have separate cross-engine checks. Browser emulation does not cover physical phones or a manual screen-reader session. Playwright WebKit is not a test of Safari on Apple hardware. Automated accessibility checks are a starting point. No frame-rate or physical fluid simulation claim is made.
+In the production preview, an axe scan with the task row menu closed returned no violations. A full-page scan with the menu open reported `aria-hidden-focus` on the two Base UI `data-base-ui-focus-guard` elements beside its trigger. The menu itself passes the scoped scan. These elements forward focus and are owned by the menu primitive. Keep the Tab, Shift+Tab and Escape checks when updating Base UI.
+
+Browser emulation does not cover physical phones or manual screen-reader use. WebKit on Windows does not establish Safari behavior on an Apple device. These checks do not measure frame rate or physical accuracy.

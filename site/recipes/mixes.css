@@ -5,9 +5,7 @@
   grid-template-columns: 35% 1fr;
   font: 600 1rem/1.4 var(--mp-font);
   color: var(--mp-text);
-  background: var(--mp-panel);
-  border: 1px solid var(--mp-line);
-  border-radius: 24px;
+  overflow: clip;
 }
 .mix-options,
 .mix-detail {
@@ -21,28 +19,23 @@
   border-radius: 24px 0 0 24px;
   gap: 8px;
 }
-.mix-options button {
-  display: flex;
-  align-items: center;
+.mix-options .mp-button {
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  width: 100%;
+  padding: 0;
+}
+.mix-options .mp-button__content {
+  min-width: 0;
+  justify-content: flex-start;
   gap: 16px;
   padding: 14px;
-  background: transparent;
-  border-radius: 16px;
-  border: 0;
-  text-align: start;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
 }
-.mix-options button:hover {
-  background: var(--mp-panel);
-}
-.mix-options button:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 2px;
-}
-.mix-options button[aria-pressed='true'] {
+.mix-options .mp-button[aria-pressed='true'] {
   color: var(--mp-accent);
+}
+.mix-options .mp-button[aria-pressed='true'] .mp-button__surface {
   background: var(--mp-panel);
 }
 .mix-thumb {
@@ -136,10 +129,9 @@
   .mix-options {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-radius: 24px 24px 0 0;
     padding: 12px;
   }
-  .mix-options button {
+  .mix-options .mp-button__content {
     flex-direction: column;
     gap: 7px;
     padding: 12px 2px;
@@ -155,7 +147,7 @@
     padding: 7px;
     gap: 2px;
   }
-  .mix-options button {
+  .mix-options .mp-button__content {
     font-size: 0.72rem;
   }
   .mix-header h2 {

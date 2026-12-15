@@ -47,6 +47,7 @@ try {
     const save = (file, body) => writeFile(join(dir, file), body);
     await save('package.json', JSON.stringify({ private: true, type: 'module' }));
     await save('recipes/mixes.d.css.ts', 'export {};');
+    await save('recipes/tasks.d.css.ts', 'export {};');
     const major = react.split('.')[0];
     node(dir, [
       npm,
@@ -88,6 +89,7 @@ try {
         "import { fillet } from '@fantasy194/morphic/core';",
         "const css = readFileSync(new URL(import.meta.resolve('@fantasy194/morphic/styles.css')), 'utf8');",
         "assert.ok(css.includes('.mp-rolling-number') && !css.includes('@import'));",
+        "for (const token of ['--mp-feedback','--mp-focus-wash','.mp-focus-contour__mark','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
         'assert.ok(fillet(0,0,52,102,0,43,16)?.d);',
         ...catalog.map(
           ({ name }) =>

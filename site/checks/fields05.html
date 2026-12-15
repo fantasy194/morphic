@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Input surfaces verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        max-width: 480px;
+        display: grid;
+        gap: 28px;
+        padding: 20px;
+      }
+      form,
+      section {
+        display: grid;
+        gap: 14px;
+        min-width: 0;
+      }
+      button {
+        font: inherit;
+      }
+      fieldset {
+        display: grid;
+        gap: 10px;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./fields05.tsx"></script>
+  </body>
+</html>

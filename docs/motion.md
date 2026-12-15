@@ -48,6 +48,68 @@ To give one part of an app a different profile, nest a provider. Finite values a
 </MotionProvider>
 ```
 
+## Interaction feedback
+
+Pressure is a visual token. The default intensity is `1`. It is independent of the magnetic attraction between objects and the spring that moves a selection. The playground's **Press feedback** slider lets you compare strengths on a real checkbox. Its value persists in that browser and Reset restores the default.
+
+| CSS token | Default | Effect |
+| --- | --- | --- |
+| `--mp-feedback` | `1` | Scales extra hover and press deformation. Values clamp to 0–1.5. |
+| `--mp-feedback-duration` | `200ms` | Duration of CSS press recovery. Some surfaces use a shorter attack. |
+| `--mp-feedback-ease` | `cubic-bezier(0.2, 1.3, 0.3, 1)` | Recovery curve for CSS-driven surfaces. |
+
+```css
+/* Set the default on the document, including popups rendered under body. */
+:root {
+  --mp-feedback: 1;
+}
+
+.dense-workspace {
+  --mp-feedback: 0.5;
+}
+
+.quiet-action {
+  --mp-feedback: 0;
+}
+```
+
+The background responds to a press. The hit target and foreground keep their dimensions. At zero the control still has focus, hover contrast and a visible selected state. Setting `--mp-feedback` changes pressure only. Use `MotionProvider reducedMotion` to remove nonessential motion throughout the component tree. An operating-system request to reduce motion takes precedence.
+
+Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. `MagneticButton` still uses `attraction` for magnetic travel. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
+
+Portaled popups follow the theme, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+
+## Focus and selection
+
+Tab moves a short mark from one control to another. A pressed state lasts for the press. A selected value persists until the application changes it. To see all three, tab to an unchecked checkbox, hold Space, release it, then move on. The focus mark leaves and the check stays.
+
+Text fields use a tinted material and a filled mark below the text. The mark follows the editable part as a button separates or the field grows. The SVG paints one wash over the entire shape, so overlapping parts share the same tint. A moving slider carries the mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
+
+| CSS token | Default | Effect |
+| --- | --- | --- |
+| `--mp-focus` | `#6031d7` light, `#c0adff` dark | Focus ink. Filled actions use contrasting foreground ink. |
+| `--mp-focus-size` | `4px` | Thickness of the short mark. |
+| `--mp-focus-span` | `44px` | Maximum length on fields and larger controls. Small controls use a shorter mark. |
+| `--mp-focus-wash` | `6%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
+| `--mp-focus-time` | `260ms` | Time for the mark to stretch into place. |
+| `--mp-focus-halo` | `4px` | Spread of the soft tint on compact controls such as checkboxes. |
+| `--mp-focus-width` | `2px` | Width of the high-contrast and fallback outline. |
+| `--mp-focus-gap` | `2px` | Clearance around a small moving target or its fallback outline. |
+
+```css
+.project-editor {
+  --mp-focus-size: 5px;
+  --mp-focus-span: 36px;
+  --mp-focus-wash: 8%;
+}
+```
+
+Keep a visible mark when you tune the palette. Reduced motion leaves the mark at rest. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
+
+## Multiline fields
+
+Use `MotionProvider` stiffness and damping to tune how the composer and token field make room for a new line. The natural height is measured independently of the moving frame. The input stays mounted and its text remains sharp. The same spring can change direction as soon as the user deletes a line. No additional press intensity is needed for resizing.
+
 ## Hooks
 
 `useSpring(target, options?)` returns a number. `useSpringEffect(target, onUpdate, options?)` writes values without rerendering a React component each frame. Options include `from` for an entrance, `immediate` to jump while dragging, `delay` in milliseconds, `precision`, `stiffness` and `damping`. A new target interrupts the old one. Do not derive an operation's success from spring progress.
@@ -123,6 +185,12 @@ Try distances of 78 and 140. A larger fillet radius extends the joining range. T
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 
+## Interactive material
+
+[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionField) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
+
+`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance and a neck width. The width is null for detached disks and in filter mode. The example in the playground uses this readout for its caption.
+
 ## Headless core
 
 ```ts
@@ -140,4 +208,4 @@ Render `bridge?.d` with both source disks in the same fill. `fillet(x1,y1,r1,x2,
 
 `materialDefaults` exposes shared settings. `stepSpring({value,velocity}, target, seconds, options?)` is a pure analytic step. Its zero-damping case is for explicit simulations. The interactive `createSpring(initial, options?)` controller requires positive damping. Read `value`, `velocity` and `target`, use `set(target, {immediate, delay})` to retarget, `configure(options)` to update parameters and `destroy()` when done. `onFrame(listener)` returns an unsubscribe function. The shared loop passes seconds and stops when its final subscriber leaves. The controller needs a browser animation-frame scheduler to advance.
 
-The SVG filter renderer is separate. Apply it only to bounded background shapes or a mask. Keep text, icons, focus rings and interactive elements outside.
+The SVG filter renderer is separate. Apply it only to bounded background shapes or a mask. Keep text, icons, focus marks and interactive elements outside.

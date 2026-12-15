@@ -1,0 +1,352 @@
+/* A row's selection is a material behind every cell, while its controls remain fixed. */
+.mp-data-row > td {
+  transition: border-radius 240ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.mp-data-row[data-selected] > td {
+  background: var(--mp-soft);
+  border-bottom-color: transparent;
+}
+
+/* A divider belongs only between two unselected rows. Keep the border's
+   width to prevent movement. Never draw a straight rule through a rounded end. */
+.mp-data-table .mp-data-row:has(+ .mp-data-row[data-selected]) > td,
+.mp-data-table thead:has(+ tbody > .mp-data-row[data-selected]:first-child) th,
+.mp-data-table .mp-data-group:has(+ .mp-data-row[data-selected]) > th,
+.mp-data-table .mp-data-detail:has(+ .mp-data-row[data-selected]) .mp-data-detail-body {
+  border-bottom-color: transparent;
+}
+
+.mp-data-row[data-selected]:not([data-join-prev]) > td:first-child {
+  border-start-start-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
+.mp-data-row[data-selected]:not([data-join-prev]) > td:last-child {
+  border-start-end-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
+.mp-data-row[data-selected]:not([data-join-next]) > td:first-child {
+  border-end-start-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
+.mp-data-row[data-selected]:not([data-join-next]) > td:last-child {
+  border-end-end-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-data-row[data-selected]:not([data-join-prev]) > td:first-child {
+    border-start-start-radius: 12px;
+    corner-start-start-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-data-row[data-selected]:not([data-join-prev]) > td:last-child {
+    border-start-end-radius: 12px;
+    corner-start-end-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-data-row[data-selected]:not([data-join-next]) > td:first-child {
+    border-end-start-radius: 12px;
+    corner-end-start-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-data-row[data-selected]:not([data-join-next]) > td:last-child {
+    border-end-end-radius: 12px;
+    corner-end-end-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+
+.mp-data-selection {
+  position: relative;
+}
+
+.mp-data-rail {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-block: 8px;
+  width: 3px;
+  background: var(--mp-accent);
+  border-radius: 4px;
+  pointer-events: none;
+  transition:
+    top 240ms cubic-bezier(0.2, 0.8, 0.25, 1),
+    bottom 240ms cubic-bezier(0.2, 0.8, 0.25, 1),
+    border-radius 240ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.mp-data-rail[data-join-prev] {
+  inset-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.mp-data-rail[data-join-next] {
+  inset-block-end: -1px;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.mp-data-checkbox {
+  --mp-data-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.mp-data-checkbox__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.mp-data-checkbox__box {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  color: var(--mp-accent-ink);
+  pointer-events: none;
+}
+.mp-data-checkbox__box::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border: 1px solid var(--mp-track);
+  border-radius: calc(6px * var(--mp-corner-scale, 0.6667));
+  background: var(--mp-panel);
+  transition:
+    transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.mp-data-checkbox__box > svg {
+  position: relative;
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-data-checkbox__box::before {
+    border-radius: 6px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+
+.mp-data-checkbox__input:checked + .mp-data-checkbox__box::before,
+.mp-data-checkbox__input[data-mp-mixed] + .mp-data-checkbox__box::before {
+  border-color: var(--mp-accent);
+  background: var(--mp-accent);
+}
+.mp-data-checkbox:hover:not(.mp-data-checkbox--disabled) .mp-data-checkbox__box::before {
+  border-color: var(--mp-accent);
+  transform: scale(calc(1 + 0.08 * var(--mp-data-feedback)));
+}
+.mp-data-checkbox__input:is(:active, [data-mp-feedback-pressed]):not(:disabled)
+  + .mp-data-checkbox__box::before {
+  transform: scale(calc(1 - 0.17 * var(--mp-data-feedback)));
+}
+.mp-data-checkbox--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mp-data-dock {
+  --mp-data-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  color: var(--mp-text);
+  font-family: var(--mp-font);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.mp-data-dock[hidden] {
+  display: none;
+}
+.mp-data-dock[aria-hidden='true'] {
+  pointer-events: none;
+}
+.mp-data-dock__paint {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mp-data-dock__count,
+.mp-data-dock__actions {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  max-width: 100%;
+  background: var(--mp-soft);
+  border-radius: calc(20px * var(--mp-corner-scale, 0.6667));
+}
+.mp-data-dock[data-ready] .mp-data-dock__count,
+.mp-data-dock[data-ready] .mp-data-dock__actions {
+  background: transparent;
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-data-dock__count,
+  .mp-data-dock__actions {
+    border-radius: 20px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+.mp-data-dock__count {
+  flex: 0 0 auto;
+  gap: 7px;
+  padding-inline: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mp-data-dock__count > svg {
+  color: var(--mp-accent);
+  flex-shrink: 0;
+}
+.mp-data-dock__actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-inline: 4px;
+}
+.mp-data-dock__action,
+.mp-data-dock__clear {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 36px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mp-data-dock__action::before,
+.mp-data-dock__clear::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  content: '';
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--mp-accent) 10%, transparent);
+  opacity: 0;
+  transition:
+    transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out),
+    opacity 120ms ease;
+}
+.mp-data-dock__clear {
+  width: 36px;
+  padding: 0;
+}
+.mp-data-dock__action:hover:not(:disabled)::before,
+.mp-data-dock__clear:hover:not(:disabled)::before {
+  opacity: 1;
+  transform: scale(calc(1 + 0.025 * var(--mp-data-feedback)));
+}
+.mp-data-dock__action:is(:active, [data-mp-feedback-pressed]):not(:disabled)::before,
+.mp-data-dock__clear:is(:active, [data-mp-feedback-pressed]):not(:disabled)::before {
+  opacity: 1;
+  transform: scale(calc(1 - 0.1 * var(--mp-data-feedback)));
+}
+.mp-data-dock__action[data-destructive] {
+  color: var(--mp-danger);
+}
+.mp-data-dock__action[data-destructive]::before {
+  background: color-mix(in srgb, var(--mp-danger) 10%, transparent);
+  transform: none !important;
+  transition: none;
+}
+.mp-data-dock__action:disabled,
+.mp-data-dock__clear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mp-data-dock__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.mp-data-dock__divider {
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  margin-inline: 3px;
+  background: color-mix(in srgb, var(--mp-text) 20%, transparent);
+}
+
+[data-mp-reduced] .mp-data-row > td,
+.mp-data-rail[data-reduced-motion] {
+  transition: none;
+}
+[data-mp-reduced] .mp-data-checkbox__box::before,
+.mp-data-checkbox[data-mp-feedback-reduced] .mp-data-checkbox__box::before,
+[data-mp-reduced] .mp-data-dock__action::before,
+[data-mp-reduced] .mp-data-dock__clear::before,
+.mp-data-dock[data-reduced-motion] .mp-data-dock__action::before,
+.mp-data-dock[data-reduced-motion] .mp-data-dock__clear::before {
+  transition: none;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-data-row > td,
+  .mp-data-rail,
+  .mp-data-checkbox__box::before,
+  .mp-data-dock__action::before,
+  .mp-data-dock__clear::before {
+    transition: none;
+  }
+  .mp-data-checkbox__box::before,
+  .mp-data-dock__action::before,
+  .mp-data-dock__clear::before {
+    transform: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .mp-data-row[data-selected] > td {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .mp-data-rail {
+    background: HighlightText;
+  }
+  .mp-data-checkbox__box::before {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+  .mp-data-checkbox__input:checked + .mp-data-checkbox__box::before,
+  .mp-data-checkbox__input[data-mp-mixed] + .mp-data-checkbox__box::before {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .mp-data-checkbox__input:checked + .mp-data-checkbox__box,
+  .mp-data-checkbox__input[data-mp-mixed] + .mp-data-checkbox__box {
+    color: HighlightText;
+  }
+  .mp-data-dock__count,
+  .mp-data-dock__actions {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+}

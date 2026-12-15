@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.4.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.5.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -15,7 +15,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -61,7 +61,7 @@ The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `
 
 Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
 
-Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](motion.md) to compare that setting with the fillet radius and joint softness.
+Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
 ## A list that grows from its field
 
@@ -81,6 +81,16 @@ export function Output() {
 ```
 
 Open with Enter, move with the arrows, confirm with Enter or cancel with Escape. Disabled options may receive focus for discovery. Provide `icon` on an item for a decorative glyph. Keep the text label for typeahead and assistive technology.
+
+## Fields and tables
+
+Try [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) for six ways to extend a native field. The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
+
+[Project tasks](https://fantasy194.github.io/morphic/#/components/data) combines grouping, selection, inline editing and progress. Copy the [table recipe](https://fantasy194.github.io/morphic/docs/data.md) into your project and replace the example data and action callbacks with your own.
+
+Change `--mp-feedback` on the document to tune visual pressure for all controls, including portaled menus. The default is `1`. Choose `0` to retain color and focus without extra compression. See the [motion tokens](https://fantasy194.github.io/morphic/docs/motion.md).
+
+Use Tab to move through a field and its actions. A short mark follows focus, while a check or the selected background stays with the saved value. Set `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` on a container to adjust the mark and field tint. Forced colors use a system outline.
 
 ## Choosing a pattern
 
@@ -147,6 +157,68 @@ To give one part of an app a different profile, nest a provider. Finite values a
   </MotionProvider>
 </MotionProvider>
 ```
+
+## Interaction feedback
+
+Pressure is a visual token. The default intensity is `1`. It is independent of the magnetic attraction between objects and the spring that moves a selection. The playground's **Press feedback** slider lets you compare strengths on a real checkbox. Its value persists in that browser and Reset restores the default.
+
+| CSS token | Default | Effect |
+| --- | --- | --- |
+| `--mp-feedback` | `1` | Scales extra hover and press deformation. Values clamp to 0–1.5. |
+| `--mp-feedback-duration` | `200ms` | Duration of CSS press recovery. Some surfaces use a shorter attack. |
+| `--mp-feedback-ease` | `cubic-bezier(0.2, 1.3, 0.3, 1)` | Recovery curve for CSS-driven surfaces. |
+
+```css
+/* Set the default on the document, including popups rendered under body. */
+:root {
+  --mp-feedback: 1;
+}
+
+.dense-workspace {
+  --mp-feedback: 0.5;
+}
+
+.quiet-action {
+  --mp-feedback: 0;
+}
+```
+
+The background responds to a press. The hit target and foreground keep their dimensions. At zero the control still has focus, hover contrast and a visible selected state. Setting `--mp-feedback` changes pressure only. Use `MotionProvider reducedMotion` to remove nonessential motion throughout the component tree. An operating-system request to reduce motion takes precedence.
+
+Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. `MagneticButton` still uses `attraction` for magnetic travel. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
+
+Portaled popups follow the theme, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+
+## Focus and selection
+
+Tab moves a short mark from one control to another. A pressed state lasts for the press. A selected value persists until the application changes it. To see all three, tab to an unchecked checkbox, hold Space, release it, then move on. The focus mark leaves and the check stays.
+
+Text fields use a tinted material and a filled mark below the text. The mark follows the editable part as a button separates or the field grows. The SVG paints one wash over the entire shape, so overlapping parts share the same tint. A moving slider carries the mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
+
+| CSS token | Default | Effect |
+| --- | --- | --- |
+| `--mp-focus` | `#6031d7` light, `#c0adff` dark | Focus ink. Filled actions use contrasting foreground ink. |
+| `--mp-focus-size` | `4px` | Thickness of the short mark. |
+| `--mp-focus-span` | `44px` | Maximum length on fields and larger controls. Small controls use a shorter mark. |
+| `--mp-focus-wash` | `6%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
+| `--mp-focus-time` | `260ms` | Time for the mark to stretch into place. |
+| `--mp-focus-halo` | `4px` | Spread of the soft tint on compact controls such as checkboxes. |
+| `--mp-focus-width` | `2px` | Width of the high-contrast and fallback outline. |
+| `--mp-focus-gap` | `2px` | Clearance around a small moving target or its fallback outline. |
+
+```css
+.project-editor {
+  --mp-focus-size: 5px;
+  --mp-focus-span: 36px;
+  --mp-focus-wash: 8%;
+}
+```
+
+Keep a visible mark when you tune the palette. Reduced motion leaves the mark at rest. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
+
+## Multiline fields
+
+Use `MotionProvider` stiffness and damping to tune how the composer and token field make room for a new line. The natural height is measured independently of the moving frame. The input stays mounted and its text remains sharp. The same spring can change direction as soon as the user deletes a line. No additional press intensity is needed for resizing.
 
 ## Hooks
 
@@ -223,6 +295,12 @@ Try distances of 78 and 140. A larger fillet radius extends the joining range. T
 
 The separate multi-object filter uses a blur and an alpha threshold to construct its silhouette. Setting `fusionBlur={0}` removes the added edge softness while preserving that shape calculation.
 
+## Interactive material
+
+[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionField) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
+
+`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance and a neck width. The width is null for detached disks and in filter mode. The example in the playground uses this readout for its caption.
+
 ## Headless core
 
 ```ts
@@ -240,7 +318,7 @@ Render `bridge?.d` with both source disks in the same fill. `fillet(x1,y1,r1,x2,
 
 `materialDefaults` exposes shared settings. `stepSpring({value,velocity}, target, seconds, options?)` is a pure analytic step. Its zero-damping case is for explicit simulations. The interactive `createSpring(initial, options?)` controller requires positive damping. Read `value`, `velocity` and `target`, use `set(target, {immediate, delay})` to retarget, `configure(options)` to update parameters and `destroy()` when done. `onFrame(listener)` returns an unsubscribe function. The shared loop passes seconds and stops when its final subscriber leaves. The controller needs a browser animation-frame scheduler to advance.
 
-The SVG filter renderer is separate. Apply it only to bounded background shapes or a mask. Keep text, icons, focus rings and interactive elements outside.
+The SVG filter renderer is separate. Apply it only to bounded background shapes or a mask. Keep text, icons, focus marks and interactive elements outside.
 
 ---
 
@@ -279,6 +357,30 @@ In the [notification example](https://fantasy194.github.io/morphic/#/components/
 
 The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
+## Pressure and release
+
+Hover suggests what can be touched. A press compresses the surface under the pointer or keyboard focus. Release lets the material recover. The control still occupies the same space. A check mark, selected value or progress update follows the accepted state.
+
+Use `--mp-feedback` for intensity. The default is `1`. Choose `0.5` for a quieter workspace or `0` to remove extra deformation. Values are limited to `0–1.5`. Keep the focus signal, hover contrast and checked state readable at zero. Disabled controls stay still. Dangerous actions can change color without bouncing. This feedback is visual. It never vibrates the device.
+
+## Focus belongs to the next action
+
+Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. Try moving through the tabs in manual activation mode. The short mark follows the keyboard while the selected material stays under the active tab until activation.
+
+Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint and grows a short mark along its lower edge. The mark stays on the editable body when the send action separates. A table's selection rail joins rows on the leading edge. A keyboard-focused row has its own mark at the trailing edge. High contrast mode uses system colors and a contour where a tint would be lost.
+
+## Content, interaction and material
+
+An editor has three jobs. The **content layer** keeps text, the caret, the placeholder and icons sharp. The **interaction layer** keeps the native field, keyboard behavior, focus and validation intact. The **material layer** changes shape around them. Keep every liquid filter on paint alone. Follow the same rule when a table cell becomes an input.
+
+In [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs), a clear button emerges, search grows a filter panel, adjacent tokens aggregate, a stepper attracts its controls, feedback adapts to validation and a composer absorbs a suggestion. Each action changes the relationship between a field and something nearby.
+
+When a line wraps, change the height of its viewport. Keep the type size, line spacing and insertion point under the browser's control. Deleting a line reverses the same movement without replaying an entrance. Long drafts scroll within a bounded field.
+
+In [Morphic Data](https://fantasy194.github.io/morphic/#/components/data), keep the reading grid stable. Connect adjacent selections and separate them at an expanded detail or a group boundary. Move the column preview before the drop and the actual column after acceptance. Use a rolling count where the quantity changes and an explicit label where the status changes.
+
+Draw a table divider only between unselected rows. Where a selection begins or ends, clear the divider without changing row height. Adjoining selected rows share one continuous surface with a leading rail. An editor, caption or action never stretches along with the rail.
+
 ## Patterns
 
 | Intent | Motion | Use |
@@ -294,6 +396,9 @@ The same timing can serve different tasks. A selection expands before it moves s
 | Read a collection | The first visible item leads the rest | `Stagger` |
 | Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
 | Join two disks | Only the band between tangent points softens | `FusionPair` |
+| Move between pages | The active mark travels to the new link | `Navigation`, `Link` |
+| Inspect material | Drag two disks or tune a value on a native range | `FusionField`, `Slider` |
+| Reuse an example | The copy action reports the clipboard result | `CodeBlock`, `CopyButton` |
 | Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
 | Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
@@ -307,7 +412,7 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 ## Shape and legibility
 
-Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
+Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus marks, icons and interactive targets outside that filter.
 
 Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
@@ -327,6 +432,450 @@ Morphic implements its own spring loop, layout handoff, SVG geometry and number 
 
 ---
 
+# Input surfaces
+
+[Open the six examples](https://fantasy194.github.io/morphic/#/components/inputs) · [Project task table](https://fantasy194.github.io/morphic/#/components/data)
+
+**The background can change shape. The text being edited must stay still.** Use `Input` for a regular text field and choose a specialized pattern when the relationship between controls helps someone finish a task.
+
+## Three layers
+
+1. **Content** keeps glyphs, placeholders, icons, selections and the caret legible. The browser paints editable text once. Do not mirror a live value in a filtered SVG.
+2. **Interaction** owns focus, form names, pointer targets, validation, keyboard events and composition. Keep the native field mounted during an animation. A clear control is a button with an accessible name and `type="button"`.
+3. **Material** paints the background, detached surfaces and tangent connections. The editable viewport can grow without scaling the glyphs inside it. Local joint blur follows `fusionBlur`. Respect the user's reduced-motion setting.
+
+## Which input fits?
+
+| Pattern | Relationship | Behavior |
+| --- | --- | --- |
+| [LiquidInput](https://fantasy194.github.io/morphic/docs/components/LiquidInput.md) | Emergence | A nonempty editable value reveals a clear button. Clearing requests an empty string and returns focus to the field. |
+| [FluidSearch](https://fantasy194.github.io/morphic/docs/components/FluidSearch.md) | Derivation | The filter button anchors a connected popover. Provide the controls through `filters`. Escape returns focus to the button. |
+| [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) | Aggregation | Enter or an option adds a tag. Neighbors briefly join on the same line. Removing a tag retires its hit target before the material finishes shrinking. |
+| [MagneticStepper](https://fantasy194.github.io/morphic/docs/components/MagneticStepper.md) | Attraction | Focus or hover opens space around the number. Use the buttons, arrow keys or a typed draft within `min`, `max` and `step`. |
+| [AdaptiveValidation](https://fantasy194.github.io/morphic/docs/components/AdaptiveValidation.md) | Adaptation | Pass `idle`, `validating`, `valid` or `invalid` plus a meaningful message. Keep asynchronous responses tied to the value that was checked. |
+| [AIComposer](https://fantasy194.github.io/morphic/docs/components/AIComposer.md) | Absorption | A suggestion approaches the textarea and inserts its text at the current selection. The host decides what happens when the user sends. |
+
+## Editing focus
+
+Click into an empty field, then type. A short mark grows at the foot of the tinted field. If a clear or send action separates, the mark stays with the editable part. It follows the bottom of the field as lines wrap. Moving focus to the action gives the action its own mark. In high contrast mode the focus contour follows the outer shape and skips the internal seams.
+
+The [focus tokens](https://fantasy194.github.io/morphic/docs/motion.md) control color, size, tint and timing. They also work on form inputs, token editors, steppers and inline table edits. Selected text uses the accent and its contrasting ink. The browser keeps control of the selection range and uses system colors in high contrast mode.
+
+## Growing with the draft
+
+Try the [Chat Composer](https://fantasy194.github.io/morphic/#/components/ChatComposer). Press the plus button until a line wraps, use Shift+Enter for a deliberate break and remove a line before the field settles. The height changes from the current position in both directions. The text keeps its native font size, line height and selection. Only the visible space changes.
+
+`ChatComposer` and `AIComposer` measure actual line breaks after edits and width changes. The default editable area grows from 44px (72px for the prompt composer) up to 132px. Longer drafts scroll inside the field. `LiquidTokens` measures its wrapped rows separately so the frame can catch up without moving the tags to a different line. The first measurement and reduced motion use the final size immediately.
+
+## Controlled values and interruption
+
+Use `value` with `onValueChange` when the owner holds the value. Use `defaultValue` for local editing. Preserve labels even in compact layouts. A visible label is the default. `hideLabel` on the three single-line field surfaces keeps the accessible name.
+
+`LiquidTokens` uses a string array. With `name` set, committed tags become repeated form entries. An unfinished draft is excluded. Use `options` and `allowCustom={false}` to restrict a selection. Numeric values in `MagneticStepper` are numbers. Intermediate text can remain a draft while a person types a decimal.
+
+`FluidSearch` delegates all query and filter logic to its owner. Pass `open` and `onOpenChange` to control the popover. `AdaptiveValidation` displays the result you provide. The example checks email syntax locally. It cannot establish whether a mailbox exists.
+
+`AIComposer` extends `ChatComposer`. Give each suggestion a stable `id`, a short `label` and the full `text`. Input, a changed selection, a reset or a competing suggestion can interrupt travel. Only consume `onSuggestionInsert` after acceptance. Under reduced motion the insertion can happen immediately. The example stores no prompt history and makes no external request.
+
+## Interaction feedback
+
+Use the [feedback tokens](https://fantasy194.github.io/morphic/docs/motion.md) to adjust the pressure of the surrounding material. Setting `--mp-feedback: 0` leaves the actual value, focus, validation and state transitions intact. Do not scale a textarea or its ancestor to simulate a press.
+
+Before shipping, try a long value, a selection in the middle, paste, an input method editor, keyboard-only use, rapid changes, disabled controls and a refused update. Confirm that focus, the submitted value and the visible value agree.
+
+---
+
+# Morphic Data
+
+Fluid interaction for structured data.
+
+[Open project tasks](https://fantasy194.github.io/morphic/#/components/data) · [Table example and TypeScript API](https://fantasy194.github.io/morphic/docs/components/MorphicTable.md)
+
+Morphic Table is the first component of this family. Keep column alignment, text and hit targets stable. Use a continuous rail for a selection, a shared highlight for pagination and a local connection to reveal a valid group target. A row divider is visible between unselected neighbors. At a selection boundary its space stays reserved and the curved edge remains unobstructed. A pointer approaching a target is a preview. Dropping the column requests the change.
+
+## Data contract
+
+Define `MorphicColumn<Row>[]` and supply `rows` and `getRowId`. Each row and column needs a unique, nonempty string ID. Keep IDs stable across edits, filtering, sorting and pagination. Create fresh row objects and arrays when values change. Use `value(row)` for the scalar being sorted, searched, filtered, grouped or edited. Use `render(row)` for a visual cell. `compare(a,b)` overrides the default numeric or locale-aware comparison. `choices` maps stored values to display labels.
+
+The component uses a native `table`, column headers and separate row groups. It paginates supplied records in memory. It has no data fetching, spreadsheet cursor, virtualization or persistence layer. Wrap it in a container with space to shrink. Narrow views scroll horizontally within the table and show the quick filter as a picker.
+
+## Working with a view
+
+- `view` and `onViewChange` form a controlled pair. `defaultView` initializes local state. The view contains `query`, `filters`, `sort`, a one-based `page`, `groupBy` and `columnOrder`. Keep `selectedIds` and `onSelectionChange` separate from the view.
+- Search matches every word against the ID, raw values and translated choices. Focus a control in the table and press `/` to search. This shortcut leaves text editing alone. Escape clears the query.
+- Filters combine alternatives within a column and require all active columns to match. `quickFilter` names one filterable column for a single-choice shortcut. Its counts include the query and other filters. Each condition in the filter panel produces a removable pill. A view with multiple values in the shortcut column displays a combined selection and one removable pill per value.
+- Click a sortable header to cycle through ascending, descending and original order. Search, sort, group and filter changes reset the page. Records are grouped before paging. A group split across pages keeps its total matching count.
+- Drag a column grip to move it or drop a groupable column on the grouping strip. Escape or pointer cancellation abandons the preview. Click the grip or open **Reorder columns** for keyboard controls. A **Group by column** picker offers the same grouping without a drag.
+- Move focus to a row to see its trailing mark. When you scroll sideways, the mark stays at the visible edge of the table. The selection rail stays on the leading edge. Adjacent selected rows share a surface. Dividers stop before its rounded ends. Focusing a checkbox, editor or action moves the mark to that control.
+- The header checkbox affects visible records on the current page. Hidden or collapsed selections remain selected. The footer counts selected rows outside the current view. Batch actions receive all selected rows still present in `rows`. Use **Clear selection** to release them.
+- Double-click an editable value or use its edit button. Enter submits, Escape cancels. `validate` returns an error message for a draft that cannot be submitted. `onCellEdit` receives the row, column ID and string. Parse the string when editing other types. Update the owner's rows on success. Return `false` or reject to keep the draft open. An unsaved edit survives a page change, filter or collapsed group while its row and column remain in the table data. It returns without taking focus. Removing the row or column discards the draft.
+- `renderDetails` supplies expanded content. Use `renderGroup` for a custom group label. The `MorphicGroup` descriptor contains the column, raw value, label and count. `MorphicColumn` and `MorphicGroup` are TypeScript types.
+- Give actions unique, nonempty IDs. Each ID identifies a single operation. Action `scope` is `row`, `selection` or `both`. An omitted scope enables both. Pass `disabled` for operations that do not apply and `destructive: true` to keep a dangerous action still. Open the menu with a row action button, right-click or Shift+F10 on the row. Business confirmation belongs to the owner.
+- Supply `loading`, `error` or `empty` for non-data states. Existing controls keep their position. Error and loading states hide row and batch actions. A filtered empty result offers a way to clear the active constraints.
+
+## Reusable parts
+
+| Export | Purpose |
+| --- | --- |
+| `MorphicTable` | Composes the data view, grouping, selection, editor and actions. |
+| `MorphicCheckbox` | Compact controlled checkbox with `true`, `false` or `'mixed'`. Supply a name through `label`. Associate visible text with `id` and `htmlFor`. |
+| `MorphicCell` | Inline text editor with cancellable drafts and asynchronous acceptance. |
+| `MorphicFilter` | Controlled list of applied conditions. Supply `items` and handle `onRemove`. |
+| `MorphicProgress` | Shows an accepted value from 0 to 100. Unavailable values remain indeterminate. |
+| `MorphicContextMenu` | Row action trigger and menu, with keyboard navigation and focus return. |
+| `MorphicPagination` | Controlled one-based page navigation. The highlight follows the accepted page. |
+
+## Project tasks example
+
+The example uses fictional tasks. Activity, status and edits live in the current example. Reset restores the initial records. The page uses the same public imports as an installed package. The [published guide](https://fantasy194.github.io/morphic/docs/data.md) includes both files.
+
+## Tasks.tsx
+
+```tsx
+import { useMemo, useState } from 'react';
+import {
+  MorphicProgress,
+  MorphicTable,
+  type MorphicColumn,
+  type MorphicTableAction,
+} from '@fantasy194/morphic';
+import './tasks.css';
+
+const statuses = {
+  active: ['In progress', '进行中'],
+  planned: ['Planned', '待开始'],
+  blocked: ['Blocked', '受阻'],
+  done: ['Done', '已完成'],
+};
+const teams = {
+  Design: ['Design', '设计'],
+  Engineering: ['Engineering', '研发'],
+  Content: ['Content', '内容'],
+  QA: ['QA', '测试'],
+};
+const priorities = { high: ['High', '高'], medium: ['Medium', '中'], low: ['Low', '低'] };
+type State = keyof typeof statuses;
+type Task = {
+  id: string;
+  title: string;
+  team: keyof typeof teams;
+  status: State;
+  priority: keyof typeof priorities;
+  progress: number;
+  points: number;
+  history: string[];
+};
+
+const seed: [string, string, Task['team'], State, Task['priority'], number, number][] = [
+  ['Map the sign-up flow', '梳理注册流程', 'Design', 'active', 'high', 65, 5],
+  ['Define the search API', '定义搜索接口', 'Engineering', 'active', 'high', 40, 8],
+  ['Write empty states', '撰写空状态文案', 'Content', 'planned', 'medium', 0, 2],
+  ['Audit keyboard shortcuts', '检查键盘快捷键', 'QA', 'blocked', 'high', 35, 3],
+  ['Build the icon set', '绘制图标集', 'Design', 'done', 'low', 100, 5],
+  ['Check mobile layouts', '验收移动端布局', 'QA', 'active', 'medium', 80, 3],
+  ['Connect activity feed', '接入动态消息流', 'Engineering', 'planned', 'medium', 0, 8],
+  ['Prepare release notes', '整理发布说明', 'Content', 'active', 'low', 25, 2],
+  ['Test sign-in recovery', '测试登录恢复流程', 'QA', 'planned', 'high', 0, 3],
+  ['Review color contrast', '检查色彩对比度', 'Design', 'done', 'medium', 100, 2],
+  ['Localize the help center', '翻译帮助中心', 'Content', 'blocked', 'low', 60, 5],
+  ['Add import validation', '补充导入校验', 'Engineering', 'done', 'high', 100, 8],
+  ['Simplify account settings', '简化账户设置', 'Design', 'active', 'medium', 50, 3],
+  ['Write the onboarding guide', '编写上手指南', 'Content', 'done', 'medium', 100, 3],
+  ['Test offline recovery', '验证断网恢复', 'QA', 'active', 'high', 45, 5],
+  ['Cache recent searches', '缓存最近搜索', 'Engineering', 'planned', 'low', 0, 2],
+  ['Polish export dialogs', '优化导出弹窗', 'Design', 'active', 'low', 90, 3],
+  ['Check translated labels', '检查多语言标签', 'QA', 'planned', 'medium', 0, 3],
+  ['Restore saved filters', '恢复已保存的筛选', 'Engineering', 'blocked', 'high', 70, 5],
+  ['Write status messages', '撰写状态提示', 'Content', 'done', 'low', 100, 2],
+  ['Test bulk updates', '验证批量更新', 'QA', 'done', 'high', 100, 5],
+  ['Design the print view', '设计打印视图', 'Design', 'planned', 'low', 0, 2],
+  ['Connect the export queue', '接入导出队列', 'Engineering', 'active', 'medium', 55, 8],
+  ['Review the glossary', '审校术语表', 'Content', 'done', 'low', 100, 2],
+];
+const rowId = (row: Task) => row.id;
+
+export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const loc = zh ? 1 : 0;
+  const [rows, setRows] = useState<Task[]>(() =>
+    seed.map(([en, cn, team, status, priority, progress, points], i) => ({
+      id: 'MT-' + (142 - i),
+      title: zh ? cn : en,
+      team,
+      status,
+      priority,
+      progress,
+      points,
+      history: [zh ? '创建任务' : 'Created', teams[team][loc], statuses[status][loc]],
+    })),
+  );
+  const columns = useMemo<MorphicColumn<Task>[]>(() => {
+    const priorityOrder = Object.keys(priorities);
+    const choices = (labels: Record<string, string[]>) =>
+      Object.entries(labels).map(([value, text]) => ({ value, label: text[loc] }));
+    return [
+      {
+        id: 'title',
+        label: zh ? '任务' : 'Task',
+        width: 260,
+        value: (row) => row.title,
+        editable: true,
+        validate: (value) =>
+          !value.trim()
+            ? zh
+              ? '请输入任务名称'
+              : 'Enter a task name'
+            : value.trim().length > 80
+              ? zh
+                ? '最多 80 个字符'
+                : 'Use 80 characters or fewer'
+              : undefined,
+        render: (row) => (
+          <span className="task-name">
+            <strong title={row.title}>{row.title}</strong>
+            <small>{row.id}</small>
+          </span>
+        ),
+      },
+      {
+        id: 'team',
+        label: zh ? '团队' : 'Team',
+        width: 140,
+        value: (row) => row.team,
+        groupable: true,
+        filterable: true,
+        choices: choices(teams),
+      },
+      {
+        id: 'status',
+        label: zh ? '状态' : 'Status',
+        width: 138,
+        value: (row) => row.status,
+        groupable: true,
+        filterable: true,
+        choices: choices(statuses),
+        render: (row) => (
+          <span className="task-state" data-state={row.status}>
+            {statuses[row.status][loc]}
+          </span>
+        ),
+      },
+      {
+        id: 'priority',
+        label: zh ? '优先级' : 'Priority',
+        width: 128,
+        value: (row) => row.priority,
+        groupable: true,
+        filterable: true,
+        choices: choices(priorities),
+        compare: (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority),
+        render: (row) => (
+          <span className="task-priority">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              {[2, 6, 10].map((x, i) => (
+                <rect
+                  key={x}
+                  x={x}
+                  y={9 - i * 3}
+                  width="2.5"
+                  height={4 + i * 3}
+                  rx="1"
+                  fill={i < { high: 3, medium: 2, low: 1 }[row.priority] ? 'currentColor' : 'var(--mp-track)'}
+                />
+              ))}
+            </svg>
+            {priorities[row.priority][loc]}
+          </span>
+        ),
+      },
+      { id: 'points', label: zh ? '点数' : 'Points', width: 106, align: 'end', value: (row) => row.points },
+      {
+        id: 'progress',
+        label: zh ? '进度' : 'Progress',
+        width: 172,
+        value: (row) => row.progress,
+        render: (row) => (
+          <MorphicProgress
+            value={row.progress}
+            label={row.title}
+            statusLabel={statuses[row.status][loc]}
+            status={row.status === 'done' ? 'complete' : row.status === 'blocked' ? 'blocked' : 'normal'}
+          />
+        ),
+      },
+    ];
+  }, [loc, zh]);
+
+  function update(targets: readonly Task[], event: string, move: (row: Task) => Partial<Task> | null) {
+    const ids = new Set(targets.map(rowId));
+    setRows((current) =>
+      current.map((row) => {
+        if (!ids.has(row.id)) return row;
+        const changes = move(row);
+        return changes ? { ...row, ...changes, history: [...row.history, event] } : row;
+      }),
+    );
+  }
+
+  const complete = zh ? '完成' : 'Complete';
+  const reopen = zh ? '重新打开' : 'Reopen';
+  const advance = zh ? '推进 10%' : 'Advance 10%';
+  const actions: MorphicTableAction<Task>[] = [
+    {
+      id: 'complete',
+      label: complete,
+      disabled: (items) => items.every((row) => row.status === 'done'),
+      onSelect: (items) =>
+        update(items, complete, (row) => (row.status === 'done' ? null : { status: 'done', progress: 100 })),
+    },
+    {
+      id: 'reopen',
+      label: reopen,
+      disabled: (items) => items.every((row) => row.status !== 'done'),
+      onSelect: (items) =>
+        update(items, reopen, (row) => (row.status === 'done' ? { status: 'active', progress: 90 } : null)),
+    },
+    {
+      id: 'advance',
+      label: advance,
+      scope: 'row',
+      disabled: (items) => items[0].status === 'done' || items[0].status === 'blocked',
+      onSelect: (items) =>
+        update(items, advance, (row) => ({
+          progress: Math.min(100, row.progress + 10),
+          status: row.progress >= 90 ? 'done' : 'active',
+        })),
+    },
+  ];
+  return (
+    <MorphicTable
+      label={zh ? '项目任务' : 'Project tasks'}
+      language={zh ? 'zh' : 'en'}
+      searchPlaceholder={zh ? '搜索任务或编号' : 'Search tasks or IDs'}
+      columns={columns}
+      rows={rows}
+      getRowId={rowId}
+      actions={actions}
+      quickFilter="status"
+      defaultSelectedIds={['MT-141', 'MT-140', 'MT-137']}
+      onCellEdit={({ row, value }) => {
+        const title = value.trim();
+        if (title !== row.title) update([row], (zh ? '重命名为 ' : 'Renamed to ') + title, () => ({ title }));
+      }}
+      renderDetails={(row) => (
+        <div className="task-details">
+          <strong>
+            {zh ? '任务动态' : 'Activity'} · {row.id}
+          </strong>
+          <ol>
+            {row.history.map((text, i) => (
+              <li key={i}>{text}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+    />
+  );
+}
+```
+
+## tasks.css
+
+```css
+.task-name {
+  display: grid;
+  gap: 2px;
+  line-height: 1.3;
+}
+.task-name strong {
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.task-name small {
+  color: var(--mp-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.task-priority,
+.task-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.task-priority svg {
+  color: var(--mp-muted);
+}
+.task-state {
+  font-weight: 600;
+  padding: 4px 10px;
+  line-height: 1.4;
+  border-radius: 999px;
+  --dot: var(--mp-muted);
+  background-color: color-mix(in srgb, var(--dot) 10%, var(--mp-panel));
+}
+.task-state::before {
+  content: '';
+  border-radius: 50%;
+  background: var(--dot);
+  width: 7px;
+  height: 7px;
+}
+.task-state[data-state='active'] {
+  --dot: var(--mp-accent);
+}
+.task-state[data-state='blocked'] {
+  --dot: var(--mp-danger);
+}
+.task-state[data-state='done'] {
+  --dot: #24977b;
+}
+.task-details {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.task-details strong {
+  font-weight: 650;
+}
+.task-details ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.task-details li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  color: var(--mp-muted);
+}
+.task-details li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mp-track);
+}
+.task-details li:last-child {
+  color: var(--mp-text);
+}
+.task-details li:last-child::before {
+  background: var(--mp-accent);
+}
+```
+
+---
+
 # Playlist explorer
 
 Copy both files into the same directory after following the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md).
@@ -339,7 +888,7 @@ Keep RollingNumber mounted to preserve digit positions. Key Stagger by the selec
 
 ```tsx
 import { useState } from 'react';
-import { RollingNumber, SharedElement, SharedLayout, Stagger } from '@fantasy194/morphic';
+import { Button, Surface, RollingNumber, SharedElement, SharedLayout, Stagger } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './mixes.css';
 
@@ -436,12 +985,12 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   const [current, setCurrent] = useState(mixes[0]);
   return (
     <SharedLayout>
-      <div className="mixes">
+      <Surface radius={24} className="mixes">
         <div className="mix-options" role="group" aria-label={zh ? '选择歌单' : 'Choose a mix'}>
           {mixes.map((mix) => {
             const active = mix.id === current.id;
             return (
-              <button key={mix.id} type="button" aria-pressed={active} onClick={() => setCurrent(mix)}>
+              <Button key={mix.id} variant="ghost" aria-pressed={active} onClick={() => setCurrent(mix)}>
                 <span className="mix-thumb">
                   {active ? <span className="mix-disc" aria-hidden /> : <Cover id={mix.id} />}
                 </span>
@@ -449,7 +998,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
                   {mix.title}
                   <small>{mix.genre}</small>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -483,7 +1032,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             ))}
           </Stagger>
         </div>
-      </div>
+      </Surface>
     </SharedLayout>
   );
 }
@@ -499,9 +1048,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   grid-template-columns: 35% 1fr;
   font: 600 1rem/1.4 var(--mp-font);
   color: var(--mp-text);
-  background: var(--mp-panel);
-  border: 1px solid var(--mp-line);
-  border-radius: 24px;
+  overflow: clip;
 }
 .mix-options,
 .mix-detail {
@@ -515,28 +1062,23 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   border-radius: 24px 0 0 24px;
   gap: 8px;
 }
-.mix-options button {
-  display: flex;
-  align-items: center;
+.mix-options .mp-button {
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  width: 100%;
+  padding: 0;
+}
+.mix-options .mp-button__content {
+  min-width: 0;
+  justify-content: flex-start;
   gap: 16px;
   padding: 14px;
-  background: transparent;
-  border-radius: 16px;
-  border: 0;
-  text-align: start;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
 }
-.mix-options button:hover {
-  background: var(--mp-panel);
-}
-.mix-options button:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 2px;
-}
-.mix-options button[aria-pressed='true'] {
+.mix-options .mp-button[aria-pressed='true'] {
   color: var(--mp-accent);
+}
+.mix-options .mp-button[aria-pressed='true'] .mp-button__surface {
   background: var(--mp-panel);
 }
 .mix-thumb {
@@ -630,10 +1172,9 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   .mix-options {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-radius: 24px 24px 0 0;
     padding: 12px;
   }
-  .mix-options button {
+  .mix-options .mp-button__content {
     flex-direction: column;
     gap: 7px;
     padding: 12px 2px;
@@ -649,7 +1190,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
     padding: 7px;
     gap: 2px;
   }
-  .mix-options button {
+  .mix-options .mp-button__content {
     font-size: 0.72rem;
   }
   .mix-header h2 {
@@ -749,25 +1290,25 @@ This example comes from the running component playground.
 
 ```tsx
 import { useState } from 'react';
-import { Button, RollingNumber } from '@fantasy194/morphic';
+import { IconButton, RollingNumber } from '@fantasy194/morphic';
 
 export default function Example() {
   const [count, setCount] = useState(10240);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      <Button variant="secondary" aria-label="Subtract 125" onClick={() => setCount((n) => n - 125)}>
+      <IconButton variant="secondary" label="Subtract 125" onClick={() => setCount((n) => n - 125)}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
           <path d="M2 8h12" stroke="currentColor" strokeWidth="2" />
         </svg>
-      </Button>
+      </IconButton>
       <output style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 700 }}>
         <RollingNumber value={count} stagger={32} />
       </output>
-      <Button variant="secondary" aria-label="Add 125" onClick={() => setCount((n) => n + 125)}>
+      <IconButton variant="secondary" label="Add 125" onClick={() => setCount((n) => n + 125)}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
           <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="2" />
         </svg>
-      </Button>
+      </IconButton>
     </div>
   );
 }
@@ -879,7 +1420,7 @@ This example comes from the running component playground.
 
 ```tsx
 import { useState } from 'react';
-import { SharedElement, SharedLayout } from '@fantasy194/morphic';
+import { SharedElement, SharedLayout, Button } from '@fantasy194/morphic';
 
 const prints = [
   { name: 'Tide', paper: '#c7b8ff', ink: '#4930ac', motif: 'M-4 18 Q24 -8 50 18 T104 18' },
@@ -927,48 +1468,44 @@ export default function Example() {
         }}
       >
         <Print key={current.name} artwork={current} featured />
-        <div role="group" aria-label="Choose a print">
+        <div role="group" aria-label="Choose a print" style={{ display: 'grid', gap: 4 }}>
           {prints.map((print) => {
             const selected = current === print;
             return (
-              <button
-                type="button"
+              <Button
+                variant={selected ? 'secondary' : 'ghost'}
+                size="compact"
                 key={print.name}
                 aria-pressed={selected}
                 onClick={() => setCurrent(print)}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '32px 1fr',
-                  gap: 12,
-                  alignItems: 'center',
-                  textAlign: 'left',
-                  width: '100%',
-                  height: 48,
-                  padding: '0 8px',
-                  border: 0,
-                  borderRadius: 12,
-                  background: selected ? 'var(--mp-soft)' : 'transparent',
-                  color: selected ? 'var(--mp-accent)' : 'inherit',
-                  font: 'inherit',
-                  fontWeight: 650,
-                  cursor: 'pointer',
-                }}
+                style={{ width: '100%', padding: 0 }}
               >
-                {selected ? (
-                  <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <path
-                      d="M8 16l5 5 11-11"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                ) : (
-                  <Print artwork={print} />
-                )}
-                {print.name}
-              </button>
+                <span
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '32px 1fr',
+                    alignItems: 'center',
+                    gap: 10,
+                    textAlign: 'start',
+                    width: 100,
+                  }}
+                >
+                  {selected ? (
+                    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                      <path
+                        d="M8 16l5 5 11-11"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  ) : (
+                    <Print artwork={print} />
+                  )}
+                  {print.name}
+                </span>
+              </Button>
             );
           })}
         </div>
@@ -1109,8 +1646,12 @@ import * as React from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
+/** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
+export type ButtonSize = 'default' | 'compact';
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant;
+    size?: ButtonSize;
 }
 
 export interface MagneticButtonProps extends ButtonProps {
@@ -1157,8 +1698,12 @@ import * as React from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
+/** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
+export type ButtonSize = 'default' | 'compact';
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant;
+    size?: ButtonSize;
 }
 
 /** A native button with a spring-driven press state. */
@@ -1367,7 +1912,7 @@ export declare const Input: React.ForwardRefExoticComponent<InputProps & React.R
 
 # ChatComposer
 
-Type to draw a send action out of the field. Enter sends, Shift+Enter starts a new line. An input method can finish composing before a send. A rejected send keeps the draft.
+Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -1377,44 +1922,60 @@ This example comes from the running component playground.
 
 ```tsx
 import { useState } from 'react';
-import { ChatComposer } from '@fantasy194/morphic';
+import { ChatComposer, Surface } from '@fantasy194/morphic';
 
-export default function Example() {
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<string[]>([]);
   return (
     <div style={{ width: '100%', maxWidth: 430, display: 'grid', gap: 12 }}>
-      <div role="log" aria-live="polite" aria-label="Local messages" style={{ display: 'grid', gap: 6 }}>
+      <div
+        role="log"
+        aria-live="polite"
+        aria-label={zh ? '本地消息' : 'Local messages'}
+        style={{ display: 'grid', gap: 6 }}
+      >
         {messages.map((message, index) => (
-          <div
+          <Surface
+            tone="accent"
+            radius={16}
+            bordered={false}
             key={index}
             style={{
               justifySelf: 'end',
               maxWidth: '90%',
               padding: '10px 14px',
-              borderRadius: 16,
-              background: 'var(--mp-soft)',
               overflowWrap: 'anywhere',
               whiteSpace: 'pre-wrap',
             }}
           >
             {message}
-          </div>
+          </Surface>
         ))}
       </div>
       <ChatComposer
-        label="Message"
+        label={zh ? '消息' : 'Message'}
+        sendLabel={zh ? '发送消息' : 'Send message'}
+        sendingLabel={zh ? '正在发送' : 'Sending message'}
+        errorMessage={zh ? '发送失败，请重试。' : 'Message not sent. Please try again.'}
         value={draft}
         onValueChange={setDraft}
         onSend={(message) => {
           setMessages((current) => [...current, message]);
         }}
-        onAttach={() => setDraft((current) => `${current}${current ? ' ' : ''}Explore a new idea`)}
-        attachLabel="Add suggested prompt"
-        placeholder="Write a message…"
+        onAttach={() =>
+          setDraft(
+            (current) => `${current}${current ? ' ' : ''}${zh ? '探索一个新想法' : 'Explore a new idea'}`,
+          )
+        }
+        attachLabel={zh ? '添加示例提示词' : 'Add suggested prompt'}
+        placeholder={zh ? '输入消息…' : 'Write a message…'}
       />
       <small style={{ color: 'var(--mp-muted)', lineHeight: 1.4 }}>
-        Messages stay in this example. Enter sends, Shift+Enter adds a line.
+        {zh
+          ? '消息仅保存在当前示例中。按 Enter 发送，Shift+Enter 换行。'
+          : 'Messages stay in this example. Enter sends, Shift+Enter adds a line.'}
       </small>
     </div>
   );
@@ -1547,10 +2108,12 @@ export interface SelectProps {
     disabled?: boolean;
     placeholder?: string;
     className?: string;
+    /** Compact keeps the same material and behavior in dense toolbars. */
+    size?: 'default' | 'compact';
 }
 
 /** A labelled, form-compatible single-choice select. */
-export declare function Select({ label, items, value, defaultValue, onValueChange, name, form, disabled, className, placeholder, }: SelectProps): React.JSX.Element;
+export declare function Select({ label, items, value, defaultValue, onValueChange, name, form, disabled, className, placeholder, size, }: SelectProps): React.JSX.Element;
 ```
 
 ---
@@ -2254,6 +2817,82 @@ export declare function FusionPair({ x1, y1, r1, x2, y2, r2, radius, fusionBlur,
 
 ---
 
+# FusionField
+
+Drag either disk or use the arrow keys to change the distance. A nearby pair can snap back together when you release it.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { FusionField, Slider } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [distance, setDistance] = useState(102);
+  return (
+    <div style={{ width: '100%', display: 'grid', gap: 16 }}>
+      <FusionField
+        showFields
+        label={zh ? '拖动双圆' : 'Drag the circles'}
+        value={distance}
+        onValueChange={setDistance}
+      />
+      <Slider
+        label={zh ? '圆心间距' : 'Distance'}
+        min={34}
+        max={215}
+        value={distance}
+        suffix="px"
+        onValueChange={setDistance}
+      />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type CSSProperties, type ReactNode } from 'react';
+
+export interface FusionFieldReading {
+    /** The animated center distance in the SVG coordinate system. */
+    distance: number;
+    /** A geometric measurement only. Null when apart or using the filter. */
+    neck: number | null;
+}
+
+export interface FusionFieldProps {
+    label: string;
+    /** Center distance in model units, clamped to 34–215. */
+    value?: number;
+    defaultValue?: number;
+    /** Requests a change. Escape and pointer cancellation request the starting value. */
+    onValueChange?: (value: number) => void;
+    renderer?: 'geometry' | 'filter';
+    showFields?: boolean;
+    disabled?: boolean;
+    className?: string;
+    style?: CSSProperties;
+    id?: string;
+    'aria-describedby'?: string;
+    /** Optional motion readout rendered beside the SVG. */
+    children?: (reading: FusionFieldReading) => ReactNode;
+}
+
+/** Drag either side of a pair to inspect the current material at a given distance. */
+export declare const FusionField: import("react").ForwardRefExoticComponent<FusionFieldProps & import("react").RefAttributes<SVGSVGElement>>;
+```
+
+---
+
 # MetaballLoader
 
 Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
@@ -2297,6 +2936,1705 @@ export interface MetaballLoaderProps {
 
 /** A bounded SVG-filtered loading indicator. Text stays outside the filter. */
 export declare function MetaballLoader({ paused, size, label, className, }: MetaballLoaderProps): React.JSX.Element;
+```
+
+---
+
+# LiquidInput
+
+Type a task title. The clear button separates from the field and rejoins it when the value is empty. The input and caret stay in place.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { LiquidInput } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [value, setValue] = useState(zh ? '检查搜索流程' : 'Review the search flow');
+  return (
+    <LiquidInput
+      label={zh ? '任务名称' : 'Task name'}
+      name="task"
+      value={value}
+      onValueChange={setValue}
+      clearLabel={zh ? '清空任务名称' : 'Clear task name'}
+      placeholder={zh ? '输入任务名称' : 'Name the task'}
+      hint={zh ? '输入后，清空按钮从输入框中浮现。' : 'Enter a name to reveal the clear action.'}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+type TextInputAttributes = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'value' | 'onChange' | 'size' | 'type'> & {
+    type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password';
+};
+
+/** Common native field attributes with a string value callback. */
+export interface LiquidFieldProps extends TextInputAttributes {
+    label: React.ReactNode;
+    /** Keep the label for assistive technology while hiding it visually. */
+    hideLabel?: boolean;
+    hint?: React.ReactNode;
+    value?: string;
+    defaultValue?: string;
+    /** Receives changes immediately, including a request to clear the field. */
+    onValueChange?: (value: string) => void;
+}
+
+export interface LiquidInputProps extends LiquidFieldProps {
+    /** Accessible name for the clear action. */
+    clearLabel?: string;
+}
+
+/** A clear action emerges when the field has a value. */
+export declare const LiquidInput: React.ForwardRefExoticComponent<LiquidInputProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# FluidSearch
+
+Type to narrow the task list. Open the connected filter panel to refine the results. Escape closes the panel and returns focus to the trigger.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Checkbox, FluidSearch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState<string[]>([]);
+  const statuses = [
+    { id: 'progress', label: zh ? '进行中' : 'In progress' },
+    { id: 'done', label: zh ? '已完成' : 'Done' },
+  ];
+  const tasks = [
+    { name: zh ? '整理项目范围' : 'Outline project scope', status: 'done' },
+    { name: zh ? '审核设计稿' : 'Review designs', status: 'progress' },
+    { name: zh ? '编写交付说明' : 'Write release notes', status: 'progress' },
+    { name: zh ? '更新示例数据' : 'Update sample data', status: 'done' },
+  ];
+  const shown = tasks.filter(
+    (task) =>
+      (!active.length || active.includes(task.status)) &&
+      task.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  return (
+    <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+      <FluidSearch
+        label={zh ? '搜索任务' : 'Search tasks'}
+        name="query"
+        placeholder={zh ? '任务名称' : 'Task name'}
+        value={query}
+        onValueChange={setQuery}
+        filterLabel={zh ? `筛选任务，已选 ${active.length} 项` : `Task filters, ${active.length} active`}
+        filterTitle={zh ? '任务状态' : 'Task status'}
+        closeLabel={zh ? '关闭筛选' : 'Close filters'}
+        filters={
+          <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'grid', gap: 12 }}>
+            <legend style={{ fontWeight: 650, marginBottom: 10 }}>{zh ? '显示状态' : 'Show status'}</legend>
+            {statuses.map((item) => (
+              <Checkbox
+                key={item.id}
+                label={item.label}
+                checked={active.includes(item.id)}
+                onCheckedChange={(checked) => {
+                  setActive((previous) =>
+                    checked ? [...previous, item.id] : previous.filter((id) => id !== item.id),
+                  );
+                }}
+              />
+            ))}
+          </fieldset>
+        }
+      />
+      <div aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        {zh
+          ? `找到 ${shown.length} 个任务`
+          : `${shown.length} matching ${shown.length === 1 ? 'task' : 'tasks'}`}
+      </div>
+      {shown.length ? (
+        <ul style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 5, fontSize: 14 }}>
+          {shown.map((task) => (
+            <li key={task.name}>{task.name}</li>
+          ))}
+        </ul>
+      ) : (
+        <div style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+          {zh
+            ? '没有匹配的任务，试试其他关键词或筛选条件。'
+            : 'No tasks match. Try another search or filter.'}
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+type TextInputAttributes = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'value' | 'onChange' | 'size' | 'type'> & {
+    type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password';
+};
+
+/** Common native field attributes with a string value callback. */
+export interface LiquidFieldProps extends TextInputAttributes {
+    label: React.ReactNode;
+    /** Keep the label for assistive technology while hiding it visually. */
+    hideLabel?: boolean;
+    hint?: React.ReactNode;
+    value?: string;
+    defaultValue?: string;
+    /** Receives changes immediately, including a request to clear the field. */
+    onValueChange?: (value: string) => void;
+}
+
+export interface FluidSearchProps extends Omit<LiquidFieldProps, 'type'> {
+    /** Filter controls owned and applied by the host application. */
+    filters: React.ReactNode;
+    filterLabel?: string;
+    filterTitle?: React.ReactNode;
+    closeLabel?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+
+/** A search field whose independently controlled filter panel grows from its action. */
+export declare const FluidSearch: React.ForwardRefExoticComponent<FluidSearchProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# LiquidTokens
+
+Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { LiquidTokens } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [tags, setTags] = useState<string[]>(['Design', 'Web']);
+  return (
+    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+      <LiquidTokens
+        label={zh ? '任务标签' : 'Task labels'}
+        value={tags}
+        onValueChange={setTags}
+        options={['Design', 'Web', 'Docs', 'Research', 'Mobile']}
+        name="labels"
+        placeholder={zh ? '添加标签' : 'Add a label'}
+        hint={
+          zh ? '输入后按 Enter 添加，也可以从建议中选择。' : 'Type and press Enter, or choose a suggestion.'
+        }
+        removeLabel={(tag) => (zh ? `移除 ${tag}` : `Remove ${tag}`)}
+        suggestionsLabel={zh ? '标签建议' : 'Suggested labels'}
+      />
+      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        {zh ? `${tags.length} 个标签` : `${tags.length} ${tags.length === 1 ? 'label' : 'labels'}`}
+      </output>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface LiquidTokensProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'value'> {
+    /** Visible label for the tag editor. */
+    label: React.ReactNode;
+    /** Tags supplied by the host. Every tag should be unique. */
+    value?: readonly string[];
+    /** Initial tags for an uncontrolled editor. */
+    defaultValue?: readonly string[];
+    onValueChange?: (value: string[]) => void;
+    /** Optional suggestions, filtered against the draft and existing tags. */
+    options?: readonly string[];
+    /** Allow a draft that is not among the suggestions. Defaults to true. */
+    allowCustom?: boolean;
+    hint?: React.ReactNode;
+    /** Message used by native form validation when no tag has been added. */
+    requiredMessage?: string;
+    removeLabel?: (tag: string) => string;
+    suggestionsLabel?: string;
+}
+
+/** A tag editor whose material briefly joins the newest accepted neighbor. */
+export declare const LiquidTokens: React.ForwardRefExoticComponent<LiquidTokensProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# MagneticStepper
+
+Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MagneticStepper } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [estimate, setEstimate] = useState(8);
+  return (
+    <div style={{ width: 'min(100%, 290px)' }}>
+      <MagneticStepper
+        label={zh ? '预估工时' : 'Estimate'}
+        value={estimate}
+        onValueChange={setEstimate}
+        min={0}
+        max={80}
+        step={0.5}
+        name="estimate"
+        unit={zh ? '小时' : 'h'}
+        decreaseLabel={zh ? '减少预估工时' : 'Decrease estimate'}
+        increaseLabel={zh ? '增加预估工时' : 'Increase estimate'}
+        invalidMessage={zh ? '请输入 0 到 80 之间的数字。' : 'Enter a number from 0 to 80.'}
+        hint={zh ? '可直接输入，也可用方向键调整。' : 'Type a value or use the arrow keys.'}
+      />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MagneticStepperProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'onChange' | 'type' | 'value'> {
+    /** Visible label for the numeric input. */
+    label: React.ReactNode;
+    value?: number;
+    defaultValue?: number;
+    onValueChange?: (value: number) => void;
+    min?: number;
+    max?: number;
+    step?: number;
+    unit?: string;
+    hint?: React.ReactNode;
+    decreaseLabel?: string;
+    increaseLabel?: string;
+    invalidMessage?: string;
+}
+
+/** A native text editor and two fixed targets over a spring-connected material. */
+export declare const MagneticStepper: React.ForwardRefExoticComponent<MagneticStepperProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# AdaptiveValidation
+
+Edit the address, then leave the field. The feedback surface follows the supplied validation state. A text message explains the result.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { AdaptiveValidation } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const status = !touched || !email ? 'idle' : valid ? 'valid' : 'invalid';
+  return (
+    <AdaptiveValidation
+      label={zh ? '团队成员邮箱' : 'Team member email'}
+      name="email"
+      type="email"
+      autoComplete="email"
+      value={email}
+      onValueChange={setEmail}
+      onBlur={() => setTouched(true)}
+      placeholder="alex@example.com"
+      status={status}
+      statusLabel={
+        status === 'valid'
+          ? zh
+            ? '格式正确'
+            : 'Valid format'
+          : status === 'invalid'
+            ? zh
+              ? '格式有误'
+              : 'Check format'
+            : ''
+      }
+      message={
+        status === 'valid'
+          ? zh
+            ? '格式正确，未验证邮箱是否存在。'
+            : 'Format looks right. The address has not been verified.'
+          : status === 'invalid'
+            ? zh
+              ? '请输入完整的邮箱地址。'
+              : 'Enter a complete email address.'
+            : zh
+              ? '离开输入框后检查格式。'
+              : 'Format is checked when you leave the field.'
+      }
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+type TextInputAttributes = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'value' | 'onChange' | 'size' | 'type'> & {
+    type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password';
+};
+
+/** Common native field attributes with a string value callback. */
+export interface LiquidFieldProps extends TextInputAttributes {
+    label: React.ReactNode;
+    /** Keep the label for assistive technology while hiding it visually. */
+    hideLabel?: boolean;
+    hint?: React.ReactNode;
+    value?: string;
+    defaultValue?: string;
+    /** Receives changes immediately, including a request to clear the field. */
+    onValueChange?: (value: string) => void;
+}
+
+export type ValidationStatus = 'idle' | 'validating' | 'valid' | 'invalid';
+
+export interface AdaptiveValidationProps extends LiquidFieldProps {
+    /** Validation results belong to the host and are not inferred by this component. */
+    status?: ValidationStatus;
+    /** Short visible name of the current result. */
+    statusLabel?: string;
+    /** Detail announced and associated with the native input. */
+    message?: React.ReactNode;
+}
+
+/** Validation appearance follows the status supplied by the host. */
+export declare const AdaptiveValidation: React.ForwardRefExoticComponent<AdaptiveValidationProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# AIComposer
+
+Choose a prompt to bring it into the current selection. Typing or moving the caret during the transfer cancels it. Sending stays a separate action.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { AIComposer } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [draft, setDraft] = useState('');
+  const [captured, setCaptured] = useState(false);
+  const suggestions = zh
+    ? [
+        { id: 'blockers', label: '汇总阻塞项', text: '汇总当前迭代中的阻塞项' },
+        { id: 'summary', label: '起草迭代总结', text: '起草本次迭代的项目总结' },
+      ]
+    : [
+        { id: 'blockers', label: 'Summarize blockers', text: 'Summarize blockers in the current iteration' },
+        { id: 'summary', label: 'Draft a summary', text: 'Draft a summary of this iteration' },
+      ];
+  return (
+    <div style={{ width: '100%', maxWidth: 430 }}>
+      <AIComposer
+        label={zh ? '项目提示词' : 'Project prompt'}
+        placeholder={zh ? '想了解项目的什么情况？' : 'What would you like to know about the project?'}
+        value={draft}
+        onValueChange={setDraft}
+        onInput={() => setCaptured(false)}
+        suggestions={suggestions}
+        suggestionsLabel={zh ? '推荐提示词' : 'Suggested prompts'}
+        insertedMessage={zh ? '已插入提示词。' : 'Suggestion inserted.'}
+        rejectedMessage={zh ? '未能插入提示词。' : 'Suggestion was not inserted.'}
+        onSuggestionInsert={() => setCaptured(false)}
+        onAttach={() => {
+          setCaptured(false);
+          setDraft(
+            (current) =>
+              current +
+              (current ? '\n' : '') +
+              (zh ? '任务：计划、构建、评审' : 'Tasks: Plan, Build, Review'),
+          );
+        }}
+        attachLabel={zh ? '添加示例任务' : 'Add sample tasks'}
+        sendLabel={zh ? '保存到本地示例' : 'Save to local example'}
+        onSend={() => {
+          setCaptured(true);
+          return true;
+        }}
+      />
+      <p role="status" style={{ margin: '10px 2px 0', fontSize: 13, color: 'var(--mp-muted)' }}>
+        {captured
+          ? zh
+            ? '已记录在本地示例中。'
+            : 'Saved in this local example.'
+          : zh
+            ? '选择提示词或输入内容，示例不会发送请求。'
+            : 'Choose a suggestion or write a prompt. This example sends no requests.'}
+      </p>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+import { type ChatComposerProps } from '@fantasy194/morphic';
+
+/** A short action label and the text that action requests to insert. */
+export interface ComposerSuggestion {
+    /** Stable, unique within the group. */
+    id: string;
+    label: string;
+    text: string;
+    disabled?: boolean;
+}
+
+export interface AIComposerProps extends ChatComposerProps {
+    suggestions: readonly ComposerSuggestion[];
+    suggestionsLabel?: string;
+    /** Called after the draft has accepted an insertion. */
+    onSuggestionInsert?: (suggestion: ComposerSuggestion) => void;
+    insertedMessage?: string;
+    rejectedMessage?: string;
+}
+
+/**
+ * A composer with suggestions that travel into the field. The moving visual is
+ * separate from the textarea and is never used as the editable value.
+ */
+export declare const AIComposer: React.ForwardRefExoticComponent<AIComposerProps & React.RefAttributes<HTMLTextAreaElement>>;
+```
+
+---
+
+# MorphicTable
+
+Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MorphicTable, MorphicProgress, type MorphicColumn } from '@fantasy194/morphic';
+
+type Task = { id: string; title: string; team: string; progress: number };
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [tasks, setTasks] = useState<Task[]>([
+    { id: 'T-01', title: zh ? '检查键盘导航' : 'Review keyboard navigation', team: 'Design', progress: 65 },
+    { id: 'T-02', title: zh ? '补充开发文档' : 'Write the developer guide', team: 'Content', progress: 25 },
+    { id: 'T-03', title: zh ? '验证深色主题' : 'Test the dark theme', team: 'Design', progress: 80 },
+    { id: 'T-04', title: zh ? '整理更新日志' : 'Prepare the changelog', team: 'Content', progress: 100 },
+  ]);
+  const columns: MorphicColumn<Task>[] = [
+    {
+      id: 'title',
+      label: zh ? '任务' : 'Task',
+      value: (row) => row.title,
+      width: 260,
+      editable: true,
+      validate: (value) => (!value.trim() ? (zh ? '请输入任务名称' : 'Enter a task name') : undefined),
+    },
+    {
+      id: 'team',
+      label: zh ? '团队' : 'Team',
+      value: (row) => row.team,
+      width: 135,
+      filterable: true,
+      groupable: true,
+      choices: [
+        { value: 'Design', label: zh ? '设计' : 'Design' },
+        { value: 'Content', label: zh ? '内容' : 'Content' },
+      ],
+    },
+    {
+      id: 'progress',
+      label: zh ? '进度' : 'Progress',
+      value: (row) => row.progress,
+      width: 160,
+      render: (row) => (
+        <MorphicProgress
+          label={row.title}
+          value={row.progress}
+          status={row.progress === 100 ? 'complete' : 'normal'}
+        />
+      ),
+    },
+  ];
+  return (
+    <MorphicTable
+      label={zh ? '项目任务' : 'Project tasks'}
+      language={zh ? 'zh' : 'en'}
+      rows={tasks}
+      columns={columns}
+      getRowId={(row) => row.id}
+      defaultSelectedIds={['T-02', 'T-03']}
+      pageSize={3}
+      onCellEdit={({ row, value }) => {
+        setTasks((items) =>
+          items.map((item) => (item.id === row.id ? { ...item, title: value.trim() } : item)),
+        );
+      }}
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ReactNode } from 'react';
+
+export interface MorphicColumn<Row> {
+    id: string;
+    label: string;
+    /** Unformatted value used for search, sorting, grouping and editing. */
+    value: (row: Row) => string | number;
+    render?: (row: Row) => ReactNode;
+    /** Preferred width in CSS pixels. Narrow containers scroll within the table. */
+    width?: number;
+    align?: 'start' | 'end';
+    sortable?: boolean;
+    /** Optional comparator for domain-specific orders, such as priority. */
+    compare?: (left: Row, right: Row) => number;
+    filterable?: boolean;
+    groupable?: boolean;
+    /** Preferred order and display names for categorical values. */
+    choices?: readonly {
+        value: string;
+        label: string;
+    }[];
+    editable?: boolean | ((row: Row) => boolean);
+    validate?: (next: string, row: Row) => string | undefined;
+}
+
+export interface MorphicTableView {
+    query: string;
+    filters: Readonly<Record<string, readonly string[]>>;
+    sort: {
+        column: string;
+        direction: 'asc' | 'desc';
+    } | null;
+    /** One-based page in the filtered, sorted and grouped view. */
+    page: number;
+    groupBy: string | null;
+    columnOrder: readonly string[];
+}
+
+export interface MorphicGroup {
+    column: string;
+    value: string;
+    label: string;
+    /** Total matching rows in the group across pages. */
+    count: number;
+}
+
+export interface MorphicTableAction<Row> {
+    id: string;
+    label: string;
+    scope?: 'row' | 'selection' | 'both';
+    /** Use the danger color and suppress press deformation. */
+    destructive?: boolean;
+    disabled?: (rows: readonly Row[]) => boolean;
+    onSelect: (rows: readonly Row[]) => void;
+}
+
+export interface MorphicTableProps<Row> {
+    label: string;
+    rows: readonly Row[];
+    getRowId: (row: Row) => string;
+    columns: readonly MorphicColumn<Row>[];
+    language?: 'en' | 'zh';
+    className?: string;
+    /** Show a filterable column as a row of mutually exclusive segments. */
+    quickFilter?: string;
+    searchPlaceholder?: string;
+    pageSize?: number;
+    view?: MorphicTableView;
+    defaultView?: Partial<MorphicTableView>;
+    onViewChange?: (view: MorphicTableView) => void;
+    selectable?: boolean;
+    selectedIds?: readonly string[];
+    defaultSelectedIds?: readonly string[];
+    onSelectionChange?: (ids: string[]) => void;
+    actions?: readonly MorphicTableAction<Row>[];
+    renderDetails?: (row: Row) => ReactNode;
+    renderGroup?: (group: MorphicGroup) => ReactNode;
+    /** Update the owner’s rows to accept an edit. Return false or reject to keep the draft. */
+    onCellEdit?: (change: {
+        row: Row;
+        column: string;
+        value: string;
+    }) => boolean | void | Promise<boolean | void>;
+    empty?: ReactNode;
+    loading?: boolean;
+    error?: ReactNode;
+}
+
+/** A semantic table. Search, sort, filter and grouping are derived from the owner’s data. */
+export declare function MorphicTable<Row>({ label, rows, getRowId, columns, language, className, pageSize, quickFilter, searchPlaceholder, view, defaultView, onViewChange, selectable, selectedIds, defaultSelectedIds, onSelectionChange, actions, renderDetails, renderGroup, onCellEdit, empty, error, loading, }: MorphicTableProps<Row>): import("react").JSX.Element;
+```
+
+---
+
+# MorphicCheckbox
+
+Select individual tasks or the whole visible set. The header shows a mixed state when only some rows are checked.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useId, useState } from 'react';
+import { MorphicCheckbox } from '@fantasy194/morphic';
+
+const tasks = [
+  { id: 'brief', en: 'Outline the brief', zh: '整理需求' },
+  { id: 'design', en: 'Review the design', zh: '评审设计' },
+  { id: 'launch', en: 'Prepare the release', zh: '准备发布' },
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [selected, setSelected] = useState<string[]>(['brief']);
+  const uid = useId();
+  const zh = locale.startsWith('zh');
+  const all = selected.length === tasks.length ? true : selected.length ? 'mixed' : false;
+  const allLabel = zh ? '选择全部任务' : 'Select all tasks';
+
+  return (
+    <fieldset
+      style={{ display: 'grid', gap: 10, width: 'min(100%, 320px)', margin: 0, padding: 0, border: 0 }}
+    >
+      <legend style={{ marginBottom: 10, fontWeight: 650 }}>{zh ? '选择任务' : 'Choose tasks'}</legend>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          borderBottom: '1px solid var(--mp-line)',
+          paddingBottom: 8,
+        }}
+      >
+        <MorphicCheckbox
+          id={`${uid}-all`}
+          label={allLabel}
+          checked={all}
+          onCheckedChange={(checked) => setSelected(checked ? tasks.map((task) => task.id) : [])}
+        />
+        <label htmlFor={`${uid}-all`} style={{ cursor: 'pointer', fontWeight: 600 }}>
+          {allLabel}
+        </label>
+      </div>
+      {tasks.map((task) => {
+        const text = zh ? task.zh : task.en;
+        return (
+          <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MorphicCheckbox
+              id={`${uid}-${task.id}`}
+              label={text}
+              name="tasks"
+              value={task.id}
+              checked={selected.includes(task.id)}
+              onCheckedChange={(checked) =>
+                setSelected((current) =>
+                  checked
+                    ? [...current.filter((id) => id !== task.id), task.id]
+                    : current.filter((id) => id !== task.id),
+                )
+              }
+            />
+            <label htmlFor={`${uid}-${task.id}`} style={{ cursor: 'pointer' }}>
+              {text}
+            </label>
+          </div>
+        );
+      })}
+      <output style={{ marginTop: 4, color: 'var(--mp-muted)', fontSize: 13 }}>
+        {zh
+          ? `已选择 ${selected.length} / ${tasks.length} 项`
+          : `${selected.length} of ${tasks.length} selected`}
+      </output>
+    </fieldset>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
+
+export interface MorphicCheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'children' | 'checked' | 'defaultChecked' | 'onChange' | 'aria-checked'> {
+    /** Accessible name for the checkbox. */
+    label: string;
+    /** The accepted state, including a partially selected group. */
+    checked: boolean | 'mixed';
+    onCheckedChange: (checked: boolean) => void;
+}
+
+/** A compact controlled checkbox for row and page selection. */
+export declare const MorphicCheckbox: import("react").ForwardRefExoticComponent<MorphicCheckboxProps & import("react").RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# MorphicCell
+
+Double-click the value or use the edit button. Enter submits the draft. Escape discards it. A rejected change stays editable.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MorphicCell } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [titles, setTitles] = useState({
+    en: 'Prepare the project brief',
+    zh: '准备项目说明',
+  });
+  const language = zh ? 'zh' : 'en';
+  const title = titles[language];
+  return (
+    <table
+      aria-label={zh ? '项目任务' : 'Project tasks'}
+      style={{ width: '100%', maxWidth: 440, borderCollapse: 'collapse', textAlign: 'left' }}
+    >
+      <thead>
+        <tr style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+          <th scope="col">{zh ? '任务' : 'Task'}</th>
+          <th scope="col" style={{ width: 88 }}>
+            {zh ? '负责人' : 'Owner'}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <MorphicCell
+              label={zh ? '任务名称' : 'Task title'}
+              value={title}
+              language={language}
+              onCommit={(next) => setTitles((current) => ({ ...current, [language]: next }))}
+              validate={(next) => (next.trim() ? undefined : zh ? '请输入任务名称。' : 'Enter a task title.')}
+            />
+          </td>
+          <td style={{ color: 'var(--mp-muted)', paddingInline: 8 }}>{zh ? '林' : 'Lin'}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MorphicCellProps {
+    /** The name of the field, for example “Task title”. */
+    label: string;
+    /** The value confirmed by the host. */
+    value: string;
+    /**
+     * Requests a change. Return false or reject to keep the editor open.
+     * The host supplies the confirmed value through the value prop.
+     */
+    onCommit: (value: string) => boolean | void | Promise<boolean | void>;
+    /** Return a message to prevent a change from being submitted. */
+    validate?: (value: string) => string | undefined;
+    language?: 'en' | 'zh';
+    disabled?: boolean;
+    /** Optional display for the confirmed value. The editor always uses value. */
+    children?: React.ReactNode;
+    className?: string;
+}
+
+/**
+ * Edit a single value in place without scaling the text or changing it before
+ * the host accepts the request. Enter saves, Escape cancels and blur leaves a
+ * changed draft available. Use the native edit button for touch and keyboard.
+ */
+export declare function MorphicCell({ label, value, onCommit, validate, language, disabled, children, className, }: MorphicCellProps): React.JSX.Element;
+```
+
+---
+
+# MorphicFilter
+
+Each applied condition grows a removable surface. Removing one moves keyboard focus to the next available condition.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicFilter } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const choices = [
+    { id: 'team', label: zh ? '团队 · 设计' : 'Team · Design' },
+    { id: 'status', label: zh ? '状态 · 进行中' : 'Status · In progress' },
+    { id: 'priority', label: zh ? '优先级 · 高' : 'Priority · High' },
+  ];
+  const [ids, setIds] = useState(['team', 'status']);
+  const next = choices.find((item) => !ids.includes(item.id));
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+      <MorphicFilter
+        label={zh ? '已选条件' : 'Active filters'}
+        items={choices.filter((item) => ids.includes(item.id))}
+        onRemove={(id) => setIds(ids.filter((value) => value !== id))}
+        removeLabel={(item) => (zh ? '移除 ' : 'Remove ') + item.label}
+      />
+      <Button variant="secondary" disabled={!next} onClick={() => next && setIds([...ids, next.id])}>
+        {next ? (zh ? '添加 ' : 'Add ') + next.label : zh ? '已添加全部条件' : 'All filters applied'}
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type RefObject } from 'react';
+
+export interface MorphicFilterItem {
+    id: string;
+    label: string;
+}
+
+export interface MorphicFilterProps {
+    /** Accessible name of the applied conditions. */
+    label: string;
+    items: readonly MorphicFilterItem[];
+    onRemove: (id: string) => void;
+    /** Optional focus destination when the owner accepts removal of the last condition. */
+    emptyFocusRef?: RefObject<HTMLElement | null>;
+    removeLabel?: (item: MorphicFilterItem) => string;
+}
+
+/** Each accepted filter grows its own surface. Departing labels are inert immediately. */
+export declare function MorphicFilter({ label, items, onRemove, removeLabel, emptyFocusRef }: MorphicFilterProps): import("react").JSX.Element | null;
+```
+
+---
+
+# MorphicProgress
+
+Advance the task to see the fill follow the current value. Screen readers get the confirmed amount immediately.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicProgress } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [progress, setProgress] = useState(40);
+  const zh = locale.startsWith('zh');
+  const complete = progress === 100;
+  return (
+    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 14, color: 'var(--mp-text)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+        <strong>{zh ? '准备发布说明' : 'Prepare release notes'}</strong>
+        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+          {complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
+        </span>
+      </div>
+      <MorphicProgress
+        label={zh ? '任务进度' : 'Task progress'}
+        value={progress}
+        status={complete ? 'complete' : 'normal'}
+        statusLabel={complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
+      />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Button
+          variant="secondary"
+          disabled={complete}
+          onClick={() => setProgress((value) => Math.min(100, value + 20))}
+        >
+          {zh ? '推进 20%' : 'Advance 20%'}
+        </Button>
+        <Button variant="ghost" onClick={() => setProgress(40)}>
+          {zh ? '重置' : 'Reset'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MorphicProgressProps {
+    /** Accessible name of the progress value. */
+    label: string;
+    /** Percentage, clamped to 0–100. A non-finite value is indeterminate. */
+    value: number;
+    status?: 'normal' | 'complete' | 'blocked' | 'paused';
+    /** Optional host-provided status text, announced alongside the percentage. */
+    statusLabel?: string;
+    className?: string;
+}
+
+/** Readable numeric progress and a spring-driven bar, with no idle animation loop. */
+export declare function MorphicProgress({ label, value, status, statusLabel, className, }: MorphicProgressProps): React.JSX.Element;
+```
+
+---
+
+# MorphicPagination
+
+Change pages with the number buttons or arrows. One highlight follows the current page.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MorphicPagination } from '@fantasy194/morphic';
+
+const tasks = [
+  ['Define the brief', '整理需求'],
+  ['Sketch the flow', '绘制流程'],
+  ['Review the design', '评审设计'],
+  ['Build the form', '实现表单'],
+  ['Connect task data', '接入任务数据'],
+  ['Check empty states', '检查空状态'],
+  ['Test keyboard access', '测试键盘操作'],
+  ['Review translations', '检查翻译'],
+  ['Prepare the release', '准备发布'],
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [page, setPage] = useState(1);
+  const zh = locale.startsWith('zh');
+  const pageSize = 3;
+  const offset = (page - 1) * pageSize;
+  return (
+    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 12, color: 'var(--mp-text)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <strong>{zh ? '迭代任务' : 'Sprint tasks'}</strong>
+        <span style={{ fontSize: 13, color: 'var(--mp-muted)' }}>{zh ? '共 9 项' : '9 tasks'}</span>
+      </div>
+      <ul
+        aria-label={zh ? '本页任务' : 'Tasks on this page'}
+        style={{
+          listStyle: 'none',
+          margin: 0,
+          padding: 0,
+          borderTop: '1px solid var(--mp-line)',
+          borderBottom: '1px solid var(--mp-line)',
+        }}
+      >
+        {tasks.slice(offset, offset + pageSize).map((task) => (
+          <li key={task[0]} style={{ padding: '9px 0', fontSize: 14, color: 'var(--mp-text)' }}>
+            {task[zh ? 1 : 0]}
+          </li>
+        ))}
+      </ul>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+        <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 12, whiteSpace: 'nowrap' }}>
+          {offset + 1}–{Math.min(offset + pageSize, tasks.length)} / {tasks.length}
+        </output>
+        <MorphicPagination page={page} pageCount={3} onPageChange={setPage} language={zh ? 'zh' : 'en'} />
+      </div>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+type Language = 'en' | 'zh';
+
+export interface MorphicPaginationProps {
+    /** Page numbers start at one. A pageCount of zero represents no pages. */
+    page: number;
+    pageCount: number;
+    onPageChange: (page: number) => void;
+    language?: Language;
+    disabled?: boolean;
+    className?: string;
+}
+
+/** A compact page selector. Only the accepted page owns the moving highlight. */
+export declare function MorphicPagination({ page, pageCount, onPageChange, language, disabled, className, }: MorphicPaginationProps): React.JSX.Element;
+```
+
+---
+
+# MorphicContextMenu
+
+Open the task menu with the action button, right-click or Shift + F10. Use arrow keys to choose and Escape to close.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MorphicContextMenu } from '@fantasy194/morphic';
+
+const taskNames = [
+  ['TASK-01', 'Design onboarding', '设计新手引导'],
+  ['TASK-02', 'Review accessibility', '检查无障碍'],
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [complete, setComplete] = useState<Record<string, boolean>>({ 'TASK-02': true });
+  const [notice, setNotice] = useState('');
+  return (
+    <div style={{ width: '100%', maxWidth: 360 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}>
+        <caption style={{ paddingBottom: 10, textAlign: 'start', fontWeight: 700, color: 'var(--mp-text)' }}>
+          {zh ? '项目任务' : 'Project tasks'}
+        </caption>
+        <tbody>
+          {taskNames.map(([id, en, cn]) => {
+            const done = !!complete[id];
+            return (
+              <tr
+                className="mp-data-row"
+                key={id}
+                tabIndex={0}
+                style={{ borderTop: '1px solid var(--mp-line)' }}
+              >
+                <td style={{ padding: '11px 8px', fontSize: 14, color: 'var(--mp-text)' }}>
+                  {zh ? cn : en}
+                  <div style={{ color: 'var(--mp-muted)', fontSize: 12, marginTop: 3 }}>{id}</div>
+                </td>
+                <td
+                  style={{ color: 'var(--mp-muted)', fontSize: 12, textAlign: 'end', whiteSpace: 'nowrap' }}
+                >
+                  {done ? (zh ? '已完成' : 'Done') : zh ? '进行中' : 'In progress'}
+                </td>
+                <td style={{ width: 40, textAlign: 'end' }}>
+                  <MorphicContextMenu
+                    label={zh ? `${id} 的操作` : `Actions for ${id}`}
+                    actions={[
+                      { id: 'done', label: zh ? '标记完成' : 'Mark as done', disabled: done },
+                      { id: 'reopen', label: zh ? '重新打开' : 'Reopen task', disabled: !done },
+                    ]}
+                    onAction={(action) => {
+                      const next = action === 'done';
+                      setComplete((previous) => ({ ...previous, [id]: next }));
+                      setNotice(
+                        zh
+                          ? `${id} 已${next ? '标记完成' : '重新打开'}`
+                          : `${id} ${next ? 'marked done' : 'reopened'}`,
+                      );
+                    }}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p
+        aria-live="polite"
+        style={{ minHeight: 18, margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}
+      >
+        {notice ||
+          (zh
+            ? '打开行菜单，或在选中行时按 Shift+F10。'
+            : 'Open a row menu or press Shift+F10 on a focused row.')}
+      </p>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MorphicContextMenuAction {
+    id: string;
+    label: string;
+    disabled?: boolean;
+    /** Keep this action visually still and mark it with the danger color. */
+    destructive?: boolean;
+}
+
+export interface MorphicContextMenuProps {
+    /** Accessible name identifying the row whose actions this menu contains. */
+    label: string;
+    actions: readonly MorphicContextMenuAction[];
+    onAction: (id: string) => void;
+    className?: string;
+}
+
+/** A row action menu. Right-click and Shift+F10 also work on the owning row. */
+export declare function MorphicContextMenu({ label, actions, onAction, className }: MorphicContextMenuProps): React.JSX.Element;
+```
+
+---
+
+# IconButton
+
+Give a single icon a stable hit area, an accessible name and a responsive surface.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { IconButton } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [saved, setSaved] = useState(false);
+  const zh = locale.startsWith('zh');
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <IconButton
+        variant="secondary"
+        label={zh ? '收藏任务' : 'Bookmark task'}
+        aria-pressed={saved}
+        onClick={() => setSaved(!saved)}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4V4.75Z"
+            fill={saved ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </IconButton>
+      <IconButton
+        size="compact"
+        label={zh ? '清除收藏' : 'Clear bookmark'}
+        disabled={!saved}
+        onClick={() => setSaved(false)}
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M19 5 5 19" strokeLinecap="round" />
+        </svg>
+      </IconButton>
+      <span aria-live="polite" style={{ fontSize: 13, color: 'var(--mp-muted)' }}>
+        {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
+      </span>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+
+/** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
+export type ButtonSize = 'default' | 'compact';
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+}
+
+export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-label' | 'aria-labelledby'> {
+    /** Accessible name for the icon-only action. */
+    label: string;
+    children: React.ReactNode;
+}
+
+/** An icon-only native button with an explicit accessible name. */
+export declare const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement>>;
+```
+
+---
+
+# Surface
+
+Group related content on a shared surface. The corner profile follows the nearest motion provider.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { MotionProvider, Slider, Surface } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [shape, setShape] = useState(3);
+  const zh = locale.startsWith('zh');
+  return (
+    <MotionProvider superellipse={shape}>
+      <Surface as="section" tone="muted" radius={32} style={{ padding: 24, width: '100%' }}>
+        <Slider
+          min={2}
+          max={5}
+          step={0.1}
+          value={shape}
+          label={zh ? '超椭圆指数' : 'Superellipse exponent'}
+          onValueChange={setShape}
+        />
+      </Surface>
+    </MotionProvider>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import type { HTMLAttributes } from 'react';
+
+export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
+    as?: 'div' | 'article' | 'section' | 'aside';
+    tone?: 'panel' | 'muted' | 'accent' | 'transparent';
+    bordered?: boolean;
+    /** The radius of the painted corner in CSS pixels. Curvature comes from MotionProvider. */
+    radius?: number;
+}
+
+/** A non-interactive container. Padding and layout belong to the composition. */
+export declare function Surface({ as: Root, tone, bordered, radius, style, className, ...props }: SurfaceProps): import("react").JSX.Element;
+```
+
+---
+
+# Link
+
+Keep native link behavior and make hover, keyboard focus and press visible.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { Link } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--mp-text)' }}>
+      {zh ? '了解材料参数与弹簧动画，阅读' : 'Learn how material settings and springs work in the '}
+      <Link href="./docs/motion.md">{zh ? '动效指南' : 'motion guide'}</Link>
+      {zh ? '。' : '.'}
+    </p>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
+    /** Text links carry an underline. Plain links inherit the surrounding color. */
+    variant?: 'text' | 'plain';
+}
+
+/** A native anchor with a stable hit target and feedback in its material. */
+export declare const Link: React.ForwardRefExoticComponent<LinkProps & React.RefAttributes<HTMLAnchorElement>>;
+```
+
+---
+
+# Navigation
+
+Move one highlight between links in a horizontal bar or a vertical index.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Navigation } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [view, setView] = useState('overview');
+  const [section, setSection] = useState('active');
+  const views = zh
+    ? [
+        { value: 'overview', label: '概览', href: '#overview' },
+        { value: 'activity', label: '动态', href: '#activity' },
+        { value: 'settings', label: '设置', href: '#settings' },
+      ]
+    : [
+        { value: 'overview', label: 'Overview', href: '#overview' },
+        { value: 'activity', label: 'Activity', href: '#activity' },
+        { value: 'settings', label: 'Settings', href: '#settings' },
+      ];
+  const sections = zh
+    ? [
+        { value: 'active', label: '进行中', href: '#active' },
+        { value: 'completed', label: '已完成', href: '#completed' },
+      ]
+    : [
+        { value: 'active', label: 'Active', href: '#active' },
+        { value: 'completed', label: 'Completed', href: '#completed' },
+      ];
+  return (
+    <div style={{ width: '100%', maxWidth: 370 }}>
+      <Navigation
+        label={zh ? '项目导航' : 'Project navigation'}
+        items={views}
+        value={view}
+        onNavigate={(next, event) => {
+          event.preventDefault();
+          setView(next);
+        }}
+      />
+      <div
+        style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 0.45fr) 1fr', gap: 20, marginTop: 22 }}
+      >
+        <Navigation
+          label={zh ? '任务状态' : 'Task status'}
+          orientation="vertical"
+          items={sections}
+          value={section}
+          onNavigate={(next, event) => {
+            event.preventDefault();
+            setSection(next);
+          }}
+        />
+        <p style={{ color: 'var(--mp-muted)', fontSize: 14, lineHeight: 1.5 }}>
+          {zh ? '切换位置，观察选中形状移动。' : 'Choose a destination to move the indicator.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface NavigationItem {
+    /** Stable and unique within this navigation. */
+    value: string;
+    href: string;
+    /** Use noninteractive content so the native link remains the target. */
+    label: React.ReactNode;
+}
+
+export interface NavigationProps extends Omit<React.ComponentPropsWithoutRef<'nav'>, 'children' | 'onNavigate'> {
+    label: string;
+    items: readonly NavigationItem[];
+    /** The current value is supplied by the host and is never inferred from a URL. */
+    value?: string;
+    orientation?: 'horizontal' | 'vertical';
+    onNavigate?: (value: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+/**
+ * Native links with one shared indicator. Activating a link keeps normal
+ * browser navigation unless the host prevents the click's default action.
+ */
+export declare const Navigation: React.ForwardRefExoticComponent<NavigationProps & React.RefAttributes<HTMLElement>>;
+```
+
+---
+
+# Slider
+
+Adjust a parameter with a compact track, a rolling value and native keyboard steps.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { useState } from 'react';
+import { Slider } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const [threshold, setThreshold] = useState(65);
+  const zh = locale.startsWith('zh');
+  return (
+    <div style={{ width: 'min(100%, 320px)' }}>
+      <Slider
+        label={zh ? '优先级阈值' : 'Priority threshold'}
+        min={0}
+        max={100}
+        value={threshold}
+        onValueChange={setThreshold}
+        suffix="%"
+        name="priority"
+      />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface SliderProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'children' | 'defaultValue' | 'max' | 'min' | 'onChange' | 'readOnly' | 'step' | 'type' | 'value'> {
+    /** Visible and accessible name of the range input. */
+    label: string;
+    value?: number;
+    defaultValue?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    /** Printed after the value and included in the accessible value text. */
+    suffix?: string;
+    showValue?: boolean;
+    /** Reports each requested value. Cancelling a drag requests its starting value. */
+    onValueChange?: (value: number) => void;
+    /** Optional Intl formatting for the rolling number. */
+    format?: Intl.NumberFormatOptions;
+    locale?: string | string[];
+}
+
+/** A compact native range control with a spring-driven material response. */
+export declare const Slider: React.ForwardRefExoticComponent<SliderProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# CopyButton
+
+Copy text and show the result after the clipboard responds.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { CopyButton } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span>{zh ? '任务链接' : 'Task link'}</span>
+      <CopyButton text="https://example.org/tasks/42" language={zh ? 'zh' : 'en'} />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface CopyButtonProps {
+    /** The exact string to place on the clipboard. */
+    text: string;
+    children?: React.ReactNode;
+    className?: string;
+    language?: 'en' | 'zh';
+}
+
+/** Copy a string and report whether clipboard access succeeded. */
+export declare function CopyButton({ text, children, className, language }: CopyButtonProps): React.JSX.Element;
+```
+
+---
+
+# CodeBlock
+
+Read and copy a code sample with a label and a keyboard-scrollable viewport.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+This example comes from the running component playground.
+
+```tsx
+import { CodeBlock } from '@fantasy194/morphic';
+
+const example = `const task = {
+  title: 'Review the project brief',
+  status: 'in progress',
+};
+
+// Render the confirmed task.
+console.log(task.title);`;
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  return <CodeBlock code={example} label="TypeScript" language={locale.startsWith('zh') ? 'zh' : 'en'} />;
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface CodeBlockProps {
+    /** Rendered as text and never executed. */
+    code: string;
+    /** Label shown above the code. Defaults to TSX. */
+    label?: string;
+    language?: 'en' | 'zh';
+}
+
+/** Display selectable source on a compact dark surface with a copy action. */
+export declare function CodeBlock({ code, label, language }: CodeBlockProps): React.JSX.Element;
 ```
 
 ---

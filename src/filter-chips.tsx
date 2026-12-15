@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { fillet } from './core/index.js';
 import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
 
 export interface FilterChipItem {
   /** Unique within this group. */
@@ -186,7 +187,7 @@ export function FilterChips({
 }: FilterChipsProps) {
   const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);
   const selected = value ?? uncontrolled;
-  const { radius } = useMotion();
+  const { radius, reducedMotion } = useMotion();
   // A fillet needs a smaller gap than its radius. Keep this relationship at
   // low material-radius settings so selected neighbors can still connect.
   const gap = Math.min(8, Math.max(0, radius * 0.65));
@@ -213,6 +214,8 @@ export function FilterChips({
       role="group"
       aria-label={label}
       className={['mp-filter-chips', className].filter(Boolean).join(' ')}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       style={{ columnGap: `${gap}px` }}
       data-geometry={ready ? 'true' : undefined}
     >

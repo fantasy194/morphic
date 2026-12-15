@@ -5,6 +5,7 @@ import { fillet } from './core/index.js';
 import { Ripple, useImpulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
 
 export type SourceToastChangeReason = 'trigger' | 'escape' | 'timeout';
 
@@ -112,7 +113,7 @@ export function SourceToast({
 }: SourceToastProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
-  const { fusionBlur, radius: materialRadius } = useMotion();
+  const { fusionBlur, radius: materialRadius, reducedMotion } = useMotion();
   const value = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
   const progress = clamp(value);
   const revision = JSON.stringify([notificationKey, title, description]);
@@ -274,6 +275,8 @@ export function SourceToast({
     <div
       ref={root}
       className={['mp-source-toast', className].filter(Boolean).join(' ')}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       data-state={isOpen ? 'open' : 'closed'}
       onPointerEnter={() => setPause('hovered', true)}
       onPointerLeave={() => setPause('hovered', false)}

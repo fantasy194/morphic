@@ -1,0 +1,106 @@
+'use client';
+
+import * as React from 'react';
+import { cornerStyle } from './corners.js';
+import { feedbackKeyboard } from './feedback.js';
+import { SharedElement, SharedLayout } from './layout.js';
+import { useMotion } from './motion.js';
+
+export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
+  /** Text links carry an underline. Plain links inherit the surrounding color. */
+  variant?: 'text' | 'plain';
+}
+
+/** A native anchor with a stable hit target and feedback in its material. */
+export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
+  { variant = 'text', className, style, onKeyDownCapture, onKeyUpCapture, onBlurCapture, ...props },
+  ref,
+) {
+  const { reducedMotion, superellipse } = useMotion();
+  return (
+    <a
+      {...props}
+      ref={ref}
+      className={['mp-link', `mp-link--${variant}`, 'mp-feedback-target', className]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ ...cornerStyle(superellipse), ...style }}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      onKeyDownCapture={(event) => {
+        onKeyDownCapture?.(event);
+        feedbackKeyboard.onKeyDownCapture(event);
+      }}
+      onKeyUpCapture={(event) => {
+        onKeyUpCapture?.(event);
+        feedbackKeyboard.onKeyUpCapture(event);
+      }}
+      onBlurCapture={(event) => {
+        onBlurCapture?.(event);
+        feedbackKeyboard.onBlurCapture(event);
+      }}
+    />
+  );
+});
+
+export interface NavigationItem {
+  /** Stable and unique within this navigation. */
+  value: string;
+  href: string;
+  /** Use noninteractive content so the native link remains the target. */
+  label: React.ReactNode;
+}
+
+export interface NavigationProps extends Omit<
+  React.ComponentPropsWithoutRef<'nav'>,
+  'children' | 'onNavigate'
+> {
+  label: string;
+  items: readonly NavigationItem[];
+  /** The current value is supplied by the host and is never inferred from a URL. */
+  value?: string;
+  orientation?: 'horizontal' | 'vertical';
+  onNavigate?: (value: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+/**
+ * Native links with one shared indicator. Activating a link keeps normal
+ * browser navigation unless the host prevents the click's default action.
+ */
+export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(function Navigation(
+  { label, items, value, orientation = 'horizontal', onNavigate, className, style, ...props },
+  ref,
+) {
+  const { superellipse, reducedMotion } = useMotion();
+  return (
+    <nav
+      {...props}
+      ref={ref}
+      aria-label={label}
+      className={['mp-navigation', `mp-navigation--${orientation}`, className].filter(Boolean).join(' ')}
+      style={{ ...cornerStyle(superellipse), ...style }}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+    >
+      <SharedLayout>
+        {items.map((item) => (
+          <Link
+            key={item.value}
+            href={item.href}
+            variant="plain"
+            className="mp-navigation__link"
+            aria-current={item.value === value ? 'page' : undefined}
+            onClick={(event) => onNavigate?.(item.value, event)}
+          >
+            <span className="mp-navigation__label">{item.label}</span>
+            {item.value === value && (
+              <SharedElement
+                layoutId="mp-navigation-indicator"
+                className="mp-navigation__indicator"
+                aria-hidden="true"
+              />
+            )}
+          </Link>
+        ))}
+      </SharedLayout>
+    </nav>
+  );
+});

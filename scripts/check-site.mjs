@@ -50,7 +50,13 @@ try {
     );
   }
   await page.goto(base.href);
-  await page.getByTestId('lab').press('End');
+  const lab = page.getByTestId('lab');
+  await lab.press('End');
+  await page.waitForFunction(() => {
+    const grips = document.querySelectorAll('.mp-fusion-field__contact');
+    return grips.length === 2 && Array.from(grips).every((node) => getComputedStyle(node).opacity === '1');
+  });
+  assert.equal(await lab.evaluate((node) => getComputedStyle(node).outlineStyle), 'none');
   await page.getByTestId('lab').locator('[data-mp-bridge]').waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await page.getByTestId('lab').locator('[data-mp-bridge]').waitFor();
@@ -62,7 +68,43 @@ try {
   assert.equal(await preset.textContent(), 'Viscous');
   assert.equal(await page.getByRole('slider', { name: 'Fusion blur' }).inputValue(), '7');
   await page.getByRole('link', { name: 'Components', exact: true }).click();
-  await page.locator('[data-example="LiquidSlider"]').waitFor();
+  await page.locator('.directory-index').waitFor();
+  assert.deepEqual(await page.locator('.mast nav a').allTextContents(), [
+    'Playground',
+    'Components',
+    'Showcase',
+    'Docs',
+  ]);
+  await page.getByRole('link', { name: /^Morphic Input/ }).click();
+  await page.locator('.inputs-grid').waitFor();
+  assert.equal(await page.locator('.inputs-grid .demo').count(), 6);
+  await page.getByRole('button', { name: 'Clear task name' }).click();
+  assert.equal(await page.getByRole('textbox', { name: 'Task name', exact: true }).inputValue(), '');
+  await page.locator('a[href="#/components/data"]').click();
+  await page.getByRole('table', { name: 'Project tasks' }).waitFor();
+  assert.equal(await page.locator('tr[data-row-id]').count(), 8);
+  await page.getByRole('button', { name: 'Clear selection' }).click();
+  assert.equal(await page.locator('tr[data-selected]').count(), 0);
+  await page.getByRole('link', { name: 'Table API' }).click();
+  await page.locator('[data-example="MorphicTable"]').waitFor();
+  await page.goto(new URL('#/components/ChatComposer', base).href);
+  const draft = page.locator('.preview .mp-composer__input');
+  await draft.fill('First line\nSecond line\nThird line');
+  await page.waitForFunction(
+    () => document.querySelector('.preview .mp-composer__control')?.clientHeight === 104,
+  );
+  await page.locator('.preview .mp-focus-contour__mark').waitFor();
+  assert.deepEqual(
+    await draft.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return [node === document.activeElement, style.filter, style.transform, style.outlineStyle];
+    }),
+    [true, 'none', 'none', 'none'],
+  );
+  await draft.fill('');
+  await page.waitForFunction(
+    () => document.querySelector('.preview .mp-composer__control')?.clientHeight === 56,
+  );
   await page.getByRole('link', { name: 'Showcase' }).click();
   await page.getByRole('button', { name: /Solar Radio/ }).click();
   await page.getByRole('heading', { name: 'Solar Radio' }).waitFor();
@@ -71,7 +113,10 @@ try {
   await page.getByRole('heading', { name: 'Get started' }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    base.href + ' verified the playground, catalog, playlist, guide and ' + links.length + ' llms.txt links.',
+    base.href +
+      ' verified focus, the playground, catalog, six input patterns, composer resizing, project tasks, playlist, guide and ' +
+      links.length +
+      ' llms.txt links.',
   );
 } finally {
   await browser.close();

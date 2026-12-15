@@ -8,6 +8,8 @@ import { fillet } from './core/index.js';
 import { cornerStyle } from './corners.js';
 import { FilletPaint, JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
+import { usePortalSettings } from './portal-settings.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
 export interface LiquidMenuItem {
@@ -80,6 +82,7 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
   const actionsRef = React.useRef<Menu.Root.Actions>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
+  const portalSettings = usePortalSettings(triggerRef, open);
   const itemRefs = React.useRef<Array<HTMLElement | null>>([]);
   const captionRef = React.useRef<HTMLSpanElement>(null);
   const [activeItem, setActiveItem] = React.useState<number | null>(null);
@@ -318,6 +321,8 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
       <Menu.Trigger
         ref={triggerRef}
         className={['mp-radial-trigger', className].filter(Boolean).join(' ')}
+        data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+        {...feedbackKeyboard}
         aria-label={label}
         disabled={items.length === 0}
       >
@@ -335,16 +340,20 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
             <Menu.Popup
               ref={popupRef}
               className="mp-radial-popup"
-              style={cornerStyle(superellipse)}
+              style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
+              data-mp-theme={portalSettings.theme}
               aria-label={label}
               aria-hidden={!open || undefined}
               inert={!open || undefined}
               data-mp-reduced-motion={reducedMotion || undefined}
+              data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+              {...feedbackKeyboard}
               onFocusCapture={(event) => {
                 if (event.target instanceof Element && event.target.matches(':focus-visible'))
                   setVisibleFocus(true);
               }}
               onBlurCapture={(event) => {
+                feedbackKeyboard.onBlurCapture(event);
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setVisibleFocus(false);
               }}
             >
@@ -439,9 +448,13 @@ export function LiquidMenu({ label, items, onSelect, className }: LiquidMenuProp
               aria-label={label}
               style={{
                 ...cornerStyle(superellipse),
+                ...portalSettings.style,
                 transform: `scale(${0.94 + Math.max(0, Math.min(p0, 1.12)) * 0.06})`,
               }}
+              data-mp-theme={portalSettings.theme}
               data-mp-reduced-motion={reducedMotion || undefined}
+              data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+              {...feedbackKeyboard}
             >
               {items.map((item) => (
                 <Menu.Item
@@ -513,6 +526,7 @@ export function MorphingPopover({
   const { reducedMotion, fusionBlur, superellipse } = useMotion();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
+  const portalSettings = usePortalSettings(triggerRef, isOpen);
   const [anchorBox, setAnchorBox] = React.useState<PopoverAnchorBox | null>(null);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   // If a keyboard user enters the popup during its opening, make the whole
@@ -632,6 +646,8 @@ export function MorphingPopover({
       <Popover.Trigger
         ref={triggerRef}
         className="mp-overlay-trigger mp-popover-trigger"
+        data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+        {...feedbackKeyboard}
         style={cornerStyle(superellipse)}
         aria-label={triggerLabel}
       >
@@ -642,14 +658,18 @@ export function MorphingPopover({
           <Popover.Popup
             ref={popupRef}
             className="mp-popover-popup"
-            style={cornerStyle(superellipse)}
+            style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
+            data-mp-theme={portalSettings.theme}
             data-mp-reduced-motion={reducedMotion || undefined}
+            data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+            {...feedbackKeyboard}
             data-mp-focus-visible={(isOpen && visibleFocus) || undefined}
             onFocusCapture={(event) => {
               if (event.target instanceof Element && event.target.matches(':focus-visible'))
                 setVisibleFocus(true);
             }}
             onBlurCapture={(event) => {
+              feedbackKeyboard.onBlurCapture(event);
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setVisibleFocus(false);
             }}
           >
@@ -725,12 +745,17 @@ export function Dialog({
 }: DialogProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
   const { reducedMotion, superellipse } = useMotion();
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const portalSettings = usePortalSettings(triggerRef, isOpen);
   const progress = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
   const p = Math.max(0, Math.min(progress, 1.12));
   return (
     <BaseDialog.Root open={isOpen} onOpenChange={changeOpen}>
       <BaseDialog.Trigger
+        ref={triggerRef}
         className="mp-overlay-trigger"
+        data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+        {...feedbackKeyboard}
         style={cornerStyle(superellipse)}
         aria-label={triggerLabel}
       >
@@ -746,9 +771,13 @@ export function Dialog({
             className="mp-dialog-popup"
             style={{
               ...cornerStyle(superellipse),
+              ...portalSettings.style,
               transform: `translateY(${(1 - p) * 12}px) scale(${0.96 + p * 0.04})`,
             }}
+            data-mp-theme={portalSettings.theme}
             data-mp-reduced-motion={reducedMotion || undefined}
+            data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+            {...feedbackKeyboard}
           >
             <div className="mp-overlay-heading">
               <BaseDialog.Title className="mp-overlay-title">{title}</BaseDialog.Title>

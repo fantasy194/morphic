@@ -39,6 +39,7 @@ test('artwork crosses containers, carries velocity on reversal and leaves all ta
   const full = await bounds(stage);
   const small = await bounds(orbit.locator('.mp-shared'));
   const hit = await bounds(orbit);
+  expect(hit.height).toBeCloseTo((await bounds(tide)).height, 1);
   expect(full.width).toBeGreaterThan(100);
   expect(small.width).toBeCloseTo(32, 1);
   await orbit.press('Enter');

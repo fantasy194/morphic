@@ -111,7 +111,14 @@ test('Geometry, Select and Filter Chips use the same resting edge without blurri
       'stdDeviation',
       '0.64',
     );
-    await expect(target.locator('[filter]:not(path[data-mp-bridge]), mask')).toHaveCount(0);
+    // Masks combine the focus tint and forced-color contour only. They
+    // never clip a material body or receive the joint's blur filter.
+    await expect(
+      target.locator('[filter]:not(path[data-mp-bridge]), mask:not([data-mp-focus-contour] mask)'),
+    ).toHaveCount(0);
+    await expect(
+      target.locator('[mask]:not([data-mp-focus-contour] rect), [data-mp-focus-contour] [filter]'),
+    ).toHaveCount(0);
     await expect(target.locator('path[data-mp-bridge][filter]').first()).toBeAttached();
   }
   await blur.press('Home');

@@ -5,9 +5,13 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
+import { usePortalSettings } from './portal-settings.js';
 
 import { SharedElement, SharedLayout } from './layout.js';
 import { ChoiceSurface, FieldSurface, gap, ramp } from './select-surface.js';
+
+const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 function ChevronIcon({ progress }: { progress: number }) {
   const side = 9.5 + 5 * progress;
@@ -45,6 +49,8 @@ export interface SelectProps {
   disabled?: boolean;
   placeholder?: string;
   className?: string;
+  /** Compact keeps the same material and behavior in dense toolbars. */
+  size?: 'default' | 'compact';
 }
 
 /** A labelled, form-compatible single-choice select. */
@@ -59,7 +65,10 @@ export function Select({
   disabled,
   className,
   placeholder = 'Select an option',
+  size = 'default',
 }: SelectProps) {
+  const controlSize = size === 'compact' ? 36 : 48;
+  const offset = gap * (controlSize / 48);
   const [open, setOpen] = React.useState(false);
   const { reducedMotion, stiffness, superellipse } = useMotion();
   const initialValue = React.useRef(defaultValue ?? null);
@@ -87,6 +96,15 @@ export function Select({
   const actions = React.useRef<BaseSelect.Root.Actions>(null);
   const field = React.useRef<HTMLDivElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const portalSettings = usePortalSettings(trigger, open);
+  useLayout(() => {
+    // The sheet is retained for its return animation. Never leave keyboard
+    // focus inside a subtree that has already left the accessibility tree.
+    if (!open && popup.current?.contains(popup.current.ownerDocument.activeElement)) {
+      field.current?.querySelector<HTMLButtonElement>('.mp-select-trigger')?.focus({ preventScroll: true });
+    }
+  }, [open]);
   // Pointer focus can defer a trigger press until the next frame. Escape
   // during that gap must cancel only the matching open request.
   const pendingPress = React.useRef<{ event: MouseEvent; canceled: boolean } | null>(null);
@@ -207,17 +225,22 @@ export function Select({
       <div
         ref={field}
         className={['mp-select-field', className].filter(Boolean).join(' ')}
+        data-mp-select-size={size}
+        data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         style={{ ...cornerStyle(superellipse), '--mp-open': p } as React.CSSProperties}
       >
         <BaseSelect.Label className="mp-select-label">{label}</BaseSelect.Label>
         <BaseSelect.Trigger
+          ref={trigger}
           className="mp-select-trigger"
+          {...feedbackKeyboard}
           onMouseDownCapture={(event) => {
             if (!disabled && !open && event.button === 0) {
               pendingPress.current = { event: event.nativeEvent, canceled: false };
             }
           }}
           onKeyDownCapture={(event) => {
+            feedbackKeyboard.onKeyDownCapture(event);
             const press = pendingPress.current;
             if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
             if (!press && !requestedOpen.current && !open) return;
@@ -231,7 +254,7 @@ export function Select({
             }
           }}
         >
-          <FieldSurface progress={p} />
+          <FieldSurface progress={p} size={controlSize} />
           {choice?.icon && (
             <span className="mp-select-glyph" aria-hidden="true">
               {choice.icon}
@@ -247,24 +270,30 @@ export function Select({
         <BaseSelect.Positioner
           className="mp-select-positioner"
           alignItemWithTrigger={false}
-          sideOffset={gap}
+          sideOffset={offset}
           align="start"
           collisionPadding={8}
         >
           <BaseSelect.Popup
             ref={popup}
             className="mp-select-popup"
+            data-mp-select-size={size}
+            data-mp-theme={portalSettings.theme}
+            data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+            {...feedbackKeyboard}
             data-phase={open ? 'open' : 'returning'}
+            aria-hidden={!open ? true : undefined}
             style={
               {
                 ...cornerStyle(superellipse),
+                ...portalSettings.style,
                 '--mp-reveal': p,
-                '--mp-inset': `calc((100% + ${gap}px) * ${1 - p})`,
-                '--mp-spread': `calc((100% - 48px) * ${1 - ramp(0.08, 0.67, p)})`,
+                '--mp-inset': `calc((100% + ${offset}px) * ${1 - p})`,
+                '--mp-spread': `calc((100% - ${controlSize}px) * ${1 - ramp(0.08, 0.67, p)})`,
               } as React.CSSProperties
             }
           >
-            <ChoiceSurface progress={progress} />
+            <ChoiceSurface progress={progress} size={controlSize} />
             <BaseSelect.List className="mp-select-list">
               <SharedLayout>{options}</SharedLayout>
             </BaseSelect.List>

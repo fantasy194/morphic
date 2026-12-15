@@ -1,12 +1,48 @@
-import { useRef, useState, type ComponentType } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react';
-import { MotionProvider, SegmentedControl, Select, Switch, useMotion } from '@fantasy194/morphic';
-import { catalog, Code, Demo, install, route, title, useText } from './commons';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Table2,
+  TextCursorInput,
+} from 'lucide-react';
+import Families from './families';
+import {
+  Button,
+  CodeBlock,
+  Link,
+  Navigation,
+  LiquidInput,
+  Surface,
+  MotionProvider,
+  SegmentedControl,
+  Select,
+  Switch,
+  useMotion,
+} from '@fantasy194/morphic';
+import { catalog, useLocale, Demo, install, route, title, useText } from './commons';
 import api from './generated/api.json';
 import quickstart from '../docs/getting-started.md?raw';
 
 type Entry = (typeof catalog)[number];
 const slowable = new Set([
+  'Navigation',
+  'Slider',
+  'LiquidInput',
+  'FluidSearch',
+  'LiquidTokens',
+  'MagneticStepper',
+  'AdaptiveValidation',
+  'AIComposer',
+  'MorphicTable',
+  'MorphicCheckbox',
+  'MorphicCell',
+  'MorphicFilter',
+  'MorphicProgress',
+  'MorphicPagination',
+  'MorphicContextMenu',
   'MetaballLoader',
   'MorphingPopover',
   'Select',
@@ -20,13 +56,22 @@ const slowable = new Set([
   'SegmentedControl',
   'SourceToast',
   'FusionPair',
+  'FusionField',
   'SharedElement',
   'Switch',
   'Stagger',
   'RollingNumber',
 ]);
-const groups = ['Motion', 'Inputs', 'Navigation', 'Overlays'];
-const zhNames = ['动效', '表单与操作', '导航', '浮层'];
+const groups = [
+  'Foundations',
+  'Motion',
+  'Inputs',
+  'Input surfaces',
+  'Morphic Data',
+  'Navigation',
+  'Overlays',
+];
+const zhNames = ['基础组件', '动效', '表单与操作', '流体输入', 'Morphic 数据', '导航', '浮层'];
 const transfers = [
   { name: 'SegmentedControl', purpose: 'Choose a value', zh: '切换选项' },
   { name: 'GooeyTabs', purpose: 'Switch panels', zh: '切换面板' },
@@ -39,79 +84,209 @@ const sources = import.meta.glob<string>('./examples/*.tsx', {
   query: '?raw',
 });
 
-export default function Reference({ current }: { current?: Entry }) {
-  return current ? <Components current={current} /> : <Guide />;
+type Collection = 'inputs' | 'data';
+type ReferenceProps = {
+  guide: boolean;
+  current?: Entry;
+  collection?: Collection;
+  reduce: boolean;
+  setReduce: (value: boolean) => void;
+};
+
+const entries = groups.flatMap((group) => catalog.filter((item) => item.group === group));
+function useCollections() {
+  const t = useText();
+  return [
+    {
+      value: 'inputs',
+      label: 'Morphic Input',
+      href: route('inputs'),
+      Icon: TextCursorInput,
+      description: t(
+        'Compare six ways to enter, validate and move text.',
+        '对比六种输入、校验与文本转移方式。',
+      ),
+    },
+    {
+      value: 'data',
+      label: 'Morphic Data',
+      href: route('data'),
+      Icon: Table2,
+      description: t('Filter, group and edit a table of project tasks.', '在项目任务表中筛选、分组和编辑。'),
+    },
+  ];
+}
+
+export default function Reference({ guide, current, collection, reduce, setReduce }: ReferenceProps) {
+  if (guide) return <Guide />;
+  if (collection)
+    return <Families key={collection} page={collection} reduce={reduce} setReduce={setReduce} />;
+  return current ? <Components current={current} /> : <Directory />;
+}
+
+function useIndex() {
+  const t = useText();
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const match = (...values: string[]) => values.join(' ').toLowerCase().includes(query);
+  const collections = useCollections();
+  const families = collections.filter(({ value, label }) =>
+    match(value, label, value === 'inputs' ? '输入' : '数据'),
+  );
+  const results = entries.filter(({ name, group, zh }) =>
+    match(name, title(name), group, zh, zhNames[groups.indexOf(group)]),
+  );
+  const clear = () => setSearch('');
+  function jump(name: string) {
+    window.location.hash = name === 'all' ? '#/components' : route(name);
+    clear();
+  }
+  const label = t('Search components', '搜索组件');
+  const searchField = (
+    <LiquidInput
+      type="search"
+      label={label}
+      hideLabel
+      clearLabel={t('Clear search', '清空搜索')}
+      placeholder={label}
+      value={search}
+      onValueChange={setSearch}
+      onKeyDown={(e) => {
+        const first = results[0]?.name ?? families[0]?.value;
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && first) {
+          e.preventDefault();
+          e.currentTarget.blur();
+          jump(first);
+        }
+      }}
+    />
+  );
+  const empty = !results.length && !families.length && (
+    <p role="status">{t('No matching components.', '没有匹配的组件。')}</p>
+  );
+  return { searchField, families, collections, results, empty, clear, jump, query };
+}
+
+function IndexGroups({
+  results,
+  value,
+  onNavigate,
+}: {
+  results: Entry[];
+  value?: string;
+  onNavigate?: () => void;
+}) {
+  const t = useText();
+  return (
+    <>
+      {groups.map((group, i) => {
+        const items = results.filter((item) => item.group === group);
+        if (!items.length) return null;
+        const label = t(group, zhNames[i]);
+        return (
+          <div key={group} className="nav-section">
+            {value ? <strong>{label}</strong> : <h2>{label}</h2>}
+            <Navigation
+              orientation="vertical"
+              label={label}
+              value={value}
+              onNavigate={onNavigate}
+              items={items.map(({ name }) => ({ value: name, label: title(name), href: route(name) }))}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function Directory() {
+  const t = useText();
+  const { searchField, families, results, empty } = useIndex();
+  return (
+    <div className="directory">
+      <header className="page-heading">
+        <h1>{t('Components', '组件')}</h1>
+        {searchField}
+      </header>
+      {families.length > 0 && (
+        <section className="collections" aria-label={t('Collections', '组件系列')}>
+          {families.map(({ value, label, href, Icon, description }) => (
+            <Link key={value} variant="plain" href={href}>
+              <Surface>
+                <Icon size={24} aria-hidden />
+                <div>
+                  <h2>{label}</h2>
+                  <p>{description}</p>
+                </div>
+                <ArrowRight size={20} aria-hidden />
+              </Surface>
+            </Link>
+          ))}
+        </section>
+      )}
+      {empty}
+      <div className="directory-index">
+        <IndexGroups results={results} />
+      </div>
+    </div>
+  );
 }
 
 export function Components({ current }: { current: Entry }) {
   const t = useText();
-  const [search, setSearch] = useState('');
+  const locale = useLocale();
+  const { searchField, results, families, collections, clear, jump, empty, query } = useIndex();
   const [mode, setMode] = useState('example');
   const [replay, setReplay] = useState(0);
   const [slow, setSlow] = useState(false);
   const { stiffness, reducedMotion } = useMotion();
   const showSlow = slowable.has(current.name) && !reducedMotion;
-  const searchBox = useRef<HTMLInputElement>(null);
-  const results = catalog.filter((item) =>
-    (item.name + ' ' + title(item.name) + ' ' + item.group + ' ' + item.zh)
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
-  );
-  const entries = groups.flatMap((group) => catalog.filter((item) => item.group === group));
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (query) return;
+    const node = list.current;
+    const active = node?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!node || !active) return;
+    function reveal() {
+      if (!node || !active || !node.clientHeight) return;
+      const box = node.getBoundingClientRect();
+      const link = active.getBoundingClientRect();
+      if (link.top < box.top || link.bottom > box.bottom)
+        node.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+    }
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [current.name, query]);
+  const all = { value: 'all', label: t('All components', '全部组件'), href: '#/components' };
+  const onNavigate = () => {
+    clear();
+    setMode('example');
+  };
   const index = entries.indexOf(current);
   const previous = entries[(index - 1 + entries.length) % entries.length];
   const next = entries[(index + 1) % entries.length];
   const file = `./examples/${current.name}.tsx`;
   const content = mode === 'example' ? sources[file].trimEnd() : api[current.name as keyof typeof api];
-  const searchLabel = t('Search components', '搜索组件');
-  const jump = (name: string) => {
-    window.location.hash = route(name);
-    setSearch('');
-    setMode('example');
-  };
+
   return (
     <div className="reference">
       <aside className="sidebar" aria-label={t('Component index', '组件目录')}>
-        <label className="search">
-          <Search size={16} />
-          <input
-            type="search"
-            value={search}
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            ref={searchBox}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && results[0]) {
-                jump(results[0].name);
-                searchBox.current?.blur();
-              }
-            }}
-          />
-        </label>
-        <div className="links">
-          {groups.map((group, i) => {
-            const items = results.filter((item) => item.group === group);
-            return items.length ? (
-              <div className="nav-section" key={group}>
-                <strong>{t(group, zhNames[i])}</strong>
-                {items.map((item) => (
-                  <a
-                    key={item.name}
-                    href={route(item.name)}
-                    onClick={() => {
-                      setSearch('');
-                      setMode('example');
-                    }}
-                    aria-current={item.name === current.name ? 'page' : undefined}
-                  >
-                    {title(item.name)}
-                  </a>
-                ))}
-              </div>
-            ) : null;
-          })}
-          {!results.length && <p role="status">{t('No matching components.', '没有匹配的组件。')}</p>}
+        {searchField}
+        <div className="links" ref={list}>
+          {(!query || families.length > 0) && (
+            <Navigation
+              className="nav-section"
+              orientation="vertical"
+              label={t('Collections', '组件系列')}
+              items={query ? families : [all, ...families]}
+              onNavigate={onNavigate}
+            />
+          )}
+          <IndexGroups results={results} value={current.name} onNavigate={onNavigate} />
+          {empty}
         </div>
       </aside>
       <article className="detail">
@@ -119,8 +294,11 @@ export function Components({ current }: { current: Entry }) {
           className="mobile-jump"
           value={current.name}
           label={t('Choose a component', '选择组件')}
-          onValueChange={jump}
-          items={entries.map(({ name }) => ({ value: name, label: title(name) }))}
+          onValueChange={(value) => {
+            jump(value);
+            setMode('example');
+          }}
+          items={[all, ...collections, ...entries.map(({ name }) => ({ value: name, label: title(name) }))]}
         />
         <header>
           <h1>{title(current.name)}</h1>
@@ -129,27 +307,44 @@ export function Components({ current }: { current: Entry }) {
         <div className="preview-bar">
           <h2>{t('Preview', '实时预览')}</h2>
           {showSlow && <Switch checked={slow} onCheckedChange={setSlow} label={t('Slow motion', '慢放')} />}
-          <button
+          <Button
+            variant="ghost"
+            size="compact"
             className="reset"
             aria-label={t('Reset example', '重置示例')}
             onClick={() => setReplay((n) => n + 1)}
           >
             <RotateCcw size={14} />
             <span>{t('Reset example', '重置示例')}</span>
-          </button>
+          </Button>
         </div>
-        <div className="preview">
+        <Surface radius={16} className="preview">
           <MotionProvider stiffness={showSlow && slow ? stiffness / 9 : stiffness}>
             <Demo key={current.name + replay} name={current.name} component={examples[file]} />
           </MotionProvider>
-        </div>
+        </Surface>
+        {current.group === 'Morphic Data' && (
+          <Link variant="plain" className="family-link" href="#/components/data">
+            {t('Open the project task table', '打开项目任务表')} <ArrowRight size={16} />
+          </Link>
+        )}
+        {current.group === 'Input surfaces' && (
+          <Link variant="plain" className="family-link" href="#/components/inputs">
+            {t('Compare all six input patterns', '对比六种输入交互')} <ArrowRight size={16} />
+          </Link>
+        )}
         {transfers.some(({ name }) => name === current.name) && (
           <nav className="transfer-links" aria-label={t('Shared motion', '同系列转场')}>
             {transfers.map(({ name, purpose, zh }) => (
-              <a key={name} href={route(name)} aria-current={name === current.name ? 'page' : undefined}>
+              <Link
+                variant="plain"
+                key={name}
+                href={route(name)}
+                aria-current={name === current.name ? 'page' : undefined}
+              >
                 <span>{t(purpose, zh)}</span>
                 {title(name)}
-              </a>
+              </Link>
             ))}
           </nav>
         )}
@@ -163,20 +358,25 @@ export function Components({ current }: { current: Entry }) {
               { value: 'api', label: 'API' },
             ]}
           />
-          <a href={`./docs/components/${current.name}.md`} target="_blank" rel="noreferrer">
+          <Link
+            variant="plain"
+            href={`./docs/components/${current.name}.md`}
+            target="_blank"
+            rel="noreferrer"
+          >
             Markdown <ArrowUpRight size={15} />
-          </a>
+          </Link>
         </div>
-        <Code code={content} label={mode === 'example' ? 'TSX' : 'TypeScript'} />
+        <CodeBlock language={locale} code={content} label={mode === 'example' ? 'TSX' : 'TypeScript'} />
         <div className="next-prev">
-          <a href={route(previous.name)}>
+          <Link variant="plain" href={route(previous.name)}>
             <ChevronLeft size={15} />
             {title(previous.name)}
-          </a>
-          <a href={route(next.name)}>
+          </Link>
+          <Link variant="plain" href={route(next.name)}>
             {title(next.name)}
             <ChevronRight size={15} />
-          </a>
+          </Link>
         </div>
       </article>
     </div>
@@ -187,6 +387,7 @@ const demo = quickstart.split('```tsx')[1].split('```')[0].trim();
 const theme = quickstart.split('```css')[1].split('```')[0].trim();
 
 export function Guide() {
+  const locale = useLocale();
   const t = useText();
   return (
     <div className="guide">
@@ -207,7 +408,7 @@ export function Guide() {
             '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
           )}
         </p>
-        <Code label="Terminal" code={install} />
+        <CodeBlock language={locale} label="Terminal" code={install} />
         <p>
           {t(
             'Import the stylesheet once at the application entry point. A motion provider is optional.',
@@ -223,11 +424,11 @@ export function Guide() {
             '拖动时实时预览数值，在 onValueCommitted 中处理最终提交，避免取消拖动时误触发业务操作。',
           )}
         </p>
-        <Code code={demo} />
-        <a className="jump" href={route('LiquidSlider')}>
+        <CodeBlock language={locale} code={demo} />
+        <Link variant="plain" className="jump" href={route('LiquidSlider')}>
           {t('Try Liquid Slider', '体验流体滑块')}
           <ArrowRight size={16} />
-        </a>
+        </Link>
       </section>
       <section>
         <h2>{t('Make it yours', '自定义主题')}</h2>
@@ -237,7 +438,7 @@ export function Guide() {
             '将 data-mp-theme 设置在 html 元素上，让对话框和浮层继承相同主题。可以单独覆盖需要的 CSS 变量。',
           )}
         </p>
-        <Code label="CSS" code={theme} />
+        <CodeBlock language={locale} label="CSS" code={theme} />
       </section>
       <section>
         <h2>{t('Tune the corners and joins', '调整轮廓与连接')}</h2>
@@ -247,7 +448,8 @@ export function Guide() {
             '用 MotionProvider 包住整个应用或一组表单。超椭圆指数默认为 3，调到 2 时转角更圆，调到 5 时更方。融合模糊只柔化连接处，文字保持清晰。',
           )}
         </p>
-        <Code
+        <CodeBlock
+          language={locale}
           code={`import { Input, MotionProvider } from '@fantasy194/morphic';
 
 export function Form() {
@@ -258,10 +460,10 @@ export function Form() {
   );
 }`}
         />
-        <a className="jump" href="#/playground">
+        <Link variant="plain" className="jump" href="#/playground">
           {t('Try the superellipse slider', '试试超椭圆滑块')}
           <ArrowRight size={16} />
-        </a>
+        </Link>
       </section>
       <section>
         <h2>{t('Motion and accessibility', '动效与无障碍')}</h2>
@@ -271,19 +473,31 @@ export function Form() {
             '弹簧负责呈现变化，目标值由已确认的应用状态决定。组件会实时响应系统减少动效设置。',
           )}
         </p>
+        <p>
+          {t(
+            'Press Tab to follow the short mark from one control to the next. A tinted field is ready for typing. A check or a filled selection stays in place until the value changes. High contrast mode keeps a system outline.',
+            '按 Tab，可以看到短标记跟随焦点移动。输入区底色微变，表示可以编辑。选中的底色和勾号会一直保留到值发生改变。高对比度模式下使用系统轮廓。',
+          )}
+        </p>
         <div className="docs-links">
-          <a href="./docs/motion.md">
+          <Link variant="plain" href="#/components/inputs">
+            {t('Input patterns', '输入交互')}
+          </Link>
+          <Link variant="plain" href="#/components/data">
+            {t('Project task table', '项目任务表')}
+          </Link>
+          <Link variant="plain" href="./docs/motion.md">
             {t('Motion API and geometry', '动效 API 与几何计算')}
             <ArrowUpRight size={15} />
-          </a>
-          <a href="./docs/design-language.md">
+          </Link>
+          <Link variant="plain" href="./docs/design-language.md">
             {t('Design principles', '设计原则')}
             <ArrowUpRight size={15} />
-          </a>
-          <a href="#/showcase">
+          </Link>
+          <Link variant="plain" href="#/showcase">
             {t('Playlist example', '歌单组合示例')}
             <ArrowRight size={15} />
-          </a>
+          </Link>
         </div>
       </section>
       <section>
@@ -295,14 +509,14 @@ export function Form() {
           )}
         </p>
         <div className="docs-links">
-          <a href="./llms.txt">
+          <Link variant="plain" href="./llms.txt">
             llms.txt
             <ArrowUpRight size={15} />
-          </a>
-          <a href="./llms-full.txt">
+          </Link>
+          <Link variant="plain" href="./llms-full.txt">
             llms-full.txt
             <ArrowUpRight size={15} />
-          </a>
+          </Link>
         </div>
       </section>
     </div>

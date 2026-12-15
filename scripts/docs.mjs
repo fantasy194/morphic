@@ -14,11 +14,25 @@ const declarationFiles = [
   'overlays',
   'select',
   'fusion',
+  'fusion-field',
   'composer',
   'filter-chips',
   'source-toast',
   'rolling-number',
   'selection',
+  'field-surfaces',
+  'liquid-tokens',
+  'magnetic-stepper',
+  'ai-composer',
+  'slider',
+  'navigation',
+  'surface',
+  'code-block',
+  'table',
+  'table-parts',
+  'table-cell',
+  'table-selection',
+  'table-filter',
 ];
 const coreFiles = ['geometry', 'physics', 'scheduler', 'index'];
 
@@ -102,7 +116,9 @@ function componentDeclarations(name, modules) {
         localNames.push(...bindings.elements.map((element) => element.name.text));
       return localNames.some((local) => referenced.has(local));
     })
-    .map((node) => node.getText(module.source));
+    .map((node) =>
+      node.getText(module.source).replace(/from ['"]\.\/composer\.js['"]/g, "from '@fantasy194/morphic'"),
+    );
   return [...imports, ...declarations].join('\n\n');
 }
 
@@ -164,10 +180,12 @@ export async function prepareDocs(root = projectRoot) {
   );
   verifyCatalog(catalog, modules);
 
-  const [start, motion, design, ...core] = await Promise.all([
+  const [start, motion, design, inputs, tableGuide, ...core] = await Promise.all([
     read(root, 'docs/getting-started.md'),
     read(root, 'docs/motion.md'),
     read(root, 'docs/design-language.md'),
+    read(root, 'docs/inputs.md'),
+    read(root, 'docs/data.md'),
     ...coreFiles.map((file) => read(root, 'dist/core/' + file + '.d.ts')),
   ]);
   const outputs = new Map();
@@ -175,6 +193,21 @@ export async function prepareDocs(root = projectRoot) {
   outputs.set('site/public/docs/getting-started.md', start);
   outputs.set('site/public/docs/motion.md', motion);
   outputs.set('site/public/docs/design-language.md', design);
+  outputs.set('site/public/docs/inputs.md', inputs);
+  const data = clean(
+    [
+      tableGuide.trimEnd(),
+      '',
+      '## Tasks.tsx',
+      '',
+      codeBlock('tsx', await read(root, 'site/recipes/Tasks.tsx')),
+      '',
+      '## tasks.css',
+      '',
+      codeBlock('css', await read(root, 'site/recipes/tasks.css')),
+    ].join('\n'),
+  );
+  outputs.set('site/public/docs/data.md', data);
   const composition = clean(
     [
       '# Playlist explorer',
@@ -252,7 +285,7 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
-    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
+    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     '## Guides',
     '',
@@ -261,6 +294,10 @@ export async function prepareDocs(root = projectRoot) {
       ') — installation, theme and the first component.',
     '- [Motion](' + link('docs/motion.md') + ') — shared settings, springs, layout, stagger and geometry.',
     '- [Design language](' + link('docs/design-language.md') + ') — interaction principles and guardrails.',
+    '- [Morphic Input](' + link('docs/inputs.md') + ') — six patterns with stable text and native editing.',
+    '- [Morphic Data](' +
+      link('docs/data.md') +
+      ') — table contracts and a project task example including styles.',
     '- [Playlist explorer](' +
       link('docs/composition.md') +
       ') — combine shared covers, rolling counts and staggered tracks.',
@@ -300,6 +337,14 @@ export async function prepareDocs(root = projectRoot) {
     '---',
     '',
     design.trimEnd(),
+    '',
+    '---',
+    '',
+    inputs.trimEnd(),
+    '',
+    '---',
+    '',
+    data.trimEnd(),
     '',
     '---',
     '',

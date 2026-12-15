@@ -4,10 +4,10 @@ import * as React from 'react';
 import { fillet } from './core/index.js';
 import { useMotion } from './motion.js';
 import { FilletPaint, JointPaint, jointBounds } from './joint-paint.js';
+import { FocusContour } from './field-focus.js';
 import { superellipsePath } from './superellipse.js';
 
 export const gap = 14;
-const R = 24;
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 export function ramp(from: number, to: number, t: number) {
@@ -36,18 +36,24 @@ function useSize() {
 
 // The free end uses the global profile. The facing caps stay circular so
 // the concave arc and the emerging sheet have known tangents.
-function trigger(width: number, p: number, radius: number) {
+function trigger(width: number, p: number, radius: number, size: number) {
+  const scale = size / 48;
+  const R = size / 2;
   const second = width - R;
-  const first = Math.max(R, second - (52 - 12 * p));
-  const r = Math.min(18, Math.max(10, radius * 0.8));
-  const bridge = width >= 2 * R + 42 ? fillet(first, R, R, second, R, R, r) : null;
+  const first = Math.max(R, second - (52 - 12 * p) * scale);
+  const r = Math.min(18 * scale, Math.max(10 * scale, radius * 0.8 * scale));
+  const bridge = width >= 2 * R + 42 * scale ? fillet(first, R, R, second, R, R, r) : null;
   return { first, second, bridge };
 }
 
-export function FieldSurface({ progress }: { progress: number }) {
+export function FieldSurface({ progress, size = 48 }: { progress: number; size?: number }) {
+  const R = size / 2;
   const { ref, width } = useSize();
   const { radius, fusionBlur, superellipse } = useMotion();
-  const { first, second, bridge } = trigger(width, progress, radius);
+  const { first, second, bridge } = trigger(width, progress, radius, size);
+  const body = bridge
+    ? superellipsePath(first + R, 2 * R, superellipse, R, R, 0, 'both')
+    : superellipsePath(width, 2 * R, superellipse, R);
   return (
     <svg ref={ref} aria-hidden="true" className="mp-select-field-surface">
       {bridge ? (
@@ -58,36 +64,47 @@ export function FieldSurface({ progress }: { progress: number }) {
             second={{ x: second, y: R }}
             blur={fusionBlur}
           />
-          <path d={superellipsePath(first + R, 2 * R, superellipse, R, R, 0, 'both')} />
+          <path d={body} />
           <circle cx={second} cy={R} r={R} />
         </>
       ) : (
-        <path d={superellipsePath(width, 2 * R, superellipse, R)} />
+        <path d={body} />
       )}
+      <FocusContour width={width} height={size}>
+        {bridge && <path d={bridge.d} />}
+        <path d={body} />
+        {bridge && <circle cx={second} cy={R} r={R} />}
+      </FocusContour>
     </svg>
   );
 }
 
 /** A droplet leaves the trigger and returns along the same two tangencies. */
-export function ChoiceSurface({ progress }: { progress: number }) {
+export function ChoiceSurface({ progress, size = 48 }: { progress: number; size?: number }) {
+  const scale = size / 48;
+  const R = size / 2;
+  const offset = gap * scale;
   const { ref, width: w, height: h } = useSize();
   const { fusionBlur, radius, superellipse } = useMotion();
   const p = Math.min(1, Math.max(0, progress));
   const cx = w - R;
-  const cy = -gap - R;
+  const cy = -offset - R;
   const spread = ramp(0.08, 0.67, p);
-  const top = -gap + gap * ramp(0.1, 0.72, p);
-  const height = Math.max(0, Math.min(h + 6, (h + gap) * Math.min(1.045, progress) - gap - top));
+  const top = -offset + offset * ramp(0.1, 0.72, p);
+  const height = Math.max(
+    0,
+    Math.min(h + 6 * scale, (h + offset) * Math.min(1.045, progress) - offset - top),
+  );
   if (w <= 0 || h <= 0 || height <= 0) {
     return <svg ref={ref} className="mp-select-sheet" aria-hidden="true" data-extent={p.toFixed(3)} />;
   }
   const corner = Math.min(R, height / 2, w / 2);
   const left = Math.max(0, (cx - corner) * (1 - spread));
   const right = Math.min(w, cx + corner + (R - corner) * spread);
-  const tension = 4 * Math.sin(Math.PI * p);
-  const jointRadius = Math.min(19, Math.max(12, radius)) + tension;
+  const tension = 4 * scale * Math.sin(Math.PI * p);
+  const jointRadius = Math.min(19 * scale, Math.max(12 * scale, radius * scale)) + tension;
   const outer = fillet(cx, cy, R, cx, top + corner, corner, jointRadius);
-  const { first, bridge } = trigger(w, p, radius);
+  const { first, bridge } = trigger(w, p, radius, size);
 
   // The inner return starts at the horizontal neck's visible minimum. The
   // trailing disk alone is already covered there and would create a cusp.

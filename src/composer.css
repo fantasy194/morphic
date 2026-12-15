@@ -134,20 +134,16 @@
   letter-spacing: 0.05em;
 }
 
-.mp-composer__input:focus-visible,
-.mp-composer__attach:focus-visible,
-.mp-composer__action:focus-visible {
-  outline: 2px solid var(--mp-focus, #6031d7);
-  outline-offset: 2px;
+.mp-composer__input:focus {
+  outline: var(--mp-focus-width, 2px) solid var(--mp-focus, #6031d7);
+  outline-offset: var(--mp-focus-gap, 2px);
 }
-
 @supports selector(:has(*)) {
-  .mp-composer__input:focus-visible {
+  .mp-composer__input:focus {
     outline: none;
   }
-  .mp-composer__control:has(.mp-composer__input:focus-visible) path.mp-composer__shape {
-    stroke: var(--mp-focus, #6031d7);
-    stroke-width: 2px;
+  .mp-composer__control:has(.mp-composer__input:focus) .mp-focus-contour {
+    display: inline;
   }
 }
 

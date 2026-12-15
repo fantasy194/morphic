@@ -4,7 +4,7 @@
 
 **Flat, fluid interfaces for React.** Give a moving selection a shared identity, reveal a group in reading order, and roll only the digits that change.
 
-[Playground](https://fantasy194.github.io/morphic/) · [24 interactive examples](https://fantasy194.github.io/morphic/#/components/LiquidSlider) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+[Playground](https://fantasy194.github.io/morphic/) · [45 interactive examples](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -14,6 +14,16 @@
 </a>
 
 Drag the two disks apart, adjust the fillet and replay the motion. The same spring settings apply to the live controls. In the [playlist example](https://fantasy194.github.io/morphic/#/showcase), one selection moves the cover, rolls the play count and brings in the new tracks in order. [Copy the two source files](https://fantasy194.github.io/morphic/docs/composition.md).
+
+## Fields and structured data
+
+[Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) keeps the caret and typed text still while the background changes shape. Compare a clear action, connected search filters, tokens, a numeric stepper, validation and prompt insertion. [Read the input guide](docs/inputs.md). In the [Chat Composer](https://fantasy194.github.io/morphic/#/components/ChatComposer), add a line and delete it mid-transition. [Watch the field grow and settle](assets/composer-height.gif).
+
+[Project tasks](https://fantasy194.github.io/morphic/#/components/data) is the first **Morphic Data** example. Select adjacent rows, drag a column into the grouping strip or double-click a task name to edit it. A stable row ID keeps the selection attached to the task when its position changes. [Copy the complete table](https://fantasy194.github.io/morphic/docs/data.md) or [read the data contract](docs/data.md).
+
+[![The project task table with connected selection, progress and bulk actions](assets/project-tasks.png)](https://fantasy194.github.io/morphic/#/components/data)
+
+The site uses the same public controls as a consuming app. Try the [component directory](https://fantasy194.github.io/morphic/#/components), [drag the two disks](https://fantasy194.github.io/morphic/#/components/FusionField) or inspect the [code viewer](https://fantasy194.github.io/morphic/#/components/CodeBlock).
 
 ## Shape describes a relationship
 
@@ -41,12 +51,16 @@ Set `superellipse` on `MotionProvider` to coordinate a whole interface. Nested p
 
 Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Geometry, Select and Filter Chips soften the connecting arc while the two bodies stay crisp. Zero preserves the tangent arcs and turns off the speed-dependent blur on moving digits. The rest of the text, icons and hit targets stay sharp.
 
+Adjust `--mp-feedback` on a container to scale hover and press feedback from 0 to 1.5. The default is 1. Try **Press feedback** in the playground, then press the checkbox next to it. Reduced motion keeps state and focus visible without extra compression.
+
+Press Tab to see which control will receive the next key. On the playground, [the grips fill in and follow both disks](assets/keyboard-focus.gif) as you change the distance with the arrow keys. A short focus mark follows the editable body when the send button separates. A check or the active tab stays with the chosen value. Adjust `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` with the [motion tokens](docs/motion.md#focus-and-selection).
+
 ## Install
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.4.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
 ```
 
 ```tsx
@@ -78,9 +92,12 @@ Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommit
 
 | Family | Public examples |
 | --- | --- |
-| Motion | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` |
-| Inputs and actions | `Button`, `MagneticButton`, `Input`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `LiquidSlider`, `ChatComposer`, `FilterChips` |
-| Navigation | `SegmentedControl`, `GooeyTabs`, `Accordion` |
+| Foundations | `IconButton`, `Surface`, `CopyButton`, `CodeBlock` |
+| Motion | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair`, `FusionField` |
+| Inputs and actions | `Slider`, `Button`, `MagneticButton`, `Input`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `LiquidSlider`, `ChatComposer`, `FilterChips` |
+| Morphic Input | `LiquidInput`, `FluidSearch`, `LiquidTokens`, `MagneticStepper`, `AdaptiveValidation`, `AIComposer` |
+| Morphic Data | `MorphicTable`, `MorphicCheckbox`, `MorphicCell`, `MorphicFilter`, `MorphicProgress`, `MorphicPagination`, `MorphicContextMenu` |
+| Navigation | `Navigation`, `Link`, `SegmentedControl`, `GooeyTabs`, `Accordion` |
 | Overlays | `LiquidMenu`, `MorphingPopover`, `Dialog`, `SourceToast` |
 
 [Base UI](https://base-ui.com/react/overview/quick-start) provides unstyled interaction primitives. Morphic adds interruptible springs, place-value reels and two ways to render fusion. Two disks meet with exact circular fillets. Several moving shapes can share a bounded SVG filter while text and controls stay sharp.
@@ -89,7 +106,7 @@ The [motion guide](docs/motion.md) covers `MotionProvider`, `useMotion`, `useSpr
 
 ## Documentation for tools
 
-[llms.txt](https://fantasy194.github.io/morphic/llms.txt) indexes the guides, component examples, TypeScript signatures and playlist recipe. [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) contains them together. Both files also ship in the package. The playground and the generated guides use the same examples and declarations.
+[llms.txt](https://fantasy194.github.io/morphic/llms.txt) indexes the guides, component examples, TypeScript signatures and the task and playlist recipes. [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) contains them together. Both files also ship in the package. The playground and the generated guides use the same examples and declarations.
 
 ## Develop
 

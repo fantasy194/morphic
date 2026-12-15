@@ -29,7 +29,9 @@ test('form controls support keyboard, labels, controlled values and submission',
   await page.keyboard.press('Tab');
   const grid = page.getByRole('switch', { name: 'Show grid' });
   await expect(grid).toBeFocused();
-  expect(await grid.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+  await expect(grid).toHaveCSS('outline-style', 'none');
+  expect(await grid.evaluate((element) => getComputedStyle(element, '::after').height)).toBe('4px');
+  expect(await grid.evaluate((element) => getComputedStyle(element, '::before').boxShadow)).not.toBe('none');
   await page.keyboard.press('Space');
   await expect(grid).toHaveAttribute('aria-checked', 'false');
 

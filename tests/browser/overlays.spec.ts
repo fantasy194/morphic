@@ -674,7 +674,19 @@ test.describe('FAB touch input', () => {
       'aria-disabled',
       'true',
     );
-    await note.tap();
+    // A locator tap may scroll a still-moving item into a different quadrant
+    // between touchstart and click. Tap the visible disk in viewport space.
+    const center = await note.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    });
+    expect(
+      await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.closest('[role=menuitem]')?.getAttribute('aria-label'),
+        center,
+      ),
+    ).toBe('Note');
+    await page.touchscreen.tap(center.x, center.y);
     await expect(page.getByTestId('selection')).toHaveText('note');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });

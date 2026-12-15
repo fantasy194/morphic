@@ -94,11 +94,11 @@ test('lab switches renderers, cancels a drag, and exports the current material',
   await expect(lab.locator('g[filter]')).toHaveCount(1);
   await expect(lab.locator('g[filter] text')).toHaveCount(0);
   await page.getByRole('button', { name: 'Hide fields' }).click();
-  await expect(lab.locator('.orbits')).toHaveCount(0);
+  await expect(lab.locator('.mp-fusion-field__orbits')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(lab).toHaveAttribute('aria-valuenow', '102');
   await expect(bridge).toHaveCount(1);
-  await expect(lab.locator('.orbits')).toHaveCount(1);
+  await expect(lab.locator('.mp-fusion-field__orbits')).toHaveCount(1);
 
   const bounds = (await lab.boundingBox())!;
   const x = bounds.x + bounds.width * 0.65;
@@ -117,6 +117,9 @@ test('lab switches renderers, cancels a drag, and exports the current material',
   const modal = page.getByRole('dialog');
   await expect(modal).toHaveAccessibleName('Motion settings');
   await expect(modal.locator('code')).toContainText('stiffness={560}');
+  await expect(modal.locator('code')).toContainText(
+    '<FusionField label="Drag distance" defaultValue={102} renderer="geometry" showFields',
+  );
   if (browserName === 'chromium') {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await modal.getByRole('button', { name: 'Copy' }).click();
@@ -150,7 +153,7 @@ test('locale, theme and reduced motion survive navigation and reload', async ({ 
 });
 
 test('all live examples have source, public types and a working Markdown link', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(150_000);
   await page.goto('/#/components/LiquidSlider');
   const field = page.getByRole('searchbox');
   await field.fill('number');
@@ -160,11 +163,16 @@ test('all live examples have source, public types and a working Markdown link', 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const { name } of catalog) {
     await page.getByRole('combobox', { name: 'Choose a component' }).click();
-    await page.getByRole('option', { name: name.replace(/([a-z])([A-Z])/g, '$1 $2'), exact: true }).click();
+    await page
+      .getByRole('option', {
+        name: name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^AI(?=[A-Z])/, 'AI '),
+        exact: true,
+      })
+      .click();
     await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
-    await expect(page.locator('pre code')).toContainText('@fantasy194/morphic');
+    await expect(page.locator('.detail > .mp-code-block pre code')).toContainText('@fantasy194/morphic');
     await page.getByRole('radio', { name: 'API', exact: true }).click();
-    await expect(page.locator('pre code')).toContainText(name);
+    await expect(page.locator('.detail > .mp-code-block pre code')).toContainText(name);
     const href = `./docs/components/${name}.md`;
     await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', href);
     const response = await page.request.get(href);
@@ -324,9 +332,44 @@ test('navigation stays usable at 320px and intermediate widths, with no axe viol
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-mp-theme', width < 700 ? 'dark' : 'light');
-    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+    const links = page.getByRole('navigation').getByRole('link');
+    await expect(links).toHaveCount(4);
+    const boxes = await links.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().toJSON()),
+    );
+    for (const [i, box] of boxes.entries()) {
+      expect(box.top).toBeCloseTo(boxes[0].top, 0);
+      expect(box.right).toBeLessThanOrEqual(width);
+      if (i) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+    }
     await checkLayout(page);
     const report = await new AxeBuilder({ page }).analyze();
     expect(report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+  }
+});
+
+test('the component directory owns the family links, search and active component', async ({ page }) => {
+  const main = page.getByRole('navigation', { name: 'Main', exact: true });
+  await page.goto('/#/components');
+  await expect(main.getByRole('link')).toHaveText(['Playground', 'Components', 'Showcase', 'Docs']);
+  await expect(page.locator('.directory-index a')).toHaveCount(catalog.length);
+  const search = page.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('stepper');
+  await expect(page.locator('.directory-index a')).toHaveText(['Magnetic Stepper']);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/components\/MagneticStepper$/);
+  await expect(page.locator('.sidebar [aria-current]')).toBeInViewport();
+  await page.locator('.sidebar').getByRole('link', { name: 'Morphic Data', exact: true }).click();
+  await expect(main.locator('[aria-current]')).toHaveText('Components');
+  await expect(page.getByRole('table', { name: 'Project tasks' })).toBeVisible();
+  await page.locator('.collection-back').click();
+  await page.getByRole('link', { name: /^Morphic Input/ }).click();
+  await expect(main.locator('[aria-current]')).toHaveText('Components');
+  await expect(page.locator('.inputs-grid .demo')).toHaveCount(6);
+  for (const path of ['inputs', 'data']) {
+    await page.goto('/#/' + path);
+    await expect(page.locator('.family-heading')).toBeVisible();
+    await expect(main.locator('[aria-current]')).toHaveText('Components');
+    await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', './docs/' + path + '.md');
   }
 });

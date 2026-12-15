@@ -73,13 +73,15 @@ test('source and host control the same notification without changing focus or in
   await expect(status).toBeEmpty();
 
   await trigger.focus();
-  await expect(trigger).toHaveCSS('outline-style', 'solid');
-  await expect(trigger).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(trigger).toHaveCSS('outline-style', 'none');
+  const markerInk = () => trigger.evaluate((node) => getComputedStyle(node, '::after').backgroundColor);
+  expect(await trigger.evaluate((node) => getComputedStyle(node, '::after').height)).toBe('4px');
+  expect(await markerInk()).toBe('rgb(255, 255, 255)');
   await page.keyboard.press('Enter');
   await expect(trigger).toHaveAccessibleName('Dismiss manual');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  expect(await markerInk()).toBe('rgb(255, 255, 255)');
   await expect(status).toHaveText('Scheduled reminder. Stand-up starts at 10:30');
   await expect(page.getByTestId('manual-event')).toHaveText('true:trigger');
   await page.keyboard.press('Escape');

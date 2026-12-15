@@ -2,7 +2,19 @@
 :root {
   --mp-font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --mp-radius: 14px;
+  /* Visible material, independent of the hit target and press intensity. */
+  --mp-focus-size: 4px;
+  --mp-focus-span: 44px;
+  --mp-focus-wash: 6%;
+  --mp-focus-time: 260ms;
+  --mp-focus-width: 2px;
+  --mp-focus-gap: 2px;
+  --mp-focus-halo: 4px;
   --mp-ink: #221738;
+  /* 0 disables extra surface deformation. Values above 1 strengthen it. */
+  --mp-feedback: 1;
+  --mp-feedback-duration: 200ms;
+  --mp-feedback-ease: cubic-bezier(0.2, 1.3, 0.3, 1);
 }
 :root,
 [data-mp-theme='light'] {

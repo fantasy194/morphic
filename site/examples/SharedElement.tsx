@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SharedElement, SharedLayout } from '@fantasy194/morphic';
+import { SharedElement, SharedLayout, Button } from '@fantasy194/morphic';
 
 const prints = [
   { name: 'Tide', paper: '#c7b8ff', ink: '#4930ac', motif: 'M-4 18 Q24 -8 50 18 T104 18' },
@@ -47,48 +47,44 @@ export default function Example() {
         }}
       >
         <Print key={current.name} artwork={current} featured />
-        <div role="group" aria-label="Choose a print">
+        <div role="group" aria-label="Choose a print" style={{ display: 'grid', gap: 4 }}>
           {prints.map((print) => {
             const selected = current === print;
             return (
-              <button
-                type="button"
+              <Button
+                variant={selected ? 'secondary' : 'ghost'}
+                size="compact"
                 key={print.name}
                 aria-pressed={selected}
                 onClick={() => setCurrent(print)}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '32px 1fr',
-                  gap: 12,
-                  alignItems: 'center',
-                  textAlign: 'left',
-                  width: '100%',
-                  height: 48,
-                  padding: '0 8px',
-                  border: 0,
-                  borderRadius: 12,
-                  background: selected ? 'var(--mp-soft)' : 'transparent',
-                  color: selected ? 'var(--mp-accent)' : 'inherit',
-                  font: 'inherit',
-                  fontWeight: 650,
-                  cursor: 'pointer',
-                }}
+                style={{ width: '100%', padding: 0 }}
               >
-                {selected ? (
-                  <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <path
-                      d="M8 16l5 5 11-11"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                ) : (
-                  <Print artwork={print} />
-                )}
-                {print.name}
-              </button>
+                <span
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '32px 1fr',
+                    alignItems: 'center',
+                    gap: 10,
+                    textAlign: 'start',
+                    width: 100,
+                  }}
+                >
+                  {selected ? (
+                    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                      <path
+                        d="M8 16l5 5 11-11"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  ) : (
+                    <Print artwork={print} />
+                  )}
+                  {print.name}
+                </span>
+              </Button>
             );
           })}
         </div>

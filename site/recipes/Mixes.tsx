@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RollingNumber, SharedElement, SharedLayout, Stagger } from '@fantasy194/morphic';
+import { Button, Surface, RollingNumber, SharedElement, SharedLayout, Stagger } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './mixes.css';
 
@@ -96,12 +96,12 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   const [current, setCurrent] = useState(mixes[0]);
   return (
     <SharedLayout>
-      <div className="mixes">
+      <Surface radius={24} className="mixes">
         <div className="mix-options" role="group" aria-label={zh ? '选择歌单' : 'Choose a mix'}>
           {mixes.map((mix) => {
             const active = mix.id === current.id;
             return (
-              <button key={mix.id} type="button" aria-pressed={active} onClick={() => setCurrent(mix)}>
+              <Button key={mix.id} variant="ghost" aria-pressed={active} onClick={() => setCurrent(mix)}>
                 <span className="mix-thumb">
                   {active ? <span className="mix-disc" aria-hidden /> : <Cover id={mix.id} />}
                 </span>
@@ -109,7 +109,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
                   {mix.title}
                   <small>{mix.genre}</small>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -143,7 +143,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             ))}
           </Stagger>
         </div>
-      </div>
+      </Surface>
     </SharedLayout>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { feedbackKeyboard } from './feedback.js';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
@@ -57,8 +58,18 @@ function prepareCheckboxReset(label: HTMLLabelElement | null, target: boolean) {
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
+/** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
+export type ButtonSize = 'default' | 'compact';
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
+}
+
+export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-label' | 'aria-labelledby'> {
+  /** Accessible name for the icon-only action. */
+  label: string;
+  children: React.ReactNode;
 }
 
 export interface MagneticButtonProps extends ButtonProps {
@@ -74,6 +85,7 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   {
     magnetic,
     variant = 'primary',
+    size = 'default',
     strength,
     type = 'button',
     disabled,
@@ -97,7 +109,8 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   React.useImperativeHandle(ref, () => elementRef.current as HTMLButtonElement, []);
   const [pressed, setPressed] = React.useState(false);
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
-  const scale = useSpring(pressed && !disabled ? 0.96 : 1);
+  const quiet = (props as Record<string, unknown>)['data-mp-feedback'] === 'off';
+  const scale = useSpring(pressed && !disabled && !reducedMotion && !quiet ? 0.96 : 1);
   const x = useSpring(offset.x, { precision: 0.01 });
   const y = useSpring(offset.y, { precision: 0.01 });
   const round =
@@ -141,8 +154,16 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
       type={type}
       disabled={disabled}
       style={{ ...cornerStyle(superellipse), ...style }}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      data-mp-pressed={pressed && !disabled ? '' : undefined}
       data-mp-round={round || (props as Record<string, unknown>)['data-mp-round'] != null ? '' : undefined}
-      className={join('mp-button', `mp-button--${variant}`, magnetic && 'mp-button--magnetic', className)}
+      className={join(
+        'mp-button',
+        `mp-button--${variant}`,
+        size === 'compact' && 'mp-button--compact',
+        magnetic && 'mp-button--magnetic',
+        className,
+      )}
       onPointerDown={(event) => {
         onPointerDown?.(event);
         if (!event.defaultPrevented && event.button === 0 && !disabled) setPressed(true);
@@ -174,9 +195,14 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
         onBlur?.(event);
       }}
     >
-      <span className="mp-button__surface" style={{ transform: `translate(${x}px, ${y}px) scale(${scale})` }}>
-        {children}
-      </span>
+      <span
+        className="mp-button__surface"
+        aria-hidden="true"
+        style={{
+          transform: `translate(${x}px, ${y}px) scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
+        }}
+      />
+      <span className="mp-button__content">{children}</span>
     </button>
   );
 });
@@ -184,6 +210,26 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
 /** A native button with a spring-driven press state. */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(props, ref) {
   return <ButtonBase {...props} ref={ref} magnetic={false} />;
+});
+
+/** An icon-only native button with an explicit accessible name. */
+export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { label, children, variant = 'ghost', className, ...props },
+  ref,
+) {
+  return (
+    <ButtonBase
+      {...props}
+      ref={ref}
+      magnetic={false}
+      variant={variant}
+      className={join('mp-icon-button', className)}
+      aria-label={label}
+      data-mp-round=""
+    >
+      {children}
+    </ButtonBase>
+  );
 });
 
 /** The visual surface follows the pointer while the native hit target remains fixed. */
@@ -231,6 +277,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
   { label, className, onCheckedChange, disabled, checked, defaultChecked, form, ...props },
   ref,
 ) {
+  const { reducedMotion } = useMotion();
   const labelRef = React.useRef<HTMLLabelElement>(null);
   const initial = React.useRef(Boolean(defaultChecked));
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
@@ -247,7 +294,12 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
     },
   );
   return (
-    <label ref={labelRef} className={join('mp-switch', disabled && 'mp-control--disabled')}>
+    <label
+      ref={labelRef}
+      {...feedbackKeyboard}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      className={join('mp-switch', disabled && 'mp-control--disabled')}
+    >
       <BaseSwitch.Root
         {...props}
         ref={ref}
@@ -320,7 +372,7 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
   { label, className, onCheckedChange, disabled, checked, defaultChecked, form, style, ...props },
   ref,
 ) {
-  const { superellipse } = useMotion();
+  const { superellipse, reducedMotion } = useMotion();
   const labelRef = React.useRef<HTMLLabelElement>(null);
   const initial = React.useRef(Boolean(defaultChecked));
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
@@ -337,7 +389,12 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
     },
   );
   return (
-    <label ref={labelRef} className={join('mp-checkbox', disabled && 'mp-control--disabled')}>
+    <label
+      ref={labelRef}
+      {...feedbackKeyboard}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      className={join('mp-checkbox', disabled && 'mp-control--disabled')}
+    >
       <BaseCheckbox.Root
         {...props}
         ref={ref}
@@ -417,10 +474,16 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(func
   { label, items, className, disabled, onValueChange, value, defaultValue, form, ...props },
   ref,
 ) {
+  const { reducedMotion } = useMotion();
   const labelId = React.useId();
   const { groupRef, actualValue, select } = useRadioState(value, defaultValue, onValueChange, form);
   return (
-    <div ref={groupRef} className={join('mp-radio-group', className)}>
+    <div
+      ref={groupRef}
+      {...feedbackKeyboard}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      className={join('mp-radio-group', className)}
+    >
       <div id={labelId} className="mp-radio-group__label">
         {label}
       </div>
@@ -477,7 +540,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   },
   ref,
 ) {
-  const { superellipse } = useMotion();
+  const { superellipse, reducedMotion } = useMotion();
   const generatedId = React.useId();
   const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
@@ -488,21 +551,23 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     [describedBy, hasHint ? hintId : undefined, hasError ? errorId : undefined].filter(Boolean).join(' ') ||
     undefined;
   return (
-    <div className="mp-field">
+    <div className="mp-field" data-mp-feedback-reduced={reducedMotion ? '' : undefined}>
       {label != null && (
         <label className="mp-field__label" htmlFor={inputId}>
           {label}
         </label>
       )}
-      <input
-        {...props}
-        ref={ref}
-        id={inputId}
-        style={{ ...cornerStyle(superellipse), ...style }}
-        className={join('mp-input', className)}
-        aria-invalid={hasError ? true : ariaInvalid}
-        aria-describedby={description}
-      />
+      <div className="mp-field__surface">
+        <input
+          {...props}
+          ref={ref}
+          id={inputId}
+          style={{ ...cornerStyle(superellipse), ...style }}
+          className={join('mp-input', className)}
+          aria-invalid={hasError ? true : ariaInvalid}
+          aria-describedby={description}
+        />
+      </div>
       {hasHint && (
         <div className="mp-field__hint" id={hintId}>
           {hint}
@@ -598,6 +663,8 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
       style={{ ...cornerStyle(superellipse), ...timing }}
       onValueChange={(value) => onValueChange?.(value as string[])}
       data-mp-reduced={reducedMotion ? '' : undefined}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
     >
       {items.map((item) => (
         <BaseAccordion.Item

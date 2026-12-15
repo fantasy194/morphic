@@ -253,7 +253,9 @@ test('scroll, resize and RTL keyboard navigation keep the surface aligned', asyn
   await first.press('ArrowLeft');
   await expect(rtl.getByRole('radio', { name: 'Last choice' })).toBeChecked();
   await expect(rtl.getByRole('radio', { name: 'Last choice' })).toBeFocused();
-  await expect(rtl.getByRole('radio', { name: 'Last choice' })).toHaveCSS('outline-style', 'solid');
+  const focusedChoice = rtl.getByRole('radio', { name: 'Last choice' });
+  await expect(focusedChoice).toHaveCSS('outline-style', 'none');
+  expect(await focusedChoice.evaluate((node) => getComputedStyle(node, '::after').height)).toBe('4px');
   await expectAligned(rtl);
   const rtlTabs = page.getByRole('tablist', { name: 'RTL tabs' });
   await rtlTabs.getByRole('tab', { name: 'First tab' }).focus();

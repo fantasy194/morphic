@@ -1,0 +1,27 @@
+.mp-surface {
+  box-sizing: border-box;
+  color: var(--mp-text);
+  min-inline-size: 0;
+  border-radius: calc(var(--mp-surface-radius) * var(--mp-corner-scale));
+}
+.mp-surface--panel {
+  background-color: var(--mp-panel);
+}
+.mp-surface--muted {
+  background-color: var(--mp-surface);
+}
+.mp-surface--accent {
+  background-color: var(--mp-soft);
+}
+.mp-surface--transparent {
+  background-color: transparent;
+}
+.mp-surface--bordered {
+  border: 1px solid var(--mp-line);
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-surface {
+    border-radius: var(--mp-surface-radius);
+    corner-shape: superellipse(var(--mp-corner-k));
+  }
+}

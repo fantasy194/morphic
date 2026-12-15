@@ -155,10 +155,11 @@ test(exponentTest, async ({ page }, info) => {
   await page.clock.runFor(2_500);
   await expect(surface).toHaveAttribute('data-mp-geometry', 'contained');
   await input.fill('One\nTwo\nThree\nFour\nFive');
+  await expect.poll(() => control.evaluate((node) => node.getBoundingClientRect().height)).toBe(56);
+  await page.clock.runFor(650);
   await expect
     .poll(() => control.evaluate((node) => node.getBoundingClientRect().height))
     .toBeGreaterThan(110);
-  await page.clock.runFor(650);
   for (const n of exponents) {
     await assertShape(n, true);
     if (Number.isInteger(n))
@@ -185,10 +186,7 @@ test(sweepTest, async ({ page }, info) => {
     await input.fill('');
     await page.clock.runFor(2_500);
     await input.fill(text);
-    if (text.includes('\n'))
-      await expect
-        .poll(() => control.evaluate((node) => node.getBoundingClientRect().height))
-        .toBeGreaterThan(110);
+
     for (const checkpoint of [0.2, 0.35, 0.52, 0.7, 0.84, 0.92]) {
       let progress = Number(await surface.getAttribute('data-mp-progress'));
       for (let step = 0; progress < checkpoint && step < 120; step++) {
@@ -196,6 +194,9 @@ test(sweepTest, async ({ page }, info) => {
         progress = Number(await surface.getAttribute('data-mp-progress'));
       }
       expect(progress).toBeGreaterThanOrEqual(checkpoint);
+      const liveHeight = await control.evaluate((node) => node.getBoundingClientRect().height);
+      const expectedHeight = text.includes('\n') ? 56 + 88 * progress : 56;
+      expect(Math.abs(liveHeight - expectedHeight)).toBeLessThan(0.25);
       // Freeze the same spring frame for each profile. Changing the exponent
       // must neither restart nor advance the handoff to the send action.
       for (const n of exponents) {

@@ -2,8 +2,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion.js';
 import { SourceToast, type SourceToastChangeReason } from '../../src/source-toast.js';
-import '../../src/tokens.css';
-import '../../src/source-toast.css';
+import '@fantasy194/morphic/styles.css';
 
 function Verification() {
   const [open, setOpen] = useState(false);

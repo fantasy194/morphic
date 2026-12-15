@@ -1,10 +1,10 @@
 import { StrictMode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, Languages, Moon, Sun } from 'lucide-react';
-import { MotionProvider, SharedElement, SharedLayout } from '@fantasy194/morphic';
+import { MotionProvider, Link, Navigation, IconButton } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
-import { catalog, language, repo, route, useText, version } from './commons';
+import { catalog, language, repo, useText, version } from './commons';
 import { Playground, type Material } from './playground';
 import './site.css';
 
@@ -36,8 +36,13 @@ function usePage() {
     return () => window.removeEventListener('hashchange', update);
   }, []);
   return {
-    page: page === 'components' || page === 'docs' || page === 'showcase' ? page : 'playground',
-    slug,
+    page:
+      page === 'inputs' || page === 'data'
+        ? 'components'
+        : page === 'components' || page === 'docs' || page === 'showcase'
+          ? page
+          : 'playground',
+    slug: page === 'inputs' || page === 'data' ? page : slug,
   };
 }
 
@@ -47,17 +52,33 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   const [dark, setDark] = useState(document.documentElement.dataset.mpTheme === 'dark');
   const explicitTheme = useRef(Boolean(preference('theme')));
   const [reduce, setReduce] = useState(() => preference('reduce') === 'true');
+  function updateReduce(value: boolean) {
+    setReduce(value);
+    save('reduce', String(value));
+  }
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-mp-feedback-reduced', reduce);
+  }, [reduce]);
+  const [feedback, setFeedback] = useState(() => {
+    const value = Number(preference('feedback') ?? 1);
+    return Number.isFinite(value) && value >= 0 && value <= 1.5 ? value : 1;
+  });
+  useEffect(() => {
+    save('feedback', String(feedback));
+    document.documentElement.style.setProperty('--mp-feedback', String(feedback));
+  }, [feedback]);
   const [material, setMaterial] = useState<Material>(() => {
     const n = Number(preference('superellipse'));
     return { ...materialDefaults, superellipse: n >= 2 && n <= 5 ? n : materialDefaults.superellipse };
   });
-  const component = catalog.find((item) => item.name === slug) ?? catalog[0];
+  const component = catalog.find((item) => item.name === slug);
+  const collection = page === 'components' && (slug === 'inputs' || slug === 'data') ? slug : undefined;
   const nav = [
     ['playground', t('Playground', '动效实验室'), '#/playground'],
-    ['components', t('Components', '组件'), route(component.name)],
+    ['components', t('Components', '组件'), '#/components'],
     ['showcase', t('Showcase', '组合示例'), '#/showcase'],
     ['docs', t('Docs', '文档'), '#/docs'],
-  ];
+  ].map(([value, label, href]) => ({ value, label, href }));
 
   useEffect(() => {
     const scheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -80,30 +101,38 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   }, [material.superellipse]);
   useEffect(() => {
     const heading =
-      page === 'components'
-        ? component.name
-        : page === 'docs'
-          ? 'Docs'
-          : page === 'showcase'
-            ? 'Showcase'
-            : 'Liquid Motion';
+      collection === 'inputs'
+        ? 'Morphic Input'
+        : collection === 'data'
+          ? 'Morphic Data'
+          : page === 'components'
+            ? (component?.name ?? 'Components')
+            : page === 'docs'
+              ? 'Docs'
+              : page === 'showcase'
+                ? 'Showcase'
+                : 'Liquid Motion';
     document.title = heading + ' · Morphic';
     const markdown = document.querySelector<HTMLLinkElement>('link[rel="alternate"]');
     if (markdown)
-      markdown.href =
-        page === 'components'
-          ? `./docs/components/${component.name}.md`
+      markdown.href = collection
+        ? `./docs/${collection}.md`
+        : page === 'components'
+          ? component
+            ? `./docs/components/${component.name}.md`
+            : './llms.txt'
           : page === 'showcase'
             ? './docs/composition.md'
             : page === 'docs'
               ? './docs/getting-started.md'
               : './index.md';
     window.scrollTo(0, 0);
-  }, [page, component.name]);
+  }, [page, component, collection]);
   const themeLabel = dark ? t('Light mode', '浅色模式') : t('Dark mode', '深色模式');
   return (
     <MotionProvider {...material} reducedMotion={reduce}>
-      <a
+      <Link
+        variant="plain"
         className="skip"
         href="#content"
         onClick={(e) => {
@@ -112,39 +141,28 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         }}
       >
         {t('Skip to content', '跳到正文')}
-      </a>
+      </Link>
       <header className="mast">
         <div className="shell mast-inner">
-          <a href="#/playground" className="wordmark">
+          <Link variant="plain" href="#/playground" className="wordmark">
             <img src="./morphic.svg" alt="" width={36} height={36} />
             Morphic
             <span className="version">v{version}</span>
-          </a>
-          <nav aria-label={t('Main', '主导航')}>
-            <SharedLayout>
-              {nav.map(([key, text, url]) => (
-                <a key={key} href={url} aria-current={page === key ? 'page' : undefined}>
-                  {text}
-                  {page === key && <SharedElement layoutId="route" className="nav-line" aria-hidden />}
-                </a>
-              ))}
-            </SharedLayout>
-          </nav>
+          </Link>
+          <Navigation label={t('Main', '主导航')} value={page} items={nav} />
           <div className="tools">
-            <button
-              type="button"
-              className="icon-button"
+            <IconButton
+              size="compact"
               title={zh ? 'English' : '简体中文'}
-              aria-label={zh ? 'English' : '简体中文'}
+              label={zh ? 'English' : '简体中文'}
               onClick={toggleLocale}
             >
               <Languages size={19} />
-            </button>
-            <button
-              type="button"
-              className="icon-button"
+            </IconButton>
+            <IconButton
+              size="compact"
               title={themeLabel}
-              aria-label={themeLabel}
+              label={themeLabel}
               onClick={() => {
                 explicitTheme.current = true;
                 setDark(!dark);
@@ -152,25 +170,24 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               }}
             >
               {dark ? <Sun size={19} /> : <Moon size={18} />}
-            </button>
+            </IconButton>
             <span className="divider" />
-            <a className="github" href={repo} target="_blank" rel="noreferrer">
+            <Link variant="plain" className="github" href={repo} target="_blank" rel="noreferrer">
               GitHub
               <ArrowUpRight size={15} />
-            </a>
+            </Link>
           </div>
         </div>
       </header>
-      <main id="content" className="shell" tabIndex={-1}>
+      <main id="content" className={collection ? 'shell shell-collection' : 'shell'} tabIndex={-1}>
         {page === 'playground' && (
           <Playground
+            feedback={feedback}
+            setFeedback={setFeedback}
             material={material}
             onChange={setMaterial}
             reduce={reduce}
-            setReduce={(v) => {
-              setReduce(v);
-              save('reduce', String(v));
-            }}
+            setReduce={updateReduce}
           />
         )}
         <Suspense
@@ -181,7 +198,13 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           }
         >
           {(page === 'components' || page === 'docs') && (
-            <Reference current={page === 'components' ? component : undefined} />
+            <Reference
+              guide={page === 'docs'}
+              current={component}
+              collection={collection}
+              reduce={reduce}
+              setReduce={updateReduce}
+            />
           )}
           {page === 'showcase' && <Showcase />}
         </Suspense>
@@ -189,12 +212,23 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
       <footer className="shell foot">
         <span>
           <img src="./morphic.svg" alt="" width="23" height="23" />
-          Morphic · <a href="./LICENSE.txt">MIT</a>
+          Morphic ·{' '}
+          <Link variant="plain" href="./LICENSE.txt">
+            MIT
+          </Link>
         </span>
-        <a href="./original.html">{t('Original demo', '原版演示')}</a>
-        <a href="./llms.txt">llms.txt</a>
-        <a href="./llms-full.txt">llms-full.txt</a>
-        <a href="./notices.md">{t('Credits', '第三方声明')}</a>
+        <Link variant="plain" href="./original.html">
+          {t('Original demo', '原版演示')}
+        </Link>
+        <Link variant="plain" href="./llms.txt">
+          llms.txt
+        </Link>
+        <Link variant="plain" href="./llms-full.txt">
+          llms-full.txt
+        </Link>
+        <Link variant="plain" href="./notices.md">
+          {t('Credits', '第三方声明')}
+        </Link>
       </footer>
     </MotionProvider>
   );

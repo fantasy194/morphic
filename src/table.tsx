@@ -1,0 +1,813 @@
+'use client';
+
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type KeyboardEvent,
+} from 'react';
+import { cornerStyle } from './corners.js';
+import { useMotion, useSpring } from './motion.js';
+import { FluidSearch, LiquidInput } from './field-surfaces.js';
+import { SegmentedControl } from './selection.js';
+import { RollingNumber } from './rolling-number.js';
+import { Select } from './select.js';
+import { feedbackKeyboard } from './feedback.js';
+import { DraftSlot, useTableDrafts } from './table-drafts.js';
+import { MorphicCell } from './table-cell.js';
+import { MorphicFilter } from './table-filter.js';
+import { MorphicContextMenu, MorphicPagination } from './table-parts.js';
+import { useTableColumns } from './table-columns.js';
+import { MorphicCheckbox, SelectionDock, SelectionRail } from './table-selection.js';
+import {
+  assertTableIds,
+  indexTable,
+  orderedColumns,
+  selectedAfter,
+  updateFilter,
+  viewTable,
+} from './table-model.js';
+
+export interface MorphicColumn<Row> {
+  id: string;
+  label: string;
+  /** Unformatted value used for search, sorting, grouping and editing. */
+  value: (row: Row) => string | number;
+  render?: (row: Row) => ReactNode;
+  /** Preferred width in CSS pixels. Narrow containers scroll within the table. */
+  width?: number;
+  align?: 'start' | 'end';
+  sortable?: boolean;
+  /** Optional comparator for domain-specific orders, such as priority. */
+  compare?: (left: Row, right: Row) => number;
+  filterable?: boolean;
+  groupable?: boolean;
+  /** Preferred order and display names for categorical values. */
+  choices?: readonly { value: string; label: string }[];
+  editable?: boolean | ((row: Row) => boolean);
+  validate?: (next: string, row: Row) => string | undefined;
+}
+
+export interface MorphicTableView {
+  query: string;
+  filters: Readonly<Record<string, readonly string[]>>;
+  sort: { column: string; direction: 'asc' | 'desc' } | null;
+  /** One-based page in the filtered, sorted and grouped view. */
+  page: number;
+  groupBy: string | null;
+  columnOrder: readonly string[];
+}
+
+export interface MorphicGroup {
+  column: string;
+  value: string;
+  label: string;
+  /** Total matching rows in the group across pages. */
+  count: number;
+}
+
+export interface MorphicTableAction<Row> {
+  id: string;
+  label: string;
+  scope?: 'row' | 'selection' | 'both';
+  /** Use the danger color and suppress press deformation. */
+  destructive?: boolean;
+  disabled?: (rows: readonly Row[]) => boolean;
+  onSelect: (rows: readonly Row[]) => void;
+}
+
+export interface MorphicTableProps<Row> {
+  label: string;
+  rows: readonly Row[];
+  getRowId: (row: Row) => string;
+  columns: readonly MorphicColumn<Row>[];
+  language?: 'en' | 'zh';
+  className?: string;
+  /** Show a filterable column as a row of mutually exclusive segments. */
+  quickFilter?: string;
+  searchPlaceholder?: string;
+  pageSize?: number;
+  view?: MorphicTableView;
+  defaultView?: Partial<MorphicTableView>;
+  onViewChange?: (view: MorphicTableView) => void;
+  selectable?: boolean;
+  selectedIds?: readonly string[];
+  defaultSelectedIds?: readonly string[];
+  onSelectionChange?: (ids: string[]) => void;
+  actions?: readonly MorphicTableAction<Row>[];
+  renderDetails?: (row: Row) => ReactNode;
+  renderGroup?: (group: MorphicGroup) => ReactNode;
+  /** Update the owner’s rows to accept an edit. Return false or reject to keep the draft. */
+  onCellEdit?: (change: {
+    row: Row;
+    column: string;
+    value: string;
+  }) => boolean | void | Promise<boolean | void>;
+  empty?: ReactNode;
+  loading?: boolean;
+  error?: ReactNode;
+}
+
+const emptyView: MorphicTableView = {
+  query: '',
+  filters: {},
+  sort: null,
+  page: 1,
+  groupBy: null,
+  columnOrder: [],
+};
+
+function Caret({ expanded }: { expanded: boolean }) {
+  const angle = useSpring(expanded ? 90 : 0);
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 3.5 4.5 4.5L6 12.5" transform={'rotate(' + angle + ' 8 8)'} />
+    </svg>
+  );
+}
+
+function SortIcon({ direction }: { direction?: 'asc' | 'desc' }) {
+  return (
+    <svg
+      width="13"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {direction !== 'desc' && <path d="M4 6.5 8 2.5l4 4" />}
+      {direction !== 'asc' && <path d="m4 9.5 4 4 4-4" />}
+    </svg>
+  );
+}
+
+/** Expand an unclipped inner measurement into a row. Focus never enters a closing detail. */
+function Disclosure({
+  open,
+  id,
+  children,
+  columns,
+}: {
+  open: boolean;
+  id: string;
+  children: () => ReactNode;
+  columns: number;
+}) {
+  const p = useSpring(open ? 1 : 0, { from: 0 });
+  if (!open && p === 0) return null;
+  return (
+    <tr className="mp-data-detail" aria-hidden={!open || undefined}>
+      <td colSpan={columns}>
+        <div
+          className="mp-data-disclosure"
+          id={id}
+          style={{ gridTemplateRows: Math.max(0, Math.min(p, 1)) + 'fr' }}
+        >
+          <div style={{ visibility: open ? undefined : 'hidden' }}>
+            <div className="mp-data-detail-body">{children()}</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function setMembership(values: ReadonlySet<string>, id: string) {
+  const next = new Set(values);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
+function visibleValues(filters: MorphicTableView['filters'], id: string) {
+  return Object.hasOwn(filters, id) ? Array.from(new Set(filters[id])) : [];
+}
+
+function Filters<Row>({
+  columns,
+  options,
+  filters,
+  update,
+  language,
+}: {
+  columns: readonly MorphicColumn<Row>[];
+  options: Map<string, Map<string, string>>;
+  filters: MorphicTableView['filters'];
+  update: (next: MorphicTableView['filters']) => void;
+  language: 'en' | 'zh';
+}) {
+  const uid = useId();
+  const { reducedMotion } = useMotion();
+  return (
+    <div className="mp-data-facets" data-mp-reduced={reducedMotion || undefined}>
+      {columns.map(({ id, label }, columnIndex) => {
+        const values = visibleValues(filters, id);
+        return (
+          <fieldset key={id}>
+            <legend>{label}</legend>
+            {Array.from(options.get(id) ?? [], ([value, text], index) => (
+              <div key={value} className="mp-data-option">
+                <MorphicCheckbox
+                  id={uid + '-' + columnIndex + '-' + index}
+                  label={text}
+                  checked={values.includes(value)}
+                  onCheckedChange={(state) =>
+                    update(updateFilter(filters, id, selectedAfter(values, [value], state)))
+                  }
+                />
+                <label htmlFor={uid + '-' + columnIndex + '-' + index}>{text}</label>
+              </div>
+            ))}
+          </fieldset>
+        );
+      })}
+      <button
+        {...feedbackKeyboard}
+        type="button"
+        className="mp-data-button"
+        disabled={!columns.some(({ id }) => visibleValues(filters, id).length)}
+        onClick={() => update(columns.reduce((next, { id }) => updateFilter(next, id, []), filters))}
+      >
+        {language === 'zh' ? '清除筛选条件' : 'Clear filters'}
+      </button>
+    </div>
+  );
+}
+
+const columnWidth = (width = 160) => (Number.isFinite(width) ? Math.max(100, width) : 160);
+const pageKey = (id: string, value: string) => JSON.stringify([id, value]);
+
+/** A semantic table. Search, sort, filter and grouping are derived from the owner’s data. */
+export function MorphicTable<Row>({
+  label,
+  rows,
+  getRowId,
+  columns,
+  language = 'en',
+  className,
+  pageSize = 8,
+  quickFilter,
+  searchPlaceholder,
+  view,
+  defaultView,
+  onViewChange,
+  selectable = true,
+  selectedIds,
+  defaultSelectedIds,
+  onSelectionChange,
+  actions = [],
+  renderDetails,
+  renderGroup,
+  onCellEdit,
+  empty,
+  error,
+  loading = false,
+}: MorphicTableProps<Row>) {
+  assertTableIds(actions, 'action');
+  const zh = language === 'zh';
+  const t = (en: string, cn: string) => (zh ? cn : en);
+  const { superellipse, reducedMotion } = useMotion();
+  const uid = useId();
+  const tableRef = useRef<HTMLTableElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const selectAll = useRef<HTMLInputElement>(null);
+  const [initial] = useState(() => ({ ...emptyView, ...defaultView }));
+  const [local, setLocal] = useState(initial);
+  const current = view ?? local;
+  const [localIds, setLocalIds] = useState<readonly string[]>(defaultSelectedIds ?? []);
+  const [expanded, setExpanded] = useState(new Set<string>());
+  const [collapsed, setCollapsed] = useState(new Set<string>());
+  const data = useMemo(() => indexTable(rows, getRowId, columns), [rows, getRowId, columns]);
+  const quick = quickFilter && data.byId.get(quickFilter)?.filterable ? quickFilter : undefined;
+  const result = useMemo(
+    () => viewTable(data, current, pageSize, quick, language),
+    [data, current, pageSize, quick, language],
+  );
+  const { groupKey, page, pageCount, total, start, end } = result;
+  const ordered = useMemo(() => orderedColumns(data.byId, current.columnOrder), [data, current.columnOrder]);
+  const selected = new Set((selectedIds ?? localIds).filter((id) => data.records.has(id)));
+  const selection = Array.from(selected, (id) => data.records.get(id)!.row);
+  const keyFor = (key: string) => pageKey(groupKey ?? '', key);
+  const hidden = (key: string) => !!groupKey && collapsed.has(keyFor(key));
+  const visible = result.groups.flatMap((group) =>
+    hidden(group.key) ? [] : group.records.map(({ id }) => id),
+  );
+  const onPage = visible.filter((id) => selected.has(id)).length;
+  const facets = columns.filter((column) => column.filterable && column.id !== quick);
+  const quickValues = quick ? visibleValues(current.filters, quick) : [];
+  // A controlled view can supply several alternatives for a shortcut. Show
+  // those as individual conditions instead of silently selecting the first.
+  const multi = quickValues.length > 1;
+  const conditionColumns = multi ? columns.filter((column) => column.filterable) : facets;
+  const conditions = conditionColumns.flatMap((column) =>
+    visibleValues(current.filters, column.id).map((value) => ({
+      id: pageKey(column.id, value),
+      label: column.label + ' · ' + (data.options.get(column.id)?.get(value) ?? value),
+      column: column.id,
+      value,
+    })),
+  );
+  const facetCount = conditions.length - (multi ? quickValues.length : 0);
+  const hasFilters = !!(current.query || conditions.length || quickValues.length);
+  const batch = actions.filter((action) => action.scope !== 'row');
+  const perRow = actions.filter((action) => action.scope !== 'selection');
+  const span = columns.length + Number(selectable) + Number(!!renderDetails) + Number(perRow.length > 0);
+  const width =
+    ordered.reduce((n, column) => n + columnWidth(column.width), 0) +
+    (selectable ? 42 : 0) +
+    (renderDetails ? 36 : 0) +
+    (perRow.length ? 44 : 0);
+  const blocked = loading || !!error;
+  const draftSlot = useTableDrafts(data.records, data.byId, blocked);
+
+  function change(patch: Partial<MorphicTableView>) {
+    const next = { ...current, page, ...patch };
+    if (view === undefined) setLocal(next);
+    onViewChange?.(next);
+  }
+
+  function changeSelection(ids: readonly string[], checked: boolean) {
+    const next = selectedAfter(Array.from(selected), ids, checked);
+    if (selectedIds === undefined) setLocalIds(next);
+    onSelectionChange?.(next);
+  }
+
+  const { groupZone, header, overlay } = useTableColumns({
+    columns: ordered,
+    groupBy: groupKey,
+    language,
+    tableRef,
+    onReorder: (columnOrder) => change({ columnOrder }),
+    onGroupChange: (groupBy) => change({ groupBy, page: 1 }),
+  });
+
+  function sortBy(column: string) {
+    const direction = current.sort?.column === column ? current.sort.direction : null;
+    change({
+      sort: direction === 'desc' ? null : { column, direction: direction === 'asc' ? 'desc' : 'asc' },
+      page: 1,
+    });
+  }
+  function updateFilters(filters: MorphicTableView['filters']) {
+    change({ filters, page: 1 });
+  }
+  const clearRequest = useRef<Element | null>(null);
+  useEffect(() => {
+    const origin = clearRequest.current;
+    if (!origin || hasFilters) return;
+    clearRequest.current = null;
+    const doc = origin.ownerDocument;
+    if (doc.activeElement === origin || doc.activeElement === doc.body)
+      search.current?.focus({ preventScroll: true });
+  }, [hasFilters]);
+  function clearAll(origin: HTMLButtonElement) {
+    // On WebKit a click can focus the scroll region that owns the button.
+    // Remember that origin too, but leave a subsequent focus change alone.
+    const active = origin.ownerDocument.activeElement;
+    clearRequest.current = active?.contains(origin) ? active : origin;
+    change({ query: '', filters: {}, page: 1 });
+  }
+  const quickOptions = new Map(quick ? data.options.get(quick) : undefined);
+  for (const value of quickValues) if (!quickOptions.has(value)) quickOptions.set(value, value);
+  const quickItems = quick
+    ? [
+        { value: 'all', label: t('All', '全部'), count: result.quickTotal },
+        ...(multi
+          ? [{ value: 'custom', label: quickValues.length + t(' values', ' 项'), count: total }]
+          : []),
+        ...Array.from(quickOptions, ([id, label]) => ({
+          value: 'v' + id,
+          label,
+          count: result.quickCounts.get(id) ?? 0,
+        })),
+      ]
+    : [];
+  const quickProps = quick
+    ? {
+        label: data.byId.get(quick)!.label,
+        value: multi ? 'custom' : quickValues.length ? 'v' + quickValues[0] : 'all',
+        onValueChange: (value: string) => {
+          if (value !== 'custom')
+            updateFilters(updateFilter(current.filters, quick, value === 'all' ? [] : [value.slice(1)]));
+        },
+      }
+    : null;
+  const searchProps = {
+    ref: search,
+    value: current.query,
+    placeholder: searchPlaceholder ?? t('Search rows', '搜索记录'),
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing && current.query) {
+        event.preventDefault();
+        event.stopPropagation();
+        change({ query: '', page: 1 });
+      }
+    },
+  };
+
+  const labelFor = (column: MorphicColumn<Row>, value: string | number) =>
+    data.options.get(column.id)?.get(String(value)) ?? value;
+  const activeSort =
+    current.sort && data.byId.get(current.sort.column)?.sortable !== false ? current.sort : null;
+  const filterTitle = t('Filters', '筛选');
+  const searchLabel = t('Search ', '搜索') + label;
+  const rowLabel = (id: string) => t('Details for ', '详情 ') + id;
+
+  return (
+    <div
+      className={['mp-data', className].filter(Boolean).join(' ')}
+      data-mp-reduced={reducedMotion || undefined}
+      style={cornerStyle(superellipse)}
+      role="region"
+      aria-label={label}
+      {...feedbackKeyboard}
+      onKeyDown={(event) => {
+        if (
+          event.key !== '/' ||
+          event.altKey ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.nativeEvent.isComposing ||
+          (event.target instanceof HTMLElement &&
+            event.target.closest('input,textarea,select,[contenteditable=true]'))
+        )
+          return;
+        if (!event.currentTarget.contains(event.target as Node)) return;
+        event.preventDefault();
+        search.current?.focus();
+      }}
+    >
+      <div className="mp-data-toolbar">
+        {quickProps && (
+          <>
+            <SegmentedControl
+              className="mp-data-quick"
+              {...quickProps}
+              items={quickItems.map(({ value, label, count }) => ({
+                value,
+                label: (
+                  <>
+                    {label} <RollingNumber value={count} />
+                  </>
+                ),
+              }))}
+            />
+            <Select
+              className="mp-data-quick-menu"
+              {...quickProps}
+              items={quickItems.map(({ value, label, count }) => ({
+                value,
+                label: label + ' (' + count + ')',
+              }))}
+            />
+          </>
+        )}
+        <div className="mp-data-search">
+          {facets.length ? (
+            <FluidSearch
+              {...searchProps}
+              label={searchLabel}
+              hideLabel
+              onValueChange={(query) => change({ query, page: 1 })}
+              filterLabel={facetCount ? filterTitle + ' (' + facetCount + ')' : filterTitle}
+              filterTitle={filterTitle}
+              closeLabel={t('Close filters', '关闭筛选')}
+              filters={
+                <Filters
+                  language={language}
+                  columns={facets}
+                  filters={current.filters}
+                  options={data.options}
+                  update={updateFilters}
+                />
+              }
+            />
+          ) : (
+            <LiquidInput
+              {...searchProps}
+              type="search"
+              label={searchLabel}
+              hideLabel
+              clearLabel={t('Clear search', '清空搜索')}
+              onValueChange={(query) => change({ query, page: 1 })}
+            />
+          )}
+        </div>
+      </div>
+      <MorphicFilter
+        label={t('Applied filters', '已选筛选条件')}
+        items={conditions}
+        emptyFocusRef={search}
+        removeLabel={(item) => t('Remove ', '移除') + item.label}
+        onRemove={(id) => {
+          const item = conditions.find((entry) => entry.id === id);
+          if (!item) return;
+          updateFilters(
+            updateFilter(
+              current.filters,
+              item.column,
+              visibleValues(current.filters, item.column).filter((value) => value !== item.value),
+            ),
+          );
+        }}
+      />
+      {groupZone}
+      <div className="mp-data-scroll" tabIndex={0} role="region" aria-label={t('Table columns', '表格列')}>
+        <table
+          ref={tableRef}
+          className="mp-data-table"
+          aria-label={label}
+          aria-busy={loading || undefined}
+          style={{ minWidth: width }}
+        >
+          <colgroup>
+            {selectable && <col style={{ width: 42 }} />}
+            {ordered.map((column) => (
+              <col key={column.id} style={{ width: columnWidth(column.width) }} />
+            ))}
+            {!!perRow.length && <col style={{ width: 44 }} />}
+            {renderDetails && <col style={{ width: 36 }} />}
+          </colgroup>
+          <thead>
+            <tr>
+              {selectable && (
+                <th scope="col" className="mp-data-selection">
+                  <MorphicCheckbox
+                    ref={selectAll}
+                    label={t('Select visible rows', '全选可见行')}
+                    disabled={blocked || !visible.length}
+                    checked={!onPage ? false : onPage === visible.length ? true : 'mixed'}
+                    onCheckedChange={(checked) => changeSelection(visible, checked)}
+                  />
+                </th>
+              )}
+              {ordered.map((column) => {
+                const direction = activeSort?.column === column.id ? activeSort.direction : undefined;
+                return header(
+                  column.id,
+                  column.sortable === false ? (
+                    <span className="mp-data-header-label">{column.label}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mp-data-button mp-data-sort"
+                      onClick={() => sortBy(column.id)}
+                    >
+                      <span>{column.label}</span>
+                      <SortIcon direction={direction} />
+                    </button>
+                  ),
+                  {
+                    scope: 'col',
+                    'aria-sort':
+                      direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined,
+                  },
+                );
+              })}
+              {!!perRow.length && (
+                <th scope="col">
+                  <span className="mp-data-sr">{t('Actions', '操作')}</span>
+                </th>
+              )}
+              {renderDetails && (
+                <th scope="col">
+                  <span className="mp-data-sr">{t('Details', '详情')}</span>
+                </th>
+              )}
+            </tr>
+          </thead>
+          {blocked || !total ? (
+            <tbody>
+              <tr>
+                <td colSpan={span} className="mp-data-empty">
+                  <div className="mp-data-empty-content">
+                    {error ? (
+                      <div role="alert">{error}</div>
+                    ) : loading ? (
+                      <div role="status">{t('Loading rows…', '正在加载…')}</div>
+                    ) : hasFilters ? (
+                      <>
+                        <p role="status">{t('No rows match these filters.', '没有符合条件的记录。')}</p>
+                        <button
+                          type="button"
+                          className="mp-data-button"
+                          onClick={(event) => clearAll(event.currentTarget)}
+                        >
+                          {t('Clear search and filters', '清空搜索和筛选')}
+                        </button>
+                      </>
+                    ) : (
+                      (empty ?? t('No rows to display.', '暂无记录。'))
+                    )}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            result.groups.map((group) => {
+              const groupId = keyFor(group.key);
+              const open = !hidden(group.key);
+              return (
+                <tbody key={groupId}>
+                  {groupKey && (
+                    <tr className="mp-data-group">
+                      <th scope="rowgroup" colSpan={span}>
+                        <button
+                          type="button"
+                          className="mp-data-button"
+                          aria-expanded={open}
+                          onClick={() => setCollapsed((prev) => setMembership(prev, groupId))}
+                        >
+                          <Caret expanded={open} />
+                          {renderGroup?.({
+                            column: groupKey,
+                            value: group.key,
+                            label: group.label,
+                            count: group.count,
+                          }) ?? group.label}
+                          <RollingNumber value={group.count} />
+                        </button>
+                      </th>
+                    </tr>
+                  )}
+                  {open &&
+                    group.records.map(({ row, id, values }, index) => {
+                      const previous = group.records[index - 1];
+                      const next = group.records[index + 1];
+                      const checked = selectable && selected.has(id);
+                      const isExpanded = !!renderDetails && expanded.has(id);
+                      const joinPrev =
+                        checked &&
+                        !!previous &&
+                        selected.has(previous.id) &&
+                        !(renderDetails && expanded.has(previous.id));
+                      const joinNext = checked && !!next && selected.has(next.id) && !isExpanded;
+                      const detailId = uid + '-detail-' + encodeURIComponent(id);
+                      return (
+                        <Fragment key={id}>
+                          <tr
+                            className="mp-data-row"
+                            data-row-id={id}
+                            tabIndex={perRow.length ? 0 : undefined}
+                            data-selected={checked || undefined}
+                            data-join-prev={joinPrev || undefined}
+                            data-join-next={joinNext || undefined}
+                          >
+                            {selectable && (
+                              <td className="mp-data-selection">
+                                <SelectionRail selected={checked} joinPrev={!!joinPrev} joinNext={joinNext} />
+                                <MorphicCheckbox
+                                  label={t('Select ', '选择 ') + id}
+                                  checked={checked}
+                                  onCheckedChange={(value) => changeSelection([id], value)}
+                                />
+                              </td>
+                            )}
+                            {ordered.map((column) => {
+                              const value = values.get(column.id)!;
+                              const content = column.render ? column.render(row) : labelFor(column, value);
+                              const edit =
+                                typeof column.editable === 'function'
+                                  ? column.editable(row)
+                                  : column.editable;
+                              return (
+                                <td
+                                  key={column.id}
+                                  data-column={column.id}
+                                  style={{ textAlign: column.align }}
+                                >
+                                  {edit && onCellEdit ? (
+                                    <DraftSlot.Provider value={draftSlot(id, column.id)}>
+                                      <MorphicCell
+                                        label={column.label + ' · ' + id}
+                                        language={language}
+                                        value={String(value)}
+                                        validate={(next) => column.validate?.(next, row)}
+                                        onCommit={(next) =>
+                                          onCellEdit({ row, column: column.id, value: next })
+                                        }
+                                      >
+                                        {content}
+                                      </MorphicCell>
+                                    </DraftSlot.Provider>
+                                  ) : (
+                                    content
+                                  )}
+                                </td>
+                              );
+                            })}
+                            {!!perRow.length && (
+                              <td className="mp-data-utility">
+                                <MorphicContextMenu
+                                  label={t('Actions for ', '操作 ') + id}
+                                  actions={perRow.map((action) => ({
+                                    id: action.id,
+                                    label: action.label,
+                                    destructive: action.destructive,
+                                    disabled: action.disabled?.([row]),
+                                  }))}
+                                  onAction={(actionId) => {
+                                    const action = perRow.find((item) => item.id === actionId);
+                                    if (action && !action.disabled?.([row])) action.onSelect([row]);
+                                  }}
+                                />
+                              </td>
+                            )}
+                            {renderDetails && (
+                              <td className="mp-data-utility">
+                                <button
+                                  type="button"
+                                  className="mp-data-button mp-data-expand"
+                                  onClick={() => setExpanded((prev) => setMembership(prev, id))}
+                                  aria-expanded={isExpanded}
+                                  aria-label={rowLabel(id)}
+                                  aria-controls={isExpanded ? detailId : undefined}
+                                >
+                                  <Caret expanded={isExpanded} />
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                          {renderDetails && (
+                            <Disclosure id={detailId} columns={span} open={isExpanded}>
+                              {() => renderDetails(row)}
+                            </Disclosure>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                </tbody>
+              );
+            })
+          )}
+        </table>
+      </div>
+      {!blocked && (
+        <footer className="mp-data-footer">
+          <div className="mp-data-count" role="status" aria-atomic="true">
+            <span>
+              {total ? start + 1 + '–' + end : '0'}
+              {zh ? ' / ' : ' of '}
+              <RollingNumber value={total} />
+              {zh ? ' 条' : ''}
+            </span>
+            {selectable && selected.size > onPage && (
+              <span>
+                {zh
+                  ? '另有 ' + (selected.size - onPage) + ' 条未显示'
+                  : selected.size - onPage + ' selected outside view'}
+              </span>
+            )}
+          </div>
+          {selectable && (
+            <SelectionDock
+              count={selected.size}
+              language={language}
+              actions={batch.map((action) => ({
+                id: action.id,
+                label: action.label,
+                destructive: action.destructive,
+                disabled: action.disabled?.(selection),
+              }))}
+              onAction={(id) => {
+                const action = batch.find((action) => action.id === id);
+                if (action && !action.disabled?.(selection)) action.onSelect(selection);
+              }}
+              onClear={() => changeSelection(Array.from(selected), false)}
+              onExitFocus={() =>
+                (selectAll.current?.disabled ? search.current : selectAll.current)?.focus({
+                  preventScroll: true,
+                })
+              }
+            />
+          )}
+          <MorphicPagination
+            page={page}
+            pageCount={pageCount}
+            language={language}
+            onPageChange={(next) => change({ page: next })}
+          />
+        </footer>
+      )}
+      {overlay}
+    </div>
+  );
+}

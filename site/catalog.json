@@ -68,8 +68,8 @@
   {
     "name": "ChatComposer",
     "group": "Inputs",
-    "description": "Type to draw a send action out of the field. Enter sends, Shift+Enter starts a new line. An input method can finish composing before a send. A rejected send keeps the draft.",
-    "zh": "输入时，发送按钮从输入框中分离。按 Enter 发送，Shift+Enter 换行。输入法选字不会误发，发送失败会保留草稿。"
+    "description": "Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft.",
+    "zh": "连续点击加号或按 Shift+Enter 换行，观察输入框如何随行数伸缩。按 Enter 发送，输入法选字时不会误发，发送失败会保留草稿。"
   },
   {
     "name": "Select",
@@ -138,9 +138,135 @@
     "zh": "在自己的 SVG 中绘制一对圆。靠近时以相切的内凹圆弧连接，柔焦只出现在连接处。把文字和交互目标放在绘图组外。"
   },
   {
+    "name": "FusionField",
+    "group": "Motion",
+    "description": "Drag either disk or use the arrow keys to change the distance. A nearby pair can snap back together when you release it.",
+    "zh": "拖动任意一颗圆或按方向键改变间距。在两颗圆即将分离的位置松手，它们可以重新吸附。"
+  },
+  {
     "name": "MetaballLoader",
     "group": "Motion",
     "description": "Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.",
     "zh": "处理时间未知时，四颗液滴从中心依次分离、回流。暂停会保留当前位置，减少动效时只显示带标签的静态状态。"
+  },
+  {
+    "name": "LiquidInput",
+    "group": "Input surfaces",
+    "description": "Type a task title. The clear button separates from the field and rejoins it when the value is empty. The input and caret stay in place.",
+    "zh": "输入任务名称，清除按钮从右侧分离。清空后按钮融回输入框，文字和光标始终保持清晰。"
+  },
+  {
+    "name": "FluidSearch",
+    "group": "Input surfaces",
+    "description": "Type to narrow the task list. Open the connected filter panel to refine the results. Escape closes the panel and returns focus to the trigger.",
+    "zh": "输入关键词缩小任务范围，点开筛选按钮下方相连的面板细化结果。Esc 关闭面板并将焦点送回按钮。"
+  },
+  {
+    "name": "LiquidTokens",
+    "group": "Input surfaces",
+    "description": "Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.",
+    "zh": "按回车添加标签。相邻标签短暂相连再分开。点击移除按钮，或在输入为空时用退格键操作标签。"
+  },
+  {
+    "name": "MagneticStepper",
+    "group": "Input surfaces",
+    "description": "Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.",
+    "zh": "悬停或聚焦，数字两旁的按钮向外舒展。可点击加减、使用方向键或直接输入数值。"
+  },
+  {
+    "name": "AdaptiveValidation",
+    "group": "Input surfaces",
+    "description": "Edit the address, then leave the field. The feedback surface follows the supplied validation state. A text message explains the result.",
+    "zh": "输入邮箱地址后移出焦点。反馈区域根据实际校验结果改变形态，并用文字说明原因。"
+  },
+  {
+    "name": "AIComposer",
+    "group": "Input surfaces",
+    "description": "Choose a prompt to bring it into the current selection. Typing or moving the caret during the transfer cancels it. Sending stays a separate action.",
+    "zh": "选择建议，将内容带入当前选区。途中输入或移动光标会取消转移，发送需单独确认。"
+  },
+  {
+    "name": "MorphicTable",
+    "group": "Morphic Data",
+    "description": "Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it.",
+    "zh": "搜索、排序、分组和勾选任务。拖动列柄移动列，或用键盘打开操作菜单。双击任务名称原地编辑。"
+  },
+  {
+    "name": "MorphicCheckbox",
+    "group": "Morphic Data",
+    "description": "Select individual tasks or the whole visible set. The header shows a mixed state when only some rows are checked.",
+    "zh": "逐条选择任务或全选可见行。只选中部分记录时，表头显示半选状态。"
+  },
+  {
+    "name": "MorphicCell",
+    "group": "Morphic Data",
+    "description": "Double-click the value or use the edit button. Enter submits the draft. Escape discards it. A rejected change stays editable.",
+    "zh": "双击内容或点击编辑按钮。回车提交，Esc 取消。提交被拒绝时保留草稿，方便修正。"
+  },
+  {
+    "name": "MorphicFilter",
+    "group": "Morphic Data",
+    "description": "Each applied condition grows a removable surface. Removing one moves keyboard focus to the next available condition.",
+    "zh": "每条生效条件会展开为可单独移除的筛选项。移除后键盘焦点移到相邻条件。"
+  },
+  {
+    "name": "MorphicProgress",
+    "group": "Morphic Data",
+    "description": "Advance the task to see the fill follow the current value. Screen readers get the confirmed amount immediately.",
+    "zh": "推进任务，观察进度条随数值增长。读屏器可立即获取已确认的进度。"
+  },
+  {
+    "name": "MorphicPagination",
+    "group": "Morphic Data",
+    "description": "Change pages with the number buttons or arrows. One highlight follows the current page.",
+    "zh": "使用页码或箭头切换页面，同一块高亮随当前页移动。"
+  },
+  {
+    "name": "MorphicContextMenu",
+    "group": "Morphic Data",
+    "description": "Open the task menu with the action button, right-click or Shift + F10. Use arrow keys to choose and Escape to close.",
+    "zh": "点击操作按钮、右键或按 Shift + F10 打开任务菜单。方向键选择，Esc 关闭。"
+  },
+  {
+    "name": "IconButton",
+    "group": "Foundations",
+    "description": "Give a single icon a stable hit area, an accessible name and a responsive surface.",
+    "zh": "为单个图标提供稳定的点击区域、无障碍名称和按压反馈。"
+  },
+  {
+    "name": "Surface",
+    "group": "Foundations",
+    "description": "Group related content on a shared surface. The corner profile follows the nearest motion provider.",
+    "zh": "用同一块材质承载相关内容，转角曲线跟随最近的动效设置。"
+  },
+  {
+    "name": "Link",
+    "group": "Navigation",
+    "description": "Keep native link behavior and make hover, keyboard focus and press visible.",
+    "zh": "保留原生链接行为，让悬停、键盘聚焦和按压清晰可见。"
+  },
+  {
+    "name": "Navigation",
+    "group": "Navigation",
+    "description": "Move one highlight between links in a horizontal bar or a vertical index.",
+    "zh": "横向导航和纵向目录都使用一个在链接间移动的高亮。"
+  },
+  {
+    "name": "Slider",
+    "group": "Inputs",
+    "description": "Adjust a parameter with a compact track, a rolling value and native keyboard steps.",
+    "zh": "使用紧凑滑轨和滚动数值调整参数，也可以用键盘步进。"
+  },
+  {
+    "name": "CopyButton",
+    "group": "Foundations",
+    "description": "Copy text and show the result after the clipboard responds.",
+    "zh": "复制文本并在剪贴板返回结果后显示反馈。"
+  },
+  {
+    "name": "CodeBlock",
+    "group": "Foundations",
+    "description": "Read and copy a code sample with a label and a keyboard-scrollable viewport.",
+    "zh": "在带有语言标签的代码区阅读和复制示例，支持键盘滚动。"
   }
 ]

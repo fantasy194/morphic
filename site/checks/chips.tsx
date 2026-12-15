@@ -3,9 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion';
 import { FilterChips, type FilterChipItem } from '../../src/filter-chips';
 import FilterChipsExample from '../examples/FilterChips';
-import '../../src/tokens.css';
-import '../../src/filter-chips.css';
-import '../../src/rolling-number.css';
+import '@fantasy194/morphic/styles.css';
 
 const items: FilterChipItem[] = [
   { value: 'alpha', label: 'Alpha' },

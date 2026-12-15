@@ -70,13 +70,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.mp-segment:focus-visible,
-.mp-tab:focus-visible,
-.mp-tab-panel:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: 1px;
-}
-
 .mp-tabs {
   min-width: 0;
   color: var(--mp-text);
@@ -93,7 +86,7 @@
   min-height: 42px;
   border-radius: calc(22.5px * var(--mp-corner-scale, 0.6667));
 }
-/* Follow the inset curve on the keyboard outline and the pre-measurement
+/* Follow the inset curve on the action sheet and the pre-measurement
    fill too. The two painted surfaces use the same paths in every engine. */
 @supports (corner-shape: superellipse(1.5)) {
   .mp-segment,
@@ -128,6 +121,11 @@
   display: block;
   overflow: visible;
 }
+.mp-tab-panel:focus-visible {
+  outline: none;
+  box-shadow: inset var(--mp-focus-size, 4px) 0 var(--mp-focus);
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
 .mp-tab-panel:not([hidden]) {
   padding-block-start: 16px;
 }
@@ -137,6 +135,9 @@
 }
 
 @media (forced-colors: active) {
+  .mp-tab-panel:focus-visible {
+    outline: 2px solid Highlight;
+  }
   .mp-segment[data-checked],
   .mp-tab[data-active] {
     outline: 2px solid Highlight;

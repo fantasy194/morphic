@@ -39,6 +39,28 @@ For two disks with radii `a` and `b` and fillet radius `r`, the fillet center li
 
 A notification uses two expanding end caps. Its circular fillet grows in radius as the notification unfolds, approaching a straight edge when the message is fully visible. A new title, description or event key restarts the timer and excites a damped spring. Delayed samples deform the two sides of the capsule while the caps and focus target stay fixed. Up to three arrivals can overlap. The optional SVG field beneath it consumes the same impulse ages. A drop target samples this response after confirmed attachment. In a composer, the outline follows the exposed part of the send disk. The arc switches from minor to major as its two tangencies pass the center.
 
+## Inputs and structured data
+
+The editor's native element handles typing, selection, validity and composition. The surrounding material responds to geometry and springs. In `src/field-surfaces.tsx` a shared frame hosts LiquidInput, FluidSearch and AdaptiveValidation. Search reuses the Select panel geometry. `src/liquid-tokens.tsx` measures accepted tags by line. `src/magnetic-stepper.tsx` separates the typed draft from the numeric value. `src/ai-composer.tsx` coordinates a suggested prompt, its destination selection and an interruptible insertion into ChatComposer.
+
+`src/height-spring.ts` starts at the measured height. A later line wrap, deletion or width change retargets the existing spring. The composer uses one height for the native editable viewport, SVG profile and button alignment. The token field measures an unconstrained row inside its moving viewport. Neither mechanism applies a transform to editable text.
+
+`src/feedback.ts` maps a local Space or Enter press to a transient visual state. Blur and key release clear it. `src/feedback.css` and the component styles interpret the inherited feedback token. Native interactive elements retain the operation. Paint is distinct from the content and hit rectangle, including for Button. `src/portal-settings.ts` follows the trigger’s theme, focus and feedback tokens while an overlay is open.
+
+`src/focus.css` styles the focused target without document-wide resets. Actions use `:focus-visible`. Native editors use `:focus` so a pointer insertion also has a visible cue. `src/field-focus.tsx` masks the union of the material once for tint and places a short mark relative to the editable body. A second mask supplies the forced-colors contour. The shared marker has no hit area, and a focused selection control leaves the committed highlight intact.
+
+`src/table-model.ts` indexes IDs and scalar values and derives the visible view. The order is search, filters and alternative counts, sort, optional grouping, then pagination. Pagination counts records. The table renders one `tbody` per visible group, so the group header and its records stay related. The header checkbox works on expanded records on that page. Selected IDs survive page and filter changes. Unknown IDs never reach an action.
+
+`src/table.tsx` composes internal column and selection controllers with public parts. Drag position and pending insertions live in `src/table-columns.tsx`. Selected-row rails and the batch dock live in `src/table-selection.tsx`. `src/table-cell.tsx` submits edits. `src/table-drafts.ts` retains just the open sessions by row and column ID across view changes, including pending saves. Each editor subscribes to its own session. Removing an ID releases the session. `src/table-filter.tsx` retains exiting paint, and `src/table-parts.tsx` covers pagination, progress and the row menu. A view and selection can each be controlled separately. Use immutable data and stable IDs. The host owns row updates, errors and persistence.
+
+## Building the site with the library
+
+The four main destinations are Playground, Components, Showcase and Docs. Input and Data are collections inside the [component directory](https://fantasy194.github.io/morphic/#/components). Existing `#/inputs` and `#/data` links also resolve there. The directory, sidebar and mobile picker use the same catalogue. Adding a family leaves the top-level navigation unchanged.
+
+The shell uses `Navigation`, `Link` and `IconButton`. The directory uses `LiquidInput`, `Select` and `Surface`. `FusionField` contains the two-disk pointer and keyboard interaction, `Slider` handles parameter changes and `MotionProvider` coordinates materials. `CodeBlock` composes `CopyButton` and `Button`. The task recipe combines the same editor, search, selection and data APIs available to consumers.
+
+Keep site-only decisions such as routes, translated descriptions, task records, page spacing and the replay sequence in `site/`. Share controls through the package. The checks in `site/checks/` intentionally exercise low-level markup, unusual containers and refused updates.
+
 ## Modules
 
 - `src/core/` contains geometry, integration and scheduling. `src/motion.tsx` owns the React adapter.
@@ -48,7 +70,7 @@ A notification uses two expanding end caps. Its circular fillet grows in radius 
 - `src/fusion.tsx` and `src/joint-paint.tsx` isolate disk geometry and local softness. `src/select.tsx` and `src/select-surface.tsx` handle single selection and its shape.
 - `src/composer.tsx`, `src/filter-chips.tsx` and `src/source-toast.tsx` implement the input, filter and notification patterns.
 - `src/controls.tsx` supplies the remaining forms and action controls.
-- `site/` hosts the Vite application. It uses public package imports aliased to source during development. The production site includes no test fixtures. `site/recipes/` contains the playlist composition.
+- `site/` hosts the Vite application. It uses public package imports aliased to source during development. The production site includes no test fixtures. `site/recipes/` contains the playlist and project task compositions.
 - `site/catalog.json`, `site/examples/`, the guides and emitted declarations generate the live reference, Markdown, `llms.txt` and `llms-full.txt`. The website uses a relative base so the same build can run under the repository's Pages path.
 
 ## Boundaries

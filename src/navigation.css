@@ -1,0 +1,173 @@
+.mp-link {
+  position: relative;
+  isolation: isolate;
+  border-radius: calc(6px * var(--mp-corner-scale, 0.6667));
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mp-link--text {
+  color: var(--mp-accent, #6740db);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.mp-link--plain {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Current page and keyboard focus can belong to different items. */
+.mp-link:focus-visible {
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--mp-focus);
+  text-decoration-thickness: var(--mp-focus-width, 2px);
+  text-underline-offset: 0.22em;
+  background-color: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 6%), transparent);
+}
+.mp-navigation .mp-navigation__link:focus-visible {
+  text-decoration: none;
+  background-color: transparent;
+  color: var(--mp-text);
+}
+.mp-navigation__link:focus-visible .mp-navigation__label::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.52em -0.45em;
+  background-color: color-mix(in srgb, var(--mp-focus) 11%, transparent);
+  border-radius: 10px;
+  corner-shape: superellipse(var(--mp-corner-k, 1.585));
+  pointer-events: none;
+}
+.mp-navigation__link:focus-visible .mp-navigation__label::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  width: clamp(14px, 26%, var(--mp-focus-span, 44px));
+  height: var(--mp-focus-size, 4px);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--mp-focus);
+  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease) both;
+  pointer-events: none;
+}
+.mp-navigation {
+  display: flex;
+  min-width: 0;
+  font-family: var(--mp-font, system-ui, sans-serif);
+}
+
+.mp-navigation--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 4px 24px;
+}
+
+.mp-navigation--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.mp-navigation .mp-navigation__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+  color: var(--mp-muted, #645f76);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mp-navigation .mp-navigation__link[aria-current] {
+  color: var(--mp-text, #201e2c);
+}
+
+.mp-navigation__label {
+  position: relative;
+  z-index: 1;
+}
+
+.mp-navigation__indicator {
+  position: absolute;
+  pointer-events: none;
+}
+
+.mp-navigation--horizontal .mp-navigation__indicator {
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--mp-accent, #6740db);
+}
+
+.mp-navigation--vertical .mp-navigation__link {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: calc(10px * var(--mp-corner-scale, 0.6667));
+}
+
+.mp-navigation--vertical .mp-navigation__link[aria-current] {
+  color: var(--mp-accent, #6740db);
+  font-weight: 700;
+}
+
+.mp-navigation--vertical .mp-navigation__indicator {
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mp-soft, #eae4ff);
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-link,
+  .mp-navigation--vertical .mp-navigation__link,
+  .mp-navigation--vertical .mp-navigation__indicator {
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-link {
+    border-radius: 6px;
+  }
+  .mp-navigation--vertical .mp-navigation__link {
+    border-radius: 10px;
+  }
+}
+
+@media (hover: hover) {
+  .mp-navigation .mp-navigation__link:hover {
+    color: var(--mp-text, #201e2c);
+  }
+  .mp-navigation--vertical .mp-navigation__link[aria-current]:hover {
+    color: var(--mp-accent, #6740db);
+  }
+}
+
+@media (forced-colors: active) {
+  .mp-link:focus-visible {
+    outline: var(--mp-focus-width, 2px) solid Highlight;
+    outline-offset: var(--mp-focus-gap, 2px);
+  }
+  .mp-navigation .mp-navigation__link:focus-visible {
+    outline-offset: -3px;
+    text-decoration: underline;
+  }
+  .mp-navigation--horizontal .mp-navigation__indicator {
+    background: Highlight;
+  }
+  .mp-navigation--vertical .mp-navigation__indicator {
+    background: transparent;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .mp-navigation--vertical .mp-navigation__link[aria-current] {
+    color: Highlight;
+  }
+}

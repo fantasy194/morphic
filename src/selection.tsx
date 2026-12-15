@@ -10,6 +10,7 @@ import { useMotion } from './motion.js';
 import { cornerStyle } from './corners.js';
 import { selectionOutline } from './selection-outline.js';
 import { useRadioState } from './form-state.js';
+import { feedbackKeyboard } from './feedback.js';
 
 export interface Choice {
   value: string;
@@ -265,7 +266,7 @@ export function SegmentedControl({
   className,
   dir,
 }: SegmentedControlProps) {
-  const { superellipse } = useMotion();
+  const { superellipse, reducedMotion } = useMotion();
   const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
   const { groupRef, actualValue, select } = useRadioState(value, initial, onValueChange, form);
   useTrackOutline(groupRef);
@@ -279,6 +280,8 @@ export function SegmentedControl({
       disabled={disabled}
       dir={dir}
       style={cornerStyle(superellipse)}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       value={actualValue}
       onValueChange={(next) => select(next as string)}
       className={`mp-segments ${className ?? ''}`.trim()}
@@ -331,12 +334,14 @@ export function GooeyTabs({
   activateOnFocus = true,
   dir,
 }: GooeyTabsProps) {
-  const { superellipse } = useMotion();
+  const { superellipse, reducedMotion } = useMotion();
   const listRef = useRef<HTMLDivElement>(null);
   useTrackOutline(listRef);
   const control = (
     <Tabs.Root
       className={`mp-tabs ${className ?? ''}`.trim()}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       dir={dir}
       style={cornerStyle(superellipse)}
       value={value}

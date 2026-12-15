@@ -7,6 +7,7 @@ import { useFormReset } from './form-state.js';
 import { FusionPair } from './fusion.js';
 import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
+import { feedbackKeyboard } from './feedback.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const ease = (start: number, end: number, value: number) => {
@@ -103,7 +104,7 @@ export function LiquidSlider({
   const currentRef = React.useRef(value ?? internal);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [surfaceRef, width] = useWidth<HTMLDivElement>();
-  const { attraction, radius, stiffness, damping } = useMotion();
+  const { attraction, radius, stiffness, damping, reducedMotion } = useMotion();
   const low = Number.isFinite(min) ? min : 0;
   const high = Number.isFinite(max) && max > low ? max : low + 1;
   const increment = Number.isFinite(step) && step > 0 ? step : 1;
@@ -197,6 +198,8 @@ export function LiquidSlider({
     <Slider.Root
       ref={rootRef}
       className={cx('mp-liquid-slider', className)}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
       value={current}
       min={low}
       max={high}
@@ -231,7 +234,8 @@ export function LiquidSlider({
         pointerCancelled.current = false;
         setDragging(true);
       }}
-      onKeyDownCapture={() => {
+      onKeyDownCapture={(event) => {
+        feedbackKeyboard.onKeyDownCapture(event);
         pointerCancelled.current = false;
       }}
       onTouchStartCapture={(event) => {
@@ -254,7 +258,18 @@ export function LiquidSlider({
           </output>
         )}
       </div>
-      <div className="mp-liquid-slider-surface" ref={surfaceRef}>
+      <div
+        className="mp-liquid-slider-surface"
+        ref={surfaceRef}
+        style={
+          {
+            '--mp-grab-x': visualThumbX + 'px',
+            '--mp-grab-size': 2 * thumbRadius + 'px',
+            '--mp-stop-x': visualTargetX + 'px',
+            '--mp-stop-size': 2 * stopRadius + 'px',
+          } as React.CSSProperties
+        }
+      >
         <svg
           className="mp-liquid-slider-art"
           data-merged={meet === 1 ? '' : undefined}
@@ -380,7 +395,7 @@ export function GooeyDraggable({
   const moved = React.useRef(false);
   const suppressClick = React.useRef(false);
   const previewRef = React.useRef<DragPoint | null>(null);
-  const { attraction, radius } = useMotion();
+  const { attraction, radius, reducedMotion } = useMotion();
   const statusId = useStableId('mp-drag-status');
   const travel = Math.max(1, width - 96);
   const targetX = width - 64;
@@ -452,9 +467,20 @@ export function GooeyDraggable({
       ? text.attached
       : text.separate;
   return (
-    <div className={cx('mp-liquid-drag', className)}>
+    <div
+      className={cx('mp-liquid-drag', className)}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      {...feedbackKeyboard}
+    >
       <div
         className="mp-liquid-drag-area"
+        style={
+          {
+            '--mp-grab-x': x + 'px',
+            '--mp-grab-y': y + 'px',
+            '--mp-grab-size': 2 * objectRadius + 'px',
+          } as React.CSSProperties
+        }
         ref={areaRef}
         data-mp-overlap={preview && distance < 28 ? '' : undefined}
       >

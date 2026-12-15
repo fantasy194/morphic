@@ -35,6 +35,24 @@ test('LLM index links to every component and every linked document exists', () =
   }
 });
 
+test('guide links resolve from every published copy, including index.md and llms-full.txt', () => {
+  const homepage = new URL(result.homepage);
+  const prefix = 'site/public/';
+  for (const [file, source] of result.outputs) {
+    if (!file.startsWith(prefix)) continue;
+    const address = new URL(file.slice(prefix.length), homepage);
+    const prose = source.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '');
+    for (const match of prose.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const link = new URL(match[1], address);
+      if (link.origin !== homepage.origin) continue;
+      assert.ok(link.pathname.startsWith(homepage.pathname), file + ' links outside the project');
+      const path = decodeURIComponent(link.pathname.slice(homepage.pathname.length));
+      // Fragment routes are served by the app at the project root.
+      if (path) assert.ok(result.outputs.has(prefix + path), file + ' links to missing ' + link.href);
+    }
+  }
+});
+
 test('every public component is documented with its runnable example and declaration', async () => {
   const full = output('llms-full.txt');
   const catalogNames = new Set(result.catalog.map((item) => item.name));
@@ -85,6 +103,8 @@ test('freshness check catches an example change without relying on git', async (
       'docs/getting-started.md',
       'docs/motion.md',
       'docs/design-language.md',
+      'docs/inputs.md',
+      'docs/data.md',
       'site/catalog.json',
       'site/examples',
       'site/recipes',
@@ -104,5 +124,23 @@ test('freshness check catches an example change without relying on git', async (
     assert.deepEqual((await checkDocs(temp)).stale, ['llms-full.txt']);
   } finally {
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('the input and data guides are discoverable, including the complete task example and feedback token', async () => {
+  const full = output('llms-full.txt');
+  const index = output('llms.txt');
+  for (const token of ['--mp-feedback', '--mp-focus-size', '--mp-focus-span', '--mp-focus-wash']) {
+    assert.ok(index.includes(token), token);
+    assert.ok(full.includes(token), token);
+  }
+  for (const path of ['inputs.md', 'data.md']) {
+    assert.ok(index.includes('/docs/' + path + ')'));
+    assert.ok(full.includes(output('site/public/docs/' + path).trimEnd()));
+  }
+  const data = output('site/public/docs/data.md');
+  for (const file of ['Tasks.tsx', 'tasks.css']) {
+    const source = await readFile(join(root, 'site/recipes', file), 'utf8');
+    assert.ok(data.includes(source.replace(/\r\n?/g, '\n').trimEnd()));
   }
 });

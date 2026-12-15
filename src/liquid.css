@@ -89,11 +89,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.mp-liquid-slider-stop:focus-visible {
-  outline: 2px solid var(--mp-focus, var(--mp-accent));
-  outline-offset: 3px;
-}
-
 .mp-liquid-slider-stop:disabled {
   cursor: not-allowed;
 }
@@ -114,23 +109,42 @@
 }
 
 .mp-liquid-slider-thumb:focus-within {
-  outline: 2px solid var(--mp-focus, var(--mp-accent));
-  outline-offset: 3px;
+  outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
+  outline-offset: var(--mp-focus-gap, 2px);
 }
 
+/* The mark travels with the painted disk, including the smaller merged
+   stop. The native slider and the drag button keep their full hit areas. */
+.mp-liquid-slider-stop:focus-visible,
+.mp-liquid-drag-hit:focus-visible {
+  outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
+  outline-offset: var(--mp-focus-gap, 2px);
+}
 @supports selector(:has(*)) {
-  .mp-liquid-slider-thumb:focus-within {
+  .mp-liquid-slider-thumb:focus-within,
+  .mp-liquid-slider-stop:focus-visible,
+  .mp-liquid-drag-hit:focus-visible {
     outline: none;
   }
-
-  .mp-liquid-slider-surface:has(.mp-liquid-slider-thumb :focus-visible)::after {
+  .mp-liquid-slider-surface:has(.mp-liquid-slider-thumb :focus-visible)::after,
+  .mp-liquid-drag-area:has(.mp-liquid-drag-hit:focus-visible)::after {
     content: '';
     position: absolute;
     z-index: 3;
-    inset: 2px 0;
-    border: 2px solid var(--mp-focus, var(--mp-accent));
+    top: calc(var(--mp-grab-y, 50%) + var(--mp-grab-size) / 2 + var(--mp-focus-gap, 2px));
+    left: var(--mp-grab-x);
+    width: calc(var(--mp-grab-size) * 0.46);
+    height: var(--mp-focus-size, 4px);
+    translate: -50% 0;
     border-radius: 999px;
+    background-color: var(--mp-focus);
+    animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease) both;
     pointer-events: none;
+  }
+  .mp-liquid-slider-surface:has(.mp-liquid-slider-stop:focus-visible)::after {
+    left: var(--mp-stop-x);
+    width: calc(var(--mp-stop-size) * 0.46);
+    top: calc(50% + var(--mp-stop-size) / 2 + var(--mp-focus-gap, 2px));
   }
 }
 
@@ -184,22 +198,6 @@
 }
 .mp-liquid-drag-hit:disabled {
   cursor: not-allowed;
-}
-.mp-liquid-drag-hit:focus-visible {
-  outline: 2px solid var(--mp-focus, var(--mp-accent));
-  outline-offset: 3px;
-}
-
-@supports selector(:has(*)) {
-  .mp-liquid-drag-area[data-mp-overlap]:has(.mp-liquid-drag-hit:focus-visible)::after {
-    content: '';
-    position: absolute;
-    z-index: 3;
-    inset: 1px;
-    border: 2px solid var(--mp-focus, var(--mp-accent));
-    border-radius: 16px;
-    pointer-events: none;
-  }
 }
 
 .mp-liquid-drag-caption {
@@ -271,13 +269,15 @@
   .mp-liquid-slider-thumb:focus-within,
   .mp-liquid-slider-stop:focus-visible,
   .mp-liquid-drag-hit:focus-visible {
-    outline-color: Highlight;
+    outline: var(--mp-focus-width, 2px) solid Highlight;
+    outline-offset: var(--mp-focus-gap, 2px);
   }
+  .mp-liquid-slider-thumb:has(.mp-liquid-slider-stop:focus-visible) {
+    outline: none;
+  }
+  .mp-liquid-drag-area:has(.mp-liquid-drag-hit:focus-visible)::after,
   .mp-liquid-slider-surface:has(.mp-liquid-slider-thumb :focus-visible)::after {
-    border-color: Highlight;
-  }
-  .mp-liquid-drag-area[data-mp-overlap]:has(.mp-liquid-drag-hit:focus-visible)::after {
-    border-color: Highlight;
+    display: none;
   }
   .mp-liquid-slider-art,
   .mp-liquid-drag-art,

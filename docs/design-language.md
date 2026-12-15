@@ -33,6 +33,30 @@ In the [notification example](https://fantasy194.github.io/morphic/#/components/
 
 The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
+## Pressure and release
+
+Hover suggests what can be touched. A press compresses the surface under the pointer or keyboard focus. Release lets the material recover. The control still occupies the same space. A check mark, selected value or progress update follows the accepted state.
+
+Use `--mp-feedback` for intensity. The default is `1`. Choose `0.5` for a quieter workspace or `0` to remove extra deformation. Values are limited to `0–1.5`. Keep the focus signal, hover contrast and checked state readable at zero. Disabled controls stay still. Dangerous actions can change color without bouncing. This feedback is visual. It never vibrates the device.
+
+## Focus belongs to the next action
+
+Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. Try moving through the tabs in manual activation mode. The short mark follows the keyboard while the selected material stays under the active tab until activation.
+
+Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint and grows a short mark along its lower edge. The mark stays on the editable body when the send action separates. A table's selection rail joins rows on the leading edge. A keyboard-focused row has its own mark at the trailing edge. High contrast mode uses system colors and a contour where a tint would be lost.
+
+## Content, interaction and material
+
+An editor has three jobs. The **content layer** keeps text, the caret, the placeholder and icons sharp. The **interaction layer** keeps the native field, keyboard behavior, focus and validation intact. The **material layer** changes shape around them. Keep every liquid filter on paint alone. Follow the same rule when a table cell becomes an input.
+
+In [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs), a clear button emerges, search grows a filter panel, adjacent tokens aggregate, a stepper attracts its controls, feedback adapts to validation and a composer absorbs a suggestion. Each action changes the relationship between a field and something nearby.
+
+When a line wraps, change the height of its viewport. Keep the type size, line spacing and insertion point under the browser's control. Deleting a line reverses the same movement without replaying an entrance. Long drafts scroll within a bounded field.
+
+In [Morphic Data](https://fantasy194.github.io/morphic/#/components/data), keep the reading grid stable. Connect adjacent selections and separate them at an expanded detail or a group boundary. Move the column preview before the drop and the actual column after acceptance. Use a rolling count where the quantity changes and an explicit label where the status changes.
+
+Draw a table divider only between unselected rows. Where a selection begins or ends, clear the divider without changing row height. Adjoining selected rows share one continuous surface with a leading rail. An editor, caption or action never stretches along with the rail.
+
 ## Patterns
 
 | Intent | Motion | Use |
@@ -48,6 +72,9 @@ The same timing can serve different tasks. A selection expands before it moves s
 | Read a collection | The first visible item leads the rest | `Stagger` |
 | Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
 | Join two disks | Only the band between tangent points softens | `FusionPair` |
+| Move between pages | The active mark travels to the new link | `Navigation`, `Link` |
+| Inspect material | Drag two disks or tune a value on a native range | `FusionField`, `Slider` |
+| Reuse an example | The copy action reports the clipboard result | `CodeBlock`, `CopyButton` |
 | Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
 | Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
@@ -61,7 +88,7 @@ In the playlist example, the cover answers “which playlist?”, the digits ans
 
 ## Shape and legibility
 
-Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus outlines, icons and interactive targets outside that filter.
+Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus marks, icons and interactive targets outside that filter.
 
 Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
 
