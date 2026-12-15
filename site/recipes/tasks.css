@@ -46,7 +46,7 @@
   --dot: var(--mp-danger);
 }
 .task-state[data-state='done'] {
-  --dot: #24977b;
+  --dot: var(--mp-success);
 }
 .task-details {
   display: flex;

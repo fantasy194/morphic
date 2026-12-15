@@ -2,7 +2,9 @@
 
 ## Current
 
-v0.5.0 adds six input surfaces, a shared feedback token and the first Morphic Data component. The 45 examples include the table, six reusable table parts and the same controls used to build the site. Discover input and data collections under Components. The original v0.1 demo stays standalone. The shared superellipse profile and the two fusion renderers remain available throughout the library.
+v0.6.0 adds six palettes with light and dark modes, a page transition that starts at the theme control, and adjustable shadows on floating surfaces. Focus follows the shape of each control. Prompt insertion and column reordering keep the surrounding content in view as the surface changes.
+
+The 45 examples include six input patterns, Morphic Table, six reusable table parts and the controls used to build the site. Discover input and data collections under Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 

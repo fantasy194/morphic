@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { MotionProvider } from '../../src/motion';
 import { MorphicCell } from '../../src/table-cell';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function Checks() {
   const [title, setTitle] = React.useState('Plan release');

@@ -7,6 +7,14 @@
   font-family: var(--mp-font);
 }
 
+.mp-magnetic-stepper:has(.mp-magnetic-stepper__input[aria-invalid='true']:focus) {
+  --mp-focus: var(--mp-danger);
+}
+
+.mp-magnetic-stepper:has(.mp-magnetic-stepper__input:focus) > .mp-field__label {
+  color: var(--mp-focus);
+}
+
 .mp-magnetic-stepper__control {
   position: relative;
   isolation: isolate;
@@ -71,8 +79,13 @@
   color: var(--mp-accent);
 }
 
-.mp-magnetic-stepper__button:focus-visible {
+.mp-magnetic-stepper__button:focus-visible:not(:disabled) {
   outline: none;
+  color: var(--mp-accent-ink);
+}
+
+.mp-magnetic-stepper__button:focus-visible:not(:disabled)::before {
+  background: var(--mp-focus);
 }
 
 .mp-magnetic-stepper__button:disabled {
@@ -115,7 +128,7 @@
   border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
   background: transparent;
   color: var(--mp-text);
-  caret-color: var(--mp-accent);
+  caret-color: var(--mp-focus);
   font: inherit;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
@@ -173,9 +186,15 @@
     opacity: 1;
     color: GrayText;
   }
-  .mp-magnetic-stepper__button:focus-visible {
+  .mp-magnetic-stepper__button:focus-visible:not(:disabled) {
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: var(--mp-focus-gap, 2px);
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .mp-magnetic-stepper__button:focus-visible:not(:disabled)::before {
+    background: Highlight;
+    transition: none;
   }
   .mp-magnetic-stepper__paint .mp-focus-contour__ring {
     fill: Highlight;

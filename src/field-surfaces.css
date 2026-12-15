@@ -88,9 +88,20 @@
 .mp-liquid-field__input:focus {
   outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
   outline-offset: var(--mp-focus-gap, 2px);
+  caret-color: var(--mp-field-ink, var(--mp-focus));
 }
 
 @supports (mask-type: luminance) and selector(:has(*)) {
+  .mp-liquid-field:has(> .mp-liquid-field__control > .mp-liquid-field__input[aria-invalid='true']) {
+    --mp-field-ink: var(--mp-danger);
+  }
+  .mp-liquid-field:has(> .mp-liquid-field__control > .mp-liquid-field__input:focus)
+    > .mp-liquid-field__label {
+    color: var(--mp-field-ink, var(--mp-focus));
+  }
+  .mp-liquid-field .mp-focus-contour__wash {
+    fill: var(--mp-field-ink, var(--mp-focus));
+  }
   .mp-liquid-field__input:focus {
     outline: none;
   }
@@ -133,6 +144,14 @@
 .mp-fluid-search__filter .mp-popover-trigger:hover,
 .mp-fluid-search__filter .mp-popover-trigger[data-popup-open] {
   color: var(--mp-accent);
+}
+
+/* The clear and filter affordances own their focus; they do not move or
+   outline the larger material when reached independently by keyboard. */
+.mp-liquid-field__action:not(:disabled):focus-visible,
+.mp-fluid-search__filter .mp-popover-trigger:not(:disabled):focus-visible {
+  background: var(--mp-focus);
+  color: var(--mp-accent-ink);
 }
 
 .mp-liquid-field__action:disabled {
@@ -181,6 +200,10 @@
   height: 20px;
   color: var(--mp-muted);
   pointer-events: none;
+}
+
+.mp-fluid-search .mp-liquid-field__input:focus ~ .mp-fluid-search__icon {
+  color: var(--mp-field-ink, var(--mp-focus));
 }
 
 .mp-fluid-search .mp-liquid-field__input {
@@ -317,6 +340,11 @@
     background: transparent;
     color: ButtonText;
     forced-color-adjust: none;
+  }
+  .mp-liquid-field__action:not(:disabled):focus-visible,
+  .mp-fluid-search__filter .mp-popover-trigger:not(:disabled):focus-visible {
+    background: Highlight;
+    color: HighlightText;
   }
   .mp-liquid-field__feedback {
     color: CanvasText;

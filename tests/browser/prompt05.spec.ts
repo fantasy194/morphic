@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   const response = await page.goto('/checks/prompt05.html');
   expect(response?.ok()).toBe(true);
-  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'));
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
 });
 
 test('the suggestion travels to a true tangent before the current selection is inserted', async ({

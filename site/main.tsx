@@ -1,31 +1,17 @@
-import { StrictMode, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Languages, Moon, Sun } from 'lucide-react';
+import { ArrowUpRight, Languages } from 'lucide-react';
 import { MotionProvider, Link, Navigation, IconButton } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
 import { catalog, language, repo, useText, version } from './commons';
 import { Playground, type Material } from './playground';
+import { preference, save } from './preferences';
+import { Appearance } from './appearance';
 import './site.css';
 
 const Reference = lazy(() => import('./reference'));
 const Showcase = lazy(() => import('./showcase'));
-
-function preference(key: string) {
-  try {
-    return localStorage.getItem('morphic-' + key);
-  } catch {
-    return null;
-  }
-}
-
-function save(key: string, value: string) {
-  try {
-    localStorage.setItem('morphic-' + key, value);
-  } catch {
-    /* Storage can be disabled. */
-  }
-}
 
 function usePage() {
   const current = () => window.location.hash.slice(2).split('/');
@@ -46,11 +32,17 @@ function usePage() {
   };
 }
 
+function BrandMark({ size }: { size: number }) {
+  return (
+    <svg className="brand-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <use href="./morphic.svg#mark" />
+    </svg>
+  );
+}
+
 function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   const t = useText();
   const { page, slug } = usePage();
-  const [dark, setDark] = useState(document.documentElement.dataset.mpTheme === 'dark');
-  const explicitTheme = useRef(Boolean(preference('theme')));
   const [reduce, setReduce] = useState(() => preference('reduce') === 'true');
   function updateReduce(value: boolean) {
     setReduce(value);
@@ -81,18 +73,8 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   ].map(([value, label, href]) => ({ value, label, href }));
 
   useEffect(() => {
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
-    const follow = () => {
-      if (!explicitTheme.current) setDark(scheme.matches);
-    };
-    follow();
-    scheme.addEventListener('change', follow);
-    return () => scheme.removeEventListener('change', follow);
-  }, []);
-  useEffect(() => {
-    document.documentElement.dataset.mpTheme = dark ? 'dark' : 'light';
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
-  }, [dark, zh]);
+  }, [zh]);
   useEffect(() => {
     const n = material.superellipse;
     save('superellipse', String(n));
@@ -128,7 +110,6 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               : './index.md';
     window.scrollTo(0, 0);
   }, [page, component, collection]);
-  const themeLabel = dark ? t('Light mode', '浅色模式') : t('Dark mode', '深色模式');
   return (
     <MotionProvider {...material} reducedMotion={reduce}>
       <Link
@@ -145,7 +126,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
       <header className="mast">
         <div className="shell mast-inner">
           <Link variant="plain" href="#/playground" className="wordmark">
-            <img src="./morphic.svg" alt="" width={36} height={36} />
+            <BrandMark size={36} />
             Morphic
             <span className="version">v{version}</span>
           </Link>
@@ -159,21 +140,17 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             >
               <Languages size={19} />
             </IconButton>
-            <IconButton
-              size="compact"
-              title={themeLabel}
-              label={themeLabel}
-              onClick={() => {
-                explicitTheme.current = true;
-                setDark(!dark);
-                save('theme', dark ? 'light' : 'dark');
-              }}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={18} />}
-            </IconButton>
+            <Appearance />
             <span className="divider" />
-            <Link variant="plain" className="github" href={repo} target="_blank" rel="noreferrer">
-              GitHub
+            <Link
+              variant="plain"
+              className="github"
+              aria-label="GitHub"
+              href={repo}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>GitHub</span>
               <ArrowUpRight size={15} />
             </Link>
           </div>
@@ -211,7 +188,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
       </main>
       <footer className="shell foot">
         <span>
-          <img src="./morphic.svg" alt="" width="23" height="23" />
+          <BrandMark size={23} />
           Morphic ·{' '}
           <Link variant="plain" href="./LICENSE.txt">
             MIT

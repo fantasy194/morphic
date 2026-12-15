@@ -144,7 +144,7 @@ function TokenBridge({ a, b, active }: { a: Rect; b: Rect; active: boolean }) {
       second={{ x: x2, y: y2 }}
       blur={fusionBlur}
       release={1 - progress}
-      fill="var(--mp-soft)"
+      fill="var(--mp-token-material, var(--mp-soft))"
     />
   );
 }

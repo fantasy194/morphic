@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Slider } from '../../src/slider';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function Checks() {
   const [accepted, setAccepted] = React.useState(20);

@@ -26,36 +26,64 @@
   text-decoration-color: var(--mp-focus);
   text-decoration-thickness: var(--mp-focus-width, 2px);
   text-underline-offset: 0.22em;
-  background-color: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 6%), transparent);
 }
+.mp-link--with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.mp-link--with-icon::before,
+.mp-navigation--horizontal .mp-navigation__link::before,
+.mp-navigation--vertical .mp-navigation__link[aria-current]::before {
+  content: none;
+}
+.mp-link__icon {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: calc(10px * var(--mp-corner-scale, 0.6667));
+}
+.mp-link__icon::before {
+  inset: 0;
+  background: var(--mp-accent);
+}
+.mp-link--plain.mp-link--with-icon:focus-visible {
+  text-decoration: none;
+}
+.mp-link--with-icon:focus-visible {
+  --mp-contact-opacity: 1;
+}
+.mp-link--with-icon:focus-visible .mp-link__icon {
+  color: var(--mp-accent-ink);
+}
+.mp-link--with-icon:focus-visible .mp-link__icon::before {
+  background: var(--mp-focus);
+}
+
+/* Keep the full link interactive. Only the label responds in a tall bar.
+   The bottom edge belongs solely to the current route. */
 .mp-navigation .mp-navigation__link:focus-visible {
   text-decoration: none;
-  background-color: transparent;
-  color: var(--mp-text);
 }
-.mp-navigation__link:focus-visible .mp-navigation__label::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -0.52em -0.45em;
-  background-color: color-mix(in srgb, var(--mp-focus) 11%, transparent);
-  border-radius: 10px;
-  corner-shape: superellipse(var(--mp-corner-k, 1.585));
-  pointer-events: none;
-}
-.mp-navigation__link:focus-visible .mp-navigation__label::after {
-  content: '';
-  position: absolute;
-  top: calc(100% + 1px);
-  left: 50%;
-  width: clamp(14px, 26%, var(--mp-focus-span, 44px));
-  height: var(--mp-focus-size, 4px);
-  translate: -50% 0;
-  border-radius: 999px;
+.mp-navigation--horizontal .mp-navigation__label::before {
+  inset: -0.45em -0.6em;
   background: var(--mp-focus);
-  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease) both;
-  pointer-events: none;
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
 }
+.mp-navigation--horizontal .mp-navigation__link:focus-visible .mp-navigation__label {
+  color: var(--mp-accent-ink);
+  --mp-contact-opacity: 1;
+}
+/* A keyboard handoff swaps ink and background together, even on release. */
+.mp-link__icon::before,
+.mp-navigation--horizontal .mp-navigation__label::before {
+  transition-property: transform;
+}
+
 .mp-navigation {
   display: flex;
   min-width: 0;
@@ -120,15 +148,30 @@
   font-weight: 700;
 }
 
+.mp-navigation--vertical .mp-navigation__link::before {
+  inset: 0;
+  background: var(--mp-accent);
+}
 .mp-navigation--vertical .mp-navigation__indicator {
   z-index: -1;
   inset: 0;
   border-radius: inherit;
+}
+.mp-navigation--vertical .mp-navigation__indicator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
   background: var(--mp-soft, #eae4ff);
+  transform: var(--mp-contact-transform);
+  transition: transform var(--mp-feedback-time) var(--mp-feedback-ease, ease-out);
 }
 
 @supports (corner-shape: superellipse(1)) {
   .mp-link,
+  .mp-link__icon,
+  .mp-navigation--horizontal .mp-navigation__label::before,
   .mp-navigation--vertical .mp-navigation__link,
   .mp-navigation--vertical .mp-navigation__indicator {
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
@@ -136,6 +179,7 @@
   .mp-link {
     border-radius: 6px;
   }
+  .mp-link__icon,
   .mp-navigation--vertical .mp-navigation__link {
     border-radius: 10px;
   }
@@ -148,6 +192,26 @@
   .mp-navigation--vertical .mp-navigation__link[aria-current]:hover {
     color: var(--mp-accent, #6740db);
   }
+  .mp-navigation--vertical .mp-navigation__link[aria-current]:hover .mp-navigation__indicator::before {
+    background: color-mix(in srgb, var(--mp-soft) 96%, var(--mp-accent));
+  }
+}
+
+@media (forced-colors: none) {
+  .mp-navigation--vertical .mp-navigation__link:focus-visible {
+    --mp-contact-opacity: 1;
+    outline: none;
+  }
+  .mp-navigation--vertical .mp-navigation__link:focus-visible .mp-navigation__label {
+    color: var(--mp-accent-ink);
+  }
+  .mp-navigation--vertical .mp-navigation__link:focus-visible::before,
+  .mp-navigation--vertical
+    .mp-navigation__link[aria-current]:focus-visible
+    .mp-navigation__indicator::before {
+    background: var(--mp-focus);
+    transition-property: transform;
+  }
 }
 
 @media (forced-colors: active) {
@@ -159,7 +223,14 @@
     outline-offset: -3px;
     text-decoration: underline;
   }
+  .mp-link__icon::before,
+  .mp-navigation__label::before,
+  .mp-navigation__link::before,
+  .mp-navigation--vertical .mp-navigation__indicator::before {
+    display: none;
+  }
   .mp-navigation--horizontal .mp-navigation__indicator {
+    forced-color-adjust: none;
     background: Highlight;
   }
   .mp-navigation--vertical .mp-navigation__indicator {

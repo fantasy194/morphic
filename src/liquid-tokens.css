@@ -1,4 +1,6 @@
 .mp-liquid-tokens {
+  --mp-token-material: color-mix(in srgb, var(--mp-accent) 36%, var(--mp-panel));
+  --mp-input-focus-ink: var(--mp-focus);
   position: relative;
   display: grid;
   gap: 0.45rem;
@@ -26,29 +28,17 @@
   }
 }
 
-.mp-liquid-tokens__field::after {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: -2px;
-  width: clamp(18px, 20%, var(--mp-focus-span, 44px));
-  height: var(--mp-focus-size, 4px);
-  border-radius: 99px;
-  background: var(--mp-focus);
-  content: '';
-  opacity: 0;
-  pointer-events: none;
-  translate: -50% 0;
+.mp-liquid-tokens:has(.mp-liquid-tokens__input[aria-invalid='true']:focus) {
+  --mp-input-focus-ink: var(--mp-danger);
+}
+
+.mp-liquid-tokens:has(.mp-liquid-tokens__input:focus) > .mp-field__label {
+  color: var(--mp-input-focus-ink);
 }
 
 .mp-liquid-tokens__field:has(.mp-liquid-tokens__input:focus) {
   outline: none;
-  background: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 6%), var(--mp-surface));
-}
-
-.mp-liquid-tokens__field:has(.mp-liquid-tokens__input:focus)::after {
-  opacity: 1;
-  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out) both;
+  background: color-mix(in srgb, var(--mp-input-focus-ink) var(--mp-focus-wash, 10%), var(--mp-surface));
 }
 
 .mp-liquid-tokens__field[data-disabled] {
@@ -104,7 +94,7 @@
   z-index: 0;
   inset: 0;
   border-radius: 999px;
-  background: var(--mp-soft);
+  background: var(--mp-token-material, var(--mp-soft));
   pointer-events: none;
 }
 
@@ -167,8 +157,13 @@
   background: color-mix(in srgb, var(--mp-accent) 14%, transparent);
 }
 
-.mp-liquid-token button:focus-visible {
+.mp-liquid-token button:focus-visible:not(:disabled) {
   outline: none;
+  color: var(--mp-accent-ink);
+}
+
+.mp-liquid-token button:focus-visible:not(:disabled)::before {
+  background: var(--mp-focus);
 }
 
 .mp-liquid-token button:disabled {
@@ -190,16 +185,6 @@
   transform: none;
 }
 
-.mp-liquid-tokens[data-mp-reduced='true'] .mp-liquid-tokens__field::after {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mp-liquid-tokens__field::after {
-    animation: none;
-  }
-}
-
 .mp-liquid-tokens__input {
   position: relative;
   z-index: 1;
@@ -214,7 +199,7 @@
   outline: none;
   background: transparent;
   color: var(--mp-text);
-  caret-color: var(--mp-accent);
+  caret-color: var(--mp-input-focus-ink);
   font: inherit;
   font-size: 0.9375rem;
 }
@@ -246,7 +231,6 @@
   border: 1px solid var(--mp-line);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
   background: var(--mp-panel);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
 }
 
 .mp-liquid-tokens__options li {
@@ -262,17 +246,23 @@
 }
 
 @media (forced-colors: active) {
+  .mp-liquid-tokens {
+    --mp-token-material: Canvas;
+  }
   .mp-liquid-tokens__field:has(.mp-liquid-tokens__input:focus) {
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: -1px;
     background: Canvas;
   }
-  .mp-liquid-tokens__field::after {
-    display: none;
-  }
-  .mp-liquid-token button:focus-visible {
+  .mp-liquid-token button:focus-visible:not(:disabled) {
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: var(--mp-focus-gap, 2px);
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .mp-liquid-token button:focus-visible:not(:disabled)::before {
+    background: Highlight;
+    transition: none;
   }
   .mp-liquid-token__paint {
     border: 1px solid CanvasText;

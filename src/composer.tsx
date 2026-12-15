@@ -434,7 +434,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
               className="mp-composer__join"
             />
           )}
-          <FocusContour width={width} height={height} centerX={geometry.bodyWidth / 2}>
+          <FocusContour width={width} height={height}>
             <path d={geometry.outline} />
           </FocusContour>
         </svg>

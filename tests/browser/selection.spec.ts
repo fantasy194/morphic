@@ -1,5 +1,9 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+// Leave time for slow page loads without racing a second clock read across the browser boundary.
+const clockStart = new Date('2026-01-01T00:00:00Z');
+const settled = new Date(+clockStart + 60_000);
+
 async function alignment(group: Locator) {
   return group.evaluate((element) => {
     const selected = element.querySelector<HTMLElement>(
@@ -9,7 +13,7 @@ async function alignment(group: Locator) {
     if (!selected || !surface) return null;
     const parentRect = element.getBoundingClientRect();
     const targetRect = selected.getBoundingClientRect();
-    const scale = parentRect.width / element.offsetWidth;
+    const scale = parentRect.width / (element as HTMLElement).offsetWidth;
     return {
       leftError:
         Number(surface.dataset.headLeft) -
@@ -30,6 +34,23 @@ async function expectAligned(group: Locator) {
     })
     .toBeLessThan(1);
   await expect(group.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
+}
+
+async function expectVisibleKeyboardContact(choice: Locator) {
+  await expect(choice).toBeFocused();
+  await expect.poll(() => choice.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+  await expect
+    .poll(() => choice.evaluate((element) => Number(getComputedStyle(element, '::before').opacity)))
+    .toBeGreaterThan(0.1);
+  const contact = await choice.evaluate((element) => ({
+    clip: getComputedStyle(element, '::before').clipPath,
+    color: getComputedStyle(element, '::before').backgroundColor,
+    underline: getComputedStyle(element, '::after').content,
+  }));
+  expect(contact.clip).toMatch(/^path\(/);
+  expect(contact.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(contact.underline).toMatch(/^(none|normal)$/);
+  await expect(choice.locator('.mp-selection-label')).toHaveCSS('filter', 'none');
 }
 
 test('the two selection tracks and their highlights keep parallel superellipse ends', async ({ page }) => {
@@ -82,9 +103,9 @@ test('the two selection tracks and their highlights keep parallel superellipse e
 });
 
 test('both selections expand, glide and contract as one solid surface', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.install({ time: clockStart });
   await page.goto('/checks/selection.html');
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  await page.clock.pauseAt(settled);
   for (const [group, name] of [
     [page.getByRole('radiogroup', { name: 'Period', exact: true }), 'Full month'],
     [page.getByRole('tablist', { name: 'Editor' }), 'Preview'],
@@ -134,12 +155,12 @@ test('both selections expand, glide and contract as one solid surface', async ({
   }
 });
 test('the slow switch scales expansion and travel together', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.install({ time: clockStart });
   await page.goto('/#/components/GooeyTabs');
   const group = page.getByRole('tablist', { name: 'Library' });
   const surface = group.locator('.mp-selection-surface');
   await expect(surface).toHaveCount(1);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  await page.clock.pauseAt(settled);
   const position = () => surface.evaluate((element: SVGElement) => Number(element.dataset.headLeft));
   const origin = await position();
   await group.getByRole('tab', { name: 'Recent' }).evaluate((element: HTMLElement) => element.click());
@@ -159,12 +180,12 @@ test('the slow switch scales expansion and travel together', async ({ page }) =>
 });
 
 test('rapid reversal preserves spring velocity and ends at the committed selection', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.install({ time: clockStart });
   await page.goto('/checks/selection.html');
   const group = page.getByRole('tablist', { name: 'Editor' });
   const surface = group.locator('.mp-selection-surface');
   await expect(surface).toHaveCount(1);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  await page.clock.pauseAt(settled);
   await group.getByRole('tab', { name: 'Preview' }).evaluate((element: HTMLElement) => element.click());
   await page.clock.runFor(112);
   const before = await surface.evaluate((element: SVGElement) => ({
@@ -255,13 +276,90 @@ test('scroll, resize and RTL keyboard navigation keep the surface aligned', asyn
   await expect(rtl.getByRole('radio', { name: 'Last choice' })).toBeFocused();
   const focusedChoice = rtl.getByRole('radio', { name: 'Last choice' });
   await expect(focusedChoice).toHaveCSS('outline-style', 'none');
-  expect(await focusedChoice.evaluate((node) => getComputedStyle(node, '::after').height)).toBe('4px');
   await expectAligned(rtl);
+  await expectVisibleKeyboardContact(focusedChoice);
   const rtlTabs = page.getByRole('tablist', { name: 'RTL tabs' });
   await rtlTabs.getByRole('tab', { name: 'First tab' }).focus();
   await rtlTabs.getByRole('tab', { name: 'First tab' }).press('ArrowLeft');
   await expect(rtlTabs.getByRole('tab', { name: 'Second tab' })).toHaveAttribute('aria-selected', 'true');
   await expectAligned(rtlTabs);
+  await expectVisibleKeyboardContact(rtlTabs.getByRole('tab', { name: 'Second tab' }));
+});
+
+test('manual tabs show focus without selecting and reveal it after the single surface arrives', async ({
+  page,
+}) => {
+  await page.clock.install({ time: clockStart });
+  await page.goto('/checks/selection.html');
+  await page.clock.pauseAt(settled);
+  const group = page.getByRole('tablist', { name: 'Editor' });
+  const first = group.getByRole('tab', { name: 'Edit' });
+  const unavailable = group.getByRole('tab', { name: 'Unavailable' });
+  const preview = group.getByRole('tab', { name: 'Preview' });
+  const surface = group.locator('.mp-selection-surface');
+  await first.focus();
+  await first.press('ArrowRight');
+  await expect(unavailable).toBeFocused();
+  await expect(unavailable).toHaveAttribute('aria-disabled', 'true');
+  await page.clock.runFor(300);
+  await expectVisibleKeyboardContact(unavailable);
+  await unavailable.press('Space');
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await expect(surface).toHaveAttribute('data-moving', 'false');
+  await unavailable.press('ArrowRight');
+  await expect(preview).toBeFocused();
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await expect(preview).toHaveAttribute('aria-selected', 'false');
+  await page.clock.runFor(300);
+  await expectVisibleKeyboardContact(preview);
+  await expect(surface).toHaveAttribute('data-moving', 'false');
+
+  await preview.press('Space');
+  await expect(preview).toHaveAttribute('aria-selected', 'true');
+  await page.clock.runFor(16);
+  await expect(surface).toHaveAttribute('data-moving', 'true');
+  expect(await preview.evaluate((element) => getComputedStyle(element, '::before').opacity)).toBe('0');
+  await expect(surface.locator('path')).toHaveCount(1);
+  await expect(surface.locator('filter,mask,[filter],[mask]')).toHaveCount(0);
+  await page.clock.runFor(1600);
+  await expectAligned(group);
+  await page.clock.runFor(300);
+  await expectVisibleKeyboardContact(preview);
+
+  const targetBounds = await preview.boundingBox();
+  const labelBounds = await preview.locator('.mp-selection-label').boundingBox();
+  await page.keyboard.down('Space');
+  await expect(preview).toHaveAttribute('data-mp-feedback-pressed', '');
+  await page.clock.runFor(300);
+  expect(await preview.boundingBox()).toEqual(targetBounds);
+  expect(await preview.locator('.mp-selection-label').boundingBox()).toEqual(labelBounds);
+  await expect
+    .poll(() => preview.evaluate((element) => Number(getComputedStyle(element, '::before').opacity)))
+    .toBeGreaterThan(0.15);
+  await page.keyboard.up('Space');
+  await expect(preview).not.toHaveAttribute('data-mp-feedback-pressed');
+});
+
+test('forced colors provide a visible keyboard outline when the contact fill is hidden', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto('/checks/selection.html');
+  const choices = [
+    page.getByRole('radiogroup', { name: 'Period', exact: true }).getByRole('radio', { name: 'Day' }),
+    page.getByRole('tablist', { name: 'Editor' }).getByRole('tab', { name: 'Edit' }),
+  ];
+  for (const choice of choices) {
+    await choice.focus();
+    await expect(choice).toBeFocused();
+    expect(await choice.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+    await expect(choice).toHaveCSS('outline-style', 'solid');
+    expect(
+      parseFloat(await choice.evaluate((element) => getComputedStyle(element).outlineWidth)),
+    ).toBeGreaterThanOrEqual(2);
+    expect(await choice.evaluate((element) => getComputedStyle(element, '::before').display)).toBe('none');
+    expect(await choice.evaluate((element) => getComputedStyle(element, '::after').content)).toMatch(
+      /^(none|normal)$/,
+    );
+  }
 });
 
 test('reduced motion snaps and selection icons and targets stay fixed', async ({ page }) => {

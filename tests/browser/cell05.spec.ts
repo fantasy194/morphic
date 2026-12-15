@@ -1,5 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
+
+async function tokenColor(element: Locator, token: string) {
+  return element.evaluate((node, property) => {
+    const probe = document.createElement('span');
+    probe.style.display = 'none';
+    probe.style.color = `var(${property})`;
+    node.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+}
+
+async function noFocusMark(element: Locator) {
+  const content = await element.evaluate((node) => getComputedStyle(node, '::after').content);
+  expect(['none', 'normal']).toContain(content);
+}
 
 test.beforeEach(async ({ page }) => {
   const response = await page.goto('/checks/cell05.html');
@@ -136,13 +153,17 @@ test('material moves independently of input, respects feedback and reduced motio
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const display = page.locator('.mp-data-cell__value').filter({ hasText: 'Plan release' });
   const displaySurface = display.locator('..').locator('.mp-data-cell__surface');
+  const displayButton = display.locator('..').locator('.mp-data-cell__edit');
+  const displayAction = displayButton.locator('.mp-data-cell__action-surface');
   await display.hover();
+  await expect(displaySurface).toHaveCSS('opacity', '0');
+  await expect(displayAction).toHaveCSS('opacity', '1');
   const displayBox = await display.boundingBox();
   await page.mouse.down();
-  await page.waitForTimeout(120);
-  expect(
-    parseFloat(await displaySurface.evaluate((element) => getComputedStyle(element).scale)),
-  ).toBeLessThan(0.99);
+  await expect
+    .poll(() => displayAction.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a))
+    .toBeLessThan(0.97);
+  await expect(displaySurface).toHaveCSS('opacity', '0');
   expect(await display.boundingBox()).toEqual(displayBox);
   await page.mouse.up();
   const cell = page.locator('section[aria-label="Narrow cell"] .mp-data-cell');
@@ -192,7 +213,142 @@ test('material moves independently of input, respects feedback and reduced motio
   await expect(input).toHaveCSS('outline-style', 'none');
   const paint = cell.locator('.mp-data-cell__surface');
   await expect(paint).toHaveCSS('outline-style', 'none');
-  expect(await paint.evaluate((node) => getComputedStyle(node, '::after').height)).toBe('4px');
+  await expect(paint).toHaveCSS('opacity', '1');
+  await noFocusMark(paint);
+  const focusedColor = await paint.evaluate((node) => getComputedStyle(node).backgroundColor);
+  await page.getByRole('button', { name: 'Toggle theme' }).focus();
+  const unfocusedColor = await paint.evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(focusedColor).not.toBe(unfocusedColor);
+  await input.focus();
+  await expect(input).toBeFocused();
+});
+
+test('keyboard focus fills only the pencil and leaves no focus line', async ({ page }) => {
+  const cell = page
+    .locator('.mp-data-cell')
+    .filter({ has: page.getByRole('button', { name: 'Edit Task title' }) });
+  const button = cell.getByRole('button', { name: 'Edit Task title' });
+  const action = button.locator('.mp-data-cell__action-surface');
+  const material = cell.locator('.mp-data-cell__surface');
+  await expect(button).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  expect(await button.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+  await expect(material).toHaveCSS('opacity', '0');
+  await expect(action).toHaveCSS('opacity', '1');
+  await expect(action).toHaveCSS('background-color', await tokenColor(button, '--mp-focus'));
+  await expect(button).toHaveCSS('color', await tokenColor(button, '--mp-accent-ink'));
+  await expect(button).toHaveCSS('outline-style', 'none');
+  await noFocusMark(button);
+});
+
+test('keyboard save restores a visible pencil while pointer cancellation leaves no keyboard marker', async ({
+  page,
+}) => {
+  const button = page.getByRole('button', { name: 'Edit Task title' });
+  await button.click();
+  const input = page.getByRole('textbox', { name: 'Task title' });
+  await input.fill('Publish the plan');
+  await input.press('Enter');
+  await expect(button).toBeFocused();
+  const action = button.locator('.mp-data-cell__action-surface');
+  await expect(action).toHaveCSS('background-color', await tokenColor(button, '--mp-focus'));
+  await expect(button).toHaveCSS('color', await tokenColor(button, '--mp-accent-ink'));
+  await noFocusMark(button);
+
+  await button.click();
+  await expect(input).toBeFocused();
+  await page.getByRole('button', { name: 'Cancel editing Task title' }).press('Space');
+  await expect(button).toBeFocused();
+  await expect(action).toHaveCSS('background-color', await tokenColor(button, '--mp-focus'));
+  await expect(button).toHaveCSS('color', await tokenColor(button, '--mp-accent-ink'));
+
+  await button.click();
+  await expect(input).toBeFocused();
+  await page.getByRole('button', { name: 'Cancel editing Task title' }).click();
+  await expect(button).toBeVisible();
+  await expect(button).not.toHaveAttribute('data-mp-return-focus');
+});
+
+test('keyboard return keeps a system focus outline in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'Forced colors unavailable',
+  );
+  const button = page.getByRole('button', { name: 'Edit Task title' });
+  await button.click();
+  await page.getByRole('textbox', { name: 'Task title' }).press('Escape');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  expect(await button.evaluate((node) => parseFloat(getComputedStyle(node).outlineWidth))).toBeGreaterThan(0);
+  await noFocusMark(button);
+});
+
+test('selected task name and ID stay clear on hover and Escape returns focus to its pencil', async ({
+  page,
+}) => {
+  await page.goto('/#/components/data');
+  const row = page.locator('tr[data-row-id="MT-141"]');
+  await expect(row).toHaveAttribute('data-selected', 'true');
+  const cell = row.locator('[data-column="title"]');
+  const display = cell.locator('.mp-data-cell__value');
+  const title = display.locator('strong');
+  const id = display.locator('small');
+  const material = cell.locator('.mp-data-cell__surface');
+  const button = cell.getByRole('button', { name: 'Edit Task · MT-141' });
+  const action = button.locator('.mp-data-cell__action-surface');
+  await expect(title).toHaveText('Define the search API');
+  await expect(id).toHaveText('MT-141');
+
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.mpTheme = value;
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    }, theme);
+    await title.hover();
+    const selectedColor = await cell.evaluate((node) => getComputedStyle(node).backgroundColor);
+    for (const part of [title, id]) {
+      await part.hover();
+      await expect(part).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(display).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(material).toHaveCSS('opacity', '0');
+      await expect(action).toHaveCSS('opacity', '1');
+      await expect(cell).toHaveCSS('background-color', selectedColor);
+      const rowColors = await row.evaluate((node) =>
+        [...node.querySelectorAll(':scope > td')].map((td) => getComputedStyle(td).backgroundColor),
+      );
+      expect(new Set(rowColors)).toEqual(new Set([selectedColor]));
+    }
+    const valueBox = await display.boundingBox();
+    await page.mouse.down();
+    await expect
+      .poll(() => action.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a))
+      .toBeLessThan(0.97);
+    await expect(material).toHaveCSS('opacity', '0');
+    expect(await display.boundingBox()).toEqual(valueBox);
+    await page.mouse.up();
+
+    await title.dblclick();
+    const input = cell.getByRole('textbox', { name: 'Task · MT-141' });
+    await expect(input).toBeFocused();
+    await expect(material).toHaveCSS('opacity', '1');
+    await noFocusMark(material);
+    await input.fill('Uncommitted edit');
+    await input.press('Escape');
+    await expect(title).toHaveText('Define the search API');
+    await expect(id).toHaveText('MT-141');
+    await expect(row).toHaveAttribute('data-selected', 'true');
+    await expect(cell).toHaveCSS('background-color', selectedColor);
+    await expect(material).toHaveCSS('opacity', '0');
+    await expect(button).toBeFocused();
+    await expect(action).toHaveCSS('background-color', await tokenColor(button, '--mp-focus'));
+    await expect(button).toHaveCSS('color', await tokenColor(button, '--mp-accent-ink'));
+    await noFocusMark(button);
+    await page.keyboard.press('Tab');
+    await expect(button).not.toBeFocused();
+    await expect(button).not.toHaveAttribute('data-mp-return-focus');
+  }
 });
 
 test('server markup hydrates and table editing passes automated accessibility checks', async ({ page }) => {

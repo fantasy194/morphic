@@ -4,6 +4,7 @@ import { MotionProvider } from '../../src/motion';
 import { FilterChips, type FilterChipItem } from '../../src/filter-chips';
 import FilterChipsExample from '../examples/FilterChips';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const items: FilterChipItem[] = [
   { value: 'alpha', label: 'Alpha' },

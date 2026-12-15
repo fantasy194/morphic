@@ -51,6 +51,45 @@
   z-index: 1;
 }
 
+/* A neutral, inset face follows the same normals as the selected material.
+   Keep it local to the focused item when activation is manual. */
+.mp-segment::before,
+.mp-tab::before {
+  inset: var(--mp-contact-inset, 2px);
+  border-radius: 0;
+  clip-path: var(--mp-contact-clip, inset(0 round 12px));
+  background: var(--mp-text);
+}
+.mp-segment:focus-visible,
+.mp-tab:focus-visible {
+  --mp-contact-opacity: 0.13;
+}
+:is(.mp-segment, .mp-tab):focus-visible:is(:active, [data-mp-feedback-pressed]) {
+  --mp-contact-opacity: 0.17;
+}
+/* Let the shared highlight arrive before showing a stationary contact face. */
+:is(.mp-segments, .mp-tab-list):has(.mp-selection-surface[data-moving='true'])
+  > :is(.mp-segment, .mp-tab)::before {
+  opacity: 0;
+  transition: none;
+}
+.mp-selection-body,
+.mp-segment-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: var(--mp-selection-contact, scale(1));
+  transition: transform var(--mp-feedback-time) var(--mp-feedback-ease, ease-out);
+}
+:is(.mp-segments, .mp-tab-list):has(
+  > :is(.mp-segment[data-checked], .mp-tab[data-active]):not(
+      :disabled,
+      [data-disabled],
+      [aria-disabled='true'],
+      [data-mp-feedback='off']
+    ):is(:active, [data-mp-feedback-pressed])
+) {
+  --mp-selection-contact: scale(var(--mp-feedback-x), var(--mp-feedback-y));
+}
 .mp-segment-fill {
   position: absolute;
   inset: 0;
@@ -86,8 +125,6 @@
   min-height: 42px;
   border-radius: calc(22.5px * var(--mp-corner-scale, 0.6667));
 }
-/* Follow the inset curve on the action sheet and the pre-measurement
-   fill too. The two painted surfaces use the same paths in every engine. */
 @supports (corner-shape: superellipse(1.5)) {
   .mp-segment,
   .mp-tab {
@@ -135,6 +172,10 @@
 }
 
 @media (forced-colors: active) {
+  .mp-tab::before,
+  .mp-segment::before {
+    display: none;
+  }
   .mp-tab-panel:focus-visible {
     outline: 2px solid Highlight;
   }

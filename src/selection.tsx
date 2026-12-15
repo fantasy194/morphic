@@ -69,17 +69,26 @@ function railCornerRadius(group: HTMLElement, boxes: DOMRect[], style: CSSStyleD
 
 // Clip the viewport, not the scrollable content. A rail has an outline even
 // without a selected item. Rebuild when the track, end labels or profile change.
-function useTrackOutline(ref: RefObject<HTMLElement | null>) {
+function useTrackOutline(ref: RefObject<HTMLElement | null>, items: readonly Choice[]) {
   const { superellipse } = useMotion();
+  // Inline item arrays often change identity on every render. ResizeObserver
+  // handles changes to labels. Reconnect only when the keyed elements change.
+  const keys = JSON.stringify(items.map((item) => item.value));
   useClientLayoutEffect(() => {
     const rail = ref.current;
     if (!rail) return;
+    const choices = Array.from(rail.querySelectorAll<HTMLElement>(':scope > .mp-tab, :scope > .mp-segment'));
     const measure = () => {
-      const { style, scaleX } = railMetrics(rail);
-      const boxes = Array.from(rail.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]'))
-        .map((item) => item.getBoundingClientRect())
-        .filter((box) => box.width && box.height);
-      const maxRadiusX = scaleX ? railCornerRadius(rail, boxes, style, scaleX) : Infinity;
+      const { style, scaleX, scaleY } = railMetrics(rail);
+      if (!scaleX || !scaleY) return;
+      const boxes = choices.map((item) => item.getBoundingClientRect());
+      const maxRadiusX = railCornerRadius(
+        rail,
+        boxes.filter((box) => box.width && box.height),
+        style,
+        scaleX,
+      );
+      const room = Math.min(parseFloat(style.paddingTop), parseFloat(style.paddingBottom));
       const d = selectionOutline(
         parseFloat(style.width),
         parseFloat(style.height),
@@ -88,20 +97,35 @@ function useTrackOutline(ref: RefObject<HTMLElement | null>) {
         maxRadiusX,
       );
       if (d) rail.style.setProperty('--mp-selection-clip', `path("${d}")`);
+
+      // The contact face sits inside the white selection. Both offsets start
+      // at the rail's original corner, even for a short label or a scaled rail.
+      const inset = 2;
+      rail.style.setProperty('--mp-contact-inset', `${inset}px`);
+      boxes.forEach((box, index) => {
+        const face = selectionOutline(
+          box.width / scaleX - inset * 2,
+          box.height / scaleY - inset * 2,
+          room + inset,
+          superellipse,
+          maxRadiusX,
+        );
+        if (face) choices[index].style.setProperty('--mp-contact-clip', `path("${face}")`);
+      });
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(rail);
-    rail
-      .querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')
-      .forEach((item) => observer?.observe(item));
+    choices.forEach((item) => observer?.observe(item));
     if (!observer) window.addEventListener('resize', measure);
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', measure);
       rail.style.removeProperty('--mp-selection-clip');
+      rail.style.removeProperty('--mp-contact-inset');
+      choices.forEach((item) => item.style.removeProperty('--mp-contact-clip'));
     };
-  }, [ref, superellipse]);
+  }, [ref, superellipse, keys]);
 }
 
 // Measure the actual checked radio. Base UI remains responsible for the
@@ -269,7 +293,7 @@ export function SegmentedControl({
   const { superellipse, reducedMotion } = useMotion();
   const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
   const { groupRef, actualValue, select } = useRadioState(value, initial, onValueChange, form);
-  useTrackOutline(groupRef);
+  useTrackOutline(groupRef, items);
   const bounds = useCheckedBounds(groupRef, actualValue, items);
   const control = (
     <RadioGroup
@@ -336,7 +360,7 @@ export function GooeyTabs({
 }: GooeyTabsProps) {
   const { superellipse, reducedMotion } = useMotion();
   const listRef = useRef<HTMLDivElement>(null);
-  useTrackOutline(listRef);
+  useTrackOutline(listRef, items);
   const control = (
     <Tabs.Root
       className={`mp-tabs ${className ?? ''}`.trim()}

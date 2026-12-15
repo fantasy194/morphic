@@ -6,6 +6,7 @@ import ContextExample from '../examples/MorphicContextMenu.js';
 import PaginationExample from '../examples/MorphicPagination.js';
 import ProgressExample from '../examples/MorphicProgress.js';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const actions = [
   { id: 'inspect', label: 'Inspect task' },

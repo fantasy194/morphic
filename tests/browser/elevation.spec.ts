@@ -1,0 +1,285 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+async function setLocalElevation(scope: Locator, popup: Locator, value: '0' | '1') {
+  await scope.evaluate(
+    (element: HTMLElement, next) => element.style.setProperty('--mp-elevation', next),
+    value,
+  );
+  await expect
+    .poll(() =>
+      popup.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-elevation').trim()),
+    )
+    .toBe(value);
+}
+
+async function noFilterOnContent(locator: Locator) {
+  const effects = await locator.evaluate((element) => {
+    const result = [];
+    for (let node: Element | null = element; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.filter !== 'none' || style.backdropFilter !== 'none') {
+        result.push({ tag: node.tagName, filter: style.filter, backdropFilter: style.backdropFilter });
+      }
+    }
+    return result;
+  });
+  expect(effects).toEqual([]);
+}
+
+/** Compare the same live popup with only its inherited elevation changed. */
+async function comparePaint(
+  page: Page,
+  elevated: Buffer,
+  flat: Buffer,
+  popup: Rect,
+  trigger: Rect,
+  input?: Rect,
+) {
+  return page.evaluate(
+    async ({ elevated, flat, popup, trigger, input }) => {
+      const decode = async (source: string) => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        return {
+          data: context.getImageData(0, 0, image.width, image.height).data,
+          width: image.width,
+          height: image.height,
+        };
+      };
+      const [on, off] = await Promise.all([decode(elevated), decode(flat)]);
+      const difference = (x: number, y: number) => {
+        const index = (y * on.width + x) * 4;
+        return Math.max(
+          ...[0, 1, 2].map((channel) => Math.abs(on.data[index + channel] - off.data[index + channel])),
+        );
+      };
+      const region = (left: number, top: number, right: number, bottom: number) => {
+        let count = 0;
+        let maximum = 0;
+        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(on.height, Math.floor(bottom)); y++) {
+          for (let x = Math.max(0, Math.ceil(left)); x < Math.min(on.width, Math.floor(right)); x++) {
+            const delta = difference(x, y);
+            maximum = Math.max(maximum, delta);
+            if (delta > 2) count++;
+          }
+        }
+        return { count, maximum };
+      };
+      const left = popup.x;
+      const right = popup.x + popup.width;
+      const top = popup.y;
+      const bottom = popup.y + popup.height;
+      const outside = [
+        region(left - 12, top + 25, left - 2, bottom - 22),
+        region(right + 2, top + 25, right + 12, bottom - 22),
+        region(left + 25, bottom + 2, right - 25, bottom + 12),
+      ];
+      const triggerBottom = trigger.y + trigger.height;
+      const gapTop = triggerBottom <= top ? triggerBottom : bottom;
+      const gapBottom = triggerBottom <= top ? top : trigger.y;
+      const center = trigger.x + trigger.width / 2;
+      const join = region(center - 3, gapTop + 2, center + 3, gapBottom - 2);
+      const source = region(center - 9, trigger.y + 8, center + 9, trigger.y + trigger.height - 8);
+      // Exclude the action end, where a connected popup is expected to start.
+      const field = input
+        ? region(input.x + 12, input.y + 8, input.x + input.width - 68, input.y + input.height - 8)
+        : undefined;
+      return {
+        outsideCount: outside.reduce((sum, sample) => sum + sample.count, 0),
+        outsideMax: Math.max(...outside.map((sample) => sample.maximum)),
+        gap: gapBottom - gapTop,
+        join,
+        source,
+        field,
+      };
+    },
+    {
+      elevated: elevated.toString('base64'),
+      flat: flat.toString('base64'),
+      popup,
+      trigger,
+      input,
+    },
+  );
+}
+
+async function snapshots(page: Page, scope: Locator, popup: Locator, trigger: Locator, input?: Locator) {
+  const panel = await popup.boundingBox();
+  const triggerBox = await trigger.boundingBox();
+  const field = input ? await input.boundingBox() : undefined;
+  if (!panel || !triggerBox || (input && !field)) throw new Error('Visible popup geometry is unavailable');
+  // A Select exposes the whole field as its trigger; the liquid connection is
+  // anchored to the round action at its trailing end.
+  const button =
+    triggerBox.width > triggerBox.height * 1.5
+      ? { ...triggerBox, x: triggerBox.x + triggerBox.width - triggerBox.height, width: triggerBox.height }
+      : triggerBox;
+  const elevated = await page.screenshot({ animations: 'disabled', scale: 'css' });
+  await setLocalElevation(scope, popup, '0');
+  const flat = await page.screenshot({ animations: 'disabled', scale: 'css' });
+  return comparePaint(page, elevated, flat, panel, button, field || undefined);
+}
+
+test('Fluid Search elevates only its connected panel in both themes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const theme of ['light', 'dark']) {
+    await page.goto(`/?elevation-theme=${theme}#/components/FluidSearch`);
+    const search = page.getByRole('searchbox', { name: 'Search tasks' });
+    const trigger = page.getByRole('button', { name: /^Task filters,/ });
+    const scope = search.locator('xpath=ancestor::article[1]');
+    await expect(search).toBeVisible();
+    await page.evaluate((value) => (document.documentElement.dataset.mpTheme = value), theme);
+    await search.focus();
+    await page.keyboard.press('Tab');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Task status' });
+    const option = dialog.getByRole('checkbox', { name: 'In progress' });
+    await expect(dialog).toBeVisible();
+    await expect(option).toBeVisible();
+    await expect
+      .poll(() =>
+        dialog.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-elevation').trim()),
+      )
+      .toBe('1');
+    await noFilterOnContent(search);
+    await noFilterOnContent(dialog.getByText('Show status'));
+    await noFilterOnContent(option);
+    await expect(search).toHaveCSS('box-shadow', 'none');
+    const fieldMaterial = search.locator('xpath=preceding-sibling::*[local-name()="svg"][1]');
+    await expect(fieldMaterial).toHaveCSS('filter', 'none');
+    await expect(fieldMaterial).toHaveCSS('box-shadow', 'none');
+
+    const result = await snapshots(page, scope, dialog, trigger, search);
+    expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.gap, JSON.stringify(result)).toBeGreaterThan(4);
+    expect(result.join.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+    expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+    expect(result.field?.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--mp-elevation').trim(),
+      ),
+    ).toBe('1');
+    await setLocalElevation(scope, dialog, '1');
+    await option.focus();
+    await expect(option).toBeFocused();
+    await option.press('Space');
+    await expect(option).toBeChecked();
+    await expect(page.getByText('2 matching tasks')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('Select shares the local elevation contract and remains keyboard operable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const theme of ['light', 'dark']) {
+    await page.goto(`/?elevation-theme=${theme}#/components/Select`);
+    const select = page.getByRole('combobox', { name: 'Audio output' });
+    const scope = select.locator('xpath=ancestor::article[1]');
+    await expect(select).toBeVisible();
+    await page.evaluate((value) => (document.documentElement.dataset.mpTheme = value), theme);
+    await select.focus();
+    await page.keyboard.press('Enter');
+    const option = page.getByRole('option', { name: 'Headphones' });
+    const popup = page.getByRole('listbox');
+    await expect(option).toBeVisible();
+    await noFilterOnContent(option);
+    const result = await snapshots(page, scope, popup, select);
+    expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.gap, JSON.stringify(result)).toBeGreaterThan(4);
+    expect(result.join.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+    expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+    await setLocalElevation(scope, popup, '1');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(select).toHaveText('Headphones');
+    await expect(select).toBeFocused();
+  }
+});
+
+test('a flush theme popover casts a shadow away from its trigger', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Color theme', exact: true });
+  const scope = page.locator('header .tools');
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Color theme' });
+  await expect(dialog).toBeVisible();
+  await noFilterOnContent(dialog.getByRole('button', { name: 'Teal' }));
+  const result = await snapshots(page, scope, dialog, trigger);
+  expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+  expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('forced colors remove elevation while preserving keyboard access', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'Forced colors unsupported',
+  );
+  await page.goto('/#/components/FluidSearch');
+  const search = page.getByRole('searchbox', { name: 'Search tasks' });
+  const scope = search.locator('xpath=ancestor::article[1]');
+  const trigger = page.getByRole('button', { name: /^Task filters,/ });
+  await search.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Task status' });
+  await expect(dialog).toBeVisible();
+  const contrast = await dialog.evaluate((element) => {
+    const text = element.querySelector('legend');
+    if (!text) throw new Error('Filter content has no legend');
+    const panel = getComputedStyle(element);
+    const channels = (color: string) =>
+      color
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map(Number);
+    const luminance = (color: string) => {
+      const [r, g, b] = channels(color).map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (foreground: string, background: string) => {
+      const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    return {
+      background: panel.backgroundColor,
+      border: panel.borderTopStyle,
+      textRatio: ratio(getComputedStyle(text).color, panel.backgroundColor),
+      borderRatio: ratio(panel.borderTopColor, panel.backgroundColor),
+    };
+  });
+  expect(contrast.background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(contrast.border).toBe('solid');
+  expect(contrast.textRatio).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.borderRatio).toBeGreaterThanOrEqual(3);
+  const result = await snapshots(page, scope, dialog, trigger, search);
+  expect(result.outsideCount, JSON.stringify(result)).toBe(0);
+  expect(result.join.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+  expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
+  await noFilterOnContent(dialog.getByText('Show status'));
+  const option = dialog.getByRole('checkbox', { name: 'In progress' });
+  await option.focus();
+  await option.press('Space');
+  await expect(option).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

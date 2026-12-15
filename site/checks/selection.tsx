@@ -2,6 +2,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SegmentedControl, GooeyTabs, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const items = [
   { value: 'disabled', label: 'Disabled', disabled: true },

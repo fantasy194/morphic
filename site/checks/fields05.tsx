@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { MotionProvider } from '../../src/motion';
 import { AdaptiveValidation, FluidSearch, LiquidInput } from '../../src/field-surfaces';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 import LiquidInputExample from '../examples/LiquidInput';
 import FluidSearchExample from '../examples/FluidSearch';
 import AdaptiveValidationExample from '../examples/AdaptiveValidation';

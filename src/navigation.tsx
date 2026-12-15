@@ -9,19 +9,38 @@ import { useMotion } from './motion.js';
 export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
   /** Text links carry an underline. Plain links inherit the surrounding color. */
   variant?: 'text' | 'plain';
+  /** A decorative trailing glyph. Hover and press feedback stay with this glyph even in a wide link. */
+  endIcon?: React.ReactNode;
 }
 
 /** A native anchor with a stable hit target and feedback in its material. */
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { variant = 'text', className, style, onKeyDownCapture, onKeyUpCapture, onBlurCapture, ...props },
+  {
+    variant = 'text',
+    endIcon,
+    children,
+    className,
+    style,
+    onKeyDownCapture,
+    onKeyUpCapture,
+    onBlurCapture,
+    ...props
+  },
   ref,
 ) {
   const { reducedMotion, superellipse } = useMotion();
+  const hasIcon = endIcon != null && typeof endIcon !== 'boolean';
   return (
     <a
       {...props}
       ref={ref}
-      className={['mp-link', `mp-link--${variant}`, 'mp-feedback-target', className]
+      className={[
+        'mp-link',
+        `mp-link--${variant}`,
+        'mp-feedback-target',
+        hasIcon && 'mp-link--with-icon',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
       style={{ ...cornerStyle(superellipse), ...style }}
@@ -38,7 +57,18 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
         onBlurCapture?.(event);
         feedbackKeyboard.onBlurCapture(event);
       }}
-    />
+    >
+      {hasIcon ? (
+        <>
+          {children}
+          <span className="mp-link__icon mp-feedback-material" aria-hidden="true">
+            {endIcon}
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </a>
   );
 });
 
@@ -90,7 +120,15 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
             aria-current={item.value === value ? 'page' : undefined}
             onClick={(event) => onNavigate?.(item.value, event)}
           >
-            <span className="mp-navigation__label">{item.label}</span>
+            <span
+              className={
+                orientation === 'horizontal'
+                  ? 'mp-navigation__label mp-feedback-material'
+                  : 'mp-navigation__label'
+              }
+            >
+              {item.label}
+            </span>
             {item.value === value && (
               <SharedElement
                 layoutId="mp-navigation-indicator"

@@ -12,6 +12,7 @@ import {
   Switch,
 } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function FormChecks() {
   const [refused, setRefused] = React.useState(0);

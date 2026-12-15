@@ -1,47 +1,167 @@
-/* Import once. Tokens inherit. Scope themes locally or put data-mp-theme on html for portals. */
+/* Palette and mode inherit independently. Component-level role overrides stay local. */
 :root {
   --mp-font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --mp-radius: 14px;
   /* Visible material, independent of the hit target and press intensity. */
   --mp-focus-size: 4px;
   --mp-focus-span: 44px;
-  --mp-focus-wash: 6%;
+  --mp-focus-wash: 10%;
   --mp-focus-time: 260ms;
   --mp-focus-width: 2px;
   --mp-focus-gap: 2px;
   --mp-focus-halo: 4px;
   --mp-ink: #221738;
+  /* Shadow strength on floating surfaces. Zero keeps the same shape and stacking. */
+  --mp-elevation: 1;
   /* 0 disables extra surface deformation. Values above 1 strengthen it. */
   --mp-feedback: 1;
   --mp-feedback-duration: 200ms;
   --mp-feedback-ease: cubic-bezier(0.2, 1.3, 0.3, 1);
 }
+
+/* The scheme picks a side of every pair, including on a nested subtree. */
 :root,
 [data-mp-theme='light'] {
-  --mp-bg: #f8f8fb;
-  --mp-panel: #ffffff;
-  --mp-surface: #f1f1f6;
-  --mp-track: #d8d6e3;
-  --mp-line: #e0dfe8;
-  --mp-text: #201e2c;
-  --mp-muted: #645f76;
-  --mp-accent: #6740db;
-  --mp-accent-ink: #ffffff;
-  --mp-soft: #eae4ff;
-  --mp-focus: #6031d7;
+  color-scheme: light;
   --mp-danger: #af2645;
+  --mp-success: #168253;
 }
 [data-mp-theme='dark'] {
-  --mp-bg: #141419;
-  --mp-panel: #1e1e25;
-  --mp-surface: #292932;
-  --mp-track: #454251;
-  --mp-line: #393843;
-  --mp-text: #f4f3fb;
-  --mp-muted: #b1adbf;
-  --mp-accent: #bba3ff;
-  --mp-accent-ink: #221738;
-  --mp-soft: #3b3059;
-  --mp-focus: #c0adff;
+  color-scheme: dark;
   --mp-danger: #ff94a7;
+  --mp-success: #78d5a4;
+}
+
+/* Semantic roles in light, dark order. Use motion for large liquid bodies,
+   accent for controls and focus for the active interaction. */
+:root,
+[data-mp-palette='violet'] {
+  --mp-bg: light-dark(#f8f8fb, #141419);
+  --mp-panel: light-dark(#ffffff, #1e1e25);
+  --mp-surface: light-dark(#f1f1f6, #292932);
+  --mp-track: light-dark(#d8d6e3, #454251);
+  --mp-line: light-dark(#e0dfe8, #393843);
+  --mp-text: light-dark(#201e2c, #f4f3fb);
+  --mp-muted: light-dark(#645f76, #b1adbf);
+  --mp-accent: light-dark(#6740db, #bba3ff);
+  --mp-accent-ink: light-dark(#ffffff, #221738);
+  --mp-soft: light-dark(#eae4ff, #3b3059);
+  --mp-focus: light-dark(#6031d7, #c0adff);
+  --mp-motion: light-dark(#7351eb, #b49aff);
+  --mp-motion-ink: light-dark(#ffffff, #35245e);
+}
+
+[data-mp-palette='blue'] {
+  --mp-bg: light-dark(#f6f8fc, #101722);
+  --mp-panel: light-dark(#ffffff, #182130);
+  --mp-surface: light-dark(#edf2fa, #222f43);
+  --mp-track: light-dark(#ced9ea, #40516d);
+  --mp-line: light-dark(#dce4f0, #334359);
+  --mp-text: light-dark(#172338, #f0f6ff);
+  --mp-muted: light-dark(#50627c, #a6bad4);
+  --mp-accent: light-dark(#2258c4, #92bcff);
+  --mp-accent-ink: light-dark(#ffffff, #0c2347);
+  --mp-soft: light-dark(#dfeaff, #203d67);
+  --mp-focus: light-dark(#1d50bb, #a8caff);
+  --mp-motion: light-dark(#3068df, #84b1ff);
+  --mp-motion-ink: light-dark(#ffffff, #142f59);
+}
+
+[data-mp-palette='teal'] {
+  --mp-bg: light-dark(#f5f9f8, #0c1919);
+  --mp-panel: light-dark(#ffffff, #142624);
+  --mp-surface: light-dark(#eaf3f1, #1d3331);
+  --mp-track: light-dark(#c6ddd8, #3c5a55);
+  --mp-line: light-dark(#d5e5e1, #2c4743);
+  --mp-text: light-dark(#122c2a, #e8faf5);
+  --mp-muted: light-dark(#466763, #9dbfb7);
+  --mp-accent: light-dark(#006e68, #64d8c7);
+  --mp-accent-ink: light-dark(#ffffff, #052a27);
+  --mp-soft: light-dark(#d2f2ea, #164844);
+  --mp-focus: light-dark(#00665f, #83e2d1);
+  --mp-motion: light-dark(#008379, #55cabb);
+  --mp-motion-ink: light-dark(#ffffff, #07302d);
+}
+
+[data-mp-palette='amber'] {
+  --mp-bg: light-dark(#fcf9f4, #1d1711);
+  --mp-panel: light-dark(#ffffff, #2a2119);
+  --mp-surface: light-dark(#f6f0e7, #392e23);
+  --mp-track: light-dark(#e2d5c3, #61503b);
+  --mp-line: light-dark(#e9dfd0, #4a3c2e);
+  --mp-text: light-dark(#2d2116, #fbf4e9);
+  --mp-muted: light-dark(#715e4b, #cab79e);
+  --mp-accent: light-dark(#995006, #ffc266);
+  --mp-accent-ink: light-dark(#ffffff, #361e02);
+  --mp-soft: light-dark(#ffebcc, #533a1c);
+  --mp-focus: light-dark(#8d4800, #ffd083);
+  --mp-motion: light-dark(#b25d06, #f4ae46);
+  --mp-motion-ink: light-dark(#ffffff, #422604);
+}
+
+[data-mp-palette='rose'] {
+  --mp-bg: light-dark(#fcf7f9, #201318);
+  --mp-panel: light-dark(#ffffff, #2d1d25);
+  --mp-surface: light-dark(#f7eef2, #3c2931);
+  --mp-track: light-dark(#e5ced9, #634554);
+  --mp-line: light-dark(#eedde5, #4f333f);
+  --mp-text: light-dark(#321e2b, #fdf0f6);
+  --mp-muted: light-dark(#775869, #c8aab8);
+  --mp-accent: light-dark(#b22362, #ff9dc6);
+  --mp-accent-ink: light-dark(#ffffff, #410c24);
+  --mp-soft: light-dark(#ffe0ed, #57233d);
+  --mp-focus: light-dark(#a51956, #ffb3d3);
+  --mp-motion: light-dark(#d33478, #fa8dbc);
+  --mp-motion-ink: light-dark(#ffffff, #50132f);
+}
+
+[data-mp-palette='slate'] {
+  --mp-bg: light-dark(#f7f8fa, #151719);
+  --mp-panel: light-dark(#ffffff, #202327);
+  --mp-surface: light-dark(#eef0f3, #2a2f35);
+  --mp-track: light-dark(#d1d6dd, #4b515a);
+  --mp-line: light-dark(#dee2e8, #3b424b);
+  --mp-text: light-dark(#171b23, #f5f7fa);
+  --mp-muted: light-dark(#58626e, #b3bdc9);
+  --mp-accent: light-dark(#344254, #d0dae7);
+  --mp-accent-ink: light-dark(#ffffff, #18202c);
+  --mp-soft: light-dark(#e1e7ef, #3b4656);
+  --mp-focus: light-dark(#273548, #dfe8f3);
+  --mp-motion: light-dark(#47586f, #c3cfdf);
+  --mp-motion-ink: light-dark(#ffffff, #212b3c);
+}
+
+/* Older engines retain the original two modes. */
+@supports not (color: light-dark(white, black)) {
+  :root,
+  [data-mp-theme='light'] {
+    --mp-bg: #f8f8fb;
+    --mp-panel: #ffffff;
+    --mp-surface: #f1f1f6;
+    --mp-track: #d8d6e3;
+    --mp-line: #e0dfe8;
+    --mp-text: #201e2c;
+    --mp-muted: #645f76;
+    --mp-accent: #6740db;
+    --mp-accent-ink: #ffffff;
+    --mp-soft: #eae4ff;
+    --mp-focus: #6031d7;
+    --mp-motion: #7351eb;
+    --mp-motion-ink: #ffffff;
+  }
+  [data-mp-theme='dark'] {
+    --mp-bg: #141419;
+    --mp-panel: #1e1e25;
+    --mp-surface: #292932;
+    --mp-track: #454251;
+    --mp-line: #393843;
+    --mp-text: #f4f3fb;
+    --mp-muted: #b1adbf;
+    --mp-accent: #bba3ff;
+    --mp-accent-ink: #221738;
+    --mp-soft: #3b3059;
+    --mp-focus: #c0adff;
+    --mp-motion: #b49aff;
+    --mp-motion-ink: #35245e;
+  }
 }

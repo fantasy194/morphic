@@ -68,6 +68,36 @@
   line-height: 24px;
   resize: none;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mp-muted, #645f76) transparent;
+  scrollbar-color: color-mix(in srgb, var(--mp-muted, #645f76) 55%, transparent) transparent;
+}
+
+/* WebKit's scrollbar lets the visible thumb sit inside a transparent track.
+   Firefox uses the thin native scrollbar above. */
+@supports selector(::-webkit-scrollbar) {
+  .mp-composer__input {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .mp-composer__input::-webkit-scrollbar {
+    width: 10px;
+  }
+  .mp-composer__input::-webkit-scrollbar-track {
+    margin-block: 8px;
+    background: transparent;
+  }
+  .mp-composer__input::-webkit-scrollbar-thumb {
+    min-height: 24px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--mp-muted, #645f76);
+    background: color-mix(in srgb, var(--mp-muted, #645f76) 55%, transparent);
+    background-clip: padding-box;
+  }
+  .mp-composer__input::-webkit-scrollbar-thumb:hover {
+    background-color: var(--mp-muted, #645f76);
+  }
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -137,8 +167,15 @@
 .mp-composer__input:focus {
   outline: var(--mp-focus-width, 2px) solid var(--mp-focus, #6031d7);
   outline-offset: var(--mp-focus-gap, 2px);
+  caret-color: var(--mp-composer-focus-ink, var(--mp-focus));
 }
 @supports selector(:has(*)) {
+  .mp-composer:has(.mp-composer__input[aria-invalid='true']) {
+    --mp-composer-focus-ink: var(--mp-danger);
+  }
+  .mp-composer .mp-focus-contour__wash {
+    fill: var(--mp-composer-focus-ink, var(--mp-focus));
+  }
   .mp-composer__input:focus {
     outline: none;
   }
@@ -163,6 +200,16 @@
   }
 }
 
+.mp-composer__attach:not(:disabled):focus-visible,
+.mp-composer__action:not(:disabled):not([data-accented]):focus-visible {
+  background: var(--mp-focus);
+  color: var(--mp-accent-ink);
+}
+.mp-composer__action:not(:disabled)[data-accented]:focus-visible {
+  background: var(--mp-text);
+  color: var(--mp-bg);
+}
+
 @media (forced-colors: active) {
   .mp-composer__shape {
     fill: Canvas;
@@ -178,5 +225,12 @@
   }
   .mp-composer__action[data-accented] {
     color: HighlightText;
+  }
+  .mp-composer__attach:not(:disabled):focus-visible,
+  .mp-composer__action:not(:disabled):not([data-accented]):focus-visible,
+  .mp-composer__action:not(:disabled)[data-accented]:focus-visible {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }

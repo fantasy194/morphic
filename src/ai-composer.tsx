@@ -23,6 +23,8 @@ export interface ComposerSuggestion {
 export interface AIComposerProps extends ChatComposerProps {
   suggestions: readonly ComposerSuggestion[];
   suggestionsLabel?: string;
+  /** Separate a suggestion appended to a nonempty draft. Selection replacements stay literal. */
+  appendSeparator?: string;
   /** Called after the draft has accepted an insertion. */
   onSuggestionInsert?: (suggestion: ComposerSuggestion) => void;
   insertedMessage?: string;
@@ -39,11 +41,31 @@ interface Flight {
   caret: number;
   selectionStart: number;
   selectionEnd: number;
-  source: { x: number; y: number; width: number; height: number };
+  source: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    labelWidth: number;
+    labelHeight: number;
+    fill: string;
+    stroke: string;
+    ink: string;
+    iconInk: string;
+    opacity: number;
+  };
   target: { x: number; y: number };
-  size: { width: number; height: number };
+  size: { width: number; height: number; scaleX: number; scaleY: number };
   stopAt: number;
   radius: number;
+  fillet: number;
+  approachGap: number;
+}
+
+interface ExitFlight {
+  flight: Flight;
+  progress: number;
+  paint: { fill: string; stroke: string; ink: string; wash: string };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -57,8 +79,8 @@ const layoutEffect = typeof window === 'undefined' ? React.useEffect : React.use
 function lineJoint(cx: number, cy: number, disk: number, top: number, radius: number) {
   const gap = top - cy - disk;
   const dy = top - radius - cy;
-  if (gap < -0.01 || gap >= radius * 2 || dy < 0) return null;
   const distance = disk + radius;
+  if (gap >= radius * 2 || gap <= -2 * disk || Math.abs(dy) >= distance) return null;
   const dx = Math.sqrt(Math.max(0, distance * distance - dy * dy));
   const ax = cx - (dx * disk) / distance;
   const ay = cy + (dy * disk) / distance;
@@ -66,16 +88,20 @@ function lineJoint(cx: number, cy: number, disk: number, top: number, radius: nu
   const right = cx + dx;
   const ex = cx + (dx * disk) / distance;
   const arc = `A ${rounded(radius)} ${rounded(radius)} 0 0 1`;
+  const circleArc = `A ${rounded(disk)} ${rounded(disk)} 0 ${dy >= 0 ? 1 : 0} 1`;
+  const reverseArc = `A ${rounded(radius)} ${rounded(radius)} 0 0 0`;
+  // Continue the fill just inside the field. Its edge is hidden by matching
+  // material, while the outside consists solely of tangent circular arcs.
+  const inside = top + Math.max(2, radius * 0.18);
   return {
-    path: `M ${rounded(ax)} ${rounded(ay)} ${arc} ${rounded(bx)} ${rounded(top)} H ${rounded(right)} ${arc} ${rounded(ex)} ${rounded(ay)} Z`,
+    path: `M ${rounded(ax)} ${rounded(ay)} ${arc} ${rounded(bx)} ${rounded(top)} V ${rounded(inside)} H ${rounded(right)} V ${rounded(top)} ${arc} ${rounded(ex)} ${rounded(ay)} Z`,
+    outline: `M ${rounded(bx)} ${rounded(top)} ${reverseArc} ${rounded(ax)} ${rounded(ay)} ${circleArc} ${rounded(ex)} ${rounded(ay)} ${reverseArc} ${rounded(right)} ${rounded(top)}`,
     bounds: {
       x: bx - radius,
       y: ay - radius,
       width: right - bx + radius * 2,
-      height: top - ay + radius * 2,
+      height: inside - ay + radius * 2,
     },
-    left: bx,
-    width: right - bx,
   };
 }
 
@@ -95,6 +121,7 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
   {
     suggestions,
     suggestionsLabel = 'Suggested prompts',
+    appendSeparator = '',
     onSuggestionInsert,
     insertedMessage = 'Suggestion inserted.',
     rejectedMessage = 'Suggestion was not inserted.',
@@ -119,17 +146,23 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
   const draft = value === undefined ? uncontrolled : value;
   const [flight, setFlightState] = React.useState<Flight | null>(null);
+  const [exits, setExits] = React.useState<ExitFlight[]>([]);
   const [progress, setProgress] = React.useState(0);
   const [announcement, setAnnouncement] = React.useState({ text: '', token: 0 });
   const rootRef = React.useRef<HTMLDivElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const flightSvgRef = React.useRef<SVGSVGElement>(null);
   const spring = React.useRef<SpringController | null>(null);
   const frame = React.useRef<number | null>(null);
+  const exitTimers = React.useRef(new Map<number, number>());
   const token = React.useRef(0);
   const composing = React.useRef(false);
   const draftRef = React.useRef(draft);
   const flightRef = React.useRef<Flight | null>(null);
   const motion = useMotion();
+  const motionRef = React.useRef(motion);
+  const clipId = `mp-ai-flight-clip-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  motionRef.current = motion;
 
   React.useImperativeHandle(forwardedRef, () => textareaRef.current as HTMLTextAreaElement, []);
 
@@ -138,10 +171,29 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
     setFlightState(next);
   };
 
-  const cancel = () => {
+  const cancel = (fade = true) => {
     if (frame.current !== null) {
       cancelAnimationFrame(frame.current);
       frame.current = null;
+    }
+    const previous = flightRef.current;
+    const svg = flightSvgRef.current;
+    if (fade && previous && svg && !motionRef.current.reducedMotion) {
+      const painted = clamp(Number.parseFloat(svg.dataset.mpProgress ?? '0') || 0, 0, 1);
+      if (!(previous.phase === 'merge' && painted >= 0.995)) {
+        const paint = {
+          fill: svg.style.getPropertyValue('--mp-ai-target-fill'),
+          stroke: svg.style.getPropertyValue('--mp-ai-target-stroke'),
+          ink: svg.style.getPropertyValue('--mp-ai-focus-ink'),
+          wash: svg.style.getPropertyValue('--mp-ai-focus-wash'),
+        };
+        setExits((items) => [...items.slice(-2), { flight: previous, progress: painted, paint }]);
+        const timer = window.setTimeout(() => {
+          exitTimers.current.delete(previous.token);
+          setExits((items) => items.filter((item) => item.flight.token !== previous.token));
+        }, 150);
+        exitTimers.current.set(previous.token, timer);
+      }
     }
     token.current += 1;
     setFlight(null);
@@ -157,12 +209,42 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
       driver.destroy();
       spring.current = null;
       if (frame.current !== null) cancelAnimationFrame(frame.current);
+      exitTimers.current.forEach((timer) => window.clearTimeout(timer));
+      exitTimers.current.clear();
     };
   }, []);
 
   layoutEffect(() => {
     spring.current?.configure({ stiffness: motion.stiffness, damping: motion.damping });
   }, [motion.stiffness, motion.damping]);
+
+  layoutEffect(() => {
+    if (!motion.reducedMotion || !exits.length) return;
+    exitTimers.current.forEach((timer) => window.clearTimeout(timer));
+    exitTimers.current.clear();
+    setExits([]);
+  }, [motion.reducedMotion, exits.length]);
+
+  layoutEffect(() => {
+    const layer = flightSvgRef.current;
+    const root = rootRef.current;
+    const shape = root?.querySelector<SVGElement>('.mp-composer__surface .mp-composer__shape');
+    const wash = root?.querySelector<SVGElement>('.mp-composer__surface .mp-focus-contour__wash');
+    if (!layer || !shape) return;
+    const surface = getComputedStyle(shape);
+    layer.style.setProperty('--mp-ai-target-fill', surface.fill);
+    layer.style.setProperty('--mp-ai-target-stroke', surface.stroke);
+    if (wash) {
+      const focus = getComputedStyle(wash);
+      const contour = wash.closest<SVGElement>('.mp-focus-contour');
+      const visible = focus.display !== 'none' && (!contour || getComputedStyle(contour).display !== 'none');
+      layer.style.setProperty('--mp-ai-focus-ink', focus.fill);
+      layer.style.setProperty(
+        '--mp-ai-focus-wash',
+        `${visible ? clamp(Number.parseFloat(focus.opacity) || 0, 0, 1) * 100 : 0}%`,
+      );
+    }
+  }, [flight, progress]);
 
   layoutEffect(() => {
     draftRef.current = draft;
@@ -186,6 +268,10 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
     const textarea = textareaRef.current;
     if (textarea && document.activeElement === textarea && !composing.current) {
       textarea.setSelectionRange(current.caret, current.caret);
+      // A controlled value update can leave the textarea scrolled to its
+      // previous line. Reveal an accepted append without scrolling the page
+      // or moving someone who is editing the middle of the draft.
+      if (current.caret === draft.length) textarea.scrollTop = textarea.scrollHeight;
     }
     setAnnouncement({ text: insertedMessage, token: current.token });
     if (motion.reducedMotion) {
@@ -252,7 +338,10 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
   // delayed insertion to a field that has moved while the visual was in flight.
   React.useEffect(() => {
     const abort = () => {
-      if (flightRef.current) cancel();
+      if (flightRef.current) cancel(false);
+      exitTimers.current.forEach((timer) => window.clearTimeout(timer));
+      exitTimers.current.clear();
+      setExits((items) => (items.length ? [] : items));
     };
     const abortWhenHidden = () => {
       if (document.hidden) abort();
@@ -267,8 +356,8 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
             const bounds = root.getBoundingClientRect();
             const input = control.getBoundingClientRect();
             if (
-              Math.abs(bounds.width - current.size.width) > 0.5 ||
-              Math.abs(input.top - bounds.top - current.target.y) > 0.5
+              Math.abs(bounds.width / current.size.scaleX - current.size.width) > 0.5 ||
+              Math.abs((input.top - bounds.top) / current.size.scaleY - current.target.y) > 0.5
             ) {
               cancel();
             }
@@ -325,11 +414,51 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
     const current = draftRef.current;
     const startOffset = clamp(textarea.selectionStart, 0, current.length);
     const endOffset = clamp(textarea.selectionEnd, startOffset, current.length);
-    const next = current.slice(0, startOffset) + suggestion.text + current.slice(endOffset);
+    const separate =
+      startOffset === current.length &&
+      current.length > 0 &&
+      !current.endsWith(appendSeparator) &&
+      !suggestion.text.startsWith(appendSeparator);
+    const insertion = separate ? appendSeparator + suggestion.text : suggestion.text;
+    const next = current.slice(0, startOffset) + insertion + current.slice(endOffset);
     if (maxLength !== undefined && maxLength >= 0 && next.length > maxLength) {
       setAnnouncement({ text: rejectedMessage, token: ++token.current });
       return;
     }
+
+    const containerBox = root.getBoundingClientRect();
+    const sourceBox = button.getBoundingClientRect();
+    const rootStyle = getComputedStyle(root);
+    const width = Number.parseFloat(rootStyle.width) || root.clientWidth || containerBox.width;
+    const height = Number.parseFloat(rootStyle.height) || root.clientHeight || containerBox.height;
+    const scaleX = containerBox.width / width || 1;
+    const scaleY = containerBox.height / height || 1;
+    const sourceStyle = getComputedStyle(button, '::before');
+    let materialScaleX = 1;
+    let materialScaleY = 1;
+    if (sourceStyle.transform !== 'none') {
+      try {
+        const matrix = new DOMMatrixReadOnly(sourceStyle.transform);
+        materialScaleX = Math.hypot(matrix.a, matrix.b) || 1;
+        materialScaleY = Math.hypot(matrix.c, matrix.d) || 1;
+      } catch {
+        // Keep the native bounds when an engine cannot parse the transform.
+      }
+    }
+    const icon = button.querySelector('svg');
+    const source = {
+      x: (sourceBox.left - containerBox.left + sourceBox.width / 2) / scaleX,
+      y: (sourceBox.top - containerBox.top + sourceBox.height / 2) / scaleY,
+      width: (sourceBox.width / scaleX) * materialScaleX,
+      height: (sourceBox.height / scaleY) * materialScaleY,
+      labelWidth: sourceBox.width / scaleX,
+      labelHeight: sourceBox.height / scaleY,
+      fill: sourceStyle.backgroundColor,
+      stroke: sourceStyle.borderTopColor,
+      ink: getComputedStyle(button).color,
+      iconInk: icon ? getComputedStyle(icon).color : getComputedStyle(button).color,
+      opacity: clamp(Number.parseFloat(getComputedStyle(button).opacity) || 0, 0, 1),
+    };
 
     cancel();
     textarea.focus({ preventScroll: true });
@@ -340,28 +469,24 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
       return;
     }
 
-    const containerBox = root.getBoundingClientRect();
-    const sourceBox = button.getBoundingClientRect();
-    const targetBox = control.getBoundingClientRect();
-    const radius = clamp(sourceBox.height / 2, 1, 22);
-    const source = {
-      x: sourceBox.left - containerBox.left + sourceBox.width / 2,
-      y: sourceBox.top - containerBox.top + sourceBox.height / 2,
-      width: sourceBox.width,
-      height: sourceBox.height,
-    };
-    // The send disk can separate after insertion. Land inside the straight
-    // edge of the remaining field, including the width of the tangent arc.
-    const fillet = Math.min(18, Math.max(4, motion.radius));
-    const bodyWidth = Math.max(1, targetBox.width - 58);
-    const margin = Math.min(bodyWidth / 2, Math.min(targetBox.height / 2, 28) + fillet * 2);
+    const surface = control.querySelector<SVGSVGElement>('.mp-composer__surface');
+    const targetBox = (surface ?? control).getBoundingClientRect();
+    const viewWidth = surface?.viewBox.baseVal.width || targetBox.width / scaleX;
+    const renderScale = targetBox.width / scaleX / viewWidth || 1;
+    const currentProgress = clamp(Number.parseFloat(surface?.dataset.mpProgress ?? '0') || 0, 0, 1);
+    // Account for the current body and its eventual width after a new draft
+    // separates the send action. Both remain safe landing positions.
+    const finalProgress = next.trim() ? 1 : 0;
+    const bodyWidth = Math.max(1, (viewWidth - 58 * Math.max(currentProgress, finalProgress)) * renderScale);
+    const bodyRadius = Math.min(28, targetBox.height / scaleY / 2, bodyWidth / 2);
+    const halfStraight = Math.max(2, bodyWidth / 2 - bodyRadius);
+    const radius = Math.max(1, Math.min(source.height / 2, 22, halfStraight - 2));
+    const fillet = Math.max(1, Math.min(18, motion.radius, halfStraight - radius - 0.5));
+    const margin = Math.min(bodyWidth / 2, bodyRadius + radius + fillet + 0.5);
+    const left = (targetBox.left - containerBox.left) / scaleX;
     const target = {
-      x: clamp(
-        source.x,
-        targetBox.left - containerBox.left + margin,
-        targetBox.left - containerBox.left + bodyWidth - margin,
-      ),
-      y: targetBox.top - containerBox.top,
+      x: clamp(source.x, left + margin, left + bodyWidth - margin),
+      y: (targetBox.top - containerBox.top) / scaleY,
     };
     const distance = Math.max(1, target.y - radius - source.y);
     const stopAt = clamp(1 - fillet / distance, 0.82, 0.97);
@@ -371,14 +496,16 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
       suggestion,
       draft: current,
       next,
-      caret: startOffset + suggestion.text.length,
+      caret: startOffset + insertion.length,
       selectionStart: startOffset,
       selectionEnd: endOffset,
       source,
       target,
-      size: { width: containerBox.width, height: containerBox.height },
+      size: { width, height, scaleX, scaleY },
       stopAt,
       radius,
+      fillet,
+      approachGap: clamp(distance * 0.25, 1, fillet),
     };
     setFlight(nextFlight);
     if (motion.reducedMotion) {
@@ -390,70 +517,120 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
     }
   };
 
-  const q = clamp(progress, 0, 1);
-  let paint: React.ReactNode = null;
-  let label: React.ReactNode = null;
-  if (flight && !motion.reducedMotion) {
-    const t = clamp((q - 0.12) / 0.64, 0, 1);
+  const renderFlight = (current: Flight, currentProgress: number, exit?: ExitFlight) => {
+    const q = clamp(currentProgress, 0, 1);
+    const approach = clamp(q / current.stopAt, 0, 1);
+    const settle = clamp((q - current.stopAt) / (1 - current.stopAt), 0, 1);
+    const depart = 1 - (1 - approach) ** 2;
+    const submerge = settle * settle * (3 - 2 * settle);
+    const t = clamp((approach - 0.1) / 0.45, 0, 1);
     const compact = t * t * (3 - 2 * t);
-    const width = flight.source.width + (flight.radius * 2 - flight.source.width) * compact;
-    const height = flight.source.height;
-    const x = flight.source.x + (flight.target.x - flight.source.x) * q;
-    const y = flight.source.y + (flight.target.y - flight.radius - flight.source.y) * q;
+    const width = current.source.width + (current.radius * 2 - current.source.width) * compact;
+    const height = current.source.height + (current.radius * 2 - current.source.height) * compact;
+    const x = current.source.x + (current.target.x - current.source.x) * depart;
+    const stagedY = current.target.y - current.radius - current.approachGap;
+    // Finish compacting before the neck begins. A modest initial fillet grows
+    // with the approach, so a nearby source does not acquire a wide bridge in
+    // a single frame as soon as its rounded shape becomes a circle.
+    const closing = clamp((approach - 0.55) / 0.45, 0, 1);
+    const closeEase = closing * closing * (3 - 2 * closing);
+    const approachY = current.source.y + (stagedY - current.source.y) * (0.35 * compact + 0.65 * closeEase);
+    const initialGap = Math.max(1, current.target.y - current.radius - current.source.y);
+    const compactGap = initialGap * 0.65 + current.approachGap * 0.35;
+    const initialFillet = Math.min(current.fillet, Math.max(0.25, compactGap * 0.45));
+    const fillet = initialFillet + (current.fillet - initialFillet) * closeEase * closeEase;
+    // The exposed cap narrows as the disk enters the field. It reaches zero
+    // before the flight is removed, so the material never pops out of view.
+    const y = approachY + (current.target.y + current.radius - approachY) * submerge;
     const exponent = motion.superellipse + (2 - motion.superellipse) * compact;
-    const fillet = Math.min(18, Math.max(4, motion.radius));
-    const joint = compact >= 0.999 ? lineJoint(x, y, flight.radius, flight.target.y, fillet) : null;
+    const connected = compact >= 1 && current.target.y - y - current.radius < fillet * 2;
+    const joint = connected ? lineJoint(x, y, current.radius, current.target.y, fillet) : null;
     const shape = superellipsePath(width, height, exponent, height / 2, height / 2);
-    paint = (
-      <svg
-        className="mp-ai-composer__flight"
-        viewBox={`0 0 ${flight.size.width} ${flight.size.height}`}
-        style={{ width: flight.size.width, height: flight.size.height }}
+    const mix = clamp((approach - 0.08) / 0.6, 0, 1);
+    const blend = mix * mix * (3 - 2 * mix);
+    const ghostOpacity = current.source.opacity + (1 - current.source.opacity) * clamp(approach / 0.2, 0, 1);
+    const labelWidth = current.source.labelWidth + (current.radius * 2 - current.source.labelWidth) * compact;
+    const uniqueClip = `${clipId}-${current.token}-${exit ? 'exit' : 'active'}`;
+    return (
+      <div
+        key={`${current.token}-${exit ? 'exit' : 'active'}`}
+        className={exit ? 'mp-ai-composer__moving mp-ai-composer__moving--exit' : 'mp-ai-composer__moving'}
+        data-mp-prompt-exit={exit ? '' : undefined}
         aria-hidden="true"
-        data-mp-prompt-flight={flight.phase}
-        data-mp-progress={rounded(q)}
       >
-        {joint && (
-          <>
+        <svg
+          ref={exit ? undefined : flightSvgRef}
+          className="mp-ai-composer__flight"
+          viewBox={`0 0 ${current.size.width} ${current.size.height}`}
+          style={
+            {
+              width: current.size.width,
+              height: current.size.height,
+              opacity: ghostOpacity,
+              '--mp-ai-blend': `${rounded(blend * 100)}%`,
+              '--mp-ai-source-fill': current.source.fill,
+              '--mp-ai-source-stroke': current.source.stroke,
+              ...(exit
+                ? {
+                    '--mp-ai-target-fill': exit.paint.fill,
+                    '--mp-ai-target-stroke': exit.paint.stroke,
+                    '--mp-ai-focus-ink': exit.paint.ink,
+                    '--mp-ai-focus-wash': exit.paint.wash,
+                  }
+                : {}),
+            } as React.CSSProperties
+          }
+          data-mp-prompt-flight={exit ? undefined : current.phase}
+          data-mp-progress={rounded(q)}
+          data-mp-submerge={rounded(submerge)}
+          data-mp-visible-cap={rounded(Math.max(0, current.target.y - (y - current.radius)))}
+          data-mp-target-y={rounded(current.target.y)}
+        >
+          <defs>
+            <clipPath id={uniqueClip} clipPathUnits="userSpaceOnUse">
+              <rect x="-48" y="-48" width={current.size.width + 96} height={current.target.y + 48} />
+            </clipPath>
+          </defs>
+          {joint && (
             <JointPaint
               d={joint.path}
               bounds={joint.bounds}
               blur={motion.fusionBlur}
               className="mp-ai-composer__joint"
             />
-            <rect
-              x={joint.left}
-              y={flight.target.y - 0.8}
-              width={joint.width}
-              height="2.5"
-              className="mp-ai-composer__joint"
+          )}
+          <g clipPath={connected ? `url(#${uniqueClip})` : undefined}>
+            <path
+              d={shape}
+              transform={`translate(${rounded(x - width / 2)} ${rounded(y - height / 2)})`}
+              className={
+                connected
+                  ? 'mp-ai-composer__material mp-ai-composer__material--connected'
+                  : 'mp-ai-composer__material'
+              }
             />
-          </>
-        )}
-        <path
-          d={shape}
-          transform={`translate(${rounded(x - width / 2)} ${rounded(y - height / 2)})`}
-          className="mp-ai-composer__material"
-        />
-      </svg>
+          </g>
+          {joint && <path d={joint.outline} className="mp-ai-composer__outline" />}
+        </svg>
+        <span
+          className="mp-ai-composer__flight-label"
+          style={{
+            left: x - labelWidth / 2,
+            top: y - current.source.labelHeight / 2,
+            width: labelWidth,
+            height: current.source.labelHeight,
+            opacity: (1 - compact) * ghostOpacity,
+            color: current.source.ink,
+          }}
+        >
+          <span style={{ color: current.source.iconInk }} className="mp-ai-composer__flight-icon">
+            <SuggestionIcon />
+          </span>
+          <span className="mp-ai-composer__suggestion-text">{current.suggestion.label}</span>
+        </span>
+      </div>
     );
-    label = (
-      <span
-        className="mp-ai-composer__flight-label"
-        aria-hidden="true"
-        style={{
-          left: x - width / 2,
-          top: y - height / 2,
-          width,
-          height,
-          opacity: 1 - compact,
-        }}
-      >
-        <SuggestionIcon />
-        <span className="mp-ai-composer__suggestion-text">{flight.suggestion.label}</span>
-      </span>
-    );
-  }
+  };
 
   return (
     <div
@@ -541,8 +718,8 @@ export const AIComposer = React.forwardRef<HTMLTextAreaElement, AIComposerProps>
         readOnly={readOnly}
         maxLength={maxLength}
       />
-      {paint}
-      {label}
+      {exits.map((exit) => renderFlight(exit.flight, exit.progress, exit))}
+      {flight && !motion.reducedMotion && renderFlight(flight, progress)}
       <span className="mp-ai-composer__announcement" role="status" aria-live="polite" aria-atomic="true">
         <span key={announcement.token}>{announcement.text}</span>
       </span>

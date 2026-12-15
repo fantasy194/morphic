@@ -8,15 +8,14 @@
 
 :root {
   --mp-font: Manrope, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --stage: #e8e4ff;
-  --stage-dot: #7258b729;
-  --stage-ink: #4c3a80;
-  --blob: #7351eb;
-  --blob-ink: #fff;
+  --stage: var(--mp-soft);
+  --stage-dot: color-mix(in srgb, var(--mp-accent) 16%, transparent);
+  --stage-ink: color-mix(in srgb, var(--mp-accent) 48%, var(--mp-text));
+  --blob: var(--mp-motion);
   --mp-code-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --surface-line: #e5e4ee;
-  --mp-code-bg: #21202c;
-  color-scheme: light;
+  --surface-line: color-mix(in srgb, var(--mp-line) 84%, var(--mp-panel));
+  --mp-code-bg: color-mix(in srgb, var(--mp-text) 98%, var(--mp-panel));
+  --mp-code-focus: color-mix(in srgb, var(--mp-accent) 35%, white);
   font-family: var(--mp-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -25,14 +24,9 @@
   scrollbar-gutter: stable;
 }
 :root[data-mp-theme="dark"] {
-  color-scheme: dark;
-  --stage: #2c2547;
-  --stage-dot: #c7b5ff27;
-  --stage-ink: #dccfff;
-  --blob: #b49aff;
-  --blob-ink: #35245e;
-  --surface-line: #32303e;
-  --mp-code-bg: #1c1b24;
+  --stage: color-mix(in srgb, var(--mp-soft) 70%, var(--mp-bg));
+  --mp-code-bg: color-mix(in srgb, var(--mp-bg) 28%, var(--mp-panel));
+  --mp-code-focus: var(--mp-focus);
 }
 * { box-sizing: border-box; }
 ::selection { background: var(--mp-accent); color: var(--mp-accent-ink); }
@@ -67,6 +61,11 @@ button, a, input { touch-action: manipulation; }
 }
 .mast-inner { height: 76px; gap: clamp(38px, 5vw, 80px); }
 .wordmark { gap: 10px; font-size: 23px; font-weight: 800; letter-spacing: -.04em; }
+/* Reuse the exact favicon geometry. The default palette keeps its original ink. */
+:root:not([data-mp-palette="violet"]) .brand-mark {
+  --mp-logo-ink: light-dark(var(--mp-text), var(--mp-accent-ink));
+  --mp-logo-body: light-dark(color-mix(in srgb, var(--mp-accent) 45%, white), var(--mp-accent));
+}
 .version { color: var(--mp-muted); font-size: 12px; font-weight: 580; letter-spacing: 0; margin-top: 5px; }
 .mast nav { align-self: stretch; gap: clamp(18px, 2.3vw, 34px); }
 .mast nav a {
@@ -80,7 +79,7 @@ button, a, input { touch-action: manipulation; }
 .tools { margin-left: auto; gap: 3px; }
 .github { font-size: 14px; font-weight: 670; gap: 5px; min-height: 40px; }
 .divider { width: 1px; height: 18px; margin: 0 14px; background: var(--mp-line); }
-.github:hover, .foot a:hover, .examples-grid h3 a:hover { color: var(--mp-accent); }
+.github:hover, .foot a:hover, .examples-grid :is(h2,h3) a:is(:hover,:focus-visible) { color: var(--mp-accent); }
 .page-heading { justify-content: space-between; gap: 18px; padding: 42px 0 28px; }
 .page-heading p { margin-top: 10px; font-size: 15px; }
 .lab-tools { gap: 22px; padding-top: 6px; }
@@ -129,8 +128,6 @@ button, a, input { touch-action: manipulation; }
 .stage-actions .mp-button { color:inherit; }
 .stage-actions .mp-button:hover .mp-button__surface { background:var(--mp-panel); }
 .lab-field {
-  --mp-fusion-fill:var(--blob);
-  --mp-fusion-mark:var(--blob-ink);
   position:absolute;
   inset:14% 0 10%;
   height:76%;
@@ -186,8 +183,7 @@ button, a, input { touch-action: manipulation; }
 .examples-grid .demo { flex:1; }
 .examples-grid .demo:is([data-example="ChatComposer"], [data-example="FilterChips"]) { padding-block: 22px 8px; }
 .examples-grid h3 a { min-height: 28px; }
-.examples-grid h3 svg { color: var(--mp-muted); }
-.examples-grid h3 a:hover svg { color: inherit; }
+.examples-grid :is(h2,h3) a:not(:hover,:focus-visible) .mp-link__icon { color: var(--mp-muted); }
 .demo { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 174px; min-width: 0; }
 .demo > * { min-width: 0; max-width: 100%; }
 .demo .mp-tabs, .demo .mp-accordion, .demo .mp-field, .demo .mp-select-field { width: 100%; }
@@ -271,7 +267,7 @@ button, a, input { touch-action: manipulation; }
 }
 @media (max-width: 940px) {
   .examples-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .mast-inner { gap: 26px; }
+  .mast-inner { gap: clamp(12px, 2vw, 22px); }
   .version { display: none; }
   .lab-tools { gap: 10px; }
   .lab-tools .mp-switch { font-size: 12px; }
@@ -287,7 +283,7 @@ button, a, input { touch-action: manipulation; }
   .mast nav { grid-row: 2; grid-column: 1/-1; height: 50px; gap: clamp(10px, 4.3vw, 24px); }
   .tools { grid-row: 1; grid-column: 2; }
   .wordmark { font-size: 21px; }
-  .wordmark img { width: 32px; height: 32px; }
+  .wordmark .brand-mark { width: 32px; height: 32px; }
   .divider { margin-inline: 8px; }
   .page-heading { padding-block: 25px 20px; align-items: flex-start; }
   .page-heading p { font-size: 14px; margin-top: 6px; }
@@ -347,10 +343,13 @@ button, a, input { touch-action: manipulation; }
 @media (max-width: 385px) {
   .shell { width: calc(100% - 26px); }
   .mast nav { gap: clamp(6px, 2.7vw, 10px); }
+  .mast .mp-navigation--horizontal .mp-navigation__label::before { inset-inline: -0.3em; }
   .mast .mp-navigation .mp-navigation__link { font-size: 12px; white-space: nowrap; }
   .wordmark { gap: 7px; font-size: 19px; }
   .tools { gap: 0; }
-  .github { font-size: 13px; }
+  .github { justify-content: center; font-size: 12px; }
+  .github svg { display: none; }
+  .divider { margin-inline: 4px; }
   .lab-tools { gap: 6px; }
   .lab-tools .mp-overlay-trigger { white-space: nowrap; padding-inline: 11px; flex-shrink: 0; gap: 5px; }
   .lab-tools .mp-switch { font-size: 12px; }
@@ -362,14 +361,12 @@ button, a, input { touch-action: manipulation; }
   .examples-grid article, .preview { padding-inline: 14px; }
 }
 @media (forced-colors: active) {
-  .stage { --blob: ButtonText; --blob-ink: ButtonFace; }
+  .stage { --blob: ButtonText; }
 }
 
 .inputs-grid article { padding-bottom: 24px; }
 .inputs-grid h2 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
 .inputs-grid h2 a { display: flex; align-items: center; justify-content: space-between; min-height: 32px; gap:10px; }
-.inputs-grid h2 a svg { color: var(--mp-muted); }
-.inputs-grid h2 a:hover, .inputs-grid h2 a:hover svg { color: var(--mp-accent); }
 .inputs-grid .demo { padding-block: 22px 12px; justify-content:center; min-height:240px; }
 .inputs-grid .demo > * { width:100%; }
 .family-links, .family-link { display:flex; gap:7px; align-items:center; }
@@ -398,6 +395,8 @@ button, a, input { touch-action: manipulation; }
 .collections p { margin-top: 4px; font-size:14px; }
 .collections svg { color:var(--mp-accent); }
 .collections svg:last-child { margin-inline-start: auto; }
+.collections .mp-link::before { content: none; }
+.collections .mp-link:is(:active,[data-mp-feedback-pressed]) .mp-surface { background:var(--mp-soft); }
 .collections .mp-link:is(:hover,:focus-visible) .mp-surface { border-color: var(--mp-accent); }
 .collections .mp-link:focus-visible { text-decoration:none; }
 .collections .mp-link:focus-visible .mp-surface { background:var(--mp-soft); }

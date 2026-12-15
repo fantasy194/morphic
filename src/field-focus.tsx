@@ -10,16 +10,14 @@ export interface FocusContourProps {
   children: React.ReactNode;
   /** Distance from the material to the solid ring. Defaults to zero. */
   gap?: number | string;
-  /** Horizontal center of the short focus mark in local SVG pixels. */
-  centerX?: number;
   className?: string;
 }
 
 /**
- * A focus mark and a uniform wash over a union of filled shapes. In forced
- * colors the same union supplies a single external outline.
+ * A uniform focus wash over a union of filled shapes. In forced colors the
+ * same union supplies a single external outline.
  */
-export function FocusContour({ width, height, children, gap = 0, centerX, className }: FocusContourProps) {
+export function FocusContour({ width, height, children, gap = 0, className }: FocusContourProps) {
   const generated = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const ring = `mp-focus-ring-${generated}`;
   const wash = `mp-focus-wash-${generated}`;
@@ -40,11 +38,6 @@ export function FocusContour({ width, height, children, gap = 0, centerX, classN
     strokeLinejoin: 'round',
     strokeLinecap: 'round',
   });
-  const center =
-    typeof centerX === 'number' && Number.isFinite(centerX)
-      ? Math.max(0, Math.min(width, centerX))
-      : width / 2;
-  const span = `clamp(18px, ${Math.max(0, width) * 0.2}px, var(--mp-focus-span, 44px))`;
   return (
     <g
       className={['mp-focus-contour', className].filter(Boolean).join(' ')}
@@ -78,19 +71,6 @@ export function FocusContour({ width, height, children, gap = 0, centerX, classN
       </defs>
       <rect {...box} className="mp-focus-contour__wash" fill="var(--mp-focus)" mask={`url(#${wash})`} />
       <rect {...box} className="mp-focus-contour__ring" fill="var(--mp-focus)" mask={`url(#${ring})`} />
-      <rect
-        className="mp-focus-contour__mark"
-        fill="var(--mp-focus)"
-        style={
-          {
-            x: `calc(${center}px - ${span} / 2)`,
-            y: `calc(${height}px - var(--mp-focus-size, 4px))`,
-            width: span,
-            height: 'var(--mp-focus-size, 4px)',
-            rx: 'var(--mp-focus-size, 4px)',
-          } as React.CSSProperties
-        }
-      />
     </g>
   );
 }

@@ -15,6 +15,9 @@
   font-size: 13px;
   font-weight: 600;
 }
+.mp-select-label:has(+ .mp-select-trigger:focus-visible) {
+  color: var(--mp-focus);
+}
 /* Keep the accessible label in place while the returning sheet covers it. */
 .mp-select-label:has(+ .mp-select-trigger[data-popup-side='top']) {
   opacity: clamp(0, 1 - var(--mp-open) * 6, 1);
@@ -107,13 +110,18 @@
 .mp-select-trigger[data-popup-open] .mp-select-chevron {
   color: var(--mp-accent);
 }
+.mp-select-trigger:focus-visible .mp-select-glyph,
+.mp-select-trigger:focus-visible .mp-select-chevron {
+  color: var(--mp-focus);
+}
 .mp-select-field-surface,
-.mp-select-sheet {
+.mp-select-sheet,
+.mp-select-sheet > svg {
   position: absolute;
   inset: 0;
   height: 100%;
   width: 100%;
-  color: var(--mp-select-fill);
+  color: var(--mp-select-fill, inherit);
   fill: currentColor;
   overflow: visible;
   pointer-events: none;
@@ -180,9 +188,18 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: var(--mp-panel);
   opacity: var(--mp-visibility);
   pointer-events: none;
+}
+.mp-select-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mp-panel);
+  transform-origin: center;
+  transform: var(--mp-contact-transform, scale(1));
+  transition: transform var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out);
 }
 @supports (corner-shape: superellipse(1)) {
   .mp-select-trigger {
@@ -200,25 +217,16 @@
   .mp-select-highlight {
     corner-shape: inherit;
   }
+  .mp-select-highlight::before {
+    corner-shape: inherit;
+  }
 }
 .mp-select-item:focus-visible {
   outline: none;
 }
-.mp-select-item:focus-visible::after {
-  content: '';
-  position: absolute;
-  inset-block-end: 3px;
-  left: calc(50% - 9px);
-  width: 18px;
-  height: var(--mp-focus-size, 4px);
-  border-radius: 99px;
-  background: var(--mp-focus);
-  transform-origin: center;
-  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out) both;
-  pointer-events: none;
-}
-.mp-select-popup[data-mp-feedback-reduced] .mp-select-item:focus-visible::after {
-  animation: none;
+.mp-select-item:focus-visible .mp-select-name,
+.mp-select-item:focus-visible .mp-select-glyph {
+  color: var(--mp-focus);
 }
 .mp-select-check {
   width: 20px;
@@ -277,9 +285,6 @@
   }
 }
 @media (forced-colors: active) {
-  .mp-select-item:focus-visible::after {
-    display: none;
-  }
   .mp-select-sheet {
     display: none;
   }
@@ -302,7 +307,8 @@
   .mp-select-trigger:focus-visible .mp-focus-contour__ring {
     fill: Highlight;
   }
-  .mp-select-popup {
+  .mp-select-popup,
+  .mp-fluid-search__popup {
     background: Canvas;
     border: 1px solid ButtonText;
     border-radius: 24px;

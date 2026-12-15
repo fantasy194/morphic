@@ -212,7 +212,7 @@ function FieldMaterial({ amount, actionWidth }: { amount: number; actionWidth: n
         ) : (
           <path data-mp-tail="" transform={`translate(${width} 0) scale(-1 1)`} d={tailPath} />
         ))}
-      <FocusContour width={width} height={48} centerX={bodyWidth / 2}>
+      <FocusContour width={width} height={48}>
         {bridge && <path d={bridge.d} />}
         <path d={bodyPath} />
         {p > 0 &&

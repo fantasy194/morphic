@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion.js';
 import { SourceToast, type SourceToastChangeReason } from '../../src/source-toast.js';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function Verification() {
   const [open, setOpen] = useState(false);

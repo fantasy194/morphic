@@ -89,7 +89,8 @@ try {
         "import { fillet } from '@fantasy194/morphic/core';",
         "const css = readFileSync(new URL(import.meta.resolve('@fantasy194/morphic/styles.css')), 'utf8');",
         "assert.ok(css.includes('.mp-rolling-number') && !css.includes('@import'));",
-        "for (const token of ['--mp-feedback','--mp-focus-wash','.mp-focus-contour__mark','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
+        "for (const token of ['--mp-feedback','--mp-elevation','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
+        "for (const name of ['violet','blue','teal','amber','rose','slate']) assert.ok(css.includes(\"[data-mp-palette='\" + name + \"']\"), name);",
         'assert.ok(fillet(0,0,52,102,0,43,16)?.d);',
         ...catalog.map(
           ({ name }) =>

@@ -1,12 +1,15 @@
 'use client';
 
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 import { Menu } from '@base-ui/react/menu';
 import { assertTableIds } from './table-model.js';
 import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
 import { cornerStyle } from './corners.js';
 import { JointPaint } from './joint-paint.js';
+import { menuJoin } from './table-menu-geometry.js';
+import { superellipsePath } from './superellipse.js';
 import { SharedElement, SharedLayout } from './layout.js';
 import { useMotion, useSpring, useSpringEffect } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
@@ -192,6 +195,10 @@ type AnchorBox = {
   x: number;
   width: number;
   height: number;
+  sourceX: number;
+  sourceY: number;
+  sourceRadiusX: number;
+  sourceRadiusY: number;
   popupWidth: number;
   popupHeight: number;
   side: string;
@@ -222,11 +229,12 @@ function ContextPopup({
   rowAnchor,
   returnTo,
 }: ContextPopupProps) {
-  const { reducedMotion, fusionBlur, superellipse } = useMotion();
+  const { reducedMotion, fusionBlur, superellipse, radius } = useMotion();
   const popupRef = React.useRef<HTMLDivElement>(null);
   const positionerRef = React.useRef<HTMLDivElement>(null);
   const anchorHidden = React.useRef(false);
   const [box, setBox] = React.useState<AnchorBox | null>(null);
+  const measuredBox = React.useRef<AnchorBox | null>(null);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   const portalSettings = usePortalSettings(triggerRef, open);
   const progress = useSpring(open ? 1 : 0, { from: 0, immediate: open && visibleFocus });
@@ -262,64 +270,127 @@ function ContextPopup({
     };
   }, [open, onAnchorHidden]);
 
+  // The portal stays mounted while the menu retracts. Keep following its
+  // source until unmount so the connection also stays tangent on dismissal.
   useClientLayoutEffect(() => {
-    if (!open) return;
     let scheduled = 0;
-    const measure = () => {
-      scheduled = 0;
+    let trackingUntil = 0;
+    const measure = (syncPaint = false) => {
       const source = rowAnchor ?? triggerRef.current;
       const popup = popupRef.current;
       if (!source || !popup) return;
       const sourceRect = source.getBoundingClientRect();
       const popupRect = popup.getBoundingClientRect();
       if (!sourceRect.width || !sourceRect.height || !popupRect.width || !popupRect.height) return;
-      const width = Math.min(sourceRect.width, popupRect.width);
-      const height = Math.min(sourceRect.height, popupRect.height);
+      const popupStyle = getComputedStyle(popup);
+      const popupWidth = parseFloat(popupStyle.width) || popupRect.width;
+      const popupHeight = parseFloat(popupStyle.height) || popupRect.height;
+      const scaleX = popupRect.width / popupWidth;
+      const scaleY = popupRect.height / popupHeight;
+      if (!(scaleX > 0 && scaleY > 0)) return;
+      const width = Math.min(sourceRect.width / scaleX, popupWidth);
+      const height = Math.min(sourceRect.height / scaleY, popupHeight);
+      let paintScaleX = 1;
+      let paintScaleY = 1;
+      if (!rowAnchor) {
+        const transform = getComputedStyle(source, '::before').transform.match(/^matrix\(([^)]+)\)$/);
+        if (transform) {
+          const [a, b, c, d] = transform[1].split(',').map(Number);
+          if ([a, b, c, d].every(Number.isFinite)) {
+            paintScaleX = Math.hypot(a, b);
+            paintScaleY = Math.hypot(c, d);
+          }
+        }
+      }
       const next: AnchorBox = {
-        x: clamp(sourceRect.left - popupRect.left, 0, Math.max(0, popupRect.width - width)),
+        x: clamp((sourceRect.left - popupRect.left) / scaleX, 0, Math.max(0, popupWidth - width)),
         width,
         height,
-        popupWidth: popupRect.width,
-        popupHeight: popupRect.height,
+        sourceX: (sourceRect.left + sourceRect.width / 2 - popupRect.left) / scaleX,
+        sourceY: (sourceRect.top + sourceRect.height / 2 - popupRect.top) / scaleY,
+        sourceRadiusX: (sourceRect.width * paintScaleX) / (2 * scaleX),
+        sourceRadiusY: (sourceRect.height * paintScaleY) / (2 * scaleY),
+        popupWidth,
+        popupHeight,
         side: popup.dataset.side ?? 'bottom',
       };
-      setBox((previous) =>
+      const previous = measuredBox.current;
+      if (
         previous &&
         previous.side === next.side &&
-        (['x', 'width', 'height', 'popupWidth', 'popupHeight'] as const).every(
-          (key) => Math.abs(previous[key] - next[key]) < 0.25,
-        )
-          ? previous
-          : next,
-      );
+        (
+          [
+            'x',
+            'width',
+            'height',
+            'sourceX',
+            'sourceY',
+            'sourceRadiusX',
+            'sourceRadiusY',
+            'popupWidth',
+            'popupHeight',
+          ] as const
+        ).every((key) => Math.abs(previous[key] - next[key]) < 0.035)
+      )
+        return;
+      measuredBox.current = next;
+      // A CSS transform can advance independently of React's scheduler. Only
+      // during that bounded transition, commit the matching join in this
+      // animation frame so it cannot lag behind the painted source.
+      if (syncPaint) flushSync(() => setBox(next));
+      else setBox(next);
+    };
+    const tick = () => {
+      scheduled = 0;
+      measure(performance.now() < trackingUntil);
+      if (performance.now() < trackingUntil) scheduled = requestAnimationFrame(tick);
     };
     const schedule = () => {
-      if (!scheduled) scheduled = requestAnimationFrame(measure);
+      if (!scheduled) scheduled = requestAnimationFrame(tick);
+    };
+    const source = rowAnchor ?? triggerRef.current;
+    const trackPaint = () => {
+      if (!source || rowAnchor) return;
+      const style = getComputedStyle(source, '::before');
+      const durations = style.transitionDuration.split(',').map((value) => {
+        const n = parseFloat(value);
+        return Number.isFinite(n) ? n * (value.trim().endsWith('ms') ? 1 : 1000) : 0;
+      });
+      const delay = style.transitionDelay.split(',').map((value) => {
+        const n = parseFloat(value);
+        return Number.isFinite(n) ? n * (value.trim().endsWith('ms') ? 1 : 1000) : 0;
+      });
+      const time = Math.min(5000, Math.max(0, ...durations) + Math.max(0, ...delay) + 80);
+      trackingUntil = Math.max(trackingUntil, performance.now() + time);
+      schedule();
     };
     measure();
-    schedule();
+    if (source && !rowAnchor && !reducedMotion) trackPaint();
+    else schedule();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
-    const source = rowAnchor ?? triggerRef.current;
     if (source) observer?.observe(source);
     if (popupRef.current) observer?.observe(popupRef.current);
+    source?.addEventListener('transitionrun', trackPaint);
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, true);
     return () => {
       if (scheduled) cancelAnimationFrame(scheduled);
       observer?.disconnect();
+      source?.removeEventListener('transitionrun', trackPaint);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('scroll', schedule, true);
     };
-  }, [open, triggerRef, rowAnchor]);
+  }, [open, triggerRef, rowAnchor, reducedMotion]);
 
   const surfaceLeft = box ? box.x * (1 - p) : 0;
   const surfaceWidth = box ? box.width + (box.popupWidth - box.width) * p : 0;
   const surfaceHeight = box ? box.height + (box.popupHeight - box.height) * p : 0;
   const isTop = box?.side === 'top';
+  const surfaceTop = box && isTop ? box.popupHeight - surfaceHeight : 0;
   const surfaceStyle: React.CSSProperties = box
     ? {
         left: surfaceLeft,
-        top: isTop ? box.popupHeight - surfaceHeight : 0,
+        top: surfaceTop,
         width: surfaceWidth,
         height: surfaceHeight,
       }
@@ -339,25 +410,29 @@ function ContextPopup({
     return rowAnchor ? (returnTo?.isConnected ? returnTo : false) : true;
   };
 
-  let seams: string[] = [];
-  let band = '';
-  if (box && (box.side === 'top' || box.side === 'bottom')) {
-    const edge = isTop ? box.popupHeight : 0;
-    const sign = isTop ? 1 : -1;
-    const rise = Math.min(8, box.height / 4);
-    const left = Math.min(8, Math.max(0, box.x - surfaceLeft));
-    const right = Math.min(8, Math.max(0, surfaceLeft + surfaceWidth - box.x - box.width));
-    const inset = Math.min(8, box.width / 4);
-    band = `M${box.x + inset} ${edge - 1.5} h${Math.max(0, box.width - inset * 2)} v3 h-${Math.max(0, box.width - inset * 2)} Z`;
-    if (left > 0.1)
-      seams.push(
-        `M${box.x} ${edge + sign * rise} Q${box.x} ${edge} ${box.x - left} ${edge} L${box.x + left} ${edge} Z`,
-      );
-    if (right > 0.1) {
-      const x = box.x + box.width;
-      seams.push(`M${x} ${edge + sign * rise} Q${x} ${edge} ${x + right} ${edge} L${x - right} ${edge} Z`);
-    }
-  }
+  const surfaceRadius = Math.min(13, surfaceWidth / 2, surfaceHeight / 2);
+  const surfacePath = superellipsePath(surfaceWidth, surfaceHeight, superellipse, surfaceRadius);
+  const seam =
+    box && !rowAnchor && (box.side === 'top' || box.side === 'bottom')
+      ? menuJoin({
+          source: { x: box.sourceX, y: box.sourceY, rx: box.sourceRadiusX, ry: box.sourceRadiusY },
+          surface: {
+            x: surfaceLeft,
+            y: surfaceTop,
+            width: surfaceWidth,
+            height: surfaceHeight,
+            radius: surfaceRadius,
+          },
+          popupHeight: box.popupHeight,
+          side: box.side,
+          exponent: superellipse,
+          radius: Math.max(
+            1,
+            Math.min(radius * 0.65, box.sourceRadiusX * 0.85, box.sourceRadiusY * 0.85, 14),
+          ),
+          blur: fusionBlur * (1 + 1.875 * Math.sin(Math.PI * p)),
+        })
+      : null;
   return (
     <Menu.Positioner
       ref={positionerRef}
@@ -403,27 +478,24 @@ function ContextPopup({
             event.target.closest('.mp-data-menu-item')?.removeAttribute('data-mp-pressed');
         }}
       >
-        <span className="mp-data-menu-surface" aria-hidden="true" style={surfaceStyle} />
-        {box && band && (
+        {box && surfacePath && (
+          <svg
+            className="mp-data-menu-surface"
+            aria-hidden="true"
+            viewBox={`0 0 ${surfaceWidth} ${surfaceHeight}`}
+            preserveAspectRatio="none"
+            style={surfaceStyle}
+          >
+            <path d={surfacePath} />
+          </svg>
+        )}
+        {box && seam && (
           <svg
             className="mp-data-menu-seam"
             viewBox={`0 0 ${box.popupWidth} ${box.popupHeight}`}
             aria-hidden="true"
           >
-            {seams.length > 0 && (
-              <JointPaint
-                d={seams.join(' ')}
-                bounds={{
-                  x: box.x - 8,
-                  y: isTop ? box.popupHeight : -8,
-                  width: box.width + 16,
-                  height: 8,
-                }}
-                blur={fusionBlur}
-                release={Math.sin(Math.PI * p)}
-              />
-            )}
-            <path d={band} />
+            <JointPaint d={seam.d} bounds={seam.bounds} blur={fusionBlur} release={Math.sin(Math.PI * p)} />
           </svg>
         )}
         <div

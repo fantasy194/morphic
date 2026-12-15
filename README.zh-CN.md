@@ -53,14 +53,14 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 在容器上设置 `--mp-feedback`，可以调节悬停和按下时的形变强度。取值为 0 到 1.5，默认 1。在实验室拖动**按压力度**，试按右侧复选框。开启减少动效后，焦点和状态仍清晰可辨。
 
-按 Tab 把焦点移到实验室的双圆上，用方向键调整间距，[两个抓手会变成实心圆，跟着液滴一起移动](assets/keyboard-focus.gif)。在其他控件上，短标记跟着焦点移动，勾选和已选背景保留在原位。输入框编辑时底色微变，发送按钮分离后，标记仍跟着文字区域。可用 `--mp-focus-size`、`--mp-focus-span` 和 `--mp-focus-wash` [调整焦点反馈](docs/motion.md#focus-and-selection)。
+按 Tab 把焦点移到实验室的双圆上，用方向键调整间距，[两个抓手会变成实心圆，跟着液滴一起移动](assets/keyboard-focus.gif)。输入框获得焦点时底色微变，发送按钮分离后，这层底色仍跟着编辑区域。勾选和已选背景保留在当前选项上。可用 `--mp-focus-size`、`--mp-focus-span` 和 `--mp-focus-wash` [调整焦点反馈](docs/motion.md#focus-and-selection)。
 
 ## 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -89,7 +89,7 @@ export default function Level() {
 }
 ```
 
-`onValueChange` 适合预览，`onValueCommitted` 用于松开或键盘确认后提交。需要表示保存成功时，请等待业务结果。设置 `html` 的 `data-mp-theme="dark"` 可让弹窗继承深色主题。系统开启减少动效后，组件会即时响应。
+`onValueChange` 适合预览，`onValueCommitted` 用于松开或键盘确认后提交。需要表示保存成功时，请等待业务结果。在 `html` 上设置 `data-mp-palette="teal"` 和 `data-mp-theme="dark"`，页面和浮层就会使用青绿深色主题。[六套配色](docs/getting-started.md#theme)均支持浅色和深色。点击实验室右上角的调色板即可预览并复制主题属性。系统开启减少动效后，组件会即时响应。
 
 ## 组件
 
@@ -121,6 +121,10 @@ npm run dev
 ```
 
 默认地址为 [127.0.0.1:5173](http://127.0.0.1:5173)。使用 `npm test` 运行核心和文档测试，`npm run build` 生成组件库与静态站点。先安装 Chromium，再运行 `npm run test:browser`。`npm pack` 可以生成本地安装包。原版 [index.html](index.html) 保留八种交互，可离线直接打开。
+
+## 致谢
+
+Morphic 的设计参考了 [Liquid Glass UI](https://liquidglass.onemorethink.dev/)、[Motion](https://motion.dev/)、[NumberFlow](https://number-flow.barvian.me/) 和 [shadcn/ui](https://ui.shadcn.com/)。React 组件基于 [Base UI](https://base-ui.com/) 构建。
 
 ## 许可
 

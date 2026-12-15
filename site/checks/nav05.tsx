@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Link, Navigation } from '../../src/navigation';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const items = [
   { value: 'overview', href: '#overview', label: 'Overview' },

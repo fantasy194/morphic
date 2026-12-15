@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion.js';
 import { useTableColumns } from '../../src/table-columns.js';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const definitions = [
   { id: 'task', label: 'Task', groupable: false },

@@ -1,5 +1,13 @@
 # Maintainer handoff
 
+## v0.6.0
+
+The header palette and mode controls operate across the entire site. Check the twelve combinations on the stage, tags, selection, inputs and open menus. Keep both `data-mp-palette` and `data-mp-theme` on the HTML root. A local override must work inside an open portal. Verify system mode, direct keyboard activation, interrupted transitions and a 320px viewport after changing the selector.
+
+Review hover, keyboard focus and pressure separately. The active route keeps one line. Title links respond at the icon. A selection’s gray face follows its outer curve. Fields show an even tint and a separate button owns its own focus. Check a prompt halfway through absorption, the edit pencil on a selected row, the menu seam on both sides of the viewport and the column controls while reversing.
+
+Keep `--mp-elevation` local to overlapping panels. Compare the outside edge and the joint separately with elevation enabled and disabled. The setting inherits through portals. Plain buttons in `site/checks/` pair foreground and background colors explicitly to keep the test harness readable under WebKit dark mode.
+
 ## v0.5.0
 
 The site uses the public library for navigation, fields, interactive material controls, panels, actions and source viewers. Input and Data live under Components. Use the catalogue to add examples and review both the directory and the detail picker when adding a family. A selected table block has no line through or touching its curved ends. Keep the width of the transparent border so selection never moves a row.

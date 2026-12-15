@@ -109,18 +109,18 @@ components:
 
 **Motion serves meaning**
 
-Morphic gives a flat interface a sense of continuity. Keep a selection recognizable when it moves. Use position, shape and timing to explain a change. The playground pairs cool neutrals with violet controls and a lavender work area.
+Morphic gives a flat interface a sense of continuity. Keep a selection recognizable when it moves. Use position, shape and timing to explain a change. The playground opens with cool neutrals, violet controls and a lavender work area.
 
 Liquid Motion System provides direct manipulation, ordered entrances, shared elements and rolling numbers. With reduced motion, the same state and actions remain available immediately.
 
-- Flat, tonal surfaces with a violet accent in light and dark themes.
+- Flat, tonal surfaces with a matching light and dark treatment for each palette.
 - Two unequal disks meet along a precise concave fillet. The brand mark softens only the neck.
 - Stable text, icons, focus marks and hit targets around moving surfaces.
 - Interruptible, purposeful motion that respects the system preference for reduced motion.
 
 ## Colors
 
-**Color roles.** Use the theme accent for active controls, selection and focus. Keep the surrounding surfaces neutral.
+**Color roles.** Pick the color family with `data-mp-palette` and the brightness with `data-mp-theme`. The six presets are `violet` (default), `blue`, `teal`, `amber`, `rose` and `slate`. Each defines a complete set of related surfaces. Use roles from `src/tokens.css` throughout a component. Keep success and error colors independent of the chosen accent.
 
 | Pair | Function |
 | --- | --- |
@@ -129,7 +129,9 @@ Liquid Motion System provides direct manipulation, ordered entrances, shared ele
 | `--mp-bg` and `--mp-panel` | Page and primary work surfaces |
 | `--mp-surface`, `--mp-track` and `--mp-line` | Control backgrounds, tracks and fine separators |
 | `--mp-text` and `--mp-muted` | Main text and supporting information |
-| `--mp-focus` and `--mp-danger` | Focus indicators and validation feedback |
+| `--mp-motion` and `--mp-motion-ink` | Large liquid bodies and their grips |
+| `--mp-focus` and `--mp-soft` | Active focus and selected surfaces |
+| `--mp-danger` and `--mp-success` | Error and completion states |
 
 The site also defines `--stage`, `--stage-ink` and `--blob` for the large experiment. The frontmatter records the exact values for both themes.
 
@@ -150,7 +152,7 @@ At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examp
 
 ## Elevation and depth
 
-Adjacent panel colors and thin borders establish depth. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
+Use adjacent fills and thin borders for resting surfaces. Reserve shadows for panels that overlap other content. `--mp-elevation` sets their strength from `0` to `1.5`, with `1` as the default. A connected panel casts the shadow below its bridge. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
 
 **Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters.
 
@@ -164,7 +166,7 @@ The accordion samples its spring every 16ms up to the first crossing of its natu
 
 **Press feedback.** Hover hints at the target. Press compresses only its material. Release returns the surface to rest. Use `--mp-feedback` as a unitless multiplier, default 1, range 0–1.5. CSS surfaces use `--mp-feedback-duration` (200ms) and `--mp-feedback-ease` (`cubic-bezier(0.2, 1.3, 0.3, 1)`). Spring-driven surfaces share the provider. Zero and reduced motion preserve state, focus and contrast. Disabled and destructive controls remain still.
 
-**Focus and selection.** Focus identifies the next keyboard action. A short filled mark grows below the focused control. Text fields also take on a light tint. Two-disk grips reverse their fill. Keep the selected surface with the committed value when focus moves. `--mp-focus-size` (4px), `--mp-focus-span` (44px), `--mp-focus-wash` (6%) and `--mp-focus-time` (260ms) tune this treatment. Keep a high-contrast outline in forced colors.
+**Focus and selection.** Focus identifies the next keyboard action. Tint the editable material as a whole and coordinate its label, icon and caret. Give separate actions their own focus fill. In a segmented control or tab list, offset the contact face 2px along the selected surface’s normals. Keep the selection with the committed value until activation. Reverse the grip dots on a two-disk field. Compact actions can use a short mark. Tune its size with `--mp-focus-size` (4px) and `--mp-focus-span` (44px). Use `--mp-focus-wash` (10%) and `--mp-focus-time` (260ms) for the field response. Preserve a system outline in forced colors.
 
 **Content-driven growth.** When lines wrap, measure the text or tokens at the natural width. Move the field height with the same spring as its material, even on a reversal. Keep the native editing surface mounted. Never stretch text, caret, selection or icons. Restore the initial height directly and respect reduced motion.
 

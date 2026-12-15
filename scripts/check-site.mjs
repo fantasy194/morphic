@@ -6,7 +6,10 @@ import { chromium } from '@playwright/test';
 const base = new URL(process.argv[2] || 'http://127.0.0.1:4173/');
 if (!base.pathname.endsWith('/')) base.pathname += '/';
 const project = new URL('../', import.meta.url);
-const { homepage } = JSON.parse(await readFile(new URL('package.json', project), 'utf8'));
+const { homepage, repository, version } = JSON.parse(
+  await readFile(new URL('package.json', project), 'utf8'),
+);
+const tag = 'v' + version;
 const browser = await chromium.launch();
 
 try {
@@ -82,6 +85,7 @@ try {
   assert.equal(await page.getByRole('textbox', { name: 'Task name', exact: true }).inputValue(), '');
   await page.locator('a[href="#/components/data"]').click();
   await page.getByRole('table', { name: 'Project tasks' }).waitFor();
+  assert.equal(await page.locator('.mast .version').textContent(), tag, 'Data page version is stale');
   assert.equal(await page.locator('tr[data-row-id]').count(), 8);
   await page.getByRole('button', { name: 'Clear selection' }).click();
   assert.equal(await page.locator('tr[data-selected]').count(), 0);
@@ -93,7 +97,10 @@ try {
   await page.waitForFunction(
     () => document.querySelector('.preview .mp-composer__control')?.clientHeight === 104,
   );
-  await page.locator('.preview .mp-focus-contour__mark').waitFor();
+  const wash = page.locator('.preview .mp-focus-contour__wash');
+  await wash.waitFor();
+  assert.ok(await wash.evaluate((element) => Number(getComputedStyle(element).opacity) > 0));
+  assert.equal(await page.locator('.preview .mp-focus-contour__mark').count(), 0);
   assert.deepEqual(
     await draft.evaluate((node) => {
       const style = getComputedStyle(node);
@@ -111,10 +118,25 @@ try {
   assert.equal(await page.locator('.mix-count .mp-rolling-sr').textContent(), '183,604');
   await page.getByRole('link', { name: 'Docs', exact: true }).click();
   await page.getByRole('heading', { name: 'Get started' }).waitFor();
+  assert.equal(
+    await page.getByLabel('Terminal code', { exact: true }).textContent(),
+    `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#${tag}`,
+    'The installation command must use the displayed version',
+  );
+  await page.getByRole('button', { name: 'Color theme', exact: true }).click();
+  await page.getByRole('button', { name: 'Teal', exact: true }).click();
+  await page.getByRole('radio', { name: 'Dark', exact: true }).click();
+  const themed = page.locator('html[data-mp-palette="teal"][data-mp-theme="dark"]:not([data-theme-reveal])');
+  await themed.waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Get started' }).waitFor();
+  await themed.waitFor();
   assert.deepEqual(errors, []);
   console.log(
     base.href +
-      ' verified focus, the playground, catalog, six input patterns, composer resizing, project tasks, playlist, guide and ' +
+      ' verified ' +
+      tag +
+      ', palette persistence, focus, the playground, catalog, six input patterns, composer resizing, project tasks, playlist, guide and ' +
       links.length +
       ' llms.txt links.',
   );

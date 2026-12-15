@@ -50,7 +50,7 @@ function Grab({ x }: { x: number }) {
   return (
     <g
       transform={`translate(${x}, 79)`}
-      fill="var(--mp-fusion-mark, var(--mp-accent-ink))"
+      fill="var(--mp-fusion-mark, var(--mp-motion-ink, var(--mp-accent-ink)))"
       aria-hidden="true"
     >
       <circle className="mp-fusion-field__contact" r={13} />
@@ -100,7 +100,7 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
   const a = center - d / 2,
     b = a + d;
   const id = 'mp-field-' + useId().replace(/[^\w-]/g, '');
-  const paint = 'var(--mp-fusion-fill, var(--mp-accent))';
+  const paint = 'var(--mp-fusion-fill, var(--mp-motion, var(--mp-accent)))';
   const finish = () => {
     const grab = drag.current;
     drag.current = null;

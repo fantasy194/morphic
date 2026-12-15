@@ -23,7 +23,9 @@
 
 ## Editing focus
 
-Click into an empty field, then type. A short mark grows at the foot of the tinted field. If a clear or send action separates, the mark stays with the editable part. It follows the bottom of the field as lines wrap. Moving focus to the action gives the action its own mark. In high contrast mode the focus contour follows the outer shape and skips the internal seams.
+Click into an empty field, then type. The editing surface takes on a light tint, including the joins between shapes. The label and caret follow the focus color. When a clear or send button separates, the tint follows the editable body as lines wrap. Keyboard focus on an action changes that action’s own material. In high contrast mode the focus contour follows the outer shape and skips internal seams.
+
+Tags draw their capsule and connecting bridge with the same mix of accent and panel. In AI Composer the moving suggestion picks up the live field color on contact. Only the outer edge remains visible as the cap sinks into the surface.
 
 The [focus tokens](https://fantasy194.github.io/morphic/docs/motion.md) control color, size, tint and timing. They also work on form inputs, token editors, steppers and inline table edits. Selected text uses the accent and its contrasting ink. The browser keeps control of the selection range and uses system colors in high contrast mode.
 
@@ -41,7 +43,9 @@ Use `value` with `onValueChange` when the owner holds the value. Use `defaultVal
 
 `FluidSearch` delegates all query and filter logic to its owner. Pass `open` and `onOpenChange` to control the popover. `AdaptiveValidation` displays the result you provide. The example checks email syntax locally. It cannot establish whether a mailbox exists.
 
-`AIComposer` extends `ChatComposer`. Give each suggestion a stable `id`, a short `label` and the full `text`. Input, a changed selection, a reset or a competing suggestion can interrupt travel. Only consume `onSuggestionInsert` after acceptance. Under reduced motion the insertion can happen immediately. The example stores no prompt history and makes no external request.
+`AIComposer` extends `ChatComposer`. Give each suggestion a stable `id`, a short `label` and the full `text`. The default inserts that text verbatim. The demo sets `appendSeparator={'\n'}` to put each new prompt on a fresh line at the end of the draft. The separator counts toward `maxLength` and is skipped at an existing line break, inside the draft or when replacing a selection. An accepted append brings the caret into view.
+
+Input, a changed selection, a reset or a competing suggestion can interrupt travel. Only consume `onSuggestionInsert` after acceptance. Under reduced motion the insertion can happen immediately. The example stores no prompt history and makes no external request.
 
 ## Interaction feedback
 

@@ -41,9 +41,17 @@ Use `--mp-feedback` for intensity. The default is `1`. Choose `0.5` for a quiete
 
 ## Focus belongs to the next action
 
-Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. Try moving through the tabs in manual activation mode. The short mark follows the keyboard while the selected material stays under the active tab until activation.
+Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. In a manual tab list, arrow keys move a neutral tint while the selected material stays under the active tab until activation. The contact face follows the same curve 2px inside the material.
 
-Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint and grows a short mark along its lower edge. The mark stays on the editable body when the send action separates. A table's selection rail joins rows on the leading edge. A keyboard-focused row has its own mark at the trailing edge. High contrast mode uses system colors and a contour where a tint would be lost.
+Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint. The label, leading icon and caret follow its focus color. When the send action separates it becomes a distinct target. In a table, the leading rail joins selected rows while keyboard focus appears at the trailing edge. Hovering an editable title highlights its pencil and leaves the text on the row. High contrast mode uses system colors and a contour where a tint would be lost.
+
+## Palette and mode
+
+Set the palette independently of light and dark mode. Each changes paper, controls, ink and liquid bodies together. A tag and its connecting material share one fill with enough contrast against the focused field. Keep success and error cues stable across palettes. In the playground, a deliberate theme change spreads from the control that changed it. Page content stays at its original size and position. Reduced motion applies the new colors immediately.
+
+## Depth follows overlap
+
+Keep persistent controls and reading surfaces flat. A menu or filter panel that covers other content needs a visible edge across both light and dark backgrounds. Give its body a small contact shadow and a wider, softer shadow. Draw the join above the shadow so it reads as a continuous piece of material. Keep text, icons and hit targets out of the effect.
 
 ## Content, interaction and material
 

@@ -493,6 +493,8 @@ export interface MorphingPopoverProps {
   trigger: React.ReactNode;
   /** Accessible name for an icon-only trigger. */
   triggerLabel?: string;
+  /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
+  align?: 'start' | 'center' | 'end';
   title: React.ReactNode;
   children: React.ReactNode;
   closeLabel?: string;
@@ -515,6 +517,7 @@ interface PopoverAnchorBox {
 export function MorphingPopover({
   trigger,
   triggerLabel,
+  align = 'end',
   title,
   children,
   closeLabel = 'Close popover',
@@ -608,7 +611,7 @@ export function MorphingPopover({
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
-  }, [isOpen]);
+  }, [isOpen, align]);
 
   const surfaceStyle: React.CSSProperties = anchorBox
     ? {
@@ -654,7 +657,12 @@ export function MorphingPopover({
         {trigger}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner className="mp-overlay-positioner" sideOffset={0} align="end" collisionPadding={8}>
+        <Popover.Positioner
+          className="mp-overlay-positioner"
+          sideOffset={0}
+          align={align}
+          collisionPadding={8}
+        >
           <Popover.Popup
             ref={popupRef}
             className="mp-popover-popup"

@@ -16,8 +16,8 @@ export function ramp(from: number, to: number, t: number) {
 }
 
 // Measure the paint box only on resize. All paths below use local CSS pixels.
-function useSize() {
-  const ref = React.useRef<SVGSVGElement>(null);
+function useSize<T extends SVGSVGElement | HTMLSpanElement = SVGSVGElement>() {
+  const ref = React.useRef<T>(null);
   const [size, setSize] = React.useState({ width: 0, height: 0 });
   useLayout(() => {
     const svg = ref.current;
@@ -84,7 +84,7 @@ export function ChoiceSurface({ progress, size = 48 }: { progress: number; size?
   const scale = size / 48;
   const R = size / 2;
   const offset = gap * scale;
-  const { ref, width: w, height: h } = useSize();
+  const { ref, width: w, height: h } = useSize<HTMLSpanElement>();
   const { fusionBlur, radius, superellipse } = useMotion();
   const p = Math.min(1, Math.max(0, progress));
   const cx = w - R;
@@ -96,7 +96,7 @@ export function ChoiceSurface({ progress, size = 48 }: { progress: number; size?
     Math.min(h + 6 * scale, (h + offset) * Math.min(1.045, progress) - offset - top),
   );
   if (w <= 0 || h <= 0 || height <= 0) {
-    return <svg ref={ref} className="mp-select-sheet" aria-hidden="true" data-extent={p.toFixed(3)} />;
+    return <span ref={ref} className="mp-select-sheet" aria-hidden="true" data-extent={p.toFixed(3)} />;
   }
   const corner = Math.min(R, height / 2, w / 2);
   const left = Math.max(0, (cx - corner) * (1 - spread));
@@ -125,20 +125,26 @@ export function ChoiceSurface({ progress, size = 48 }: { progress: number; size?
   const [a, b] = outer?.points ?? [];
 
   return (
-    <svg ref={ref} className="mp-select-sheet" aria-hidden="true" data-extent={p.toFixed(3)}>
-      {a && b && drop > 0 && (
-        <JointPaint
-          d={`M${point(a)} A${jointRadius} ${jointRadius} 0 0 0 ${point(b)} L${point(end)} A${innerRadius} ${innerRadius} 0 0 0 ${point(root)} L${cx} ${cy} Z`}
-          bounds={jointBounds([a, b, end, root])}
-          blur={fusionBlur * ramp(0, 0.12, p)}
-          release={Math.sin(Math.PI * p)}
+    <span ref={ref} className="mp-select-sheet" aria-hidden="true" data-extent={p.toFixed(3)}>
+      {/* WebKit paints the drop shadow on an SVG root. Keep the join in
+          its own unshadowed layer so the neck stays flush with the field. */}
+      <svg className="mp-select-sheet-body">
+        <path
+          data-mp-sheet=""
+          transform={`translate(${left} ${top})`}
+          d={superellipsePath(right - left, height, exponent, corner, corner, 0, 'top')}
         />
+      </svg>
+      {a && b && drop > 0 && (
+        <svg>
+          <JointPaint
+            d={`M${point(a)} A${jointRadius} ${jointRadius} 0 0 0 ${point(b)} L${point(end)} A${innerRadius} ${innerRadius} 0 0 0 ${point(root)} L${cx} ${cy} Z`}
+            bounds={jointBounds([a, b, end, root])}
+            blur={fusionBlur * ramp(0, 0.12, p)}
+            release={Math.sin(Math.PI * p)}
+          />
+        </svg>
       )}
-      <path
-        data-mp-sheet=""
-        transform={`translate(${left} ${top})`}
-        d={superellipsePath(right - left, height, exponent, corner, corner, 0, 'top')}
-      />
-    </svg>
+    </span>
   );
 }

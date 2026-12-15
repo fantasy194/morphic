@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { feedbackKeyboard } from './feedback.js';
 import { cornerStyle } from './corners.js';
+import { useHeightSpring } from './height-spring.js';
 import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { Select } from './select.js';
@@ -85,6 +86,68 @@ function Arrow({ direction }: { direction: 'left' | 'right' | 'up' | 'down' }) {
   );
 }
 
+function ColumnChevron({ open }: { open: boolean }) {
+  const progress = clamp(useSpring(open ? 1 : 0, { from: 0 }), 0, 1);
+  return (
+    <span className="mp-table-column-chevron" style={{ transform: `rotate(${progress * 180}deg)` }}>
+      <Arrow direction="down" />
+    </span>
+  );
+}
+
+/** Only the reveal rerenders on each frame; the table and its rows stay still. */
+function ColumnReveal({
+  open,
+  id,
+  viewportRef,
+  controlsRef,
+  children,
+}: {
+  open: boolean;
+  id: string;
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  controlsRef: React.RefObject<HTMLDivElement | null>;
+  children: React.ReactNode;
+}) {
+  const [controlsHeight, setControlsHeight] = React.useState(0);
+  const height = useHeightSpring(open ? controlsHeight : 0) ?? 0;
+  const opacity = controlsHeight ? clamp((height / controlsHeight) * 1.5, 0, 1) : 0;
+
+  useLayout(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const view = controls.ownerDocument.defaultView;
+    const measure = () => {
+      const next = controls.getBoundingClientRect().height;
+      setControlsHeight((previous) => (Math.abs(previous - next) < 0.1 ? previous : next));
+    };
+    measure();
+    const observer = view?.ResizeObserver ? new view.ResizeObserver(measure) : undefined;
+    observer?.observe(controls);
+    if (!observer) view?.addEventListener('resize', measure);
+    const fonts = controls.ownerDocument.fonts;
+    fonts?.addEventListener('loadingdone', measure);
+    return () => {
+      observer?.disconnect();
+      if (!observer) view?.removeEventListener('resize', measure);
+      fonts?.removeEventListener('loadingdone', measure);
+    };
+  }, [controlsRef]);
+
+  return (
+    <div
+      ref={viewportRef}
+      className="mp-table-column-viewport"
+      aria-hidden={!open}
+      style={{ height, opacity, pointerEvents: open ? undefined : 'none' }}
+    >
+      <div id={id} ref={controlsRef} className="mp-table-column-controls">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /**
  * The parent owns the column order and grouping. Pointer and keyboard actions
  * request changes; the controls keep showing the props when a host refuses.
@@ -99,6 +162,7 @@ export function useTableColumns({
 }: TableColumnControlsProps) {
   const motion = useMotion();
   const zoneRef = React.useRef<HTMLDivElement>(null);
+  const controlsViewportRef = React.useRef<HTMLDivElement>(null);
   const controlsRef = React.useRef<HTMLDivElement>(null);
   const opener = React.useRef<HTMLElement | null>(null);
   const restoreFocus = React.useRef(false);
@@ -239,12 +303,24 @@ export function useTableColumns({
     }
   }, [signature, clear]);
 
-  React.useEffect(() => {
-    if (open) controlsRef.current?.querySelector<HTMLButtonElement>('.mp-select-trigger')?.focus();
-    else if (restoreFocus.current) {
-      restoreFocus.current = false;
-      if (opener.current?.isConnected) opener.current.focus();
-      else zoneRef.current?.querySelector<HTMLButtonElement>('.mp-table-column-options')?.focus();
+  useLayout(() => {
+    const viewport = controlsViewportRef.current;
+    if (open) {
+      viewport?.removeAttribute('inert');
+      controlsRef.current
+        ?.querySelector<HTMLButtonElement>('.mp-select-trigger')
+        ?.focus({ preventScroll: true });
+    } else {
+      // Move focus before hiding the animated contents from keyboard and AT.
+      if (restoreFocus.current) {
+        restoreFocus.current = false;
+        if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+        else
+          zoneRef.current
+            ?.querySelector<HTMLButtonElement>('.mp-table-column-options')
+            ?.focus({ preventScroll: true });
+      }
+      viewport?.setAttribute('inert', '');
     }
   }, [open]);
 
@@ -597,10 +673,10 @@ export function useTableColumns({
         >
           <span className="mp-table-group-long">{chinese ? '调整列顺序' : 'Reorder columns'}</span>
           <span className="mp-table-group-short">{chinese ? '列顺序' : 'Columns'}</span>
-          <Arrow direction={open ? 'up' : 'down'} />
+          <ColumnChevron open={open} />
         </button>
       </div>
-      <div id={controlsId} ref={controlsRef} className="mp-table-column-controls" hidden={!open}>
+      <ColumnReveal open={open} id={controlsId} viewportRef={controlsViewportRef} controlsRef={controlsRef}>
         <Select
           className="mp-table-order-select"
           size="compact"
@@ -640,7 +716,7 @@ export function useTableColumns({
         >
           {chinese ? '完成' : 'Done'}
         </button>
-      </div>
+      </ColumnReveal>
       <span className="mp-table-sr" id={instructionsId}>
         {chinese
           ? '拖动移动列。点击或按回车可打开列顺序控制。拖动时按 Escape 取消。'

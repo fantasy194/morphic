@@ -113,9 +113,8 @@ export default function Families({
           {Object.entries(inputs).map(([name, Example]) => (
             <Surface as="article" radius={16} key={name}>
               <h2>
-                <Link variant="plain" href={route(name)}>
+                <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
                   {title(name)}
-                  <CodeXml size={17} />
                 </Link>
               </h2>
               <Demo name={name} component={Example} />

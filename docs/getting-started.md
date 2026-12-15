@@ -7,7 +7,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -40,18 +40,30 @@ Import the CSS once at the application entry point. The provider is optional. Us
 
 ## Theme
 
-The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `data-mp-theme="light"` on `html` to theme the whole page, including popups portaled to the document body. A nested attribute only affects descendants of that element. The library does not change the page background or reset global typography.
+Choose one of six built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+
+```html
+<html data-mp-theme="dark" data-mp-palette="teal">
+```
+
+Use **Color theme** in the playground to compare presets and copy both attributes for the current appearance. The playground remembers the palette and can follow system brightness. The library leaves these choices to the host. Browsers without CSS `light-dark()` use the original violet pair.
+
+For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Override the roles you need. Each pair supplies a light value followed by a dark one.
 
 ```css
-:root[data-mp-theme="light"] {
-  --mp-accent: #5a39c8;
-  --mp-accent-ink: #ffffff;
-  --mp-radius: 14px;
-  --mp-font: system-ui, sans-serif;
+[data-mp-palette="custom"] {
+  --mp-accent: light-dark(#5a39c8, #c4afff);
+  --mp-accent-ink: light-dark(#ffffff, #241841);
+  --mp-soft: light-dark(#ede8ff, #3d3259);
+  --mp-focus: light-dark(#5533bf, #d3bfff);
+  --mp-motion: var(--mp-accent);
+  --mp-motion-ink: var(--mp-accent-ink);
 }
 ```
 
-Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
+Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+
+To soften the shadows on floating controls, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -82,7 +94,7 @@ Try [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) fo
 
 Change `--mp-feedback` on the document to tune visual pressure for all controls, including portaled menus. The default is `1`. Choose `0` to retain color and focus without extra compression. See the [motion tokens](https://fantasy194.github.io/morphic/docs/motion.md).
 
-Use Tab to move through a field and its actions. A short mark follows focus, while a check or the selected background stays with the saved value. Set `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` on a container to adjust the mark and field tint. Forced colors use a system outline.
+Use Tab to move through a field and its actions. The active field takes on a tint while a check or selected background stays with the saved value. Set `--mp-focus-wash` on a container to tune the tint. Use `--mp-focus-size` and `--mp-focus-span` for compact controls with a focus mark. Forced colors use a system outline.
 
 ## Choosing a pattern
 

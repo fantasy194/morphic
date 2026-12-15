@@ -50,7 +50,7 @@
 .mp-fusion-field:focus-visible:not([data-pointer-focus], [data-dragging], [aria-disabled])
   .mp-fusion-field__contact
   ~ circle {
-  fill: var(--mp-fusion-fill, var(--mp-accent));
+  fill: var(--mp-fusion-fill, var(--mp-motion, var(--mp-accent)));
 }
 .mp-fusion-field[data-mp-feedback-reduced] .mp-fusion-field__contact {
   transition: none;

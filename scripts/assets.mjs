@@ -33,7 +33,7 @@ const contour = Array.from({ length: 144 }, (_, i) => {
   return `${i ? 'L' : 'M'}${(32 + radius * x).toFixed(2)} ${(32 + radius * y).toFixed(2)}`;
 }).join('');
 const join = fillet(21.8, 32, 12.6, 44.4, 32, 10.3, 4.4);
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Morphic">
+const mark = `<svg id="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Morphic">
   <defs>
     <filter id="f" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
       <feGaussianBlur stdDeviation="1.5"/>
@@ -43,14 +43,14 @@ const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="
       <stop offset=".67" stop-color="white"/><stop offset="1" stop-color="black"/>
     </linearGradient>
     <mask id="neck"><rect width="64" height="64" fill="url(#seam)"/></mask>
-    <g id="fluid" fill="#c1a9ff">
+    <g id="fluid" fill="var(--mp-logo-body, #c1a9ff)">
       <path d="${join.d}"/><circle cx="21.8" cy="32" r="12.6"/><circle cx="44.4" cy="32" r="10.3"/>
     </g>
   </defs>
-  <path d="${contour}Z" fill="#211c32"/>
+  <path d="${contour}Z" fill="var(--mp-logo-ink, #211c32)"/>
   <use href="#fluid"/>
   <g mask="url(#neck)">
-    <rect x="24" y="12" width="20" height="40" fill="#211c32"/>
+    <rect x="24" y="12" width="20" height="40" fill="var(--mp-logo-ink, #211c32)"/>
     <use href="#fluid" filter="url(#f)"/>
   </g>
 </svg>`;

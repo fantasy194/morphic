@@ -66,6 +66,44 @@ test('the public Chat Composer grows on a soft wrap and settles when the draft i
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('repeated prompts reveal the accepted line and keep in-place replacements literal', async ({ page }) => {
+  await page.goto('/#/components/inputs');
+  const field = page.getByRole('textbox', { name: 'Project prompt' });
+  const blockers = page.getByRole('button', { name: 'Summarize blockers' });
+  const summary = page.getByRole('button', { name: 'Draft a summary' });
+  const lines: string[] = [];
+  for (const suggestion of [blockers, summary, blockers, summary, blockers]) {
+    await suggestion.click();
+    lines.push(
+      suggestion === blockers
+        ? 'Summarize blockers in the current iteration'
+        : 'Draft a summary of this iteration',
+    );
+    await expect(field).toHaveValue(lines.join('\n'));
+    await expect(field).toBeFocused();
+    if (lines.length >= 4) {
+      await expect
+        .poll(() =>
+          field.evaluate((el: HTMLTextAreaElement) => {
+            if (el.scrollHeight <= el.clientHeight || el.selectionStart !== el.value.length) return Infinity;
+            return Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop);
+          }),
+        )
+        .toBeLessThanOrEqual(1);
+    }
+  }
+
+  await field.fill('First: replace me. Last.');
+  await field.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(7, 17));
+  await expect(field).toHaveJSProperty('selectionStart', 7);
+  await summary.click();
+  await expect(field).toHaveValue('First: Draft a summary of this iteration. Last.');
+
+  await field.fill('Already separated.\n');
+  await blockers.click();
+  await expect(field).toHaveValue('Already separated.\nSummarize blockers in the current iteration');
+});
+
 test('line breaks can reverse a live spring, preserve the selection and stay within the scroll cap', async ({
   page,
 }) => {

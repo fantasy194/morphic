@@ -1,0 +1,6 @@
+/* The test harness uses plain buttons alongside the components under test.
+   Keep their foreground and background paired in both native color schemes. */
+:where(button:not([class])) {
+  color: var(--mp-text);
+  background-color: var(--mp-surface);
+}

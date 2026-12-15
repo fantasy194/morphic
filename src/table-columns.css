@@ -105,8 +105,9 @@
 .mp-table-column-controls {
   padding-top: 6px;
 }
-.mp-table-column-controls[hidden] {
-  display: none;
+.mp-table-column-viewport {
+  overflow: hidden;
+  overflow: clip;
 }
 .mp-table-column-controls > .mp-table-column-move {
   display: inline-grid;
@@ -132,6 +133,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+.mp-table-column-chevron {
+  display: block;
+  flex: none;
 }
 @container (max-width: 460px) {
   .mp-table-group-long {

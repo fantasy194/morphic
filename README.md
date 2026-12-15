@@ -53,14 +53,14 @@ Set `fusionBlur` from 0 to 10 to tune the local softness. The default is 4. Geom
 
 Adjust `--mp-feedback` on a container to scale hover and press feedback from 0 to 1.5. The default is 1. Try **Press feedback** in the playground, then press the checkbox next to it. Reduced motion keeps state and focus visible without extra compression.
 
-Press Tab to see which control will receive the next key. On the playground, [the grips fill in and follow both disks](assets/keyboard-focus.gif) as you change the distance with the arrow keys. A short focus mark follows the editable body when the send button separates. A check or the active tab stays with the chosen value. Adjust `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` with the [motion tokens](docs/motion.md#focus-and-selection).
+Press Tab to see which control will receive the next key. On the playground, [the grips fill in and follow both disks](assets/keyboard-focus.gif) as you change the distance with the arrow keys. A soft tint follows the editable body when the send button separates. A check or the active tab stays with the chosen value. Adjust `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` with the [motion tokens](docs/motion.md#focus-and-selection).
 
 ## Install
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
 ```
 
 ```tsx
@@ -86,7 +86,7 @@ export default function Level() {
 }
 ```
 
-Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommitted` to act on release or keyboard confirmation. Place `data-mp-theme="dark"` on `html` to theme the entire page, including popup portals. The OS reduced-motion preference takes precedence over a provider.
+Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommitted` to act on release or keyboard confirmation. Set `data-mp-palette="teal"` and `data-mp-theme="dark"` on `html` to theme the page and popup portals. The [six palettes](docs/getting-started.md#theme) each support both light and dark mode. Use the palette icon in the playground to preview and copy the current attributes. The OS reduced-motion preference takes precedence over a provider.
 
 ## Components
 
@@ -129,6 +129,10 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). The [original HTML](index.html) al
 | `npm pack` | Build a local tarball for an application that cannot install from Git |
 
 Read the [getting started guide](docs/getting-started.md), [design language](docs/design-language.md), [architecture](docs/architecture.md), [test notes](docs/validation.md) and [contribution guide](CONTRIBUTING.md).
+
+## Acknowledgements
+
+Morphic draws design inspiration from [Liquid Glass UI](https://liquidglass.onemorethink.dev/), [Motion](https://motion.dev/), [NumberFlow](https://number-flow.barvian.me/) and [shadcn/ui](https://ui.shadcn.com/). Its React components build on [Base UI](https://base-ui.com/).
 
 ## License
 

@@ -57,6 +57,18 @@
   background: var(--mp-accent);
 }
 
+/* Let the existing border and face carry hover. On joined chips keep
+   the contact tint clear of the tangent points of the SVG bridge. */
+.mp-filter-chip::before {
+  inset: -1px;
+}
+.mp-filter-chip[aria-pressed='true']::before {
+  mask-image: linear-gradient(to right, transparent, black 21px, black calc(100% - 21px), transparent);
+}
+.mp-filter-chip:not([aria-pressed='true'], :active, [data-mp-feedback-pressed])::before {
+  opacity: 0;
+}
+
 .mp-filter-chip:focus-visible {
   z-index: 2;
 }

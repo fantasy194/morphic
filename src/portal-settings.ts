@@ -3,7 +3,27 @@ import * as React from 'react';
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 const tokens = [
+  '--mp-bg',
+  '--mp-panel',
+  '--mp-surface',
+  '--mp-track',
+  '--mp-line',
+  '--mp-text',
+  '--mp-muted',
+  '--mp-accent',
+  '--mp-accent-ink',
+  '--mp-soft',
   '--mp-focus',
+  '--mp-danger',
+  '--mp-ink',
+  '--mp-success',
+  '--mp-motion',
+  '--mp-motion-ink',
+  '--mp-elevation',
+  '--mp-code-bg',
+  '--mp-code-ink',
+  '--mp-code-label',
+  '--mp-code-focus',
   '--mp-focus-size',
   '--mp-focus-span',
   '--mp-focus-wash',
@@ -19,12 +39,13 @@ const tokens = [
 
 interface Settings {
   theme?: string;
-  style: Partial<Record<(typeof tokens)[number], string>>;
+  style: Partial<Record<(typeof tokens)[number], string>> & { colorScheme?: string };
 }
 
-/** Keep a portal in the same local theme, focus and feedback scope as its source. */
+/** Keep a portal in the same local colors, focus and feedback scope as its source. */
 export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>, open: boolean) {
   const [settings, setSettings] = React.useState<Settings>({ style: {} });
+  const current = React.useRef(settings);
   useLayout(() => {
     const source = sourceRef.current;
     if (!open || !source) return;
@@ -32,16 +53,23 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
     const update = () => {
       const computed = getComputedStyle(source);
       const theme = source.closest('[data-mp-theme]')?.getAttribute('data-mp-theme') ?? undefined;
-      const style: Settings['style'] = {};
+      // A token can contain light-dark(), whose result is resolved where it is
+      // used. Preserve the source's scheme alongside the inherited values.
+      const style: Settings['style'] = { colorScheme: computed.colorScheme };
       for (const name of tokens) {
         const value = computed.getPropertyValue(name).trim();
         if (value) style[name] = value;
       }
-      setSettings((previous) =>
-        previous.theme === theme && tokens.every((name) => previous.style[name] === style[name])
-          ? previous
-          : { theme, style },
-      );
+      const previous = current.current;
+      if (
+        previous.theme === theme &&
+        previous.style.colorScheme === style.colorScheme &&
+        tokens.every((name) => previous.style[name] === style[name])
+      )
+        return;
+      const next = { theme, style };
+      current.current = next;
+      setSettings(next);
     };
 
     update();
@@ -52,6 +80,7 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
         attributes: true,
         attributeFilter: [
           'data-mp-theme',
+          'data-mp-palette',
           'data-mp-feedback-reduced',
           'data-mp-reduced-motion',
           'data-mp-reduced',

@@ -10,11 +10,16 @@
     <link rel="alternate" href="./index.md" type="text/markdown" />
     <title>Liquid Motion · Morphic</title>
     <script>
+      // Resolve both axes before the first paint. Storage may be disabled.
+      const root = document.documentElement;
+      let mode, palette;
       try {
-        const theme = localStorage.getItem('morphic-theme');
-        document.documentElement.dataset.mpTheme =
-          theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        mode = localStorage.getItem('morphic-theme');
+        palette = localStorage.getItem('morphic-palette');
       } catch {}
+      root.dataset.mpTheme = mode === 'dark' || mode === 'light' ? mode
+        : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.dataset.mpPalette = palette || 'violet';
     </script>
   </head>
   <body>

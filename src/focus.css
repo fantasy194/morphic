@@ -1,5 +1,5 @@
-/* A focused action gains a small, filled mark at its foot. The selected
-   material, labels and hit targets never move or change meaning with it. */
+/* Focus belongs to the local material. Compact actions without a dedicated
+   field or selection surface can use a short mark below their content. */
 @keyframes mp-focus-arrive {
   from {
     transform: scaleX(0.18);
@@ -61,7 +61,6 @@
   .mp-filter-chip[aria-pressed='true'],
   .mp-radial-trigger,
   .mp-radial-item,
-  .mp-composer__action[data-accented],
   .mp-source-toast-button,
   .mp-copy-button
 ) {
@@ -74,16 +73,11 @@
   .mp-data-page,
   .mp-data-menu-trigger,
   .mp-data-menu-item,
-  .mp-data-cell__action,
-  .mp-liquid-token button,
   .mp-table-column-grip
 ) {
   --mp-mark-inset: 0px;
 }
 :where(
-  .mp-magnetic-stepper__button,
-  .mp-composer__attach,
-  .mp-composer__action,
   .mp-overlay-close,
   .mp-switch__root,
   .mp-radio__root,
@@ -91,12 +85,9 @@
   .mp-icon-button,
   .mp-radial-item,
   .mp-radial-trigger,
-  .mp-liquid-field__action,
   .mp-source-toast-button,
   .mp-data-menu-trigger,
-  .mp-data-cell__action,
   .mp-table-column-grip,
-  .mp-liquid-token button,
   .mp-data-checkbox__box
 ) {
   --mp-mark-span: 12px;
@@ -109,36 +100,23 @@
 }
 .mp-data-checkbox__input:focus-visible + .mp-data-checkbox__box::after,
 :is(
-  .mp-field__surface:has(> .mp-input:focus),
-  .mp-data-cell__control:has(.mp-data-cell__input:focus) .mp-data-cell__surface
-)::after,
-:is(
     .mp-button,
     .mp-accordion__trigger,
     .mp-filter-chip,
-    .mp-tab,
-    .mp-segment,
     .mp-switch__root,
     .mp-checkbox__root,
     .mp-radio__root,
     .mp-radial-trigger,
     .mp-radial-item,
-    .mp-overlay-trigger,
+    .mp-overlay-trigger:not(:where(.mp-fluid-search__filter *)),
     .mp-overlay-close,
     .mp-menu-item,
-    .mp-composer__attach,
-    .mp-composer__action,
-    .mp-ai-composer__suggestion,
-    .mp-liquid-field__action,
     .mp-source-toast-button,
-    .mp-liquid-token button,
-    .mp-magnetic-stepper__button,
     .mp-data-button,
     .mp-condition button,
     .mp-data-page,
     .mp-data-menu-trigger,
     .mp-data-menu-item,
-    .mp-data-cell__action,
     .mp-data-dock__action,
     .mp-data-dock__clear,
     .mp-table-column-options,
@@ -182,14 +160,25 @@
     color: var(--mp-accent-ink);
   }
 }
-.mp-field__surface,
-.mp-data-cell__surface {
-  --mp-mark-inset: calc(-0.5 * var(--mp-focus-size, 4px));
-  --mp-mark-span: clamp(18px, 20%, var(--mp-focus-span, 44px));
+.mp-field:has(.mp-input[aria-invalid='true']),
+.mp-data-cell__control:has(.mp-data-cell__input[aria-invalid='true']) {
+  --mp-field-ink: var(--mp-danger);
 }
-.mp-field__surface:has(.mp-input[aria-invalid='true']),
-.mp-data-cell__control:has(.mp-data-cell__input[aria-invalid='true']) .mp-data-cell__surface {
-  --mp-mark-ink: var(--mp-danger);
+/* Animate focus, never an arbitrary change of palette. In a theme switch
+   the new foreground needs its matching background on the very first frame. */
+@keyframes mp-field-wash-in {
+  from {
+    background-color: var(--mp-surface);
+  }
+}
+@media (forced-colors: none) {
+  .mp-field__surface > .mp-input:focus,
+  .mp-liquid-tokens__field:has(.mp-liquid-tokens__input:focus) {
+    animation: mp-field-wash-in var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out);
+  }
+}
+.mp-field:has(.mp-input:focus) > .mp-field__label {
+  color: var(--mp-field-ink, var(--mp-focus));
 }
 .mp-input:focus {
   outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
@@ -198,19 +187,18 @@
 @supports selector(:has(*)) {
   .mp-field__surface > .mp-input:focus {
     outline: none;
-    caret-color: var(--mp-mark-ink, var(--mp-focus));
+    caret-color: var(--mp-field-ink, var(--mp-focus));
     background-color: color-mix(
       in srgb,
-      var(--mp-mark-ink, var(--mp-focus)) var(--mp-focus-wash, 6%),
+      var(--mp-field-ink, var(--mp-focus)) var(--mp-focus-wash, 10%),
       var(--mp-surface)
     );
   }
 }
 .mp-button--ghost:not([aria-pressed='true']):focus-visible .mp-button__surface,
 .mp-accordion__trigger:focus-visible,
-.mp-overlay-close:focus-visible,
-.mp-composer__attach:focus-visible {
-  background-color: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 6%), transparent);
+.mp-overlay-close:focus-visible {
+  background-color: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 10%), transparent);
 }
 :where(.mp-checkbox__root, .mp-switch__root, .mp-radio__root):focus-visible::before,
 .mp-data-checkbox__input:focus-visible + .mp-data-checkbox__box::before {
@@ -237,39 +225,26 @@
   pointer-events: none;
 }
 
-.mp-focus-contour__wash,
-.mp-focus-contour__mark {
-  fill: var(--mp-focus);
+/* One wash is masked to the actual union of the material shapes. The
+   label and caret stay sharp while the material takes on its focus tint. */
+@keyframes mp-field-focus {
+  from {
+    opacity: 0;
+  }
 }
-
 .mp-focus-contour__wash {
-  opacity: var(--mp-focus-wash, 0.06);
+  fill: var(--mp-focus);
+  opacity: var(--mp-focus-wash, 10%);
+  animation: mp-field-focus var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out);
 }
-
 .mp-focus-contour__ring {
   display: none;
-}
-
-.mp-focus-contour__mark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mp-focus-arrive var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out) both;
-}
-
-[data-mp-reduced-motion] .mp-focus-contour__mark,
-[data-mp-feedback-reduced] .mp-focus-contour__mark {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mp-focus-contour__mark {
-    animation: none;
-  }
 }
 
 /* Restore a system contour when fills can be remapped to the same color. */
 @media (forced-colors: active) {
   :root,
+  [data-mp-palette],
   [data-mp-theme] {
     --mp-focus: Highlight;
     --mp-focus-halo: 0px;
@@ -281,8 +256,7 @@
     fill: Highlight;
     forced-color-adjust: none;
   }
-  .mp-focus-contour__wash,
-  .mp-focus-contour__mark {
+  .mp-focus-contour__wash {
     display: none;
   }
 

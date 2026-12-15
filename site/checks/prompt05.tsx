@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { AIComposer } from '../../src/ai-composer';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const suggestions = [
   { id: 'blockers', label: 'Summarize blockers', text: 'blocked tasks' },
@@ -118,6 +119,44 @@ function Checks() {
               },
             ]}
             onSend={() => true}
+          />
+        </MotionProvider>
+      </section>
+      <section data-testid="invalid">
+        <h2>Invalid field with custom focus tint</h2>
+        <div style={{ '--mp-focus-wash': '23%' } as React.CSSProperties}>
+          <MotionProvider stiffness={35} damping={1}>
+            <AIComposer
+              label="Invalid draft"
+              defaultValue="Existing project note"
+              aria-invalid="true"
+              suggestions={suggestions}
+              onSend={() => false}
+            />
+          </MotionProvider>
+        </div>
+      </section>
+      <section data-testid="scaled">
+        <h2>Scaled container</h2>
+        <div style={{ transform: 'scale(0.8)', transformOrigin: 'top left', width: 370 }}>
+          <MotionProvider stiffness={35} damping={1}>
+            <AIComposer
+              label="Scaled draft"
+              defaultValue="Project note"
+              suggestions={suggestions}
+              onSend={() => false}
+            />
+          </MotionProvider>
+        </div>
+      </section>
+      <section data-testid="sharp">
+        <h2>Unblurred joint</h2>
+        <MotionProvider stiffness={35} damping={1} fusionBlur={0} superellipse={5}>
+          <AIComposer
+            label="Unblurred draft"
+            defaultValue="Project note"
+            suggestions={suggestions}
+            onSend={() => false}
           />
         </MotionProvider>
       </section>

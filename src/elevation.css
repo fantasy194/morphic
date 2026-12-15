@@ -1,0 +1,62 @@
+/* The contact shadow separates a raised panel from its immediate background.
+   A softer, offset shadow keeps its silhouette legible over other content.
+   Compute both here so a nested palette, mode or local override still wins. */
+@media (forced-colors: none) {
+  :where(
+    .mp-select-sheet-body,
+    .mp-data-menu-surface,
+    .mp-popover-surface,
+    .mp-menu-popup,
+    .mp-dialog-popup,
+    .mp-liquid-tokens__options
+  ) {
+    --mp-lift: clamp(0, var(--mp-elevation, 1), 1.5);
+    --mp-contact-shadow: light-dark(
+      color-mix(in srgb, var(--mp-text) calc(8% * var(--mp-lift)), transparent),
+      rgb(0 0 0 / calc(0.24 * var(--mp-lift)))
+    );
+    --mp-ambient-shadow: light-dark(
+      color-mix(in srgb, var(--mp-text) calc(10% * var(--mp-lift)), transparent),
+      rgb(0 0 0 / calc(0.32 * var(--mp-lift)))
+    );
+    --mp-near: 2px;
+    --mp-far: 8px;
+  }
+
+  /* The select sheet already mirrors its own SVG when it opens upward. */
+  .mp-data-menu-popup[data-side='top'] .mp-data-menu-surface,
+  .mp-popover-popup[data-side='top'] .mp-popover-surface {
+    --mp-near: -2px;
+    --mp-far: -8px;
+  }
+
+  /* Use only the growing body as the shadow caster. Never put a filter
+     on the popup, which would also shade its bridge, text and controls. */
+  .mp-select-sheet-body,
+  .mp-data-menu-surface {
+    filter: drop-shadow(0 var(--mp-near) 1.5px var(--mp-contact-shadow))
+      drop-shadow(0 var(--mp-far) 10px var(--mp-ambient-shadow));
+  }
+  .mp-popover-surface::before,
+  .mp-menu-popup,
+  .mp-dialog-popup,
+  .mp-liquid-tokens__options {
+    box-shadow:
+      0 var(--mp-near) 3px var(--mp-contact-shadow),
+      0 var(--mp-far) 20px var(--mp-ambient-shadow);
+  }
+
+  /* A connected popover has no gap. Let the shadow start below the
+     attachment, keeping the trigger and the small return curves unshaded. */
+  .mp-popover-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    clip-path: inset(0 -48px -48px);
+  }
+  .mp-popover-popup[data-side='top'] .mp-popover-surface::before {
+    clip-path: inset(-48px -48px 0);
+  }
+}

@@ -1,16 +1,16 @@
 # Verification
 
-These are local checks for the v0.5.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
+These are local checks for the v0.6.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
 
 | Check | Local result |
 | --- | --- |
 | `npm run build` | TypeScript library and declarations, generated guides, strict site type check and Vite build passed |
-| `npm test` | 49 tests passed, including the four original baseline checks and links in each published copy of the guides |
-| `npm run test:browser:all` | 846 cases across Chromium, Firefox and WebKit. 839 passed on the first run, 3 passed on retry and 4 were skipped. No failures remained. |
+| `npm test` | 50 tests passed, including the four original baseline checks and the Git install command in both READMEs and the guide |
+| `npm run test:browser:all` | 1,014 cases across Chromium, Firefox and WebKit. 1,010 passed on the first run and 4 were skipped for platform reasons. |
 | `npm run test:package` | Installed the tarball in separate React 18.2.0 and 19.3.1 consumers, checked TypeScript and rendered the 45 examples through React DOM Server in both |
-| `node scripts/check-site.mjs` | Verified the four main routes, six input patterns, growing composer, task table, original HTML, mark and all 52 links from `llms.txt` against the built files |
+| `node scripts/check-site.mjs` | Verified the version on Morphic Data, the installation tag, palette persistence, the four main routes, six input patterns, growing composer, task table, original HTML, mark and all 52 links from `llms.txt` against the built files |
 
-The full run used two workers and one retry on a separate Vite port with file watching disabled. A Firefox check of the input focus tint reached its 30-second test timeout. Two WebKit checks of Shared Element and Switch reached the five-second visibility timeout while the route still showed its loading message. Each of the three cases then passed five consecutive runs with a single worker and retries disabled.
+The full run used three workers on a separate Vite port with file watching disabled. No retries were needed. See [Limits](#limits) for the clipboard and touch cancellation cases.
 
 ## Reproduce
 
@@ -30,7 +30,9 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 ## What the tests cover
 
 - Test six input patterns with controlled refusals, reset, composition, keyboard controls, focus return, interrupted transitions, content wrapping and slow motion. Confirm a new line retargets the height spring without scaling or filtering text.
-- Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the mark under editable text, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
+- Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the continuous tint on editable surfaces, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
+- Compare all six palettes in light and dark modes. Check the header, liquid bodies, text contrast, links and portaled menus. Verify that fast changes leave the last selection in place, that the reveal originates at the action, and that motion reduction never delays a change.
+- Check `FluidSearch` and `Select` over contrasting surfaces. Compare the outer shadow with `--mp-elevation: 0` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
 - Check search, facet counts, sorting, grouping, column movement, selection across pages and inline editing. Resolve and reject pending edits while a record is hidden, re-ordered or removed. Ensure selection keeps cell alignment and rounded boundaries free of dividing lines.
 - Verify that the directory includes both collections, legacy deep links resolve, and labels and examples remain usable in English and Chinese. Copying code should reproduce the displayed source.
 
@@ -49,7 +51,11 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 - Narrow screens starting at 320 CSS pixels. Catalog navigation, visible examples and Markdown links. Automated axe checks on representative pages and fixtures in both themes.
 - Every public React component has a matching declaration and example or belongs to a guide. The two committed LLM files must agree with the current guides, examples and declarations.
 
-## Visual checks
+## v0.6.0 visual checks
+
+In Chromium at 390px and 1360px, the theme reveal began at the chosen control. Switching palettes, following the system theme and using the light or dark shortcut preserved the sorted rows, current page and selection count. The checks also compared the shadow on the open filter panel with the shadow disabled, in both light and dark mode.
+
+## Earlier v0.5.0 visual checks
 
 An independent Vite app installed the tarball and built a production bundle using the package exports. It rendered all 45 examples and checked input actions, growing fields, navigation, task editing, selection, pagination, a notification and the two-disk control.
 

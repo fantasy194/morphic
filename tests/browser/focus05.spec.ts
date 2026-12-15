@@ -79,7 +79,7 @@ test('focus follows an editing surface, leaving its content, values and click ta
   await page.locator('.shape-control').evaluate((n) => {
     const el = n as HTMLElement;
     el.style.setProperty('--mp-focus', '#7a329f');
-    el.style.setProperty('--mp-focus-size', '5px');
+    el.style.setProperty('--mp-focus-wash', '12%');
     el.style.setProperty('--mp-feedback', '0');
   });
   const before = await input.boundingBox();
@@ -91,12 +91,14 @@ test('focus follows an editing surface, leaving its content, values and click ta
   await expect(input).toHaveCSS('transform', 'none');
   expect(await input.boundingBox()).toEqual(before);
   expect(await input.evaluate((n) => getComputedStyle(n).backgroundColor)).not.toBe(rest);
-  expect(await mark(shell)).toMatchObject({
-    height: 5,
-    color: 'rgb(122, 50, 159)',
-    events: 'none',
-    time: '0s',
-  });
+  await expect(input).toHaveCSS('caret-color', 'rgb(122, 50, 159)');
+  expect(await shell.evaluate((node) => getComputedStyle(node, '::after').content)).toBe('none');
+  const wash = (value: string) =>
+    input.evaluate((node, value) => {
+      (node as HTMLElement).style.setProperty('--mp-focus-wash', value);
+      return getComputedStyle(node).backgroundColor;
+    }, value);
+  expect(await wash('0%')).not.toBe(await wash('12%'));
   await input.press('ArrowUp');
   expect(Number(await input.inputValue())).toBeCloseTo(3.1, 1);
   await input.press('Tab');
@@ -145,32 +147,34 @@ test('a native selection keeps its range and uses contrasting ink in both themes
   }
 });
 
-test('the focused composer mark follows the body, never the detached send action', async ({ page }) => {
+test('the composer focus wash follows the body, never the detached send action', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/#/components/ChatComposer');
   const field = page.locator('.preview textarea');
   const material = page.locator('.preview .mp-composer__surface');
-  const spot = material.locator('.mp-focus-contour__mark');
+  const spot = material.locator('.mp-focus-contour__wash');
+  const mask = material.locator('mask[id^=mp-focus-wash] path');
+  const body = material.locator('path.mp-composer__shape');
   await field.click();
   await expect(spot).toBeVisible();
-  const resting = await spot.boundingBox();
+  await expect(spot).toHaveCSS('opacity', '0.1');
+  await expect(mask).toHaveAttribute('d', (await body.getAttribute('d'))!);
+  const resting = await body.boundingBox();
   await field.fill('A clear line\nSecond\nThird\nFourth');
   await expect(material).toHaveAttribute('data-mp-geometry', 'separate');
   await expect(field).toBeFocused();
   await expect(field).toHaveCSS('outline-style', 'none');
   await expect(field).toHaveCSS('filter', 'none');
   await expect(field).toHaveCSS('transform', 'none');
-  await expect.poll(async () => (await spot.boundingBox())!.y).toBeGreaterThan(resting!.y + 20);
-  const pos = await spot.boundingBox();
-  const body = await material.locator('path.mp-composer__shape').first().boundingBox();
-  expect(pos!.x + pos!.width / 2).toBeCloseTo(body!.x + body!.width / 2, 0);
-  // SVG path bounds can include miter extension beyond the material plane.
-  const plane = await material.boundingBox();
-  expect(pos!.y + pos!.height).toBeCloseTo(plane!.y + plane!.height, 0);
+  await expect.poll(async () => (await body.boundingBox())!.height).toBeGreaterThan(resting!.height + 20);
+  expect((await body.boundingBox())!.width).toBeLessThan(resting!.width);
+  await expect(mask).toHaveAttribute('d', (await body.getAttribute('d'))!);
+  await expect(material.locator('mask[id^=mp-focus-wash] circle')).toHaveCount(0);
   await field.fill('');
   await expect(material).not.toHaveAttribute('data-mp-geometry', 'separate');
-  await expect.poll(async () => (await spot.boundingBox())!.x).toBeCloseTo(resting!.x, 0);
+  await expect.poll(async () => (await body.boundingBox())!.width).toBeCloseTo(resting!.width, 0);
+  await expect(mask).toHaveAttribute('d', (await body.getAttribute('d'))!);
   await field.press('Shift+Tab');
   await expect(spot).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

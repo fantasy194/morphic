@@ -48,9 +48,17 @@ test('portaled surfaces inherit their source scope and follow changes while open
     await expect(popup).toHaveCSS('--mp-focus-halo', '6px');
     await expect(popup).toHaveCSS('--mp-feedback-duration', '80ms');
     await expect(popup).toHaveCSS('--mp-feedback-ease', 'linear');
-    expect(await popup.evaluate((node) => getComputedStyle(node).getPropertyValue('--mp-panel').trim())).toBe(
-      '#1e1e25',
-    );
+    // Compare the rendered role, which can now be a light-dark() pair.
+    expect(
+      await popup.evaluate((node) => {
+        const panel = document.createElement('span');
+        panel.style.color = 'var(--mp-panel)';
+        node.append(panel);
+        const color = getComputedStyle(panel).color;
+        panel.remove();
+        return color;
+      }),
+    ).toBe('rgb(30, 30, 37)');
 
     const scope = page.locator('[data-test-portal-scope]');
     await scope.evaluate((scope) => {

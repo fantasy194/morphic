@@ -4,6 +4,7 @@ import { MotionProvider } from '../../src/motion';
 import { cornerStyle } from '../../src/corners';
 import { MorphicCheckbox, SelectionDock, SelectionRail } from '../../src/table-selection';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 const tasks = [
   { id: 'alpha', label: 'Alpha', status: 'Ready' },

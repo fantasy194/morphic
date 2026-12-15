@@ -433,8 +433,8 @@ export function Playground(props: LabProps) {
           {Object.entries(featured).map(([name, Example]) => (
             <Surface as="article" radius={16} key={name}>
               <h3>
-                <Link variant="plain" href={route(name)}>
-                  {title(name)} <CodeXml size={17} />
+                <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
+                  {title(name)}
                 </Link>
               </h3>
               <Demo name={name} component={Example} />

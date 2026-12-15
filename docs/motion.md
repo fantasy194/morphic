@@ -77,21 +77,37 @@ The background responds to a press. The hit target and foreground keep their dim
 
 Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. `MagneticButton` still uses `attraction` for magnetic travel. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
 
-Portaled popups follow the theme, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+
+## Floating surfaces
+
+`--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
+
+```css
+:root {
+  --mp-elevation: 0.85;
+}
+
+.flat-preview {
+  --mp-elevation: 0;
+}
+```
+
+The contact shadow is close to the edge. The diffuse shadow falls away from the source. A connected sheet casts its shadow before the bridge is painted, so the joint remains the color of the source. The shadow follows the existing opening motion. Forced colors use system boundaries.
 
 ## Focus and selection
 
-Tab moves a short mark from one control to another. A pressed state lasts for the press. A selected value persists until the application changes it. To see all three, tab to an unchecked checkbox, hold Space, release it, then move on. The focus mark leaves and the check stays.
+Tab moves focus. A pressed state lasts for the press. A selected value persists until the application changes it. Try tabbing to an unchecked checkbox, holding Space, releasing it and moving on. The focus signal leaves and the check stays.
 
-Text fields use a tinted material and a filled mark below the text. The mark follows the editable part as a button separates or the field grows. The SVG paints one wash over the entire shape, so overlapping parts share the same tint. A moving slider carries the mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
+Text fields tint the whole editable body. One mask covers its joined shapes so the tint stays even as the field grows or an action separates. A focused action has its own material. Segments and tabs use a neutral contact face inset 2px along the same superellipse as the selection. A slider carries a mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
 
 | CSS token | Default | Effect |
 | --- | --- | --- |
-| `--mp-focus` | `#6031d7` light, `#c0adff` dark | Focus ink. Filled actions use contrasting foreground ink. |
-| `--mp-focus-size` | `4px` | Thickness of the short mark. |
-| `--mp-focus-span` | `44px` | Maximum length on fields and larger controls. Small controls use a shorter mark. |
-| `--mp-focus-wash` | `6%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
-| `--mp-focus-time` | `260ms` | Time for the mark to stretch into place. |
+| `--mp-focus` | `#6031d7` light, `#c0adff` dark in violet | Focus ink. Filled actions use contrasting foreground ink. |
+| `--mp-focus-size` | `4px` | Thickness of the mark on compact controls. |
+| `--mp-focus-span` | `44px` | Maximum length on actions that use a mark. |
+| `--mp-focus-wash` | `10%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
+| `--mp-focus-time` | `260ms` | Arrival time for the field tint and action marks. |
 | `--mp-focus-halo` | `4px` | Spread of the soft tint on compact controls such as checkboxes. |
 | `--mp-focus-width` | `2px` | Width of the high-contrast and fallback outline. |
 | `--mp-focus-gap` | `2px` | Clearance around a small moving target or its fallback outline. |
@@ -104,7 +120,7 @@ Text fields use a tinted material and a filled mark below the text. The mark fol
 }
 ```
 
-Keep a visible mark when you tune the palette. Reduced motion leaves the mark at rest. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
+Keep focus visible in every palette. Reduced motion applies the final state immediately. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
 
 ## Multiline fields
 

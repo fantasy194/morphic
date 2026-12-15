@@ -58,6 +58,182 @@ async function contourMetrics(group: Locator, end: number, exponent: number) {
   );
 }
 
+/** Compare the painted selection and contact face along their outward normals. */
+async function contactMetrics(group: Locator) {
+  return group.evaluate((element) => {
+    const selected = element.querySelector<HTMLElement>(
+      '[role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"]',
+    );
+    const body = element.querySelector<SVGPathElement>('.mp-selection-body');
+    if (!selected || !body) throw new Error('The selected target and its material must be present');
+    const face = getComputedStyle(selected, '::before');
+    const after = getComputedStyle(selected, '::after');
+    const match = face.clipPath.match(/^path\(["'](.+)["']\)$/);
+    if (!match) throw new Error(`Contact face does not use a path: ${face.clipPath}`);
+    const matrix = body.getScreenCTM();
+    if (!matrix) throw new Error('Selection has no screen coordinate transform');
+
+    // Use the browser's geometry implementation to measure both rendered
+    // paths. This does not import or reproduce the outline generator.
+    const sampleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sampleSvg.style.cssText = 'position:fixed;width:0;height:0;visibility:hidden;pointer-events:none';
+    const contact = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    contact.setAttribute('d', match[1]);
+    sampleSvg.append(contact);
+    selected.ownerDocument.body.append(sampleSvg);
+
+    try {
+      const rail = element.getBoundingClientRect();
+      const target = selected.getBoundingClientRect();
+      const railStyle = getComputedStyle(element);
+      const scaleX = rail.width / parseFloat(railStyle.width);
+      const scaleY = rail.height / parseFloat(railStyle.height);
+      const faceTransform =
+        face.transform === 'none' ? new DOMMatrixReadOnly() : new DOMMatrixReadOnly(face.transform);
+      const [originX, originY] = face.transformOrigin.split(' ').map(parseFloat);
+      const outside = Array<number>(16).fill(-Infinity);
+      const inside = Array<number>(16).fill(-Infinity);
+      const update = (values: number[], x: number, y: number) => {
+        for (let i = 0; i < values.length; i++) {
+          const angle = (i * Math.PI) / 8;
+          values[i] = Math.max(values[i], x * Math.cos(angle) + y * Math.sin(angle));
+        }
+      };
+      const sample = (path: SVGPathElement, project: (point: DOMPoint) => void) => {
+        const length = path.getTotalLength();
+        for (let i = 0; i <= 1800; i++) project(path.getPointAtLength((length * i) / 1800));
+      };
+      sample(body, (point) =>
+        update(
+          outside,
+          (matrix.a * point.x + matrix.c * point.y + matrix.e - rail.left) / scaleX,
+          (matrix.b * point.x + matrix.d * point.y + matrix.f - rail.top) / scaleY,
+        ),
+      );
+      sample(contact, (point) =>
+        update(
+          inside,
+          (target.left - rail.left) / scaleX +
+            parseFloat(face.left) +
+            originX +
+            faceTransform.a * (point.x - originX) +
+            faceTransform.c * (point.y - originY) +
+            faceTransform.e,
+          (target.top - rail.top) / scaleY +
+            parseFloat(face.top) +
+            originY +
+            faceTransform.b * (point.x - originX) +
+            faceTransform.d * (point.y - originY) +
+            faceTransform.f,
+        ),
+      );
+      return {
+        gaps: outside.map((distance, index) => distance - inside[index]),
+        clip: face.clipPath,
+        color: face.backgroundColor,
+        opacity: Number(face.opacity),
+        bodyScale: [matrix.a / scaleX, matrix.d / scaleY],
+        faceScale: [faceTransform.a, faceTransform.d],
+        focusVisible: selected.matches(':focus-visible'),
+        underline: after.content,
+        filter: face.filter,
+      };
+    } finally {
+      sampleSvg.remove();
+    }
+  });
+}
+
+function expectParallelContact(metrics: Awaited<ReturnType<typeof contactMetrics>>) {
+  expect(metrics.focusVisible).toBe(true);
+  expect(metrics.opacity).toBeGreaterThan(0.1);
+  expect(metrics.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(metrics.clip).toMatch(/^path\(/);
+  expect(metrics.underline).toMatch(/^(none|normal)$/);
+  expect(metrics.filter).toBe('none');
+  // The first, fifth, ninth and thirteenth samples are the straight edges.
+  // The other normals cover both diagonals and the turns between them.
+  for (const gap of metrics.gaps) expect(Math.abs(gap - 2)).toBeLessThan(0.12);
+}
+
+test('keyboard contact stays parallel and 2px inside each selection in every profile', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mountShapeFixture(page);
+  const controls = [
+    [page.getByRole('radiogroup', { name: 'Lamé values' }), 'radio'],
+    [page.getByRole('radiogroup', { name: 'Short values' }), 'radio'],
+    [page.getByRole('tablist', { name: 'Lamé tabs' }), 'tab'],
+  ] as const;
+  for (const exponent of [2, 3, 5]) {
+    await setExponent(page, exponent);
+    for (const [group, role] of controls) {
+      for (const index of [0, 1, 2]) {
+        const choice = group.getByRole(role).nth(index);
+        await choice.click();
+        await page.mouse.move(0, 0);
+        // Restore keyboard modality after the pointer selection.
+        await choice.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(choice).toBeFocused();
+        await expect(group.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
+        expectParallelContact(await contactMetrics(group));
+      }
+    }
+  }
+});
+
+test('pressing a selected surface keeps both contours aligned through the same deformation', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mountShapeFixture(page);
+  const controls = [
+    [page.getByRole('radiogroup', { name: 'Lamé values' }), 'radio'],
+    [page.getByRole('tablist', { name: 'Lamé tabs' }), 'tab'],
+  ] as const;
+  for (const exponent of [2, 3, 5]) {
+    await setExponent(page, exponent);
+    for (const [group, role] of controls) {
+      const selected = group.getByRole(role).first();
+      await selected.click();
+      await expect(group.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
+      await selected.hover();
+      await page.mouse.down();
+      try {
+        const body = group.locator('.mp-selection-body');
+        const deformation = () =>
+          body.evaluate((element) => {
+            const value = getComputedStyle(element).transform;
+            const matrix = value === 'none' ? new DOMMatrixReadOnly() : new DOMMatrixReadOnly(value);
+            return [matrix.a, matrix.d];
+          });
+        await expect.poll(async () => (await deformation())[0]).toBeCloseTo(0.955, 2);
+        await expect.poll(async () => (await deformation())[1]).toBeCloseTo(0.92, 2);
+        await expect
+          .poll(() => selected.evaluate((element) => Number(getComputedStyle(element, '::before').opacity)))
+          .toBeGreaterThan(0.1);
+        const metrics = await contactMetrics(group);
+        const [xScale, yScale] = metrics.bodyScale;
+        expect(Math.abs(metrics.faceScale[0] - xScale)).toBeLessThan(0.01);
+        expect(Math.abs(metrics.faceScale[1] - yScale)).toBeLessThan(0.01);
+        expect(metrics.opacity).toBeGreaterThan(0.1);
+        expect(metrics.underline).toMatch(/^(none|normal)$/);
+        for (let i = 0; i < metrics.gaps.length; i++) {
+          const angle = (i * Math.PI) / 8;
+          // The original 2px gap is scaled along with both materials while
+          // pressed. Compare along the transformed contour's normal.
+          const expected = 2 * Math.hypot(xScale * Math.cos(angle), yScale * Math.sin(angle));
+          expect(Math.abs(metrics.gaps[i] - expected)).toBeLessThan(0.12);
+        }
+      } finally {
+        await page.mouse.up();
+      }
+    }
+  }
+});
+
 test('global exponent changes both selection shapes while the inset remains parallel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mountShapeFixture(page);
@@ -140,4 +316,5 @@ test('a scaled short-label rail preserves endpoint spacing and keyboard operatio
       }),
     )
     .toBeLessThan(0.18);
+  expectParallelContact(await contactMetrics(group));
 });

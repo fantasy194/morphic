@@ -49,17 +49,28 @@ async function compareNeck(page: Page, surface: Locator, focus: () => Promise<vo
   );
 }
 
-test('field focus uses a centered mark and a uniform wash across the fused neck', async ({ page }) => {
+async function tokenColor(locator: Locator, token: string) {
+  return locator.evaluate((element, name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    element.parentElement!.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}
+
+test('field focus uses a uniform wash across the fused neck in both themes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/checks/fields05.html');
   const input = page.getByRole('textbox', { name: 'Task name' });
   const surface = input.locator('..').locator('.mp-liquid-field__material');
   const contour = surface.locator('.mp-focus-contour');
   const clear = page.getByRole('button', { name: 'Clear task' });
-  await input.evaluate((element: HTMLInputElement) => (element.style.caretColor = 'transparent'));
   for (const theme of ['light', 'dark']) {
     await page.evaluate((next) => (document.documentElement.dataset.mpTheme = next), theme);
     await page.getByRole('button', { name: 'Focus title' }).focus();
+    await input.evaluate((element: HTMLInputElement) => (element.style.caretColor = 'transparent'));
     const diff = await compareNeck(page, surface, async () => input.focus());
     expect(diff.whole).toBeGreaterThan(30);
     for (const change of diff.changes.slice(1)) {
@@ -71,29 +82,26 @@ test('field focus uses a centered mark and a uniform wash across the fused neck'
     await expect(contour).toHaveCSS('display', 'inline');
     await expect(contour.locator('mask')).toHaveCount(2);
     await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('display', 'none');
-    await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('opacity', '0.06');
-    const dimensions = await surface.evaluate((svg) => {
-      const body = svg.querySelector('[data-mp-body]')!.getBoundingClientRect();
-      const mark = svg.querySelector('.mp-focus-contour__mark')!.getBoundingClientRect();
-      return {
-        body: body.left + body.width / 2,
-        mark: mark.left + mark.width / 2,
-        width: mark.width,
-        height: mark.height,
-      };
-    });
-    expect(Math.abs(dimensions.body - dimensions.mark)).toBeLessThan(1);
-    expect(dimensions.width).toBeCloseTo(44, 0);
-    expect(dimensions.height).toBeCloseTo(4, 0);
+    await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('opacity', '0.1');
+    await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('animation-duration', '0s');
+    await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
     await expect(input).toHaveCSS('filter', 'none');
+    await input.evaluate((element: HTMLInputElement) => element.style.removeProperty('caret-color'));
+    const focusColor = await tokenColor(input, '--mp-focus');
+    await expect(input).toHaveCSS('caret-color', focusColor);
+    await expect(input.locator('../..').locator('.mp-liquid-field__label')).toHaveCSS('color', focusColor);
     await page.keyboard.press('Tab');
     await expect(clear).toBeFocused();
     await expect(clear).toHaveCSS('outline-style', 'none');
+    await expect(clear).toHaveCSS('background-color', focusColor);
+    await expect(clear).toHaveCSS('color', await tokenColor(clear, '--mp-accent-ink'));
+    expect(await clear.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
     await expect(contour).toHaveCSS('display', 'none');
   }
 });
 
-test('clear, search and validation keep the focus mark through state changes', async ({ page }) => {
+test('clear, search and validation keep the focus material through state changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/checks/fields05.html');
   const input = page.getByRole('textbox', { name: 'Task name' });
   const contour = input.locator('..').locator('.mp-focus-contour');
@@ -117,17 +125,31 @@ test('clear, search and validation keep the focus mark through state changes', a
     )
     .toBeGreaterThan(0.99);
   await expect(contour).toHaveCSS('display', 'inline');
-  const search = page.getByRole('searchbox', { name: 'Search tasks' });
-  await search.focus();
-  await expect(search.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
-  const email = page.getByRole('textbox', { name: 'Email' });
-  await email.fill('wrong');
-  await email.focus();
-  await expect(email.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
-  await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await email.fill('alex@example.com');
-  await expect(email.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
-  await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((next) => (document.documentElement.dataset.mpTheme = next), theme);
+    const search = page.getByRole('searchbox', { name: 'Search tasks' });
+    await search.focus();
+    await expect(search.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
+    const searchIcon = search.locator('..').locator('.mp-fluid-search__icon');
+    await expect(searchIcon).toHaveCSS('color', await tokenColor(search, '--mp-focus'));
+    await page.keyboard.press('Tab');
+    const filters = page.getByRole('button', { name: 'Task filters, 0 active' });
+    await expect(filters).toBeFocused();
+    await expect(filters).toHaveCSS('background-color', await tokenColor(filters, '--mp-focus'));
+    expect(await filters.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    const email = page.getByRole('textbox', { name: 'Email' });
+    await email.fill('wrong');
+    await email.focus();
+    await expect(email.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    const danger = await tokenColor(email, '--mp-danger');
+    await expect(email).toHaveCSS('caret-color', danger);
+    await expect(email.locator('../..').locator('.mp-liquid-field__label')).toHaveCSS('color', danger);
+    await expect(email.locator('..').locator('.mp-focus-contour__wash')).toHaveCSS('fill', danger);
+    await email.fill('alex@example.com');
+    await expect(email.locator('..').locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
+    await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  }
 });
 
 test('Select focus follows the combined material in both themes', async ({ page }) => {
@@ -137,6 +159,7 @@ test('Select focus follows the combined material in both themes', async ({ page 
     const select = page.getByRole('combobox', { name: 'Audio output' });
     const surface = select.locator('.mp-select-field-surface');
     const contour = surface.locator('.mp-focus-contour');
+    await expect(select).toBeVisible();
     await select
       .locator('.mp-select-name, .mp-select-chevron, .mp-select-glyph')
       .evaluateAll((nodes) => nodes.forEach((node) => ((node as HTMLElement).style.visibility = 'hidden')));
@@ -148,7 +171,7 @@ test('Select focus follows the combined material in both themes', async ({ page 
       ).toBeLessThanOrEqual(2);
     }
     await expect(contour).toHaveCSS('display', 'inline');
-    await expect(contour.locator('.mp-focus-contour__mark')).toBeVisible();
+    await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
     await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('display', 'none');
     await expect(select).toHaveCSS('outline-style', 'none');
     await expect(surface.locator('[filter] text, [filter] svg')).toHaveCount(0);
@@ -157,8 +180,15 @@ test('Select focus follows the combined material in both themes', async ({ page 
     await page.keyboard.press('ArrowDown');
     const highlighted = page.locator('.mp-select-item[data-highlighted]');
     await expect(highlighted).toHaveCSS('outline-style', 'none');
-    expect(await highlighted.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).not.toBe(
+    expect(await highlighted.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    const highlight = highlighted.locator('.mp-select-highlight');
+    await expect(highlight).toBeVisible();
+    expect(await highlight.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).not.toBe(
       'rgba(0, 0, 0, 0)',
+    );
+    await expect(highlighted.locator('.mp-select-name')).toHaveCSS(
+      'color',
+      await tokenColor(highlighted, '--mp-focus'),
     );
     await page.keyboard.press('Escape');
     await expect(select).toBeFocused();
@@ -175,11 +205,11 @@ test('compact Select focus follows its smaller geometry', async ({ page }) => {
   const diff = await compareNeck(page, surface, async () => select.focus());
   expect(diff.whole).toBeGreaterThan(20);
   await expect(surface.locator('.mp-focus-contour')).toHaveCSS('display', 'inline');
-  await expect(surface.locator('.mp-focus-contour__mark')).toBeVisible();
+  await expect(surface.locator('.mp-focus-contour__mark')).toHaveCount(0);
 });
 
-test('normal focus mark is configurable and forced colors use one Highlight outline', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('focus wash is configurable and forced colors use one Highlight outline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/checks/fields05.html');
   const input = page.getByRole('textbox', { name: 'Task name' });
   const root = input.locator('../..');
@@ -189,14 +219,17 @@ test('normal focus mark is configurable and forced colors use one Highlight outl
   await expect(whiteStroke).toHaveCSS('stroke-width', '4px');
   await root.evaluate((element: HTMLElement) => element.style.setProperty('--mp-focus-width', '4px'));
   await expect(whiteStroke).toHaveCSS('stroke-width', '8px');
-  const mark = contour.locator('.mp-focus-contour__mark');
-  await expect(mark).toHaveCSS('height', '4px');
+  const wash = contour.locator('.mp-focus-contour__wash');
+  await expect(wash).toHaveCSS('animation-name', 'mp-field-focus');
+  await expect(wash).toHaveCSS('animation-duration', '0.26s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(wash).toHaveCSS('animation-duration', '0s');
+  await expect(wash).toHaveCSS('opacity', '0.1');
   await root.evaluate((element: HTMLElement) => {
-    element.style.setProperty('--mp-focus-size', '6px');
-    element.style.setProperty('--mp-focus-span', '32px');
+    element.style.setProperty('--mp-focus-wash', '20%');
   });
-  await expect(mark).toHaveCSS('height', '6px');
-  await expect(mark).toHaveCSS('width', '32px');
+  await expect(wash).toHaveCSS('opacity', '0.2');
+  await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
   await page.emulateMedia({ forcedColors: 'active' });
   const highlight = await page.evaluate(() => {
     const element = document.createElement('span');
@@ -208,17 +241,101 @@ test('normal focus mark is configurable and forced colors use one Highlight outl
   });
   await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('fill', highlight);
   await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('display', 'inline');
-  await expect(mark).toHaveCSS('display', 'none');
-  await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('display', 'none');
+  await expect(wash).toHaveCSS('display', 'none');
   const clear = page.getByRole('button', { name: 'Clear task' });
   await expect(clear).toHaveCSS('border-top-width', '0px');
   await page.keyboard.press('Tab');
   await expect(clear).toBeFocused();
-  await expect(clear).toHaveCSS('outline-color', highlight);
+  await expect(clear).toHaveCSS('background-color', highlight);
   await page.goto('/checks/select.html');
   const select = page.getByRole('combobox', { name: 'Audio output' });
   await select.focus();
   const selectRing = select.locator('.mp-focus-contour__ring');
   await expect(selectRing).toHaveCSS('fill', highlight);
   await expect(select).toHaveCSS('border-top-width', '0px');
+});
+
+test('composer focuses the material and keeps a thin usable scrollbar', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/checks/composer.html');
+  const input = page.getByRole('textbox', { name: 'Message', exact: true });
+  const control = input.locator('..');
+  const contour = control.locator('.mp-focus-contour');
+  const attach = page.getByRole('button', { name: 'Add prompt' });
+  const send = control.getByRole('button', { name: 'Send message', exact: true });
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((next) => (document.documentElement.dataset.mpTheme = next), theme);
+    await input.fill(Array.from({ length: 15 }, (_, index) => `Draft line ${index + 1}`).join('\n'));
+    await expect(input).toHaveCSS('overflow-y', 'auto');
+    expect(
+      await input.evaluate((element: HTMLTextAreaElement) => element.scrollHeight > element.clientHeight),
+    ).toBe(true);
+    await input.evaluate((element: HTMLTextAreaElement) => (element.scrollTop = element.scrollHeight));
+    expect(await input.evaluate((element: HTMLTextAreaElement) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(input).toHaveCSS('outline-style', 'none');
+    await expect(contour).toHaveCSS('display', 'inline');
+    await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('opacity', '0.1');
+    await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
+    await expect(input).toHaveCSS('caret-color', await tokenColor(input, '--mp-focus'));
+    const scrollbar = await input.evaluate((element) => ({
+      width: getComputedStyle(element, '::-webkit-scrollbar').width,
+      track: getComputedStyle(element, '::-webkit-scrollbar-track').backgroundColor,
+      thumbClip: getComputedStyle(element, '::-webkit-scrollbar-thumb').backgroundClip,
+      thumbBorder: getComputedStyle(element, '::-webkit-scrollbar-thumb').borderLeftWidth,
+      nativeWidth: getComputedStyle(element).scrollbarWidth,
+      declaredWidth: [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule && rule.selectorText === '.mp-composer__input',
+        )
+        .map((rule) => rule.style.scrollbarWidth)
+        .find(Boolean),
+    }));
+    if (browserName === 'firefox') {
+      // Playwright Firefox hides all native scrollbars in headless mode, even
+      // on unstyled textareas; verify our declaration and real scrolling.
+      expect(scrollbar.declaredWidth).toBe('thin');
+    } else {
+      expect(scrollbar.width).toBe('10px');
+      expect(scrollbar.track).toBe('rgba(0, 0, 0, 0)');
+      expect(scrollbar.thumbClip).toBe('padding-box');
+      expect(scrollbar.thumbBorder).toBe('3px');
+    }
+    await expect(send).toHaveAttribute('data-accented', '');
+    await send.focus();
+    await expect(send).toHaveCSS('background-color', await tokenColor(send, '--mp-text'));
+    await expect(send).toHaveCSS('color', await tokenColor(send, '--mp-bg'));
+    expect(await send.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    await attach.focus();
+    await expect(attach).toHaveCSS('background-color', await tokenColor(attach, '--mp-focus'));
+    expect(await attach.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    await expect(contour).toHaveCSS('display', 'none');
+  }
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  const highlight = await page.evaluate(() => {
+    const element = document.createElement('span');
+    element.style.color = 'Highlight';
+    document.body.append(element);
+    const color = getComputedStyle(element).color;
+    element.remove();
+    return color;
+  });
+  const highlightText = await page.evaluate(() => {
+    const element = document.createElement('span');
+    element.style.color = 'HighlightText';
+    document.body.append(element);
+    const color = getComputedStyle(element).color;
+    element.remove();
+    return color;
+  });
+  await input.focus();
+  await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('display', 'inline');
+  await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('fill', highlight);
+  await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('display', 'none');
+  await attach.focus();
+  await expect(attach).toHaveCSS('background-color', highlight);
+  await send.focus();
+  await expect(send).toHaveCSS('background-color', highlight);
+  await expect(send).toHaveCSS('color', highlightText);
 });

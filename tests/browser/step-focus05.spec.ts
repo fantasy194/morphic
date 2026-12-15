@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test('tag editor and remove buttons expose one matching keyboard focus at a time', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/checks/tokens05.html');
   const input = page.getByRole('combobox', { name: 'Task labels' });
   const field = page.locator('.mp-liquid-tokens__field').first();
+  const label = page.locator('.mp-liquid-tokens > .mp-field__label').first();
   const idle = await field.evaluate((element) => getComputedStyle(element).backgroundColor);
   await input.focus();
   await input.press('Escape');
@@ -11,22 +13,9 @@ test('tag editor and remove buttons expose one matching keyboard focus at a time
   await expect(field).toHaveCSS('outline-style', 'none');
   await expect(field).toHaveCSS('box-shadow', 'none');
   expect(await field.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(idle);
-  const fieldMark = await field.evaluate((element) => {
-    const style = getComputedStyle(element, '::after');
-    return {
-      opacity: style.opacity,
-      height: style.height,
-      width: parseFloat(style.width),
-      radius: style.borderRadius,
-      events: style.pointerEvents,
-    };
-  });
-  expect(fieldMark.opacity).toBe('1');
-  expect(fieldMark.height).toBe('4px');
-  expect(fieldMark.width).toBeGreaterThanOrEqual(18);
-  expect(fieldMark.width).toBeLessThanOrEqual(44);
-  expect(fieldMark.radius).toBe('99px');
-  expect(fieldMark.events).toBe('none');
+  expect(await field.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none');
+  const focusColor = await input.evaluate((element) => getComputedStyle(element).caretColor);
+  await expect(label).toHaveCSS('color', focusColor);
   await expect(input).toHaveCSS('outline-style', 'none');
   await input.press('Shift+Tab');
   const remove = page.getByRole('button', { name: 'Remove Web' });
@@ -35,21 +24,14 @@ test('tag editor and remove buttons expose one matching keyboard focus at a time
   await expect(field).toHaveCSS('outline-style', 'none');
   await expect(field).toHaveCSS('box-shadow', 'none');
   expect(await field.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(idle);
-  const mark = await remove.evaluate((element) => {
-    const style = getComputedStyle(element, '::after');
-    return {
-      content: style.content,
-      height: style.height,
-      radius: style.borderRadius,
-      position: style.position,
-      events: style.pointerEvents,
-    };
-  });
-  expect(mark.content).not.toBe('none');
-  expect(mark.height).toBe('4px');
-  expect(mark.radius).toBe('999px');
-  expect(mark.position).toBe('absolute');
-  expect(mark.events).toBe('none');
+  const material = await remove.evaluate((element) => ({
+    paint: getComputedStyle(element, '::before').backgroundColor,
+    ink: getComputedStyle(element).color,
+    after: getComputedStyle(element, '::after').content,
+  }));
+  expect(material.paint).toBe(focusColor);
+  expect(material.ink).toBe('rgb(255, 255, 255)');
+  expect(material.after).toBe('none');
   const labelGap = await remove.evaluate((button) => {
     const label = button.previousElementSibling!.getBoundingClientRect();
     const bounds = button.getBoundingClientRect();
@@ -73,6 +55,7 @@ test('tag editor and remove buttons expose one matching keyboard focus at a time
 });
 
 test('stepper focus follows the changing material and marks only the focused action', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/checks/tokens05.html');
   const input = page.getByRole('spinbutton', { name: 'Estimate', exact: true });
   const control = input.locator('xpath=ancestor::div[contains(@class,"mp-magnetic-stepper__control")]');
@@ -90,43 +73,27 @@ test('stepper focus follows the changing material and marks only the focused act
   expect(paths.body).toBeTruthy();
   expect(paths.focus).toBe(paths.body);
   await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('display', 'inline');
-  await expect(contour.locator('.mp-focus-contour__mark')).toHaveCSS('display', 'inline');
+  await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
   await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('display', 'none');
-  const marker = await paint.evaluate((svg) => {
-    const view = (svg as SVGSVGElement).viewBox.baseVal;
-    const box = (svg.querySelector('.mp-focus-contour__mark') as SVGGraphicsElement).getBBox();
-    return { x: box.x, y: box.y, width: box.width, height: box.height, center: view.width / 2 };
-  });
-  expect(marker.height).toBe(4);
-  expect(marker.y).toBe(44);
-  expect(marker.width).toBeGreaterThanOrEqual(18);
-  expect(marker.width).toBeLessThanOrEqual(44);
-  expect(marker.x + marker.width / 2).toBeCloseTo(marker.center, 3);
+  const focusColor = await input.evaluate((element) => getComputedStyle(element).caretColor);
+  const label = page.locator('.mp-magnetic-stepper > .mp-field__label').first();
+  await expect(label).toHaveCSS('color', focusColor);
   await page.keyboard.press('Tab');
   const increase = page.getByRole('button', { name: 'Increase estimate' });
   await expect(increase).toBeFocused();
   await expect(increase).toHaveCSS('outline-style', 'none');
-  const mark = await increase.evaluate((element) => {
-    const style = getComputedStyle(element, '::after');
-    return {
-      content: style.content,
-      height: style.height,
-      radius: style.borderRadius,
-      position: style.position,
-      events: style.pointerEvents,
-    };
-  });
-  expect(mark.content).not.toBe('none');
-  expect(mark.height).toBe('4px');
-  expect(mark.radius).toBe('999px');
-  expect(mark.position).toBe('absolute');
-  expect(mark.events).toBe('none');
+  const action = await increase.evaluate((element) => ({
+    paint: getComputedStyle(element, '::before').backgroundColor,
+    ink: getComputedStyle(element).color,
+    after: getComputedStyle(element, '::after').content,
+  }));
+  expect(action.paint).toBe(focusColor);
+  expect(action.ink).toBe('rgb(255, 255, 255)');
+  expect(action.after).toBe('none');
   await expect(contour).toHaveCSS('display', 'none');
 });
 
-test('focus marks honor the provider reduced-motion setting and keep foreground text still', async ({
-  page,
-}) => {
+test('focus materials honor provider reduced motion and keep foreground text still', async ({ page }) => {
   await page.goto('/checks/tokens05.html');
   const input = page.getByRole('combobox', { name: 'Task labels' });
   await input.focus();
@@ -136,14 +103,14 @@ test('focus marks honor the provider reduced-motion setting and keep foreground 
   await input.focus();
   await input.press('Escape');
   const field = page.locator('.mp-liquid-tokens__field').first();
-  const duration = await field.evaluate((element) => getComputedStyle(element, '::after').animationDuration);
+  const duration = await field.evaluate((element) => getComputedStyle(element).animationDuration);
   expect(parseFloat(duration)).toBe(0);
   const stepper = page.getByRole('spinbutton', { name: 'Estimate', exact: true });
   await stepper.focus();
   await expect(stepper).toHaveCSS('transform', 'none');
   const control = stepper.locator('xpath=ancestor::div[contains(@class,"mp-magnetic-stepper__control")]');
-  const mark = control.locator('.mp-focus-contour__mark');
-  expect(parseFloat(await mark.evaluate((element) => getComputedStyle(element).animationDuration))).toBe(0);
+  const wash = control.locator('.mp-focus-contour__wash');
+  expect(parseFloat(await wash.evaluate((element) => getComputedStyle(element).animationDuration))).toBe(0);
 });
 
 test('tag shell follows its animated height while remaining focused', async ({ page }) => {
@@ -160,7 +127,7 @@ test('tag shell follows its animated height while remaining focused', async ({ p
   }
   await expect(input).toBeFocused();
   await expect(field).toHaveCSS('outline-style', 'none');
-  expect(await field.evaluate((element) => getComputedStyle(element, '::after').opacity)).toBe('1');
+  expect(await field.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none');
   await expect
     .poll(async () => viewport.evaluate((element) => element.getBoundingClientRect().height))
     .toBeGreaterThan(initial + 24);
@@ -174,6 +141,157 @@ test('tag shell follows its animated height while remaining focused', async ({ p
   });
   expect(bounds.inside).toBe(true);
   expect(bounds.height).toBeGreaterThan(0);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`tag materials stay distinct from the surface at rest and focused in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/checks/tokens05.html');
+    if (theme === 'dark') await page.getByRole('button', { name: 'Toggle theme' }).click();
+    const field = page.locator('.mp-liquid-tokens__field').first();
+    const input = page.getByRole('combobox', { name: 'Task labels' });
+    const contrast = () =>
+      field.evaluate((element) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+        const rgb = (color: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        };
+        const luminance = (color: string) =>
+          rgb(color)
+            .map((value) => {
+              value /= 255;
+              return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+            })
+            .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+        const surface = luminance(getComputedStyle(element).backgroundColor);
+        const token = luminance(
+          getComputedStyle(element.querySelector('.mp-liquid-token__paint')!).backgroundColor,
+        );
+        return (Math.max(surface, token) + 0.05) / (Math.min(surface, token) + 0.05);
+      });
+    const idle = await field.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await contrast()).toBeGreaterThan(1.25);
+    await input.focus();
+    await input.press('Escape');
+    expect(await field.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(idle);
+    expect(await contrast()).toBeGreaterThan(1.25);
+  });
+
+  test(`new tag and connecting material use the same color in ${theme}`, async ({ page }) => {
+    await page.goto('/checks/tokens05.html');
+    if (theme === 'dark') await page.getByRole('button', { name: 'Toggle theme' }).click();
+    const input = page.getByRole('combobox', { name: 'Task labels' });
+    await input.fill('Docs');
+    await input.press('Enter');
+    const bridge = page.locator('.mp-liquid-tokens__bridges [data-mp-token-bridge]').first();
+    await expect(bridge).toBeAttached();
+    const colors = await bridge.evaluate((path) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      const rgb = (color: string) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      };
+      const field = path.closest('.mp-liquid-tokens__field')!;
+      return {
+        bridge: rgb(getComputedStyle(path).fill),
+        capsule: rgb(getComputedStyle(field.querySelector('.mp-liquid-token__paint')!).backgroundColor),
+      };
+    });
+    expect(colors.bridge).toEqual(colors.capsule);
+  });
+
+  test(`action focus uses its own material and inverted icon in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/checks/tokens05.html');
+    if (theme === 'dark') await page.getByRole('button', { name: 'Toggle theme' }).click();
+    const input = page.getByRole('combobox', { name: 'Task labels' });
+    await input.focus();
+    await input.press('Escape');
+    await input.press('Shift+Tab');
+    const remove = page.getByRole('button', { name: 'Remove Web' });
+    await expect(remove).toBeFocused();
+    const check = async (button: typeof remove) =>
+      button.evaluate((element) => {
+        const probe = document.createElement('span');
+        element.append(probe);
+        probe.style.color = 'var(--mp-focus)';
+        const focus = getComputedStyle(probe).color;
+        probe.style.color = 'var(--mp-accent-ink)';
+        const ink = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          focus,
+          ink,
+          material: getComputedStyle(element, '::before').backgroundColor,
+          icon: getComputedStyle(element.querySelector('svg')!).stroke,
+          mark: getComputedStyle(element, '::after').content,
+        };
+      });
+    const tagAction = await check(remove);
+    expect(tagAction.material).toBe(tagAction.focus);
+    expect(tagAction.icon).toBe(tagAction.ink);
+    expect(tagAction.mark).toBe('none');
+    await page.getByRole('spinbutton', { name: 'Estimate', exact: true }).focus();
+    await page.keyboard.press('Tab');
+    const increase = page.getByRole('button', { name: 'Increase estimate' });
+    await expect(increase).toBeFocused();
+    const stepAction = await check(increase);
+    expect(stepAction.material).toBe(stepAction.focus);
+    expect(stepAction.icon).toBe(stepAction.ink);
+    expect(stepAction.mark).toBe('none');
+  });
+}
+
+test('invalid editors carry the danger color through the focus material, label and caret', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/checks/tokens05.html');
+  for (const [selector, labelSelector] of [
+    ['.mp-liquid-tokens__input', '.mp-liquid-tokens > .mp-field__label'],
+    ['.mp-magnetic-stepper__input', '.mp-magnetic-stepper > .mp-field__label'],
+  ]) {
+    const input = page.locator(selector).first();
+    await input.evaluate((element) => element.setAttribute('aria-invalid', 'true'));
+    await input.focus();
+    const colors = await input.evaluate((element) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--mp-danger)';
+      element.parentElement!.append(probe);
+      const expected = getComputedStyle(probe).color;
+      probe.remove();
+      return { expected, caret: getComputedStyle(element).caretColor };
+    });
+    expect(colors.caret).toBe(colors.expected);
+    await expect(page.locator(labelSelector).first()).toHaveCSS('color', colors.expected);
+    if (selector === '.mp-liquid-tokens__input') {
+      const field = page.locator('.mp-liquid-tokens__field').first();
+      const material = await field.evaluate((element) => {
+        const probe = document.createElement('span');
+        probe.style.background =
+          'color-mix(in srgb, var(--mp-danger) var(--mp-focus-wash, 10%), var(--mp-surface))';
+        element.append(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { expected, actual: getComputedStyle(element).backgroundColor };
+      });
+      expect(material.actual).toBe(material.expected);
+    } else {
+      await expect(page.locator('.mp-magnetic-stepper .mp-focus-contour__wash').first()).toHaveCSS(
+        'fill',
+        colors.expected,
+      );
+    }
+  }
 });
 
 for (const mode of ['normal', 'forced colors'] as const)
@@ -257,7 +375,7 @@ test('forced colors retain the native focus color on both editor shapes', async 
     return value;
   });
   await expect(field).toHaveCSS('outline-color', highlight);
-  expect(await field.evaluate((element) => getComputedStyle(element, '::after').display)).toBe('none');
+  expect(await field.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none');
   await input.press('Shift+Tab');
   const remove = page.getByRole('button', { name: 'Remove Web' });
   await expect(remove).toBeFocused();
@@ -271,7 +389,14 @@ test('forced colors retain the native focus color on both editor shapes', async 
   await expect(contour).toHaveCSS('display', 'inline');
   await expect(contour.locator('.mp-focus-contour__ring')).toHaveCSS('fill', highlight);
   await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('display', 'none');
-  await expect(contour.locator('.mp-focus-contour__mark')).toHaveCSS('display', 'none');
+  await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  const increase = page.getByRole('button', { name: 'Increase estimate' });
+  await expect(increase).toBeFocused();
+  await expect(increase).toHaveCSS('outline-color', highlight);
+  expect(await increase.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(
+    highlight,
+  );
 });
 
 test('the native inputs have a visible fallback when :has is unavailable', async ({ page }) => {

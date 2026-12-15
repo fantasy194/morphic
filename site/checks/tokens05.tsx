@@ -4,6 +4,7 @@ import { LiquidTokens } from '../../src/liquid-tokens';
 import { MagneticStepper } from '../../src/magnetic-stepper';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function Checks() {
   const [rejects, setRejects] = React.useState(0);

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dialog, LiquidMenu, MorphingPopover, MotionProvider, Select } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function OverlayChecks() {
   const [selection, setSelection] = React.useState('none');

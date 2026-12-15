@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.5.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.6.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -15,7 +15,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.5.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -48,18 +48,30 @@ Import the CSS once at the application entry point. The provider is optional. Us
 
 ## Theme
 
-The stylesheet supplies light tokens by default. Set `data-mp-theme="dark"` or `data-mp-theme="light"` on `html` to theme the whole page, including popups portaled to the document body. A nested attribute only affects descendants of that element. The library does not change the page background or reset global typography.
+Choose one of six built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+
+```html
+<html data-mp-theme="dark" data-mp-palette="teal">
+```
+
+Use **Color theme** in the playground to compare presets and copy both attributes for the current appearance. The playground remembers the palette and can follow system brightness. The library leaves these choices to the host. Browsers without CSS `light-dark()` use the original violet pair.
+
+For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Override the roles you need. Each pair supplies a light value followed by a dark one.
 
 ```css
-:root[data-mp-theme="light"] {
-  --mp-accent: #5a39c8;
-  --mp-accent-ink: #ffffff;
-  --mp-radius: 14px;
-  --mp-font: system-ui, sans-serif;
+[data-mp-palette="custom"] {
+  --mp-accent: light-dark(#5a39c8, #c4afff);
+  --mp-accent-ink: light-dark(#ffffff, #241841);
+  --mp-soft: light-dark(#ede8ff, #3d3259);
+  --mp-focus: light-dark(#5533bf, #d3bfff);
+  --mp-motion: var(--mp-accent);
+  --mp-motion-ink: var(--mp-accent-ink);
 }
 ```
 
-Pair `--mp-accent` with `--mp-accent-ink` for readable labels. Other tokens include `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line`, `--mp-track`, `--mp-text`, `--mp-muted`, `--mp-soft`, `--mp-focus` and `--mp-danger`.
+Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+
+To soften the shadows on floating controls, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -90,7 +102,7 @@ Try [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) fo
 
 Change `--mp-feedback` on the document to tune visual pressure for all controls, including portaled menus. The default is `1`. Choose `0` to retain color and focus without extra compression. See the [motion tokens](https://fantasy194.github.io/morphic/docs/motion.md).
 
-Use Tab to move through a field and its actions. A short mark follows focus, while a check or the selected background stays with the saved value. Set `--mp-focus-size`, `--mp-focus-span` and `--mp-focus-wash` on a container to adjust the mark and field tint. Forced colors use a system outline.
+Use Tab to move through a field and its actions. The active field takes on a tint while a check or selected background stays with the saved value. Set `--mp-focus-wash` on a container to tune the tint. Use `--mp-focus-size` and `--mp-focus-span` for compact controls with a focus mark. Forced colors use a system outline.
 
 ## Choosing a pattern
 
@@ -187,21 +199,37 @@ The background responds to a press. The hit target and foreground keep their dim
 
 Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. `MagneticButton` still uses `attraction` for magnetic travel. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
 
-Portaled popups follow the theme, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+
+## Floating surfaces
+
+`--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
+
+```css
+:root {
+  --mp-elevation: 0.85;
+}
+
+.flat-preview {
+  --mp-elevation: 0;
+}
+```
+
+The contact shadow is close to the edge. The diffuse shadow falls away from the source. A connected sheet casts its shadow before the bridge is painted, so the joint remains the color of the source. The shadow follows the existing opening motion. Forced colors use system boundaries.
 
 ## Focus and selection
 
-Tab moves a short mark from one control to another. A pressed state lasts for the press. A selected value persists until the application changes it. To see all three, tab to an unchecked checkbox, hold Space, release it, then move on. The focus mark leaves and the check stays.
+Tab moves focus. A pressed state lasts for the press. A selected value persists until the application changes it. Try tabbing to an unchecked checkbox, holding Space, releasing it and moving on. The focus signal leaves and the check stays.
 
-Text fields use a tinted material and a filled mark below the text. The mark follows the editable part as a button separates or the field grows. The SVG paints one wash over the entire shape, so overlapping parts share the same tint. A moving slider carries the mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
+Text fields tint the whole editable body. One mask covers its joined shapes so the tint stays even as the field grows or an action separates. A focused action has its own material. Segments and tabs use a neutral contact face inset 2px along the same superellipse as the selection. A slider carries a mark under its thumb. In `FusionField`, both grips fill and their dots reverse color. A pointer drag uses the grip itself for feedback.
 
 | CSS token | Default | Effect |
 | --- | --- | --- |
-| `--mp-focus` | `#6031d7` light, `#c0adff` dark | Focus ink. Filled actions use contrasting foreground ink. |
-| `--mp-focus-size` | `4px` | Thickness of the short mark. |
-| `--mp-focus-span` | `44px` | Maximum length on fields and larger controls. Small controls use a shorter mark. |
-| `--mp-focus-wash` | `6%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
-| `--mp-focus-time` | `260ms` | Time for the mark to stretch into place. |
+| `--mp-focus` | `#6031d7` light, `#c0adff` dark in violet | Focus ink. Filled actions use contrasting foreground ink. |
+| `--mp-focus-size` | `4px` | Thickness of the mark on compact controls. |
+| `--mp-focus-span` | `44px` | Maximum length on actions that use a mark. |
+| `--mp-focus-wash` | `10%` | Amount of focus color mixed into editable surfaces. Use a percentage. |
+| `--mp-focus-time` | `260ms` | Arrival time for the field tint and action marks. |
 | `--mp-focus-halo` | `4px` | Spread of the soft tint on compact controls such as checkboxes. |
 | `--mp-focus-width` | `2px` | Width of the high-contrast and fallback outline. |
 | `--mp-focus-gap` | `2px` | Clearance around a small moving target or its fallback outline. |
@@ -214,7 +242,7 @@ Text fields use a tinted material and a filled mark below the text. The mark fol
 }
 ```
 
-Keep a visible mark when you tune the palette. Reduced motion leaves the mark at rest. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
+Keep focus visible in every palette. Reduced motion applies the final state immediately. Forced colors restore a system outline for actions and fields. Native focus stays on the original input or button. The library only styles its own targets.
 
 ## Multiline fields
 
@@ -365,9 +393,17 @@ Use `--mp-feedback` for intensity. The default is `1`. Choose `0.5` for a quiete
 
 ## Focus belongs to the next action
 
-Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. Try moving through the tabs in manual activation mode. The short mark follows the keyboard while the selected material stays under the active tab until activation.
+Three states can coexist. Hover or pressure shows what the hand is doing. Focus shows where the next key will go. Selection shows what the application has accepted. In a manual tab list, arrow keys move a neutral tint while the selected material stays under the active tab until activation. The contact face follows the same curve 2px inside the material.
 
-Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint and grows a short mark along its lower edge. The mark stays on the editable body when the send action separates. A table's selection rail joins rows on the leading edge. A keyboard-focused row has its own mark at the trailing edge. High contrast mode uses system colors and a contour where a tint would be lost.
+Use the smallest surface that unambiguously identifies the target. In the lab, the grips fill and reverse their dots. A field takes on a light tint. The label, leading icon and caret follow its focus color. When the send action separates it becomes a distinct target. In a table, the leading rail joins selected rows while keyboard focus appears at the trailing edge. Hovering an editable title highlights its pencil and leaves the text on the row. High contrast mode uses system colors and a contour where a tint would be lost.
+
+## Palette and mode
+
+Set the palette independently of light and dark mode. Each changes paper, controls, ink and liquid bodies together. A tag and its connecting material share one fill with enough contrast against the focused field. Keep success and error cues stable across palettes. In the playground, a deliberate theme change spreads from the control that changed it. Page content stays at its original size and position. Reduced motion applies the new colors immediately.
+
+## Depth follows overlap
+
+Keep persistent controls and reading surfaces flat. A menu or filter panel that covers other content needs a visible edge across both light and dark backgrounds. Give its body a small contact shadow and a wider, softer shadow. Draw the join above the shadow so it reads as a continuous piece of material. Keep text, icons and hit targets out of the effect.
 
 ## Content, interaction and material
 
@@ -457,7 +493,9 @@ Morphic implements its own spring loop, layout handoff, SVG geometry and number 
 
 ## Editing focus
 
-Click into an empty field, then type. A short mark grows at the foot of the tinted field. If a clear or send action separates, the mark stays with the editable part. It follows the bottom of the field as lines wrap. Moving focus to the action gives the action its own mark. In high contrast mode the focus contour follows the outer shape and skips the internal seams.
+Click into an empty field, then type. The editing surface takes on a light tint, including the joins between shapes. The label and caret follow the focus color. When a clear or send button separates, the tint follows the editable body as lines wrap. Keyboard focus on an action changes that action’s own material. In high contrast mode the focus contour follows the outer shape and skips internal seams.
+
+Tags draw their capsule and connecting bridge with the same mix of accent and panel. In AI Composer the moving suggestion picks up the live field color on contact. Only the outer edge remains visible as the cap sinks into the surface.
 
 The [focus tokens](https://fantasy194.github.io/morphic/docs/motion.md) control color, size, tint and timing. They also work on form inputs, token editors, steppers and inline table edits. Selected text uses the accent and its contrasting ink. The browser keeps control of the selection range and uses system colors in high contrast mode.
 
@@ -475,7 +513,9 @@ Use `value` with `onValueChange` when the owner holds the value. Use `defaultVal
 
 `FluidSearch` delegates all query and filter logic to its owner. Pass `open` and `onOpenChange` to control the popover. `AdaptiveValidation` displays the result you provide. The example checks email syntax locally. It cannot establish whether a mailbox exists.
 
-`AIComposer` extends `ChatComposer`. Give each suggestion a stable `id`, a short `label` and the full `text`. Input, a changed selection, a reset or a competing suggestion can interrupt travel. Only consume `onSuggestionInsert` after acceptance. Under reduced motion the insertion can happen immediately. The example stores no prompt history and makes no external request.
+`AIComposer` extends `ChatComposer`. Give each suggestion a stable `id`, a short `label` and the full `text`. The default inserts that text verbatim. The demo sets `appendSeparator={'\n'}` to put each new prompt on a fresh line at the end of the draft. The separator counts toward `maxLength` and is skipped at an existing line break, inside the draft or when replacing a selection. An accepted append brings the caret into view.
+
+Input, a changed selection, a reset or a competing suggestion can interrupt travel. Only consume `onSuggestionInsert` after acceptance. Under reduced motion the insertion can happen immediately. The example stores no prompt history and makes no external request.
 
 ## Interaction feedback
 
@@ -505,8 +545,8 @@ The component uses a native `table`, column headers and separate row groups. It 
 - Search matches every word against the ID, raw values and translated choices. Focus a control in the table and press `/` to search. This shortcut leaves text editing alone. Escape clears the query.
 - Filters combine alternatives within a column and require all active columns to match. `quickFilter` names one filterable column for a single-choice shortcut. Its counts include the query and other filters. Each condition in the filter panel produces a removable pill. A view with multiple values in the shortcut column displays a combined selection and one removable pill per value.
 - Click a sortable header to cycle through ascending, descending and original order. Search, sort, group and filter changes reset the page. Records are grouped before paging. A group split across pages keeps its total matching count.
-- Drag a column grip to move it or drop a groupable column on the grouping strip. Escape or pointer cancellation abandons the preview. Click the grip or open **Reorder columns** for keyboard controls. A **Group by column** picker offers the same grouping without a drag.
-- Move focus to a row to see its trailing mark. When you scroll sideways, the mark stays at the visible edge of the table. The selection rail stays on the leading edge. Adjacent selected rows share a surface. Dividers stop before its rounded ends. Focusing a checkbox, editor or action moves the mark to that control.
+- Drag a column grip to move it or drop a groupable column on the grouping strip. Escape or pointer cancellation abandons the preview. Click the grip or open **Reorder columns** for keyboard controls. A **Group by column** picker offers the same grouping without a drag. The keyboard controls expand to their measured height and can reverse mid-motion. Closing the controls restores focus to the trigger.
+- Move focus to a row to see its trailing mark. When you scroll sideways, the mark stays at the visible edge of the table. The selection rail stays on the leading edge. Adjacent selected rows share a surface. Dividers stop before its rounded ends. Focusing a checkbox, editor or action gives that control its own feedback. Hover over a task title to highlight the edit pencil. The editor surface appears when editing starts.
 - The header checkbox affects visible records on the current page. Hidden or collapsed selections remain selected. The footer counts selected rows outside the current view. Batch actions receive all selected rows still present in `rows`. Use **Clear selection** to release them.
 - Double-click an editable value or use its edit button. Enter submits, Escape cancels. `validate` returns an error message for a draft that cannot be submitted. `onCellEdit` receives the row, column ID and string. Parse the string when editing other types. Update the owner's rows on success. Return `false` or reject to keep the draft open. An unsaved edit survives a page change, filter or collapsed group while its row and column remain in the table data. It returns without taking focus. Removing the row or column discards the draft.
 - `renderDetails` supplies expanded content. Use `renderGroup` for a custom group label. The `MorphicGroup` descriptor contains the column, raw value, label and count. `MorphicColumn` and `MorphicGroup` are TypeScript types.
@@ -830,7 +870,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
   --dot: var(--mp-danger);
 }
 .task-state[data-state='done'] {
-  --dot: #24977b;
+  --dot: var(--mp-success);
 }
 .task-details {
   display: flex;
@@ -2541,6 +2581,8 @@ export interface MorphingPopoverProps {
     trigger: React.ReactNode;
     /** Accessible name for an icon-only trigger. */
     triggerLabel?: string;
+    /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
+    align?: 'start' | 'center' | 'end';
     title: React.ReactNode;
     children: React.ReactNode;
     closeLabel?: string;
@@ -2550,7 +2592,7 @@ export interface MorphingPopoverProps {
 }
 
 /** A non-modal surface that grows from its trigger. */
-export declare function MorphingPopover({ trigger, triggerLabel, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
+export declare function MorphingPopover({ trigger, triggerLabel, align, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
 ```
 
 ---
@@ -3405,6 +3447,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         onValueChange={setDraft}
         onInput={() => setCaptured(false)}
         suggestions={suggestions}
+        appendSeparator={'\n'}
         suggestionsLabel={zh ? '推荐提示词' : 'Suggested prompts'}
         insertedMessage={zh ? '已插入提示词。' : 'Suggestion inserted.'}
         rejectedMessage={zh ? '未能插入提示词。' : 'Suggestion was not inserted.'}
@@ -3460,6 +3503,8 @@ export interface ComposerSuggestion {
 export interface AIComposerProps extends ChatComposerProps {
     suggestions: readonly ComposerSuggestion[];
     suggestionsLabel?: string;
+    /** Separate a suggestion appended to a nonempty draft. Selection replacements stay literal. */
+    appendSeparator?: string;
     /** Called after the draft has accepted an insertion. */
     onSuggestionInsert?: (suggestion: ComposerSuggestion) => void;
     insertedMessage?: string;
@@ -4371,6 +4416,8 @@ import * as React from 'react';
 export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
     /** Text links carry an underline. Plain links inherit the surrounding color. */
     variant?: 'text' | 'plain';
+    /** A decorative trailing glyph. Hover and press feedback stay with this glyph even in a wide link. */
+    endIcon?: React.ReactNode;
 }
 
 /** A native anchor with a stable hit target and feedback in its material. */

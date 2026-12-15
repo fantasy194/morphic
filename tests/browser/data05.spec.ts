@@ -128,6 +128,8 @@ test('sort cycle, keyboard reordering and pointer grouping keep the same selecti
   await page.keyboard.press('Escape');
   await expect(button(page, 'Move Team column')).toBeFocused();
   const zone = page.locator('.mp-table-group-zone');
+  // Focus returns immediately, while the header is still moving up with the closing panel.
+  await expect(zone.locator('.mp-table-column-viewport')).toHaveCSS('height', '0px');
   const start = await button(page, 'Move Team column').boundingBox();
   const end = await zone.boundingBox();
   if (!start || !end) throw Error('Missing column controls');

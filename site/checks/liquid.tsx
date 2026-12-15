@@ -8,6 +8,7 @@ import {
   MotionProvider,
 } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
+import './fixture.css';
 
 function LiquidChecks() {
   const [value, setValue] = React.useState(40);

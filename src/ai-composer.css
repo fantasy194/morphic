@@ -42,6 +42,8 @@
   font-size: 0.8125rem;
   font-weight: 650;
   line-height: 1.2;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -55,9 +57,7 @@
   border: 1px solid var(--mp-line, #e0dfe8);
   border-radius: inherit;
   background: var(--mp-surface, #f1f1f6);
-  transition:
-    transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out),
-    background-color 140ms ease;
+  transition: transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out);
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -75,9 +75,21 @@
   flex: none;
   width: 15px;
   height: 15px;
-  color: var(--mp-accent, #6740db);
   stroke-width: 1.6;
   stroke-linejoin: round;
+}
+
+.mp-ai-composer__suggestion svg {
+  color: var(--mp-accent, #6740db);
+}
+
+.mp-ai-composer__flight-icon {
+  display: flex;
+  flex: none;
+}
+
+.mp-ai-composer__flight-icon svg {
+  color: inherit;
 }
 
 .mp-ai-composer__suggestion-text {
@@ -94,6 +106,29 @@
 
 .mp-ai-composer__suggestion[data-mp-in-flight] {
   opacity: 0;
+  transition: none;
+}
+
+.mp-ai-composer__suggestion[data-mp-in-flight]::before {
+  transform: scale(calc(1 - 0.08 * var(--mp-ai-feedback)));
+}
+
+.mp-ai-composer__moving {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+@keyframes mp-ai-composer-depart {
+  to {
+    opacity: 0;
+  }
+}
+
+.mp-ai-composer__moving--exit {
+  animation: mp-ai-composer-depart 150ms ease-out both;
 }
 
 .mp-ai-composer__flight {
@@ -107,15 +142,47 @@
 }
 
 .mp-ai-composer__material {
-  fill: var(--mp-surface, #f1f1f6);
-  stroke: var(--mp-line, #e0dfe8);
+  fill: var(--mp-ai-fill, var(--mp-surface, #f1f1f6));
+  stroke: var(--mp-ai-stroke, var(--mp-line, #e0dfe8));
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-.mp-ai-composer__joint {
-  fill: var(--mp-surface, #f1f1f6);
+.mp-ai-composer__material--connected {
   stroke: none;
+}
+
+.mp-ai-composer__outline {
+  fill: none;
+  stroke: var(--mp-ai-stroke, var(--mp-line, #e0dfe8));
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-ai-composer__joint {
+  fill: var(--mp-ai-fill, var(--mp-surface, #f1f1f6));
+  stroke: none;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .mp-ai-composer__flight {
+    --mp-ai-target: color-mix(
+      in srgb,
+      var(--mp-ai-focus-ink, var(--mp-focus)) var(--mp-ai-focus-wash, 10%),
+      var(--mp-ai-target-fill, var(--mp-surface))
+    );
+    --mp-ai-fill: color-mix(
+      in srgb,
+      var(--mp-ai-target) var(--mp-ai-blend, 100%),
+      var(--mp-ai-source-fill, var(--mp-surface))
+    );
+    --mp-ai-stroke: color-mix(
+      in srgb,
+      var(--mp-ai-target-stroke, var(--mp-line)) var(--mp-ai-blend, 100%),
+      var(--mp-ai-source-stroke, var(--mp-line))
+    );
+  }
 }
 
 .mp-ai-composer__flight-label {
@@ -159,12 +226,34 @@
   transform: scale(calc(1 - 0.04 * var(--mp-ai-feedback)));
 }
 
+.mp-ai-composer__suggestion:not(:disabled):focus-visible {
+  color: var(--mp-accent-ink, #fff);
+  outline: none;
+}
+
+.mp-ai-composer__suggestion:not(:disabled):focus-visible::before {
+  background: var(--mp-accent, #6740db);
+  border-color: var(--mp-accent, #6740db);
+}
+
+.mp-ai-composer__suggestion:not(:disabled):focus-visible svg {
+  color: var(--mp-accent-ink, #fff);
+}
+
+.mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion {
+  transition: none;
+}
+
 .mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion::before {
   transition: none;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mp-ai-composer__suggestion {
+    transition: none;
+  }
+
   .mp-ai-composer__suggestion::before {
     transition: none;
     transform: none !important;
@@ -176,7 +265,25 @@
     fill: Canvas;
     stroke: CanvasText;
   }
+  .mp-ai-composer__material--connected {
+    stroke: none;
+  }
+  .mp-ai-composer__outline {
+    stroke: CanvasText;
+  }
   .mp-ai-composer__joint {
     fill: Canvas;
+  }
+  .mp-ai-composer__suggestion:not(:disabled):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    color: CanvasText;
+  }
+  .mp-ai-composer__suggestion:not(:disabled):focus-visible::before {
+    background: Canvas;
+    border-color: Highlight;
+  }
+  .mp-ai-composer__suggestion:not(:disabled):focus-visible svg {
+    color: CanvasText;
   }
 }

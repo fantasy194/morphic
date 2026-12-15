@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: now });
   const response = await page.goto('/checks/nav05.html');
   expect(response?.ok()).toBe(true);
-  await page.clock.pauseAt(new Date(+now + 5_000));
+  await page.clock.pauseAt(new Date(+now + 60_000));
 });
 
 test('the horizontal indicator travels while links and text remain fixed', async ({ page }) => {

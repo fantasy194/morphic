@@ -23,6 +23,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         onValueChange={setDraft}
         onInput={() => setCaptured(false)}
         suggestions={suggestions}
+        appendSeparator={'\n'}
         suggestionsLabel={zh ? '推荐提示词' : 'Suggested prompts'}
         insertedMessage={zh ? '已插入提示词。' : 'Suggestion inserted.'}
         rejectedMessage={zh ? '未能插入提示词。' : 'Suggestion was not inserted.'}

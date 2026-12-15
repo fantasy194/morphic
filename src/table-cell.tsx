@@ -75,6 +75,7 @@ export function MorphicCell({
   const beginFocus = React.useRef(false);
   const composing = React.useRef(false);
   const returnFocus = React.useRef(false);
+  const keyboardReturn = React.useRef(false);
   const pendingFocus = React.useRef(false);
   const latestValue = React.useRef(value);
   latestValue.current = value;
@@ -122,9 +123,17 @@ export function MorphicCell({
       input.current?.focus();
       const length = input.current?.value.length ?? 0;
       input.current?.setSelectionRange(length, length);
-    } else if (returnFocus.current) {
-      returnFocus.current = false;
-      editButton.current?.focus();
+    } else if (!editing) {
+      if (returnFocus.current) {
+        returnFocus.current = false;
+        const target = editButton.current;
+        if (keyboardReturn.current) target?.setAttribute('data-mp-return-focus', '');
+        target?.focus();
+        if (target && target.ownerDocument.activeElement !== target) {
+          target.removeAttribute('data-mp-return-focus');
+        }
+      }
+      keyboardReturn.current = false;
     }
   }, [editing]);
 
@@ -137,6 +146,7 @@ export function MorphicCell({
 
   function begin() {
     if (disabled || session.read()) return;
+    keyboardReturn.current = false;
     beginFocus.current = true;
     session.write({ text: latestValue.current });
   }
@@ -240,9 +250,11 @@ export function MorphicCell({
                 if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === 'Enter') {
                   event.preventDefault();
+                  keyboardReturn.current = true;
                   commit();
                 } else if (event.key === 'Escape') {
                   event.preventDefault();
+                  keyboardReturn.current = true;
                   cancel();
                 }
               }}
@@ -255,6 +267,7 @@ export function MorphicCell({
               disabled={disabled || pending}
               onClick={(event) => {
                 event.stopPropagation();
+                keyboardReturn.current = event.detail === 0;
                 commit(true);
               }}
             >
@@ -269,6 +282,7 @@ export function MorphicCell({
               disabled={disabled || pending}
               onClick={(event) => {
                 event.stopPropagation();
+                keyboardReturn.current = event.detail === 0;
                 cancel();
               }}
             >
@@ -300,6 +314,8 @@ export function MorphicCell({
               aria-label={copy.edit}
               title={copy.edit}
               disabled={disabled}
+              onBlur={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
+              onPointerDown={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
               onClick={(event) => {
                 event.stopPropagation();
                 begin();

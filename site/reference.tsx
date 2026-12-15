@@ -384,6 +384,7 @@ export function Components({ current }: { current: Entry }) {
 }
 
 const demo = quickstart.split('```tsx')[1].split('```')[0].trim();
+const preset = quickstart.split('```html')[1].split('```')[0].trim();
 const theme = quickstart.split('```css')[1].split('```')[0].trim();
 
 export function Guide() {
@@ -434,8 +435,15 @@ export function Guide() {
         <h2>{t('Make it yours', '自定义主题')}</h2>
         <p>
           {t(
-            'Set data-mp-theme on the html element so dialogs and popovers inherit the same theme. Override the CSS variables you need.',
-            '将 data-mp-theme 设置在 html 元素上，让对话框和浮层继承相同主题。可以单独覆盖需要的 CSS 变量。',
+            'Pick a color theme in the header and copy its attributes to your html element. Change data-mp-theme for light or dark mode and data-mp-palette for the color family.',
+            '在顶栏选择配色主题，复制属性到 html 元素。用 data-mp-theme 切换明暗，用 data-mp-palette 选择色系。',
+          )}
+        </p>
+        <CodeBlock language={locale} label="HTML" code={preset} />
+        <p>
+          {t(
+            'To create a palette, set data-mp-palette to "custom" and load these overrides after the library styles. Each pair gives the light color first, then the dark color.',
+            '自定义配色时，把 data-mp-palette 设为 "custom"，在组件库样式之后引入下面的 CSS。每组颜色依次对应浅色和深色。',
           )}
         </p>
         <CodeBlock language={locale} label="CSS" code={theme} />
