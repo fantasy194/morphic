@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, FluidSearch } from '@fantasy194/morphic';
+import { Checkbox, Input } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
@@ -22,32 +22,35 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   );
   return (
     <div style={{ display: 'grid', gap: 12, width: '100%' }}>
-      <FluidSearch
+      <Input
+        type="search"
         label={zh ? '搜索任务' : 'Search tasks'}
         name="query"
         placeholder={zh ? '任务名称' : 'Task name'}
         value={query}
         onValueChange={setQuery}
-        filterLabel={zh ? `筛选任务，已选 ${active.length} 项` : `Task filters, ${active.length} active`}
-        filterTitle={zh ? '任务状态' : 'Task status'}
-        closeLabel={zh ? '关闭筛选' : 'Close filters'}
-        filters={
-          <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'grid', gap: 12 }}>
-            <legend style={{ fontWeight: 650, marginBottom: 10 }}>{zh ? '显示状态' : 'Show status'}</legend>
-            {statuses.map((item) => (
-              <Checkbox
-                key={item.id}
-                label={item.label}
-                checked={active.includes(item.id)}
-                onCheckedChange={(checked) => {
-                  setActive((previous) =>
-                    checked ? [...previous, item.id] : previous.filter((id) => id !== item.id),
-                  );
-                }}
-              />
-            ))}
-          </fieldset>
-        }
+        filters={{
+          label: zh ? `筛选任务，已选 ${active.length} 项` : `Task filters, ${active.length} active`,
+          title: zh ? '任务状态' : 'Task status',
+          closeLabel: zh ? '关闭筛选' : 'Close filters',
+          content: (
+            <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'grid', gap: 12 }}>
+              <legend style={{ fontWeight: 650, marginBottom: 10 }}>{zh ? '显示状态' : 'Show status'}</legend>
+              {statuses.map((item) => (
+                <Checkbox
+                  key={item.id}
+                  label={item.label}
+                  checked={active.includes(item.id)}
+                  onCheckedChange={(checked) => {
+                    setActive((previous) =>
+                      checked ? [...previous, item.id] : previous.filter((id) => id !== item.id),
+                    );
+                  }}
+                />
+              ))}
+            </fieldset>
+          ),
+        }}
       />
       <div aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
         {zh

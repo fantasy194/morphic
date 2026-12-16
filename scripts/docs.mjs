@@ -12,6 +12,7 @@ const declarationFiles = [
   'liquid',
   'motion',
   'overlays',
+  'menu',
   'select',
   'fusion',
   'fusion-field',
@@ -117,7 +118,9 @@ function componentDeclarations(name, modules) {
       return localNames.some((local) => referenced.has(local));
     })
     .map((node) =>
-      node.getText(module.source).replace(/from ['"]\.\/composer\.js['"]/g, "from '@fantasy194/morphic'"),
+      node
+        .getText(module.source)
+        .replace(/from ['"]\.\/(?:composer|menu)\.js['"]/g, "from '@fantasy194/morphic'"),
     );
   return [...imports, ...declarations].join('\n\n');
 }
@@ -142,26 +145,53 @@ function exampleImportsComponent(text, component, packageName) {
 
 function verifyCatalog(catalog, modules) {
   if (!Array.isArray(catalog) || catalog.length === 0) throw new Error('The component catalog is empty');
+  const roots = new Map();
   const names = new Set();
+  const ids = new Set();
   for (const item of catalog) {
-    if (!item || !/^[A-Z][A-Za-z0-9]*$/.test(item.name)) throw new Error('Invalid component name in catalog');
-    if (names.has(item.name)) throw new Error('Duplicate component in catalog: ' + item.name);
-    if (typeof item.group !== 'string' || !item.group.trim() || /[\r\n]/.test(item.group)) {
-      throw new Error('A single-line group is required for ' + item.name);
-    }
+    if (!item || !/^[A-Z][A-Za-z0-9]*$/.test(item.name)) throw new Error('Invalid example name in catalog');
+    if (names.has(item.name)) throw new Error('Duplicate example in catalog: ' + item.name);
     if (typeof item.description !== 'string' || !item.description.trim() || /[\r\n]/.test(item.description)) {
       throw new Error('A single-line description is required for ' + item.name);
     }
     names.add(item.name);
-    componentDeclarations(item.name, modules);
+    if (item.family) {
+      if (item.group || !/^[a-z][A-Za-z0-9]*$/.test(item.exampleKey ?? ''))
+        throw new Error('Examples need a key and inherit their group: ' + item.name);
+      continue;
+    }
+    if (!item.group?.trim() || /[\r\n]/.test(item.group) || item.exampleKey) {
+      throw new Error('A single-line group is required for ' + item.name);
+    }
+    const id = item.component ?? item.name;
+    if (ids.has(id)) throw new Error('Two pages for the same component: ' + id);
+    roots.set(item.name, { id, root: item, examples: [item] });
+    ids.add(id);
   }
-  // MotionProvider is covered by the motion guide. SharedLayout is included
-  // on the SharedElement page, since the two are used together.
-  const covered = new Set([...names, 'MotionProvider']);
-  if (names.has('SharedElement')) covered.add('SharedLayout');
+  for (const item of catalog) {
+    if (!item.family) continue;
+    const family = roots.get(item.family);
+    if (!family || family.examples.some((entry) => entry.exampleKey === item.exampleKey))
+      throw new Error('Missing parent or duplicate example key for ' + item.name);
+    family.examples.push(item);
+  }
   const exported = modules.flatMap((module) => module.components);
+  // MotionProvider is covered by the motion guide. SharedLayout is included on SharedElement.
+  const covered = new Set(['MotionProvider']);
+  if (roots.has('SharedElement')) covered.add('SharedLayout');
+  for (const { examples } of roots.values()) {
+    for (const item of examples) {
+      if (examples.length > 1 && !(item.example?.en && item.example.zh))
+        throw new Error('Missing example label for ' + item.name);
+      const component = item.component ?? item.name;
+      if (!exported.includes(component)) throw new Error('Missing component for ' + item.name);
+      covered.add(component);
+      if (exported.includes(item.name)) covered.add(item.name);
+    }
+  }
   const missing = exported.filter((name) => !covered.has(name));
   if (missing.length) throw new Error('Public components missing from catalog: ' + missing.join(', '));
+  return [...roots.values()];
 }
 
 /** Prepare deterministic documents without changing files. */
@@ -178,7 +208,7 @@ export async function prepareDocs(root = projectRoot) {
   const modules = declarationTexts.map((text, index) =>
     declarationModule(declarationFiles[index] + '.d.ts', text),
   );
-  verifyCatalog(catalog, modules);
+  const families = verifyCatalog(catalog, modules);
 
   const [start, motion, design, inputs, tableGuide, ...core] = await Promise.all([
     read(root, 'docs/getting-started.md'),
@@ -233,16 +263,40 @@ export async function prepareDocs(root = projectRoot) {
 
   const groups = new Map();
   const componentPages = [];
-  for (const item of catalog) {
-    const example = await read(root, 'site/examples/' + item.name + '.tsx');
-    if (!exampleImportsComponent(example, item.name, pkg.name)) {
-      throw new Error('Example must import ' + item.name + ' from ' + pkg.name);
+  const api = {};
+  const exported = new Set(modules.flatMap((module) => module.components));
+  for (const { id, root: item, examples } of families) {
+    const snippets = [];
+    const publicNames = new Set();
+    for (const entry of examples) {
+      const example = await read(root, 'site/examples/' + entry.name + '.tsx');
+      const name = entry.component ?? entry.name;
+      if (!exampleImportsComponent(example, name, pkg.name)) {
+        throw new Error(entry.name + ' must import ' + name + ' from ' + pkg.name);
+      }
+      publicNames.add(name);
+      if (examples.length > 1) snippets.push('### ' + entry.example.en, '');
+      if (entry !== item) snippets.push(entry.description, '');
+      snippets.push(codeBlock('tsx', example), '');
     }
-    const api = componentDeclarations(item.name, modules);
-    const path = 'docs/components/' + item.name + '.md';
+    const compatibility = examples
+      .map(({ name }) => name)
+      .filter((name) => exported.has(name) && !publicNames.has(name));
+    const declarations = [];
+    for (const name of [...publicNames, ...compatibility]) {
+      api[name] = componentDeclarations(name, modules);
+      if (name === compatibility[0])
+        declarations.push(
+          '### Earlier entry points',
+          '',
+          'Existing imports can continue to use these names. The examples above use the shared API.',
+          '',
+        );
+      declarations.push(codeBlock('ts', api[name]), '');
+    }
     const page = clean(
       [
-        '# ' + item.name,
+        '# ' + id,
         '',
         item.description,
         '',
@@ -250,24 +304,27 @@ export async function prepareDocs(root = projectRoot) {
           link('docs/getting-started.md') +
           ') for installation and theme setup.',
         '',
-        '## Example',
+        examples.length > 1 ? '## Examples' : '## Example',
         '',
-        'This example comes from the running component playground.',
-        '',
-        codeBlock('tsx', example),
-        '',
+        ...snippets,
         '## TypeScript API',
         '',
         'Declarations below are generated from the library build.',
         '',
-        codeBlock('ts', api),
+        ...declarations,
       ].join('\n'),
     );
-    outputs.set('site/public/' + path, page);
-    componentPages.push({ name: item.name, path, page });
+    // Keep links from older versions functional without repeating pages in either index.
+    for (const name of new Set([id, ...examples.map(({ name }) => name)])) {
+      const path = 'site/public/docs/components/' + name + '.md';
+      if (outputs.has(path)) throw new Error('Duplicate component URL: ' + name);
+      outputs.set(path, page);
+    }
+    componentPages.push({ name: id, page });
     if (!groups.has(item.group)) groups.set(item.group, []);
-    groups.get(item.group).push(item);
+    groups.get(item.group).push({ name: id, description: item.description, examples });
   }
+  outputs.set('site/generated/api.json', JSON.stringify(api) + '\n');
 
   const index = [
     '# Morphic',
@@ -309,7 +366,15 @@ export async function prepareDocs(root = projectRoot) {
     index.push('', '## ' + group, '');
     for (const item of items) {
       index.push(
-        '- [' + item.name + '](' + link('docs/components/' + item.name + '.md') + ') — ' + item.description,
+        '- [' +
+          item.name +
+          '](' +
+          link('docs/components/' + item.name + '.md') +
+          ') — ' +
+          item.description +
+          (item.examples.length > 1
+            ? ' Examples include ' + item.examples.map((entry) => entry.example.en).join(', ') + '.'
+            : ''),
       );
     }
   }
@@ -383,6 +448,7 @@ export async function prepareDocs(root = projectRoot) {
   return {
     outputs,
     catalog,
+    families,
     exportedComponents: modules.flatMap((module) => module.components),
     homepage: homepage.href,
   };
@@ -395,9 +461,12 @@ export async function writeDocs(root = projectRoot) {
   await mkdir(componentDir, { recursive: true });
   // This directory is owned by the generator. Remove old Markdown pages when
   // a component leaves the catalog, without touching other file types.
-  const expectedPages = new Set(result.catalog.map((item) => item.name + '.md'));
   for (const entry of await readdir(componentDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith('.md') && !expectedPages.has(entry.name)) {
+    if (
+      entry.isFile() &&
+      entry.name.endsWith('.md') &&
+      !result.outputs.has('site/public/docs/components/' + entry.name)
+    ) {
       await unlink(join(componentDir, entry.name));
     }
   }
@@ -437,11 +506,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         );
         process.exitCode = 1;
       } else {
-        console.log('LLM documentation is current for ' + result.catalog.length + ' components.');
+        console.log('LLM documentation is current for ' + result.families.length + ' components.');
       }
     } else {
       const result = await writeDocs();
-      console.log('Generated LLM documentation and ' + result.catalog.length + ' component pages.');
+      console.log('Generated LLM documentation and ' + result.families.length + ' component pages.');
     }
   } catch (error) {
     console.error('Documentation generation failed: ' + error.message);

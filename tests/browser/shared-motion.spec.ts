@@ -91,7 +91,7 @@ test('all three transfer examples are linked and keep their distinct semantics a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const audit = await new AxeBuilder({ page }).include('.preview').include('.transfer-links').analyze();
   expect(audit.violations.map(({ id }) => id)).toEqual([]);
-  await family.getByRole('link', { name: /Segmented Control/ }).click();
+  await family.getByRole('link', { name: /Radio Group/ }).click();
   await preview.getByRole('radio', { name: 'List' }).click();
   await expect(preview.getByRole('radio', { name: 'List' })).toBeChecked();
   await family.getByRole('link', { name: /Gooey Tabs/ }).click();

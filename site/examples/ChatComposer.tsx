@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChatComposer, Surface } from '@fantasy194/morphic';
+import { Composer, Surface } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -31,7 +31,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </Surface>
         ))}
       </div>
-      <ChatComposer
+      <Composer
         label={zh ? '消息' : 'Message'}
         sendLabel={zh ? '发送消息' : 'Send message'}
         sendingLabel={zh ? '正在发送' : 'Sending message'}

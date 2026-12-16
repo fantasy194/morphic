@@ -83,26 +83,29 @@ test('focus follows an editing surface, leaving its content, values and click ta
     el.style.setProperty('--mp-feedback', '0');
   });
   const before = await input.boundingBox();
-  const rest = await input.evaluate((n) => getComputedStyle(n).backgroundColor);
+  const tint = shell.locator('.mp-focus-contour__wash');
+  await expect(tint).toBeHidden();
   await input.click();
   await expect(input).toBeFocused();
   await expect(input).toHaveCSS('outline-style', 'none');
   await expect(input).toHaveCSS('filter', 'none');
   await expect(input).toHaveCSS('transform', 'none');
   expect(await input.boundingBox()).toEqual(before);
-  expect(await input.evaluate((n) => getComputedStyle(n).backgroundColor)).not.toBe(rest);
+  await expect(tint).toBeVisible();
+  await expect(tint).toHaveCSS('fill', 'rgb(122, 50, 159)');
   await expect(input).toHaveCSS('caret-color', 'rgb(122, 50, 159)');
   expect(await shell.evaluate((node) => getComputedStyle(node, '::after').content)).toBe('none');
   const wash = (value: string) =>
-    input.evaluate((node, value) => {
+    shell.evaluate((node, value) => {
       (node as HTMLElement).style.setProperty('--mp-focus-wash', value);
-      return getComputedStyle(node).backgroundColor;
+      return getComputedStyle(node.querySelector('.mp-focus-contour__wash')!).opacity;
     }, value);
   expect(await wash('0%')).not.toBe(await wash('12%'));
   await input.press('ArrowUp');
   expect(Number(await input.inputValue())).toBeCloseTo(3.1, 1);
   await input.press('Tab');
   await expect(input).not.toBeFocused();
+  await expect(tint).toBeHidden();
   expect(await shell.evaluate((n) => getComputedStyle(n, '::after').content)).toBe('none');
   // Plain controls embedded next to the library keep the host page's own rules.
   expect(
@@ -250,9 +253,14 @@ test('contrast mode keeps a system focus signal for the same targets', async ({ 
     test.remove();
     return val;
   });
+  const editor = page.locator('.shape-control .mp-input');
+  await editor.focus();
+  await expect(editor).toBeFocused();
+  const ring = page.locator('.shape-control .mp-focus-contour__ring');
+  await expect(ring).toBeVisible();
+  await expect(ring).toHaveCSS('fill', computed);
   for (const target of [
     page.locator('.stage-actions .replay'),
-    page.locator('.shape-control .mp-input'),
     page.locator('.parameters .mp-checkbox__root').first(),
   ]) {
     await target.focus();

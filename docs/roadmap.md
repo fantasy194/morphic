@@ -2,9 +2,9 @@
 
 ## Current
 
-v0.6.0 adds six palettes with light and dark modes, a page transition that starts at the theme control, and adjustable shadows on floating surfaces. Focus follows the shape of each control. Prompt insertion and column reordering keep the surrounding content in view as the surface changes.
+v0.7.0 groups the component library by task. Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The 45 examples include six input patterns, Morphic Table, six reusable table parts and the controls used to build the site. Discover input and data collections under Components. The original v0.1 demo stays standalone.
+The component directory groups 46 examples under 32 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 

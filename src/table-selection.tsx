@@ -14,6 +14,7 @@ import {
   type RefObject,
 } from 'react';
 import { cornerStyle } from './corners.js';
+import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
 import { fillet } from './core/index.js';
 import { useImpulse, type Impulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
@@ -37,18 +38,21 @@ export interface MorphicCheckboxProps extends Omit<
 
 /** A compact controlled checkbox for row and page selection. */
 export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps>(function MorphicCheckbox(
-  { label, checked, onCheckedChange, disabled, className, ...inputProps },
+  { label, checked, onCheckedChange, disabled, readOnly, className, form, ...inputProps },
   forwardedRef,
 ) {
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLLabelElement>(null);
+  const { selected, mixed, request } = useCheckboxState(root, { checked, form, onCheckedChange });
   const { superellipse, reducedMotion } = useMotion();
   useImperativeHandle(forwardedRef, () => input.current!, []);
   useClientLayoutEffect(() => {
-    if (input.current) input.current.indeterminate = checked === 'mixed';
-  }, [checked]);
+    if (input.current) input.current.indeterminate = mixed;
+  }, [mixed]);
 
   return (
     <label
+      ref={root}
       {...feedbackKeyboard}
       className={['mp-data-checkbox', disabled && 'mp-data-checkbox--disabled', className]
         .filter(Boolean)
@@ -61,14 +65,22 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
         ref={input}
         type="checkbox"
         className="mp-data-checkbox__input"
-        checked={checked === true}
-        aria-checked={checked}
+        form={form}
+        checked={selected}
+        aria-checked={mixed ? 'mixed' : selected}
         aria-label={label}
-        data-mp-mixed={checked === 'mixed' || undefined}
+        aria-readonly={inputProps['aria-readonly'] ?? (readOnly || undefined)}
+        data-mp-mixed={mixed || undefined}
         disabled={disabled}
+        readOnly={readOnly}
         onChange={(event) => {
           const element = event.currentTarget;
-          onCheckedChange(element.checked);
+          if (readOnly) {
+            element.checked = selected;
+            element.indeterminate = mixed;
+            return;
+          }
+          request(element.checked);
           // Clicking a mixed native checkbox clears indeterminate before the
           // change event. A host may decline the change or respond later.
           queueMicrotask(() => {
@@ -77,17 +89,7 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
         }}
       />
       <span className="mp-data-checkbox__box" aria-hidden="true">
-        {checked !== false && (
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" focusable="false">
-            <path
-              d={checked === 'mixed' ? 'M3.5 8h9' : 'M3.2 8.1 6.5 11.1 12.8 4.8'}
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
+        <CheckboxGlyph selected={selected} mixed={mixed} />
       </span>
     </label>
   );

@@ -192,6 +192,12 @@ The signature shape joins two unequal disks with circular arcs tangent to both. 
 - **Liquid geometry** offers both a geometric renderer and a filter preview. Arrow keys, Home, End and Escape complement pointer manipulation.
 - **Overlays** use panel surfaces, line borders and a shared corner radius. Dialogs add a backdrop and 24px content padding.
 
+## Choosing a component
+
+Name a control for the action or value it owns. Add a capability when the interaction still edits the same value. The site presents the result as one component with examples. For instance, `Input` can reveal a clear action, show validation, anchor a filter panel and host a separate trailing action. The input, selection and accessible label keep their identity. A composer commits a message and a token editor commits a list, so they have their own contracts.
+
+Apply the same rule to the site. A leading chevron and a trailing source glyph use the two icon slots on `Link`. A label change on `Button` can move its intrinsic edges. Magnetism translates the label, icon and background together while the stationary button receives input. Use [component boundaries](docs/design-language.md#component-boundaries) when considering a new variation.
+
 ## Implementation checklist
 
 - Do build the site from the public components. Keep routing, page layout and example data in the site. Extend a library primitive when the site needs a reusable behavior.

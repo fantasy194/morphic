@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { MorphicCheckbox } from '@fantasy194/morphic';
+import { useState } from 'react';
+import { Checkbox } from '@fantasy194/morphic';
 
 const tasks = [
   { id: 'brief', en: 'Outline the brief', zh: '整理需求' },
@@ -9,7 +9,6 @@ const tasks = [
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [selected, setSelected] = useState<string[]>(['brief']);
-  const uid = useId();
   const zh = locale.startsWith('zh');
   const all = selected.length === tasks.length ? true : selected.length ? 'mixed' : false;
   const allLabel = zh ? '选择全部任务' : 'Select all tasks';
@@ -28,22 +27,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           paddingBottom: 8,
         }}
       >
-        <MorphicCheckbox
-          id={`${uid}-all`}
+        <Checkbox
+          size="compact"
           label={allLabel}
           checked={all}
           onCheckedChange={(checked) => setSelected(checked ? tasks.map((task) => task.id) : [])}
         />
-        <label htmlFor={`${uid}-all`} style={{ cursor: 'pointer', fontWeight: 600 }}>
-          {allLabel}
-        </label>
       </div>
       {tasks.map((task) => {
         const text = zh ? task.zh : task.en;
         return (
           <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <MorphicCheckbox
-              id={`${uid}-${task.id}`}
+            <Checkbox
+              size="compact"
               label={text}
               name="tasks"
               value={task.id}
@@ -56,9 +52,6 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 )
               }
             />
-            <label htmlFor={`${uid}-${task.id}`} style={{ cursor: 'pointer' }}>
-              {text}
-            </label>
           </div>
         );
       })}

@@ -1,5 +1,13 @@
 # Maintainer handoff
 
+## v0.7.0
+
+- Start with the [value and commit rule](design-language.md#component-boundaries). Each of the 32 directory entries can have several runnable examples. `site/catalog.json` assigns the group to the root. Give a variant a `family`, `exampleKey`, bilingual example label and, where needed, a `component` for its real import. Keep older slugs and imports usable.
+- Exercise `#/components/Input/endAction` with both switches. A partially edited draft stays in the same native input. Clear returns focus. The filter button has its own focus and popover. Check 320px, RTL, forced colors and a local `MotionProvider` at exponents 2 and 5.
+- Click Bookmark twice in quick succession. The width reverses from the current frame. The magnetic example moves the surface and content by the same distance and keeps the native button stationary. Check the leading chevron on both collection pages.
+- Test range changes with a non-divisible step. The original `LiquidSlider` now follows the native range's valid steps. A maximum of 10 with a minimum of 0 and a step of 3 has an effective endpoint of 9.
+- Run `npm run build` after changing a declaration or example. It generates the API data for the website, the Markdown pages and both tracked LLM indexes. The 46 running examples are shared with the package tests.
+
 ## v0.6.0
 
 The header palette and mode controls operate across the entire site. Check the twelve combinations on the stage, tags, selection, inputs and open menus. Keep both `data-mp-palette` and `data-mp-theme` on the HTML root. A local override must work inside an open portal. Verify system mode, direct keyboard activation, interrupted transitions and a 320px viewport after changing the selector.

@@ -4,7 +4,7 @@
 
 **一套为 React 设计的扁平流体界面组件库。** 共享元素让用户看清对象移到了哪里，错峰动画表达阅读顺序，数字滚动显示哪些数位发生了变化。
 
-[在线实验室](https://fantasy194.github.io/morphic/) · [45 个组件示例](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
+[在线实验室](https://fantasy194.github.io/morphic/) · [32 个组件与 46 个示例](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -23,7 +23,7 @@
 
 [![项目任务表展示连续选区、进度和批量操作](assets/project-tasks.png)](https://fantasy194.github.io/morphic/#/components/data)
 
-站点本身使用组件库的公开接口搭建。可以从[组件目录](https://fantasy194.github.io/morphic/#/components)查看[双圆交互](https://fantasy194.github.io/morphic/#/components/FusionField)和[代码面板](https://fantasy194.github.io/morphic/#/components/CodeBlock)的用法。
+站点本身使用组件库的公开接口搭建。可以从[组件目录](https://fantasy194.github.io/morphic/#/components)查看[双圆交互](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive)和[代码面板](https://fantasy194.github.io/morphic/#/components/CodeBlock)的用法。
 
 ## 形变表达什么
 
@@ -31,11 +31,11 @@
 
 | 关系 | 可操作的例子 |
 | --- | --- |
-| 吸附 | [滑块](https://fantasy194.github.io/morphic/#/components/LiquidSlider)到达上限时先合圆再收缩，[拖放目标](https://fantasy194.github.io/morphic/#/components/GooeyDraggable)确认接收后回弹 |
+| 吸附 | [滑块](https://fantasy194.github.io/morphic/#/components/Slider/magneticStop)到达上限时先合圆再收缩，[拖放目标](https://fantasy194.github.io/morphic/#/components/GooeyDraggable)确认接收后回弹 |
 | 融合 | [相邻筛选条件](https://fantasy194.github.io/morphic/#/components/FilterChips)连成一组，[处理中](https://fantasy194.github.io/morphic/#/components/MetaballLoader)的粒子聚拢、分开 |
-| 分离 | [快捷菜单](https://fantasy194.github.io/morphic/#/components/LiquidMenu)分出多个操作，[输入框](https://fantasy194.github.io/morphic/#/components/ChatComposer)在有内容时分出发送按钮 |
+| 分离 | [快捷菜单](https://fantasy194.github.io/morphic/#/components/Menu)分出多个操作，[输入框](https://fantasy194.github.io/morphic/#/components/Composer)在有内容时分出发送按钮 |
 | 派生 | [通知](https://fantasy194.github.io/morphic/#/components/SourceToast)从铃铛展开，关闭时回到铃铛 |
-| 状态转移 | [标签页](https://fantasy194.github.io/morphic/#/components/GooeyTabs)切换面板，[分段选择](https://fantasy194.github.io/morphic/#/components/SegmentedControl)切换选项，[共享元素](https://fantasy194.github.io/morphic/#/components/SharedElement)跨容器移动。三者共用先放大、再移动、最后收拢的转场 |
+| 状态转移 | [标签页](https://fantasy194.github.io/morphic/#/components/GooeyTabs)切换面板，[分段选择](https://fantasy194.github.io/morphic/#/components/RadioGroup/segmented)切换选项，[共享元素](https://fantasy194.github.io/morphic/#/components/SharedElement)跨容器移动。三者共用先放大、再移动、最后收拢的转场 |
 
 [对照三种转场](assets/shared-motion.gif)。分段选择和标签页的外框与选中块沿同一条超椭圆曲线收边，停稳后默认留出 4px 的间隙。共享元素跨容器移动时保留图案本身的轮廓。
 
@@ -45,7 +45,7 @@
 
 [观看同一组控件的超椭圆指数从 2 调到 5](assets/contours.gif)
 
-在[动效实验室](https://fantasy194.github.io/morphic/)拖动**超椭圆**滑杆，或在右侧输入指数。数值框本身、渲染模式选择器和[聊天输入框](https://fantasy194.github.io/morphic/#/components/ChatComposer)会一起变化。指数 2 对应圆弧，默认值是 3，调到 5 会保留更长的直边。切换弹性材质会保留这个设置。
+在[动效实验室](https://fantasy194.github.io/morphic/)拖动**超椭圆**滑杆，或在右侧输入指数。数值框本身、渲染模式选择器和[聊天输入框](https://fantasy194.github.io/morphic/#/components/Composer)会一起变化。指数 2 对应圆弧，默认值是 3，调到 5 会保留更长的直边。切换弹性材质会保留这个设置。
 
 在 `MotionProvider` 上设置 `superellipse` 可以统一整套界面的轮廓。为某个区域嵌套一层 `MotionProvider`，即可单独调整。需要和液滴相切的端点仍保持圆形。
 
@@ -60,7 +60,7 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -69,7 +69,7 @@ npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
 'use client';
 
 import { useState } from 'react';
-import { LiquidSlider, MotionProvider, RollingNumber } from '@fantasy194/morphic';
+import { MotionProvider, RollingNumber, Slider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 export default function Level() {
@@ -77,7 +77,8 @@ export default function Level() {
 
   return (
     <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
-      <LiquidSlider
+      <Slider
+        magneticStop
         label="强度"
         value={level}
         onValueChange={setLevel}
@@ -93,15 +94,21 @@ export default function Level() {
 
 ## 组件
 
-| 类别 | 公开示例 |
+组件目录将 46 个可运行示例归入 32 个入口。先看要处理的值或操作。例如，一个 [Input](https://fantasy194.github.io/morphic/#/components/Input) 可以同时提供清空、尾部按钮和筛选面板。[分别开关清空与添加](https://fantasy194.github.io/morphic/#/components/Input/endAction)，输入的草稿会保留。
+
+| 要完成的操作 | 组件和可选能力 |
 | --- | --- |
-| 基础组件 | `IconButton`、`Surface`、`CopyButton`、`CodeBlock` |
-| 动效 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair`、`FusionField` |
-| 输入与操作 | `Slider`、`Button`、`MagneticButton`、`Input`、`Switch`、`Checkbox`、`RadioGroup`、`Select`、`LiquidSlider`、`ChatComposer`、`FilterChips` |
-| Morphic Input | `LiquidInput`、`FluidSearch`、`LiquidTokens`、`MagneticStepper`、`AdaptiveValidation`、`AIComposer` |
-| Morphic Data | `MorphicTable`、`MorphicCheckbox`、`MorphicCell`、`MorphicFilter`、`MorphicProgress`、`MorphicPagination`、`MorphicContextMenu` |
-| 导航 | `Navigation`、`Link`、`SegmentedControl`、`GooeyTabs`、`Accordion` |
-| 浮层 | `LiquidMenu`、`MorphingPopover`、`Dialog`、`SourceToast` |
+| 触发操作 | `Button` 随文案弹性调整尺寸，`magnetic` 开启磁吸，`iconLabel` 用于图标按钮。`CopyButton` 处理剪贴板结果。 |
+| 编辑一个值 | `Input` 可组合 `clearable`、`endAction`、`filters` 和 `status` |
+| 编辑消息、标签或数值 | `Composer` 可加 `suggestions`，`LiquidTokens` 编辑标签数组，`MagneticStepper` 调整数值 |
+| 选择与调整 | `Switch`、`Checkbox` 可紧凑显示、`RadioGroup` 可加 `segmented`、`Select`、`FilterChips` 可显示已生效条件、`Slider` 可加 `magneticStop` |
+| 导航与内容切换 | `Navigation`、`Link`、`GooeyTabs`、`Accordion` |
+| 打开浮层 | `Menu` 可加 `contextual`、`MorphingPopover`、`Dialog`、`SourceToast` |
+| 操作结构化数据 | `MorphicTable`、`MorphicCell`、`MorphicProgress`、`MorphicPagination` |
+| 展示内容 | `Surface`、`CodeBlock` |
+| 表达运动关系 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` 与可交互的 `FusionField` |
+
+原有导入方式和链接仍可使用。[组件设计指南](docs/design-language.md#component-boundaries) 说明了如何按语义选择组件。
 
 [Base UI](https://base-ui.com/react/overview/quick-start) 处理键盘、焦点、表单和浮层定位。Morphic 的 Liquid Motion System 负责弹簧、共享元素、错峰与滚动数字。双圆用精确相切的内凹圆弧连接，多物体融合可用局部 SVG 滤镜。文字、图标和点击区域始终独立。
 

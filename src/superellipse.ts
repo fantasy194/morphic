@@ -232,7 +232,8 @@ function convexInset(
  * `inset`; the resulting inner contour is offset by that distance along the
  * normal and translated back to the final 0..width by 0..height box.
  * A disk attached at the end can keep its exact upper or both circular
- * corners while the other corners follow the global exponent.
+ * corners while the other corners follow the global exponent. Use a progress
+ * between 0 and 1 to round the joining end continuously during attachment.
  *
  * Exponents are bounded to [2, 5]. Nonpositive dimensions return no path.
  */
@@ -243,7 +244,7 @@ export function superellipsePath(
   rx: number,
   ry = rx,
   inset = 0,
-  roundEnd: 'none' | 'top' | 'both' = 'none',
+  roundEnd: 'none' | 'top' | 'both' | { progress: number } = 'none',
 ): string {
   if (![width, height].every(Number.isFinite) || width <= 0 || height <= 0) return '';
   const exponent = Number.isFinite(n) ? clamp(n, 2, 5) : 3;
@@ -257,6 +258,16 @@ export function superellipsePath(
   const segments = insetFolds(a, b, exponent, gap) ? null : corner(a, b, exponent, gap);
   if (!segments) return convexInset(width, height, exponent, a, b, gap);
 
+  const progress =
+    typeof roundEnd === 'object' && Number.isFinite(roundEnd.progress)
+      ? clamp(roundEnd.progress, 0, 1)
+      : roundEnd === 'both'
+        ? 1
+        : 0;
+  const joining =
+    progress > 0 && progress < 1 && exponent !== 2
+      ? (corner(a, b, exponent + (2 - exponent) * progress, gap) ?? segments)
+      : segments;
   const left = a - gap;
   const right = width + gap - a;
   const top = b - gap;
@@ -266,7 +277,8 @@ export function superellipsePath(
       x: (mirrorX ? left : right) + (mirrorX ? -p.x : p.x),
       y: (mirrorY ? bottom : top) + (mirrorY ? -p.y : p.y),
     });
-    const list = reverse ? [...segments].reverse() : segments;
+    const quadrant = mirrorX ? segments : joining;
+    const list = reverse ? [...quadrant].reverse() : quadrant;
     return list
       .map((segment) => {
         const controls = reverse
@@ -282,13 +294,13 @@ export function superellipsePath(
     ' 0 H ' +
     fmt(right) +
     ' ' +
-    (roundEnd === 'none'
+    (progress < 1 && roundEnd !== 'top'
       ? command(false, false, false)
       : `A ${fmt(left)} ${fmt(top)} 0 0 1 ${fmt(width)} ${fmt(top)}`) +
     ' V ' +
     fmt(bottom) +
     ' ' +
-    (roundEnd !== 'both'
+    (progress < 1
       ? command(false, true, true)
       : `A ${fmt(left)} ${fmt(top)} 0 0 1 ${fmt(right)} ${fmt(height)}`) +
     ' H ' +

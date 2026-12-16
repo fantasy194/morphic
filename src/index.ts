@@ -7,6 +7,7 @@ export * from './rolling-number.js';
 export * from './controls.js';
 export * from './liquid.js';
 export * from './overlays.js';
+export * from './menu.js';
 export * from './select.js';
 export * from './fusion.js';
 export * from './fusion-field.js';

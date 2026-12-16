@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { IconButton } from '@fantasy194/morphic';
+import { Button } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [saved, setSaved] = useState(false);
   const zh = locale.startsWith('zh');
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <IconButton
+      <Button
         variant="secondary"
-        label={zh ? '收藏任务' : 'Bookmark task'}
+        iconLabel={zh ? '收藏任务' : 'Bookmark task'}
         aria-pressed={saved}
         onClick={() => setSaved(!saved)}
       >
@@ -21,10 +21,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             strokeLinejoin="round"
           />
         </svg>
-      </IconButton>
-      <IconButton
+      </Button>
+      <Button
         size="compact"
-        label={zh ? '清除收藏' : 'Clear bookmark'}
+        iconLabel={zh ? '清除收藏' : 'Clear bookmark'}
         disabled={!saved}
         onClick={() => setSaved(false)}
       >
@@ -39,7 +39,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         >
           <path d="M5 5l14 14M19 5 5 19" strokeLinecap="round" />
         </svg>
-      </IconButton>
+      </Button>
       <span aria-live="polite" style={{ fontSize: 13, color: 'var(--mp-muted)' }}>
         {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
       </span>

@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
+import { useRangeState, type RangeState } from './range-state.js';
+import { MagneticSliderView } from './magnetic-slider.js';
 
 export interface SliderProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -24,30 +25,50 @@ export interface SliderProps extends Omit<
   /** Optional Intl formatting for the rolling number. */
   format?: Intl.NumberFormatOptions;
   locale?: string | string[];
+  /** Join the thumb to a maximum-value shortcut when it reaches the end. */
+  magneticStop?: boolean;
+  /** The fraction of the range in which a released pointer snaps to the maximum. */
+  snapThreshold?: number;
+  /** Accessible name for the optional maximum-value shortcut. */
+  maxActionLabel?: string;
+  /** Optional visual for the maximum-value shortcut. Defaults to the infinity mark. */
+  maxIcon?: React.ReactNode;
+  /** Called when a changed value is committed. A cancelled drag is never committed. */
+  onValueCommitted?: (value: number) => void;
+  /** Visually hide the label while retaining its accessible name. */
+  hideLabel?: boolean;
+  /** A custom visual readout. Supply getAriaValueText if it is not text. */
+  formatValue?: (value: number) => React.ReactNode;
+  getAriaValueText?: (value: number) => string;
+  startLabel?: React.ReactNode;
+  endLabel?: React.ReactNode;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-function decimalPlaces(number: number): number {
-  if (!Number.isFinite(number)) return 0;
-  const [digits, exponent = '0'] = String(number).toLowerCase().split('e');
-  return Math.min(12, Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent)));
-}
-
-/** A compact native range control with a spring-driven material response. */
-export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
-  {
+function CompactSlider({ options, range }: { options: SliderProps; range: RangeState }) {
+  const {
     label,
-    value,
-    defaultValue,
-    min = 0,
-    max = 100,
-    step = 1,
+    value: _value,
+    defaultValue: _defaultValue,
+    min: _min,
+    max: _max,
+    step: _step,
     suffix = '',
     showValue = true,
-    onValueChange,
+    onValueChange: _onValueChange,
+    onValueCommitted,
     format,
     locale,
+    magneticStop: _magneticStop,
+    snapThreshold: _snapThreshold,
+    maxActionLabel: _maxActionLabel,
+    maxIcon: _maxIcon,
+    hideLabel,
+    formatValue,
+    getAriaValueText,
+    startLabel,
+    endLabel,
     id,
     className,
     style,
@@ -63,32 +84,28 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     onBlur,
     'aria-valuetext': ariaValueText,
     ...inputProps
-  },
-  forwardedRef,
-) {
-  const low = Number.isFinite(min) ? min : 0;
-  const high = Number.isFinite(max) ? Math.max(low, max) : Math.max(low, 100);
-  const increment = Number.isFinite(step) && step > 0 ? step : 1;
-  const precision = Math.max(decimalPlaces(low), decimalPlaces(increment));
-  const normalize = (number: number) => {
-    const raw = Number.isFinite(number) ? number : low + (high - low) / 2;
-    if (low === high) return low;
-    const lastStep = Math.max(0, Math.floor((high - low) / increment + 1e-9));
-    const steps = clamp(Math.round((clamp(raw, low, high) - low) / increment), 0, lastStep);
-    return clamp(Number((low + steps * increment).toFixed(precision)), low, high);
-  };
-  const initial = React.useRef(normalize(defaultValue ?? low + (high - low) / 2));
-  const [internal, setInternal] = React.useState(initial.current);
-  const actual = normalize(value === undefined ? internal : value);
+  } = options;
+  const {
+    low,
+    high,
+    increment,
+    precision,
+    actual,
+    actualRef,
+    requestedRef,
+    root,
+    input,
+    setInput,
+    resetGesture,
+    update,
+  } = range;
   const [hovered, setHovered] = React.useState(false);
   const [pressed, setPressed] = React.useState(false);
-  const root = React.useRef<HTMLDivElement>(null);
-  const input = React.useRef<HTMLInputElement>(null);
-  const actualRef = React.useRef(actual);
-  const changed = React.useRef(onValueChange);
   const gesture = React.useRef<{ id: number; start: number } | null>(null);
   const cancelled = React.useRef<number | null>(null);
   const cleanupTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const committed = React.useRef(onValueCommitted);
+  committed.current = onValueCommitted;
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const { reducedMotion } = useMotion();
@@ -97,51 +114,23 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
   const digits = increment < 1 ? Math.max(2, precision) : precision;
   const numberFormat =
     format ?? (digits ? { minimumFractionDigits: digits, maximumFractionDigits: digits } : undefined);
-  actualRef.current = actual;
-  changed.current = onValueChange;
-  React.useImperativeHandle(forwardedRef, () => input.current as HTMLInputElement, []);
-
-  const update = (next: number) => {
-    const accepted = normalize(next);
-    if (Object.is(accepted, actualRef.current)) return;
-    if (value === undefined) {
-      actualRef.current = accepted;
-      setInternal(accepted);
-    }
-    changed.current?.(accepted);
-  };
   const latestUpdate = React.useRef(update);
   latestUpdate.current = update;
-
-  const reset = () => normalize(value === undefined ? initial.current : value);
-  useFormReset(
-    root,
-    form,
-    () => {
-      const element = input.current;
-      if (!element) return;
-      const previous = element.value;
-      element.defaultValue = String(reset());
-      element.value = previous;
-    },
-    () => {
-      const next = reset();
-      if (value === undefined) setInternal(next);
-      if (input.current) input.current.value = String(next);
-      actualRef.current = next;
-      gesture.current = null;
-      cancelled.current = null;
-      setPressed(false);
-    },
-  );
+  resetGesture.current = () => {
+    gesture.current = null;
+    cancelled.current = null;
+    setPressed(false);
+  };
 
   React.useEffect(() => {
     const owner = input.current?.ownerDocument;
     if (!owner) return;
     const release = (event: PointerEvent) => {
       if (gesture.current?.id === event.pointerId) {
+        const start = gesture.current.start;
         gesture.current = null;
         setPressed(false);
+        if (!Object.is(start, requestedRef.current)) committed.current?.(requestedRef.current);
       }
       if (cancelled.current === event.pointerId) {
         setPressed(false);
@@ -182,6 +171,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
 
   React.useEffect(() => {
     if (!disabled) return;
+    if (gesture.current) latestUpdate.current(gesture.current.start);
     gesture.current = null;
     cancelled.current = null;
     setPressed(false);
@@ -195,17 +185,23 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
     >
       <div className="mp-slider__header">
-        <label htmlFor={inputId}>{label}</label>
+        <label htmlFor={inputId} className={hideLabel ? 'mp-liquid-sr-only' : undefined}>
+          {label}
+        </label>
         {showValue && (
           <span className="mp-slider__value" aria-hidden="true">
-            <RollingNumber value={actual} locale={locale} format={numberFormat} stagger={10} />
+            {formatValue ? (
+              formatValue(actual)
+            ) : (
+              <RollingNumber value={actual} locale={locale} format={numberFormat} stagger={10} />
+            )}
             {suffix && <span className="mp-slider__unit">{suffix}</span>}
           </span>
         )}
       </div>
       <input
         {...inputProps}
-        ref={input}
+        ref={setInput}
         id={inputId}
         type="range"
         form={form}
@@ -215,7 +211,9 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
         step={increment}
         value={actual}
         disabled={disabled}
-        aria-valuetext={ariaValueText ?? (suffix ? `${actual} ${suffix}` : undefined)}
+        aria-valuetext={
+          ariaValueText ?? getAriaValueText?.(actual) ?? (suffix ? `${actual} ${suffix}` : undefined)
+        }
         style={
           {
             '--mp-slider-fill': `${fill}%`,
@@ -228,12 +226,15 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
             event.currentTarget.value = String(actualRef.current);
             return;
           }
-          update(event.currentTarget.valueAsNumber);
+          const before = actualRef.current;
+          const next = update(event.currentTarget.valueAsNumber);
+          if (!gesture.current && !Object.is(before, next)) committed.current?.(next);
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event);
           if (event.defaultPrevented || disabled || !event.isPrimary || event.button !== 0) return;
           gesture.current = { id: event.pointerId, start: actualRef.current };
+          requestedRef.current = actualRef.current;
           cancelled.current = null;
           setPressed(true);
         }}
@@ -279,6 +280,59 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
           onBlur?.(event);
         }}
       />
+      {(startLabel != null || endLabel != null) && (
+        <div className="mp-liquid-slider-ends">
+          <span>{startLabel}</span>
+          <span>{endLabel}</span>
+        </div>
+      )}
     </div>
   );
+}
+
+/** A native range control with an optional magnetic stop. */
+export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(props, ref) {
+  const range = useRangeState(props, ref);
+  return props.magneticStop ? (
+    <MagneticSliderView options={props} range={range} />
+  ) : (
+    <CompactSlider options={props} range={range} />
+  );
 });
+
+export interface LiquidSliderProps {
+  /** Accessible name for the slider. */
+  label: string;
+  hideLabel?: boolean;
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  name?: string;
+  /** Accessible name for the maximum-value shortcut. */
+  maxActionLabel?: string;
+  /** Optional visual for the maximum-value shortcut. */
+  maxIcon?: React.ReactNode;
+  className?: string;
+  /** The value is emitted immediately for keyboard, pointer and form input. */
+  onValueChange?: (value: number) => void;
+  /** Called when a changed value is committed, never for a cancelled drag. */
+  onValueCommitted?: (value: number) => void;
+  /** The end of the range attracts the thumb within this fraction of the range. */
+  snapThreshold?: number;
+  showValue?: boolean;
+  formatValue?: (value: number) => React.ReactNode;
+  /** Accessible value text when the visual formatter returns a non-text node. */
+  getAriaValueText?: (value: number) => string;
+  startLabel?: React.ReactNode;
+  endLabel?: React.ReactNode;
+}
+
+/** @deprecated Use Slider with magneticStop. */
+export const LiquidSlider = React.forwardRef<HTMLInputElement, LiquidSliderProps>(
+  function LiquidSlider(props, ref) {
+    return <Slider {...props} ref={ref} defaultValue={props.defaultValue ?? 55} magneticStop />;
+  },
+);

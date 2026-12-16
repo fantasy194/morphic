@@ -1,12 +1,23 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Radio } from '@base-ui/react/radio';
-import { RadioGroup } from '@base-ui/react/radio-group';
+import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useSurfaceTravel } from './use-surface-travel.js';
-import { useMotion } from './motion.js';
+import { useMotion, useSpring } from './motion.js';
 import { cornerStyle } from './corners.js';
 import { selectionOutline } from './selection-outline.js';
 import { useRadioState } from './form-state.js';
@@ -28,12 +39,22 @@ interface SelectionProps {
   dir?: 'ltr' | 'rtl';
 }
 
-export interface SegmentedControlProps extends SelectionProps {
-  items: readonly Choice[];
+export type RadioItem = Choice;
+
+export interface RadioGroupProps extends Omit<SelectionProps, 'value' | 'defaultValue'> {
+  items: readonly RadioItem[];
   name?: string;
   form?: string;
   disabled?: boolean;
+  value?: string | null;
+  defaultValue?: string | null;
+  readOnly?: boolean;
+  required?: boolean;
+  /** Show the options on one track with a travelling selection. */
+  segmented?: boolean;
 }
+
+export type SegmentedControlProps = Omit<RadioGroupProps, 'segmented'>;
 
 type Bounds = { left: number; top: number; width: number; height: number };
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -69,13 +90,13 @@ function railCornerRadius(group: HTMLElement, boxes: DOMRect[], style: CSSStyleD
 
 // Clip the viewport, not the scrollable content. A rail has an outline even
 // without a selected item. Rebuild when the track, end labels or profile change.
-function useTrackOutline(ref: RefObject<HTMLElement | null>, items: readonly Choice[]) {
+function useTrackOutline(ref: RefObject<HTMLElement | null> | null, items: readonly Choice[]) {
   const { superellipse } = useMotion();
   // Inline item arrays often change identity on every render. ResizeObserver
   // handles changes to labels. Reconnect only when the keyed elements change.
-  const keys = JSON.stringify(items.map((item) => item.value));
+  const keys = ref ? JSON.stringify(items.map((item) => item.value)) : '';
   useClientLayoutEffect(() => {
-    const rail = ref.current;
+    const rail = ref?.current;
     if (!rail) return;
     const choices = Array.from(rail.querySelectorAll<HTMLElement>(':scope > .mp-tab, :scope > .mp-segment'));
     const measure = () => {
@@ -131,13 +152,13 @@ function useTrackOutline(ref: RefObject<HTMLElement | null>, items: readonly Cho
 // Measure the actual checked radio. Base UI remains responsible for the
 // semantic selection, focus, disabled state, and native form input.
 function useCheckedBounds(
-  ref: RefObject<HTMLDivElement | null>,
+  ref: RefObject<HTMLDivElement | null> | null,
   value: string | null,
   items: readonly Choice[],
 ) {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   useClientLayoutEffect(() => {
-    const group = ref.current;
+    const group = ref?.current;
     if (!group) return;
     const measure = () => {
       const selected = group.querySelector<HTMLElement>('.mp-segment[data-checked]');
@@ -278,53 +299,117 @@ function SelectionSurface({ left, width, height, className }: Omit<Bounds, 'top'
     </svg>
   );
 }
-export function SegmentedControl({
-  label,
-  items,
-  value,
-  defaultValue,
-  onValueChange,
-  name,
-  form,
-  disabled,
-  className,
-  dir,
-}: SegmentedControlProps) {
+
+function RadioIndicator({
+  checked,
+  elementProps,
+}: {
+  checked: boolean;
+  elementProps: ComponentPropsWithRef<'span'>;
+}) {
+  const progress = useSpring(checked ? 1 : 0);
+  return (
+    <span
+      {...elementProps}
+      style={{
+        ...elementProps.style,
+        transform: `scale(${Math.max(0, progress)})`,
+        opacity: Math.max(0, Math.min(1, progress)),
+      }}
+    />
+  );
+}
+
+/** One form value, displayed as labelled radio buttons or a segmented track. */
+export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
+  {
+    label,
+    items,
+    value,
+    defaultValue,
+    onValueChange,
+    name,
+    form,
+    disabled,
+    readOnly,
+    required,
+    className,
+    dir,
+    segmented = false,
+  },
+  ref,
+) {
   const { superellipse, reducedMotion } = useMotion();
-  const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
-  const { groupRef, actualValue, select } = useRadioState(value, initial, onValueChange, form);
-  useTrackOutline(groupRef, items);
-  const bounds = useCheckedBounds(groupRef, actualValue, items);
-  const control = (
-    <RadioGroup
+  const labelId = useId();
+  const { groupRef, actualValue, select } = useRadioState(value, defaultValue, onValueChange, form);
+  useImperativeHandle(ref, () => groupRef.current!, [groupRef, dir]);
+  const track = segmented ? groupRef : null;
+  useTrackOutline(track, items);
+  const bounds = useCheckedBounds(track, actualValue, items);
+  const group = (
+    <BaseRadioGroup
       ref={groupRef}
-      aria-label={label}
+      aria-label={segmented ? label : undefined}
+      aria-labelledby={segmented ? undefined : labelId}
       name={name}
       form={form}
       disabled={disabled}
+      readOnly={readOnly}
+      required={required}
       dir={dir}
-      style={cornerStyle(superellipse)}
+      style={segmented ? cornerStyle(superellipse) : undefined}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       value={actualValue}
       onValueChange={(next) => select(next as string)}
-      className={`mp-segments ${className ?? ''}`.trim()}
+      className={[segmented ? 'mp-segments' : 'mp-radio-group mp-radio-group__items', className]
+        .filter(Boolean)
+        .join(' ')}
     >
+      {!segmented && (
+        <div id={labelId} className="mp-radio-group__label">
+          {label}
+        </div>
+      )}
+      {/* The same keyed radio owns focus and its native input in either presentation. */}
       {items.map((item) => (
         <Radio.Root
           key={item.value}
           value={item.value}
           disabled={item.disabled}
-          className="mp-segment"
+          className={
+            segmented
+              ? 'mp-segment'
+              : disabled || item.disabled
+                ? 'mp-radio mp-control--disabled'
+                : 'mp-radio'
+          }
           render={(props, state) => (
             <span {...props}>
-              {state.checked && !bounds && <span className="mp-segment-fill" aria-hidden="true" />}
-              <span className="mp-selection-label">{item.label}</span>
+              {segmented ? (
+                <>
+                  {state.checked && !bounds && <span className="mp-segment-fill" aria-hidden="true" />}
+                  <span className="mp-selection-label">{item.label}</span>
+                </>
+              ) : (
+                <>
+                  <span className="mp-radio__root" aria-hidden="true">
+                    <Radio.Indicator
+                      keepMounted
+                      className="mp-radio__indicator"
+                      render={(elementProps, indicator) => (
+                        <RadioIndicator elementProps={elementProps} checked={indicator.checked} />
+                      )}
+                    />
+                  </span>
+                  <span className="mp-control__label">{item.label}</span>
+                </>
+              )}
             </span>
           )}
         />
       ))}
-      {bounds && (
+      {segmented && bounds && (
         <span className="mp-segments-indicator" style={{ top: bounds.top }} aria-hidden="true">
           <SelectionSurface
             left={bounds.left}
@@ -334,9 +419,21 @@ export function SegmentedControl({
           />
         </span>
       )}
-    </RadioGroup>
+    </BaseRadioGroup>
   );
-  return dir ? <DirectionProvider direction={dir}>{control}</DirectionProvider> : control;
+  return dir ? <DirectionProvider direction={dir}>{group}</DirectionProvider> : group;
+});
+
+/** A segmented radio group that starts on the first enabled option by default. */
+export function SegmentedControl({ items, defaultValue, ...props }: SegmentedControlProps) {
+  return (
+    <RadioGroup
+      {...props}
+      segmented
+      items={items}
+      defaultValue={defaultValue ?? items.find((item) => !item.disabled)?.value}
+    />
+  );
 }
 
 export interface GooeyTabsProps extends SelectionProps {
@@ -346,7 +443,7 @@ export interface GooeyTabsProps extends SelectionProps {
   activateOnFocus?: boolean;
 }
 
-/** Tabs for switching content. Use SegmentedControl for changing a value. */
+/** Tabs for switching content. Use RadioGroup with segmented for changing a value. */
 export function GooeyTabs({
   label,
   items,

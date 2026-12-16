@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expectSettledDigits } from './rolling-digits';
 
 const rows = (p: Page) => p.locator('tr[data-row-id]');
 const row = (p: Page, id: string) => p.locator('tr[data-row-id="' + id + '"]');
@@ -88,6 +89,9 @@ test('search, facet pills and quick counts compose, with escape, clear and a key
   await expect(query).toBeFocused();
   await expect(rows(page)).toHaveCount(8);
   await expect(page.getByRole('radio', { name: 'All 24' })).toBeChecked();
+  const quick = page.locator('.mp-data-quick');
+  await expect(quick.locator('.mp-selection-surface')).toHaveAttribute('data-moving', 'false');
+  await expectSettledDigits(quick, [24, 8, 6, 3, 7]);
 });
 test('task names edit in place, validate, cancel, commit and record activity', async ({ page }) => {
   await open(page);

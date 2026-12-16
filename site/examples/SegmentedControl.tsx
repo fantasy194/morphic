@@ -1,15 +1,17 @@
-import { SegmentedControl } from '@fantasy194/morphic';
+import { RadioGroup } from '@fantasy194/morphic';
 
-export default function Example() {
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
   return (
-    <SegmentedControl
+    <RadioGroup
+      segmented
       name="view"
-      label="Layout"
+      label={zh ? '布局' : 'Layout'}
       defaultValue="grid"
       items={[
-        { label: 'Grid', value: 'grid' },
-        { label: 'List', value: 'list' },
-        { label: 'Stack', value: 'stack' },
+        { label: zh ? '网格' : 'Grid', value: 'grid' },
+        { label: zh ? '列表' : 'List', value: 'list' },
+        { label: zh ? '堆叠' : 'Stack', value: 'stack' },
       ]}
     />
   );

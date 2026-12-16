@@ -57,12 +57,9 @@
 
 @media (hover: hover) {
   .mp-checkbox:not(.mp-control--disabled):hover .mp-checkbox__root:not([data-mp-feedback='off'])::before,
-  .mp-radio:not(.mp-control--disabled):hover .mp-radio__root:not([data-mp-feedback='off'])::before,
+  .mp-radio:not(.mp-control--disabled):not([data-mp-feedback='off']):hover .mp-radio__root::before,
   .mp-switch:not(.mp-control--disabled):hover .mp-switch__root:not([data-mp-feedback='off'])::before {
     border-color: var(--mp-accent);
-  }
-  .mp-input:not(:disabled, [readonly], [aria-invalid='true'], :focus):hover {
-    border-color: color-mix(in srgb, var(--mp-accent) 22%, var(--mp-line));
   }
 }
 
@@ -71,11 +68,8 @@
     :active,
     [data-mp-feedback-pressed]
   )::before,
-.mp-radio:not(.mp-control--disabled):active .mp-radio__root:not([data-mp-feedback='off'])::before,
-.mp-radio__root:not([data-disabled]):not([data-mp-feedback='off']):is(
-    :active,
-    [data-mp-feedback-pressed]
-  )::before {
+.mp-radio:not(.mp-control--disabled):not([data-mp-feedback='off']):is(:active, [data-mp-feedback-pressed])
+  .mp-radio__root::before {
   transform: translate(-50%, -50%) scale(var(--mp-feedback-x, 1), var(--mp-feedback-y, 1));
 }
 .mp-switch:not(.mp-control--disabled):active .mp-switch__root:not([data-mp-feedback='off'])::before,

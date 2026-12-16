@@ -7,7 +7,7 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -18,14 +18,15 @@ The package name in code is `@fantasy194/morphic`. It is installed from this rep
 'use client';
 
 import { useState } from 'react';
-import { LiquidSlider, MotionProvider, RollingNumber } from '@fantasy194/morphic';
+import { MotionProvider, RollingNumber, Slider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 export default function Level() {
   const [level, setLevel] = useState(85);
   return (
     <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
-      <LiquidSlider
+      <Slider
+        magneticStop
         label="Intensity"
         value={level}
         onValueChange={setLevel}
@@ -36,7 +37,7 @@ export default function Level() {
 }
 ```
 
-Import the CSS once at the application entry point. The provider is optional. Use `onValueChange` for a live preview and `onValueCommitted` for release or keyboard commits. Confirm successful work in application state before showing completion. In React Server Components projects, put interactive state and callbacks inside a client component.
+Import the CSS once at the application entry point. The provider is optional. Omit `magneticStop` for a compact slider. Both presentations use the same step values. If `step` does not divide the range evenly, the stop selects the last reachable step. Use `onValueChange` for a live preview and `onValueCommitted` for release or keyboard commits. Confirm successful work in application state before showing completion. In React Server Components projects, put interactive state and callbacks inside a client component.
 
 ## Theme
 
@@ -88,7 +89,7 @@ Open with Enter, move with the arrows, confirm with Enter or cancel with Escape.
 
 ## Fields and tables
 
-Try [Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) for six ways to extend a native field. The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
+Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAction={{ label: 'Add task', icon: '+', onClick: addTask }}` to offer a separate action. Try the [combined example](https://fantasy194.github.io/morphic/#/components/Input/endAction). The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
 
 [Project tasks](https://fantasy194.github.io/morphic/#/components/data) combines grouping, selection, inline editing and progress. Copy the [table recipe](https://fantasy194.github.io/morphic/docs/data.md) into your project and replace the example data and action callbacks with your own.
 
@@ -98,14 +99,14 @@ Use Tab to move through a field and its actions. The active field takes on a tin
 
 ## Choosing a pattern
 
-- Use `ChatComposer` for multiline drafts. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
-- Use `FilterChips` for independently pressed filters. Serialize the selected values in the host form when needed.
+- Use `Composer` for multiline drafts. Add `suggestions` to insert a prompt. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
+- Use `FilterChips` for independently pressed filters. Use `variant="applied"` for conditions that can be removed.
 - Use `SourceToast` for a message with a persistent origin. A title or description change restarts its timer and sends a small wave through the open capsule. Change `notificationKey` to repeat identical messages. Set `ripple={false}` to suppress the surrounding wave.
-- Use `GooeyTabs` to change panels and `SegmentedControl` to change a setting.
+- Use `GooeyTabs` to change panels and `RadioGroup segmented` to change one setting.
 - Use `SharedLayout` with `SharedElement` when a visual identity moves. Keep buttons and hit targets stable.
 - Use `Stagger` to introduce related items. Give each item a stable key.
 - Use `RollingNumber` to show a changing measurement. Use an explicit locale on both server and client.
-- Use a native or Morphic `Button` for routine actions. Reserve magnetism and fusion for a real relationship.
+- Use `Button` for routine actions. Add `magnetic` for an emphasized target or `iconLabel` to name an icon button.
 - The operating system's reduced-motion preference is respected automatically and reacts to changes.
 
 The original standalone HTML remains usable without installing any packages. The React controls do not load that HTML, make requests, or load external fonts.

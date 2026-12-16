@@ -161,6 +161,61 @@ test('a small radius and a slow spring still let an accepted neighboring tag con
   await expect(group.locator('[data-mp-token-bridge]')).toHaveCount(1, { timeout: 5000 });
 });
 
+test('the tag connection follows direction changes and never crosses wrapped rows', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Slow labels' });
+  const group = input.locator('xpath=ancestor::div[contains(@class,"mp-liquid-tokens")][last()]');
+  const viewport = group.locator('.mp-liquid-tokens__viewport');
+  const bridge = group.locator('[data-mp-token-bridge]');
+  await group.evaluate((element) => (element.style.width = '320px'));
+  await input.fill('Two');
+  await input.press('Enter');
+  await expect(bridge).toHaveCount(1, { timeout: 5000 });
+
+  const geometry = () =>
+    group.evaluate((element) => {
+      const [first, second] = Array.from(element.querySelectorAll<HTMLElement>('[data-mp-token]'));
+      const a = first.getBoundingClientRect();
+      const b = second.getBoundingClientRect();
+      const path = element.querySelector<SVGPathElement>('[data-mp-token-bridge]')?.getBoundingClientRect();
+      const left = a.left < b.left ? a : b;
+      const right = a.left < b.left ? b : a;
+      return {
+        firstX: a.left,
+        secondX: b.left,
+        rowDistance: Math.abs(a.top + a.height / 2 - b.top - b.height / 2),
+        bridgeOffset: path ? Math.abs(path.left + path.width / 2 - (left.right + right.left) / 2) : Infinity,
+      };
+    });
+  expect((await geometry()).firstX).toBeLessThan((await geometry()).secondX);
+  await viewport.evaluate((element) => element.setAttribute('dir', 'rtl'));
+  await expect
+    .poll(async () => {
+      const result = await geometry();
+      return result.firstX > result.secondX && result.bridgeOffset < 1;
+    })
+    .toBe(true);
+
+  // A narrow field wraps the two tags onto separate lines. The live pulse
+  // must not connect their unrelated edges during or after the height spring.
+  await group.evaluate((element) => (element.style.width = '80px'));
+  await expect.poll(async () => (await geometry()).rowDistance).toBeGreaterThan(1);
+  await expect(bridge).toHaveCount(0);
+  await input.fill('Three');
+  await input.press('Enter');
+  const crossedRows = await group.evaluate(async (element) => {
+    const end = performance.now() + 500;
+    do {
+      if (element.querySelector('[data-mp-token-bridge]')) return true;
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < end);
+    return false;
+  });
+  expect(crossedRows).toBe(false);
+  await expect(bridge).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Remove Three' })).toBeVisible();
+  await expect(input).toBeFocused();
+});
+
 test('only the material moves and joins, honoring reduced motion and global corners', async ({ page }) => {
   const input = page.getByRole('combobox', { name: 'Task labels' });
   const tokens = input.locator('xpath=ancestor::div[contains(@class,"mp-liquid-tokens")][last()]');

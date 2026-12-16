@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SegmentedControl, GooeyTabs, MotionProvider } from '@fantasy194/morphic';
+import { RadioGroup, SegmentedControl, GooeyTabs, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 
@@ -160,8 +160,19 @@ function Fields() {
   );
 }
 
+function RadioPresentation() {
+  const [segmented, setSegmented] = useState(false);
+  return (
+    <form id="presentation">
+      <RadioGroup label="Period" name="period" items={items} defaultValue="short" segmented={segmented} />
+      <button type="button" onClick={() => setSegmented((value) => !value)}>
+        Change presentation
+      </button>
+      <button type="reset">Reset</button>
+    </form>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Fields />
-  </StrictMode>,
+  <StrictMode>{location.search === '?presentation' ? <RadioPresentation /> : <Fields />}</StrictMode>,
 );

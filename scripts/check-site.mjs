@@ -33,11 +33,17 @@ try {
   assert.deepEqual(index, await readFile(new URL('llms.txt', project)), 'llms.txt is stale');
   const links = Array.from(index.toString().matchAll(/\]\((https?:\/\/[^)]+)\)/g), (match) => match[1]);
   const catalog = JSON.parse(await readFile(new URL('site/catalog.json', project), 'utf8'));
-  assert.ok(links.length >= catalog.length + 5);
+  const roots = catalog.filter((item) => !item.family);
+  assert.ok(links.length >= roots.length + 5);
+  for (const item of roots)
+    assert.ok(links.includes(homepage + 'docs/components/' + (item.component ?? item.name) + '.md'));
   const files = [
     'original.html',
     'morphic.svg',
     'index.md',
+    ...catalog
+      .filter((item) => item.family || item.component)
+      .map((item) => 'docs/components/' + item.name + '.md'),
     ...links.map((link) => {
       assert.ok(link.startsWith(homepage), link);
       return link.slice(homepage.length);
@@ -78,6 +84,7 @@ try {
     'Showcase',
     'Docs',
   ]);
+  assert.equal(await page.locator('.directory-index a').count(), roots.length);
   await page.getByRole('link', { name: /^Morphic Input/ }).click();
   await page.locator('.inputs-grid').waitFor();
   assert.equal(await page.locator('.inputs-grid .demo').count(), 6);
@@ -91,6 +98,26 @@ try {
   assert.equal(await page.locator('tr[data-selected]').count(), 0);
   await page.getByRole('link', { name: 'Table API' }).click();
   await page.locator('[data-example="MorphicTable"]').waitFor();
+  await page.goto(new URL('#/components/Input/endAction', base).href);
+  const task = page.getByRole('textbox', { name: 'New task' });
+  await task.fill('Verify release');
+  await page.getByRole('switch', { name: 'clearable' }).click();
+  assert.equal(await task.inputValue(), 'Verify release');
+  await page.getByRole('button', { name: 'Add task' }).click();
+  assert.equal(await task.inputValue(), '');
+  assert.match(await page.locator('.preview output').textContent(), /Verify release/);
+  await page.getByRole('radio', { name: 'Basic', exact: true }).click();
+  await page.locator('.preview [data-example="Input"] [data-mp-body]').first().waitFor({ state: 'attached' });
+  await page.goto(new URL('#/components/Button', base).href);
+  const action = page.getByRole('button', { name: 'Bookmark', exact: true });
+  const initialWidth = (await action.boundingBox()).width;
+  await action.click();
+  const saved = page.getByRole('button', { name: 'Remove bookmark', exact: true });
+  await saved.waitFor();
+  await page.waitForFunction(() => !document.querySelector('.preview [data-mp-resizing]'));
+  assert.ok((await saved.boundingBox()).width > initialWidth, 'Button did not grow with its label');
+  await page.goto(new URL('#/components/Button/magnetic', base).href);
+  await page.locator('.preview [data-example="MagneticButton"]').waitFor();
   await page.goto(new URL('#/components/ChatComposer', base).href);
   const draft = page.locator('.preview .mp-composer__input');
   await draft.fill('First line\nSecond line\nThird line');
@@ -136,7 +163,7 @@ try {
     base.href +
       ' verified ' +
       tag +
-      ', palette persistence, focus, the playground, catalog, six input patterns, composer resizing, project tasks, playlist, guide and ' +
+      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, playlist, guide and ' +
       links.length +
       ' llms.txt links.',
   );

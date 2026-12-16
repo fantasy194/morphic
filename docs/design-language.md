@@ -65,16 +65,34 @@ In [Morphic Data](https://fantasy194.github.io/morphic/#/components/data), keep 
 
 Draw a table divider only between unselected rows. Where a selection begins or ends, clear the divider without changing row height. Adjoining selected rows share one continuous surface with a leading rail. An editor, caption or action never stretches along with the rail.
 
+## Component boundaries
+
+Start with the state someone changes and the operation that commits it. A presentation belongs on that control when the accepted value, keyboard behavior and form contract stay the same. A different value, commit rule or focus model deserves its own control. Reuse the motion and geometry wherever the relationship is the same.
+
+| Starting point | Add a capability | Keep separate |
+| --- | --- | --- |
+| `Input` edits one native value | `clearable`, `endAction`, `status` and `filters` can share one field | `LiquidTokens` edits a list. `MagneticStepper` has numeric bounds and a draft. |
+| `Composer` sends a multiline draft | `suggestions`, `onAttach` and `onVoice` leave the textarea mounted | Sending can be rejected, so preserve the draft until acceptance. |
+| `Button` fires an action | `magnetic` moves paint and label together. `iconLabel` names an icon. Intrinsic bounds respond to content. | `CopyButton` owns a clipboard request. `Link` follows an address. |
+| `Checkbox` toggles an independent choice | `size="compact"`, `hideLabel` and `checked="mixed"` support dense rows and partial selection | `Switch` represents a binary setting. It has no partial state. |
+| `RadioGroup` accepts one choice | `segmented` puts the choices on a track | `Select` opens a list. `GooeyTabs` switches panels. `SharedElement` moves a visual between layouts. |
+| `Slider` chooses a range value | `magneticStop` adds a second target at the last reachable step | `MorphicProgress` reports completed work. |
+| `FilterChips` selects conditions | `variant="applied"` displays conditions that can be removed | A tag editor can also create values. |
+| `Menu` offers commands | `contextual` anchors a command list to the relevant item | `MorphingPopover` can contain a form. `Dialog` takes modal focus. |
+| `FusionPair` paints two bodies | The interactive `FusionField` example controls their distance | Pointer capture and keyboard changes belong to the field. Pure rendering takes no focus. |
+
+The directory groups examples by these decisions. A new visual preset should start as a small example using existing props. Introduce a new public name when a caller must manage a distinct task.
+
 ## Patterns
 
 | Intent | Motion | Use |
 | --- | --- | --- |
-| Select a value | One highlight grows and travels to the checked option | `SegmentedControl` |
+| Select a value | One highlight grows and travels to the checked option | `RadioGroup segmented` |
 | Switch content | A shared highlight travels to the tab for the active panel | `GooeyTabs` |
 | Move between views | A visual keeps its bounds and velocity across layouts | `SharedLayout` with `SharedElement` |
 | Change a binary setting | The thumb swells on its way to the new end | `Switch` |
 | Choose independent or exclusive items | A local mark shows the accepted choice | `Checkbox`, `RadioGroup` |
-| Take an action | A press compresses the surface. A primary action may respond to proximity | `Button`, `MagneticButton` |
+| Take an action | A press compresses the surface. A primary action may respond to proximity | `Button`, `Button magnetic` |
 | Edit a value | Keep labels, focus and validation messages stable | `Input` |
 | Inspect a section or complete a task | Expand content or move focus into the dialog without a confirmation pulse | `Accordion`, `Dialog` |
 | Read a collection | The first visible item leads the rest | `Stagger` |
@@ -83,10 +101,10 @@ Draw a table divider only between unselected rows. Where a selection begins or e
 | Move between pages | The active mark travels to the new link | `Navigation`, `Link` |
 | Inspect material | Drag two disks or tune a value on a native range | `FusionField`, `Slider` |
 | Reuse an example | The copy action reports the clipboard result | `CodeBlock`, `CopyButton` |
-| Approach a stop | A concave arc grows between two disks | `LiquidSlider`, `GooeyDraggable` |
-| Branch from a source | Actions unfold from the trigger | `LiquidMenu`, `MorphingPopover` |
+| Approach a stop | A concave arc grows between two disks | `Slider magneticStop`, `GooeyDraggable` |
+| Branch from a source | Actions unfold from the trigger | `Menu`, `MorphingPopover` |
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
-| Compose a message | The send action separates when a draft appears | `ChatComposer` |
+| Compose a message | The send action separates when a draft appears | `Composer` |
 | Combine conditions | Only same-row neighbors share an edge | `FilterChips` |
 | Announce an event | The first message extends from its source. Further arrivals ripple through it | `SourceToast` |
 | Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |

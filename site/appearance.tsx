@@ -1,14 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Check, Moon, Palette, Sun } from 'lucide-react';
-import {
-  Button,
-  CopyButton,
-  IconButton,
-  MorphingPopover,
-  SegmentedControl,
-  useMotion,
-} from '@fantasy194/morphic';
+import { Button, CopyButton, MorphingPopover, RadioGroup, useMotion } from '@fantasy194/morphic';
 import { useLocale, useText } from './commons';
 import { preference, save } from './preferences';
 import './appearance.css';
@@ -142,7 +135,8 @@ export function Appearance() {
       >
         <div className="appearance">
           <div className="appearance-modes" ref={modeControl}>
-            <SegmentedControl
+            <RadioGroup
+              segmented
               label={t('Appearance', '明暗模式')}
               value={theme.mode}
               items={modes}
@@ -175,10 +169,10 @@ export function Appearance() {
           </CopyButton>
         </div>
       </MorphingPopover>
-      <IconButton
+      <Button
         size="compact"
         title={shortcut}
-        label={shortcut}
+        iconLabel={shortcut}
         onClick={(event) =>
           change(
             { mode: modeFor(intent.current.mode, systemDark) === 'dark' ? 'light' : 'dark' },
@@ -187,7 +181,7 @@ export function Appearance() {
         }
       >
         {dark ? <Sun size={19} /> : <Moon size={18} />}
-      </IconButton>
+      </Button>
     </>
   );
 }

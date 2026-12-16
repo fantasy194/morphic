@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MorphicContextMenu } from '@fantasy194/morphic';
+import { Menu } from '@fantasy194/morphic';
 
 const taskNames = [
   ['TASK-01', 'Design onboarding', '设计新手引导'],
@@ -36,13 +36,14 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                   {done ? (zh ? '已完成' : 'Done') : zh ? '进行中' : 'In progress'}
                 </td>
                 <td style={{ width: 40, textAlign: 'end' }}>
-                  <MorphicContextMenu
+                  <Menu
+                    contextual
                     label={zh ? `${id} 的操作` : `Actions for ${id}`}
-                    actions={[
-                      { id: 'done', label: zh ? '标记完成' : 'Mark as done', disabled: done },
-                      { id: 'reopen', label: zh ? '重新打开' : 'Reopen task', disabled: !done },
+                    items={[
+                      { value: 'done', label: zh ? '标记完成' : 'Mark as done', disabled: done },
+                      { value: 'reopen', label: zh ? '重新打开' : 'Reopen task', disabled: !done },
                     ]}
-                    onAction={(action) => {
+                    onSelect={(action) => {
                       const next = action === 'done';
                       setComplete((previous) => ({ ...previous, [id]: next }));
                       setNotice(

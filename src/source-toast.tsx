@@ -249,7 +249,9 @@ export function SourceToast({
   const travel = Math.max(0, width - 64) * progress;
   const leftX = sourceX - travel;
   const radius = 22 + progress * 10;
-  const leftEdge = Math.max(0, leftX - radius);
+  // The closed circle begins 32 + 22px from the end. Keep the hit area and
+  // text anchored to the live container even before ResizeObserver runs.
+  const leftEdge = `max(0px, calc((100% - 54px) * ${1 - progress}))`;
   const titleOpacity = clamp((progress - 0.43) / 0.27);
   const descriptionOpacity = clamp((progress - 0.61) / 0.27);
   // The depth of a circular segment decreases as the message unfurls.
@@ -297,7 +299,7 @@ export function SourceToast({
         style={{
           left: leftEdge,
           top: 40 - radius,
-          width: sourceX + radius - leftEdge,
+          right: 32 - radius,
           height: radius * 2,
           pointerEvents: isOpen ? 'auto' : 'none',
         }}
@@ -321,7 +323,11 @@ export function SourceToast({
           <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
         </g>
       </svg>
-      <div className="mp-source-toast-content" aria-hidden="true" style={{ left: leftEdge + 15, right: 62 }}>
+      <div
+        className="mp-source-toast-content"
+        aria-hidden="true"
+        style={{ left: `calc(${leftEdge} + 15px)`, right: 62 }}
+      >
         <span className="mp-source-toast-title" style={{ opacity: titleOpacity }}>
           {title}
         </span>

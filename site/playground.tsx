@@ -18,16 +18,16 @@ import {
   Button,
   CodeBlock,
   Link,
-  IconButton,
   Surface,
   Slider,
-  SegmentedControl,
+  RadioGroup,
   Select,
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
-import { catalog, Demo, route, title, useLocale, useText } from './commons';
+import { Demo, route, useLocale, useText } from './commons';
+import { components, componentTitle } from './component-index';
 import LiquidSlider from './examples/LiquidSlider';
 import RollingNumberExample from './examples/RollingNumber';
 import GooeyTabs from './examples/GooeyTabs';
@@ -175,7 +175,7 @@ function Lab({ material, onChange, feedback, setFeedback, reduce, setReduce }: L
   const options = presets.map(({ value, label }) => ({ value, label }));
   const locale = useLocale();
   const config = `import type { CSSProperties } from 'react';
-import { FusionField, Input, LiquidSlider, MotionProvider } from '@fantasy194/morphic';
+import { FusionField, Input, MotionProvider, Slider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 export default function Example() {
@@ -190,7 +190,7 @@ export default function Example() {
     >
       <div style={{ '--mp-feedback': ${feedback} } as CSSProperties}>
         <FusionField label="Drag distance" defaultValue={${distance}} renderer="${geometry ? 'geometry' : 'filter'}"${fields ? ' showFields' : ''} />
-        <LiquidSlider label="Intensity" defaultValue={100} />
+        <Slider magneticStop label="Intensity" defaultValue={100} />
         <Input label="Collection name" placeholder="Evening mix" />
       </div>
     </MotionProvider>
@@ -247,7 +247,8 @@ export default function Example() {
       >
         <div className="stage">
           <div className="stage-header">
-            <SegmentedControl
+            <RadioGroup
+              segmented
               label={t('Renderer', '渲染模式')}
               value={geometry ? 'geometry' : 'filter'}
               onValueChange={(value) => {
@@ -276,15 +277,15 @@ export default function Example() {
               ]}
             />
             <div className="stage-actions">
-              <IconButton
+              <Button
                 size="compact"
                 title={fieldLabel}
-                label={fieldLabel}
+                iconLabel={fieldLabel}
                 aria-pressed={fields}
                 onClick={() => setFields(!fields)}
               >
                 {fields ? <Eye size={18} /> : <EyeOff size={18} />}
-              </IconButton>
+              </Button>
               <Button size="compact" variant="secondary" className="replay" onClick={animate}>
                 <Play size={15} fill="currentColor" />
                 {reducedMotion ? t('Step', '切换') : t('Replay', '重播')}
@@ -424,9 +425,8 @@ export function Playground(props: LabProps) {
       <section className="highlights" aria-labelledby="featured">
         <div className="section-heading">
           <h2 id="featured">{t('Components', '组件体验')}</h2>
-          <Link variant="plain" href="#/components">
-            {t(`All ${catalog.length} components`, `查看全部 ${catalog.length} 个组件`)}{' '}
-            <ArrowRight size={16} />
+          <Link variant="plain" href="#/components" endIcon={<ArrowRight size={16} />}>
+            {t(`All ${components.length} components`, `查看全部 ${components.length} 个组件`)}
           </Link>
         </div>
         <div className="examples-grid">
@@ -434,7 +434,7 @@ export function Playground(props: LabProps) {
             <Surface as="article" radius={16} key={name}>
               <h3>
                 <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
-                  {title(name)}
+                  {componentTitle(name)}
                 </Link>
               </h3>
               <Demo name={name} component={Example} />

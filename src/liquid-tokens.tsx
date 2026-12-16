@@ -1,10 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { fillet } from './core/index.js';
+import { AdjacentBridge, shareRow, useAdjacentLayout } from './adjacent-material.js';
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
-import { FilletPaint } from './joint-paint.js';
 import { useHeightSpring } from './height-spring.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -35,21 +34,8 @@ interface Entry {
   value: string;
   present: boolean;
 }
-interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-interface Layout {
-  width: number;
-  height: number;
-  rects: Rect[];
-}
-
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
-const initialLayout: Layout = { width: 0, height: 0, rects: [] };
 const normalize = (tag: string) => tag.trim().toLocaleLowerCase();
 
 // Occurrence counts keep rendering deterministic even if a controlled host
@@ -61,92 +47,6 @@ function identify(values: readonly string[]) {
     counts.set(value, count + 1);
     return { value, key: JSON.stringify([value, count]) };
   });
-}
-
-function sameLayout(a: Layout, b: Layout) {
-  return (
-    a.width === b.width &&
-    a.height === b.height &&
-    a.rects.length === b.rects.length &&
-    a.rects.every((rect, i) => {
-      const next = b.rects[i];
-      return (
-        rect.x === next.x && rect.y === next.y && rect.width === next.width && rect.height === next.height
-      );
-    })
-  );
-}
-
-function useTokenLayout(root: React.RefObject<HTMLDivElement | null>, revision: string) {
-  const [layout, setLayout] = React.useState<Layout>(initialLayout);
-  useLayout(() => {
-    const group = root.current;
-    if (!group) return;
-    const view = group.ownerDocument.defaultView;
-    let pending = 0;
-    let disposed = false;
-    const tokens = Array.from(group.querySelectorAll<HTMLElement>(':scope > [data-mp-token]'));
-    const measure = () => {
-      pending = 0;
-      if (disposed) return;
-      const box = group.getBoundingClientRect();
-      const rects = tokens.map((token) => {
-        const rect = token.getBoundingClientRect();
-        return { x: rect.left - box.left, y: rect.top - box.top, width: rect.width, height: rect.height };
-      });
-      const next = { width: box.width, height: box.height, rects };
-      setLayout((current) => (sameLayout(current, next) ? current : next));
-    };
-    const schedule = () => {
-      if (!disposed && view && !pending) pending = view.requestAnimationFrame(measure);
-    };
-    measure();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
-    observer?.observe(group);
-    tokens.forEach((token) => observer?.observe(token));
-    const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
-    for (let node: Element | null = group; node; node = node.parentElement) {
-      // The viewport follows the spring. Its size never changes the row's natural height.
-      if (node === group.parentElement) continue;
-      mutations?.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
-    }
-    view?.addEventListener('resize', schedule);
-    group.ownerDocument.fonts?.ready.then(schedule).catch(() => {});
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      mutations?.disconnect();
-      view?.removeEventListener('resize', schedule);
-      if (pending && view) view.cancelAnimationFrame(pending);
-    };
-  }, [root, revision]);
-  return layout;
-}
-
-function TokenBridge({ a, b, active }: { a: Rect; b: Rect; active: boolean }) {
-  const { radius, fusionBlur } = useMotion();
-  const progress = clamp01(useSpring(active ? 1 : 0, { from: 0 }));
-  const left = a.x <= b.x ? a : b;
-  const right = a.x <= b.x ? b : a;
-  const r1 = left.height / 2;
-  const r2 = right.height / 2;
-  const x1 = left.x + left.width - r1;
-  const x2 = right.x + r2;
-  const y1 = left.y + r1;
-  const y2 = right.y + r2;
-  const bridge = fillet(x1, y1, r1, x2, y2, r2, radius * progress);
-  if (!bridge) return null;
-  return (
-    <FilletPaint
-      data-mp-token-bridge=""
-      bridge={bridge}
-      first={{ x: x1, y: y1 }}
-      second={{ x: x2, y: y2 }}
-      blur={fusionBlur}
-      release={1 - progress}
-      fill="var(--mp-token-material, var(--mp-soft))"
-    />
-  );
 }
 
 function Token({
@@ -290,7 +190,11 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
   const indexByKey = new Map(identified.map((item, index) => [item.key, index]));
   const signature = JSON.stringify(identified);
   const rowSignature = JSON.stringify(entries.map((entry) => [entry.key, entry.present]));
-  const layout = useTokenLayout(row, rowSignature);
+  const layout = useAdjacentLayout(row, {
+    selector: ':scope > [data-mp-token]',
+    revision: rowSignature,
+    animatedParent: true,
+  });
   const viewportHeight = useHeightSpring(layout.height || undefined);
   const hasOptions = options.length > 0;
   const matches = options.filter(
@@ -419,17 +323,15 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
                   const next = entries[index + 1];
                   const a = layout.rects[index];
                   const b = layout.rects[index + 1];
-                  if (
-                    !entry.present ||
-                    !next.present ||
-                    Math.abs(a.y + a.height / 2 - b.y - b.height / 2) >= 1
-                  )
-                    return null;
+                  if (!entry.present || !next.present || !shareRow(a, b)) return null;
                   return (
-                    <TokenBridge
+                    <AdjacentBridge
                       key={JSON.stringify([entry.key, next.key])}
                       a={a}
                       b={b}
+                      attributes={{ 'data-mp-token-bridge': '' }}
+                      fill="var(--mp-token-material, var(--mp-soft))"
+                      enterFromZero
                       active={pulse === entry.key || pulse === next.key}
                     />
                   );

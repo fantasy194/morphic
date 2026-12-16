@@ -50,6 +50,7 @@
   opacity: 1;
   outline: none;
   pointer-events: none;
+  font-family: var(--mp-font, system-ui, sans-serif);
 }
 
 .mp-radial-shapes {
@@ -161,6 +162,7 @@
 .mp-popover-popup,
 .mp-dialog-popup {
   box-sizing: border-box;
+  font-family: var(--mp-font, system-ui, sans-serif);
   color: var(--mp-text);
   background: var(--mp-panel);
   border: 1px solid var(--mp-line);
@@ -217,6 +219,10 @@
 .mp-menu-item[data-disabled] {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.mp-menu-item[data-destructive] {
+  color: var(--mp-danger);
 }
 
 .mp-menu-item-icon {

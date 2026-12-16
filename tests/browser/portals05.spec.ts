@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 
 test('portaled surfaces inherit their source scope and follow changes while open', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const errors: string[] = [];
+    Object.assign(window, { resizeErrors: errors });
+    window.addEventListener('error', (event) => {
+      if (event.message.includes('ResizeObserver')) errors.push(event.message);
+    });
+  });
   await page.goto('/checks/overlays.html');
   await page.locator('html').evaluate((node) => {
     node.dataset.mpTheme = 'light';
@@ -20,6 +27,7 @@ test('portaled surfaces inherit their source scope and follow changes while open
     await trigger.evaluate((node) => {
       const scope = node.closest('section, form') as HTMLElement;
       scope.dataset.mpTheme = 'dark';
+      scope.style.setProperty('--mp-font', 'serif');
       scope.style.setProperty('--mp-feedback', '0');
       scope.style.setProperty('--mp-focus', '#ffd980');
       scope.style.setProperty('--mp-focus-width', '3px');
@@ -37,6 +45,8 @@ test('portaled surfaces inherit their source scope and follow changes while open
     const popup = page.locator(entry.selector).last();
     await expect(popup).toBeVisible();
     await expect(popup).toHaveAttribute('data-mp-theme', 'dark');
+    await expect(popup).toHaveCSS('--mp-font', 'serif');
+    await expect(popup).toHaveCSS('font-family', 'serif');
     await expect(popup).toHaveCSS('--mp-feedback', '0');
     await expect(popup).toHaveCSS('--mp-focus', '#ffd980');
     await expect(popup).toHaveCSS('--mp-focus-width', '3px');
@@ -64,6 +74,7 @@ test('portaled surfaces inherit their source scope and follow changes while open
     await scope.evaluate((scope) => {
       const element = scope as HTMLElement;
       element.dataset.mpTheme = 'light';
+      element.style.setProperty('--mp-font', 'monospace');
       element.style.setProperty('--mp-feedback', '0.75');
       element.style.setProperty('--mp-focus', '#48338a');
       element.style.setProperty('--mp-focus-width', '2.5px');
@@ -71,6 +82,13 @@ test('portaled surfaces inherit their source scope and follow changes while open
       element.style.setProperty('--mp-feedback-ease', 'ease-in');
     });
     await expect(popup).toHaveAttribute('data-mp-theme', 'light');
+    await expect(popup).toHaveCSS('--mp-font', 'monospace');
+    await expect(popup).toHaveCSS('font-family', 'monospace');
+    if (entry.role === 'combobox') {
+      await expect
+        .poll(async () => Math.abs((await popup.boundingBox())!.width - (await trigger.boundingBox())!.width))
+        .toBeLessThan(1);
+    }
     await expect(popup).toHaveCSS('--mp-feedback', '0.75');
     await expect(popup).toHaveCSS('--mp-focus', '#48338a');
     await expect(popup).toHaveCSS('--mp-focus-width', '2.5px');
@@ -79,6 +97,7 @@ test('portaled surfaces inherit their source scope and follow changes while open
     await page.keyboard.press('Escape');
     await expect(popup).toBeHidden();
     await scope.evaluate((node) => node.removeAttribute('data-test-portal-scope'));
+    expect(await page.evaluate(() => Reflect.get(window, 'resizeErrors')), entry.name).toEqual([]);
   }
 });
 

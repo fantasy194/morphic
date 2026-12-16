@@ -17,10 +17,6 @@
   margin-bottom: 12px;
 }
 
-.mp-ai-composer .mp-composer__input {
-  min-height: 72px;
-}
-
 .mp-ai-composer__suggestion {
   --mp-ai-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
   position: relative;

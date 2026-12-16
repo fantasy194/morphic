@@ -336,6 +336,39 @@ test('new notification impulses respect the system reduced-motion preference', a
   expect((await shape(section)).radius).toBe(32);
 });
 
+test('the hover region fits a resized container before the next observer callback', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page);
+  const section = page.getByRole('region', { name: 'Manual notification' });
+  const toast = section.locator('.mp-source-toast');
+  for (const state of ['closed', 'open']) {
+    if (state === 'open') await page.getByRole('button', { name: 'Open confirmed notification' }).click();
+    await expect(toast).toHaveAttribute('data-state', state);
+    const widths = await toast.evaluate((el) => {
+      const area = el.querySelector('.mp-source-toast-hover-area')!;
+      return [430, 260, 340].map((width) => {
+        (el as HTMLElement).style.width = width + 'px';
+        const root = el.getBoundingClientRect();
+        const hit = area.getBoundingClientRect();
+        return [Math.round(root.right - hit.right), Math.round(hit.width)];
+      });
+    });
+    expect(widths).toEqual(
+      state === 'open'
+        ? [
+            [0, 430],
+            [0, 260],
+            [0, 340],
+          ]
+        : [
+            [10, 44],
+            [10, 44],
+            [10, 44],
+          ],
+    );
+  }
+});
+
 test('the jelly stays within the surface at 260px and 430px', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, true);

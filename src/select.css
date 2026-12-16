@@ -128,7 +128,8 @@
 }
 .mp-select-positioner {
   z-index: 1000;
-  width: min(var(--anchor-width, 220px), var(--available-width, 100vw));
+  width: var(--anchor-width, 220px);
+  max-width: var(--available-width, 100vw);
 }
 .mp-select-popup {
   position: relative;

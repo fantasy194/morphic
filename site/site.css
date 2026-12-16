@@ -177,7 +177,7 @@ button, a, input { touch-action: manipulation; }
   color: var(--mp-accent);
   min-height: 38px;
 }
-.section-heading a:hover, .next-prev a:hover, .jump:hover, .docs-links a:hover, .source-bar a:hover { text-decoration: underline; }
+.docs-links a:not(.mp-link--with-icon):hover { text-decoration: underline; }
 .examples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .examples-grid article { display:flex; flex-direction:column; min-width:0; padding:19px 24px 16px; }
 .examples-grid .demo { flex:1; }
@@ -220,6 +220,18 @@ button, a, input { touch-action: manipulation; }
 .detail { min-width: 0; max-width: 860px; }
 .detail header p, .guide header p { margin-top: 12px; max-width: 68ch; font-size: 16px; }
 .detail h1, .guide h1 { font-size: clamp(35px, 4vw, 47px); }
+.detail .example-switch { margin-top: 20px; }
+.example-switch .mp-segment { min-height: 34px; padding-inline: 12px; font-size: 13px; }
+.example-switch + p { min-height: 2lh; }
+.nav-section .mp-navigation__label:has(.example-note) {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.example-note { font-size: 12px; font-weight: 500; }
 .preview-bar, .source-bar { gap: 12px; margin-top: 28px; margin-bottom: 12px; }
 .preview { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding:40px; }
 .preview .demo { width: min(100%, 370px); min-height: 198px; }
@@ -309,6 +321,7 @@ button, a, input { touch-action: manipulation; }
   .foot { gap: 16px; font-size: 12px; margin-top: 34px; }
 }
 @media (max-width: 570px) {
+  .example-switch .mp-segment { min-width: 0; padding-inline: clamp(4px, 1.6vw, 8px); font-size: 12px; }
   .preview-bar .reset .mp-button__content { padding-inline: 9px; }
   .preview-bar .reset svg { width:17px; height:17px; }
   .preview-bar .reset .mp-button__content > span { display:none; }
@@ -348,7 +361,8 @@ button, a, input { touch-action: manipulation; }
   .wordmark { gap: 7px; font-size: 19px; }
   .tools { gap: 0; }
   .github { justify-content: center; font-size: 12px; }
-  .github svg { display: none; }
+  .github .mp-link__icon { display: none; }
+  .mast .github.mp-link:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
   .divider { margin-inline: 4px; }
   .lab-tools { gap: 6px; }
   .lab-tools .mp-overlay-trigger { white-space: nowrap; padding-inline: 11px; flex-shrink: 0; gap: 5px; }
@@ -370,9 +384,9 @@ button, a, input { touch-action: manipulation; }
 .inputs-grid .demo { padding-block: 22px 12px; justify-content:center; min-height:240px; }
 .inputs-grid .demo > * { width:100%; }
 .family-links, .family-link { display:flex; gap:7px; align-items:center; }
+.pattern-api { margin-top: 4px; font-size: 12px; color: var(--mp-muted); }
 .family-links { gap: 10px 24px; flex-wrap:wrap; margin-top: 26px; }
 .family-link { color:var(--mp-accent); font-size:14px; font-weight:650; min-height:36px; width:fit-content; }
-.family-link:hover { text-decoration:underline; }
 .preview + .family-link { margin-top: 12px; }
 .preview .demo[data-example="MorphicTable"] { width:100%; }
 .preview:has(.mp-data) { padding:0; border:0; background:transparent; }
@@ -382,7 +396,7 @@ button, a, input { touch-action: manipulation; }
 .task-example .section-heading h2 { font-size:22px; }
 .task-instructions { color:var(--mp-muted); font-size:13px; line-height:1.65; margin:14px 2px; }
 .task-source .mp-code-block { margin-block:12px; }
-.collection-back { margin-top: 22px; margin-left:-3px; }
+.collection-back { margin-top: 22px; margin-inline-start: -0.55em; gap: 2px; }
 .family-heading { padding-top: 14px; }
 .directory .mp-liquid-field { width:min(100%, 320px); }
 .directory-index { columns: 4; column-gap: 32px; margin: 12px -12px 0; }

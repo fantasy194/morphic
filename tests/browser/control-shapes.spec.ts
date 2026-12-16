@@ -30,8 +30,11 @@ test('global exponent reaches rectangular controls and leaves circular controls 
     await expect(target).toHaveCSS('--mp-corner-scale', '1');
   }
   const supports = await page.evaluate(() => CSS.supports('corner-shape', 'superellipse(1)'));
-  const previous = await input.evaluate((element) => getComputedStyle(element).borderTopLeftRadius);
-  await input.screenshot({ path: info.outputPath('input-n2.png') });
+  const surface = input.locator('..');
+  const path = surface.locator('path[data-mp-body]');
+  await expect(path).toHaveAttribute('d', /^M/);
+  const previous = await path.getAttribute('d');
+  await surface.screenshot({ path: info.outputPath('input-n2.png') });
   await primary.screenshot({ path: info.outputPath('button-n2.png') });
   await root.getByRole('button', { name: 'Set exponent 5' }).click();
   for (const target of targets) {
@@ -41,6 +44,8 @@ test('global exponent reaches rectangular controls and leaves circular controls 
     );
     expect(k).toBeCloseTo(Math.log2(5), 5);
   }
+  await expect(path).not.toHaveAttribute('d', previous!);
+  await expect(path).toHaveAttribute('d', /^M/);
   if (supports) {
     for (const target of [input, primary, accordion]) {
       const value = await target.evaluate((element) =>
@@ -55,16 +60,8 @@ test('global exponent reaches rectangular controls and leaves circular controls 
       .locator('.mp-button__surface')
       .evaluate((element) => getComputedStyle(element).getPropertyValue('corner-shape'));
     expect(['round', 'superellipse(1)']).toContain(shape);
-  } else {
-    const next = await input.evaluate((element) => getComputedStyle(element).borderTopLeftRadius);
-    expect(Number.parseFloat(next)).toBeCloseTo(Number.parseFloat(previous) * 0.4, 1);
-    // At the diagonal, the adaptive circular fallback remains within a
-    // fraction of a pixel of the corresponding superellipse corner.
-    const ideal = 12 * (1 - 2 ** (-1 / 5));
-    const approximation = Number.parseFloat(next) * (1 - Math.SQRT1_2);
-    expect(Math.abs(ideal - approximation)).toBeLessThan(0.2);
   }
-  await input.screenshot({ path: info.outputPath('input-n5.png') });
+  await surface.screenshot({ path: info.outputPath('input-n5.png') });
   await primary.screenshot({ path: info.outputPath('button-n5.png') });
   await expect(root.getByRole('switch', { name: 'Circular switch' }).locator('.mp-switch__thumb')).toHaveCSS(
     'border-radius',
@@ -112,9 +109,29 @@ test('themes, narrow layouts and forced colors keep controls usable', async ({ p
   }
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   const input = root.getByRole('textbox', { name: 'Adaptive input' });
+  const surface = input.locator('..');
+  const ring = surface.locator('.mp-focus-contour__ring');
+  const rest = await ring.evaluate((node) => getComputedStyle(node).fill);
   await input.focus();
   await expect(input).toBeFocused();
-  await expect(input).not.toHaveCSS('outline-style', 'none');
+  if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
+    await expect(ring).toBeVisible();
+    await expect(ring).not.toHaveCSS('fill', rest);
+    const highlight = await page.evaluate(() => {
+      const sample = document.createElement('span');
+      sample.style.cssText = 'color:Highlight;forced-color-adjust:none';
+      document.body.append(sample);
+      const color = getComputedStyle(sample).color;
+      sample.remove();
+      return color;
+    });
+    await expect(ring).toHaveCSS('fill', highlight);
+    if (await page.evaluate(() => CSS.supports('forced-color-adjust', 'none'))) {
+      await expect(ring).toHaveCSS('forced-color-adjust', 'none');
+    }
+  } else {
+    await expect(surface.locator('.mp-focus-contour__wash')).toBeVisible();
+  }
   await root.getByTestId('shape-primary').click();
   await expect(page.locator('body')).toHaveAttribute('data-primary-clicked', 'yes');
 });

@@ -16,20 +16,6 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 - [Playlist explorer](https://fantasy194.github.io/morphic/docs/composition.md) — combine shared covers, rolling counts and staggered tracks.
 - [Complete LLM context](https://fantasy194.github.io/morphic/llms-full.txt) — all guides, examples and TypeScript declarations in one file.
 
-## Inputs
-
-- [LiquidSlider](https://fantasy194.github.io/morphic/docs/components/LiquidSlider.md) — Drag the thumb to the upper stop. On release the two disks fuse into one and shrink around the infinity mark. Press it to jump to the maximum, or use arrow keys for fine control.
-- [MagneticButton](https://fantasy194.github.io/morphic/docs/components/MagneticButton.md) — Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.
-- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Give a deliberate action a spring press and release. This native button defaults to type="button". Set type="submit" for forms.
-- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.
-- [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission.
-- [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.
-- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Connect a field to its label, hint and validation message. Set superellipse on MotionProvider to match the corners of the other controls.
-- [ChatComposer](https://fantasy194.github.io/morphic/docs/components/ChatComposer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft.
-- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.
-- [FilterChips](https://fantasy194.github.io/morphic/docs/components/FilterChips.md) — Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard.
-- [Slider](https://fantasy194.github.io/morphic/docs/components/Slider.md) — Adjust a parameter with a compact track, a rolling value and native keyboard steps.
-
 ## Motion
 
 - [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.
@@ -37,47 +23,48 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 - [Stagger](https://fantasy194.github.io/morphic/docs/components/Stagger.md) — Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
 - [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.
 - [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
-- [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group.
-- [FusionField](https://fantasy194.github.io/morphic/docs/components/FusionField.md) — Drag either disk or use the arrow keys to change the distance. A nearby pair can snap back together when you release it.
+- [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group. Examples include Geometry, Interactive.
 - [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
 
 ## Navigation
 
 - [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.
-- [SegmentedControl](https://fantasy194.github.io/morphic/docs/components/SegmentedControl.md) — Choose one setting for the current view. The highlight expands and slides into place, following the superellipse curve of the track. Arrow keys skip disabled choices.
 - [Accordion](https://fantasy194.github.io/morphic/docs/components/Accordion.md) — Expand related details in place. Pass multiple when several sections should stay open together.
-- [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
 - [Navigation](https://fantasy194.github.io/morphic/docs/components/Navigation.md) — Move one highlight between links in a horizontal bar or a vertical index.
+
+## Foundations
+
+- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Icon, Copy.
+- [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
+- [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
+- [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport.
+
+## Selection
+
+- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.
+- [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission. Examples include Form, Row selection.
+- [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options. Examples include Options, Segmented.
+- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.
+- [FilterChips](https://fantasy194.github.io/morphic/docs/components/FilterChips.md) — Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard. Examples include Toggle, Applied filters.
+- [Slider](https://fantasy194.github.io/morphic/docs/components/Slider.md) — Adjust a parameter with a compact track, a rolling value and native keyboard steps. Examples include Compact, Magnetic stop.
+
+## Inputs
+
+- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Search, Validate.
+- [Composer](https://fantasy194.github.io/morphic/docs/components/Composer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft. Examples include Message, Suggestions.
+- [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) — Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.
+- [MagneticStepper](https://fantasy194.github.io/morphic/docs/components/MagneticStepper.md) — Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.
 
 ## Overlays
 
-- [LiquidMenu](https://fantasy194.github.io/morphic/docs/components/LiquidMenu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.
+- [Menu](https://fantasy194.github.io/morphic/docs/components/Menu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu. Examples include Quick actions, Context menu.
 - [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
 - [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.
 
-## Input surfaces
-
-- [LiquidInput](https://fantasy194.github.io/morphic/docs/components/LiquidInput.md) — Type a task title. The clear button separates from the field and rejoins it when the value is empty. The input and caret stay in place.
-- [FluidSearch](https://fantasy194.github.io/morphic/docs/components/FluidSearch.md) — Type to narrow the task list. Open the connected filter panel to refine the results. Escape closes the panel and returns focus to the trigger.
-- [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) — Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.
-- [MagneticStepper](https://fantasy194.github.io/morphic/docs/components/MagneticStepper.md) — Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.
-- [AdaptiveValidation](https://fantasy194.github.io/morphic/docs/components/AdaptiveValidation.md) — Edit the address, then leave the field. The feedback surface follows the supplied validation state. A text message explains the result.
-- [AIComposer](https://fantasy194.github.io/morphic/docs/components/AIComposer.md) — Choose a prompt to bring it into the current selection. Typing or moving the caret during the transfer cancels it. Sending stays a separate action.
-
 ## Morphic Data
 
 - [MorphicTable](https://fantasy194.github.io/morphic/docs/components/MorphicTable.md) — Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it.
-- [MorphicCheckbox](https://fantasy194.github.io/morphic/docs/components/MorphicCheckbox.md) — Select individual tasks or the whole visible set. The header shows a mixed state when only some rows are checked.
 - [MorphicCell](https://fantasy194.github.io/morphic/docs/components/MorphicCell.md) — Double-click the value or use the edit button. Enter submits the draft. Escape discards it. A rejected change stays editable.
-- [MorphicFilter](https://fantasy194.github.io/morphic/docs/components/MorphicFilter.md) — Each applied condition grows a removable surface. Removing one moves keyboard focus to the next available condition.
 - [MorphicProgress](https://fantasy194.github.io/morphic/docs/components/MorphicProgress.md) — Advance the task to see the fill follow the current value. Screen readers get the confirmed amount immediately.
 - [MorphicPagination](https://fantasy194.github.io/morphic/docs/components/MorphicPagination.md) — Change pages with the number buttons or arrows. One highlight follows the current page.
-- [MorphicContextMenu](https://fantasy194.github.io/morphic/docs/components/MorphicContextMenu.md) — Open the task menu with the action button, right-click or Shift + F10. Use arrow keys to choose and Escape to close.
-
-## Foundations
-
-- [IconButton](https://fantasy194.github.io/morphic/docs/components/IconButton.md) — Give a single icon a stable hit area, an accessible name and a responsive surface.
-- [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
-- [CopyButton](https://fantasy194.github.io/morphic/docs/components/CopyButton.md) — Copy text and show the result after the clipboard responds.
-- [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport.

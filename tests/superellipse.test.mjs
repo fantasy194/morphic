@@ -71,6 +71,26 @@ test('the exponent changes the actual Lamé corner and retains exact bounds', ()
   assert.ok(diagonals[3] - diagonals[0] > 3);
 });
 
+test('a joined action rounds one end continuously and preserves the outer field profile', () => {
+  const path = (progress) => superellipsePath(100, 40, 4, 20, 20, 0, { progress });
+  const start = superellipsePath(100, 40, 4, 20);
+  assert.equal(path(-1), start);
+  assert.equal(path(NaN), start);
+  const end = superellipsePath(100, 40, 4, 20, 20, 0, 'both');
+  assert.equal(path(1), end);
+  assert.equal(path(2), end);
+  assert.equal((end.match(/ A /g) ?? []).length, 2);
+  const left = 20 * 0.5 ** (1 / 4);
+  for (const progress of [0, 0.25, 0.5, 0.75, 0.999]) {
+    const points = flattened(path(progress));
+    const right = 20 * 0.5 ** (1 / (4 - 2 * progress));
+    for (const sign of [-1, 1]) {
+      assert.ok(distanceToPath({ x: 20 - left, y: 20 + left * sign }, points) < 0.01);
+      assert.ok(distanceToPath({ x: 80 + right, y: 20 + right * sign }, points) < 0.01);
+    }
+  }
+});
+
 test('the full Bézier corner closely follows the Lamé equation', () => {
   for (const n of [2, 2.5, 3, 4, 5]) {
     const geometry = createSuperellipseCorner(50, 30, n);

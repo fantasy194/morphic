@@ -35,7 +35,9 @@ Adjust **Superellipse** in the playground to compare the field, the selector and
 
 An exponent of 2 produces circular or elliptical corners. At 3 the corner eases into both straight edges. At 5 the surface is closer to a rectangle. The exponent controls the profile inside each corner. The `radius` setting separately controls the concave arc between two bodies.
 
-`Input`, `Button`, `MagneticButton`, `Accordion`, `Checkbox` and overlay surfaces use the native CSS corner shape where supported. On other engines a smaller circular radius approximates higher exponents. `SegmentedControl`, `GooeyTabs`, `ChatComposer` and `Select` use SVG curves for the main surfaces in every engine. The arrow disk of a Select, slider stops, switch thumbs and the ends of Filter Chips retain the circles needed for exact tangency.
+`Input`, segmented `RadioGroup`, `GooeyTabs`, `Composer` and `Select` use SVG curves in every engine. A cleared input returns to the base field’s contour. Only the joining end rounds into a circle as an action separates. The opposite corners keep the global exponent. Slider stops, switch thumbs and the ends of Filter Chips retain the circles needed for exact tangency.
+
+`Button`, `Accordion`, `Checkbox` and CSS overlay surfaces use native CSS corner shapes where supported. A smaller circular radius approximates higher exponents on older engines.
 
 To give one part of an app a different profile, nest a provider. Finite values are clamped to 2–5. An omitted or non-finite value inherits the nearest provider.
 
@@ -75,7 +77,9 @@ Pressure is a visual token. The default intensity is `1`. It is independent of t
 
 The background responds to a press. The hit target and foreground keep their dimensions. At zero the control still has focus, hover contrast and a visible selected state. Setting `--mp-feedback` changes pressure only. Use `MotionProvider reducedMotion` to remove nonessential motion throughout the component tree. An operating-system request to reduce motion takes precedence.
 
-Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. `MagneticButton` still uses `attraction` for magnetic travel. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
+Spring-driven controls such as `Button` use the provider's stiffness and damping for recovery. The CSS duration and easing tokens affect CSS transitions. Set `magnetic` on a button to make the label, icon and material travel together. `strength` overrides the provider's `attraction`. The hit target stays in place. On a destructive table action, set `destructive: true`. Use `data-mp-feedback="off"` on a plain Morphic button to keep its material still.
+
+When a button changes from “Bookmark” to “Remove bookmark”, its intrinsic width follows a spring. A longer label that wraps also changes the height. A second click can redirect both spring values. A fixed width remains under the caller's control. Reduced motion applies the final size immediately.
 
 Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
 
@@ -157,7 +161,7 @@ An active surface expands where it is, moves as one piece, then contracts to fit
 
 | Choose | When | Example |
 | --- | --- | --- |
-| `SegmentedControl` | One value changes within a view | Grid or list |
+| `RadioGroup segmented` | One value changes within a view | Grid or list |
 | `GooeyTabs` | A tab selects its associated panel | All tracks or favorites |
 | `SharedLayout` and `SharedElement` | An object moves between containers | A thumbnail becomes the large preview |
 
@@ -175,7 +179,7 @@ Segments and tabs use the same adjustable superellipse at both ends of the track
 
 Set `ripple={false}` over dense content to retain the capsule response without the surrounding wave. The default wave is a local, pointer-transparent SVG. The component never samples the host page. For live counters that update every frame, use `RollingNumber` outside the notification. Reduced motion immediately shows the current message without either effect.
 
-`GooeyDraggable` responds to proximity during preview. The receiving disk and its outer ring rebound only after `attached` becomes true. `LiquidSlider` contracts around the maximum symbol after its two disks fuse. Its value updates independently of the animation. Keep actions in `onValueCommitted` so canceling a drag leaves them untouched.
+`GooeyDraggable` responds to proximity during preview. The receiving disk and its outer ring rebound only after `attached` becomes true. `Slider magneticStop` contracts around the maximum symbol after its two disks fuse. Its value updates independently of the animation. Keep actions in `onValueCommitted` so canceling a drag leaves them untouched.
 
 ## Painting a joint
 
@@ -203,7 +207,7 @@ The separate multi-object filter uses a blur and an alpha threshold to construct
 
 ## Interactive material
 
-[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionField) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
+[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
 
 `renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance and a neck width. The width is null for detached disks and in filter mode. The example in the playground uses this readout for its caption.
 

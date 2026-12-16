@@ -1,10 +1,11 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, Languages } from 'lucide-react';
-import { MotionProvider, Link, Navigation, IconButton } from '@fantasy194/morphic';
+import { MotionProvider, Link, Navigation, Button } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
-import { catalog, language, repo, useText, version } from './commons';
+import { language, repo, useText, version } from './commons';
+import { resolveExample, componentFor } from './component-index';
 import { Playground, type Material } from './playground';
 import { preference, save } from './preferences';
 import { Appearance } from './appearance';
@@ -15,7 +16,7 @@ const Showcase = lazy(() => import('./showcase'));
 
 function usePage() {
   const current = () => window.location.hash.slice(2).split('/');
-  const [[page, slug], setPage] = useState(current);
+  const [[page, slug, exampleKey], setPage] = useState(current);
   useEffect(() => {
     const update = () => setPage(current());
     window.addEventListener('hashchange', update);
@@ -28,6 +29,7 @@ function usePage() {
         : page === 'components' || page === 'docs' || page === 'showcase'
           ? page
           : 'playground',
+    exampleKey,
     slug: page === 'inputs' || page === 'data' ? page : slug,
   };
 }
@@ -42,7 +44,7 @@ function BrandMark({ size }: { size: number }) {
 
 function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   const t = useText();
-  const { page, slug } = usePage();
+  const { page, slug, exampleKey } = usePage();
   const [reduce, setReduce] = useState(() => preference('reduce') === 'true');
   function updateReduce(value: boolean) {
     setReduce(value);
@@ -63,7 +65,8 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
     const n = Number(preference('superellipse'));
     return { ...materialDefaults, superellipse: n >= 2 && n <= 5 ? n : materialDefaults.superellipse };
   });
-  const component = catalog.find((item) => item.name === slug);
+  const component = page === 'components' ? resolveExample(slug, exampleKey) : undefined;
+  const family = component && componentFor(component);
   const collection = page === 'components' && (slug === 'inputs' || slug === 'data') ? slug : undefined;
   const nav = [
     ['playground', t('Playground', '动效实验室'), '#/playground'],
@@ -88,28 +91,31 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         : collection === 'data'
           ? 'Morphic Data'
           : page === 'components'
-            ? (component?.name ?? 'Components')
+            ? (family?.label ?? 'Components')
             : page === 'docs'
               ? 'Docs'
               : page === 'showcase'
                 ? 'Showcase'
                 : 'Liquid Motion';
-    document.title = heading + ' · Morphic';
+    const example = component?.example;
+    document.title = [heading, example && t(example.en, example.zh), 'Morphic'].filter(Boolean).join(' · ');
     const markdown = document.querySelector<HTMLLinkElement>('link[rel="alternate"]');
     if (markdown)
       markdown.href = collection
         ? `./docs/${collection}.md`
         : page === 'components'
-          ? component
-            ? `./docs/components/${component.name}.md`
+          ? family
+            ? `./docs/components/${family.id}.md`
             : './llms.txt'
           : page === 'showcase'
             ? './docs/composition.md'
             : page === 'docs'
               ? './docs/getting-started.md'
               : './index.md';
+  }, [page, family, component, collection, zh]);
+  useEffect(() => {
     window.scrollTo(0, 0);
-  }, [page, component, collection]);
+  }, [page, family, collection]);
   return (
     <MotionProvider {...material} reducedMotion={reduce}>
       <Link
@@ -132,26 +138,26 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           </Link>
           <Navigation label={t('Main', '主导航')} value={page} items={nav} />
           <div className="tools">
-            <IconButton
+            <Button
               size="compact"
               title={zh ? 'English' : '简体中文'}
-              label={zh ? 'English' : '简体中文'}
+              iconLabel={zh ? 'English' : '简体中文'}
               onClick={toggleLocale}
             >
               <Languages size={19} />
-            </IconButton>
+            </Button>
             <Appearance />
             <span className="divider" />
             <Link
               variant="plain"
               className="github"
+              endIcon={<ArrowUpRight size={15} />}
               aria-label="GitHub"
               href={repo}
               target="_blank"
               rel="noreferrer"
             >
               <span>GitHub</span>
-              <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>

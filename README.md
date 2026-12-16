@@ -4,7 +4,7 @@
 
 **Flat, fluid interfaces for React.** Give a moving selection a shared identity, reveal a group in reading order, and roll only the digits that change.
 
-[Playground](https://fantasy194.github.io/morphic/) · [45 interactive examples](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+[Playground](https://fantasy194.github.io/morphic/) · [32 components and 46 examples](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -17,13 +17,13 @@ Drag the two disks apart, adjust the fillet and replay the motion. The same spri
 
 ## Fields and structured data
 
-[Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) keeps the caret and typed text still while the background changes shape. Compare a clear action, connected search filters, tokens, a numeric stepper, validation and prompt insertion. [Read the input guide](docs/inputs.md). In the [Chat Composer](https://fantasy194.github.io/morphic/#/components/ChatComposer), add a line and delete it mid-transition. [Watch the field grow and settle](assets/composer-height.gif).
+[Morphic Input](https://fantasy194.github.io/morphic/#/components/inputs) keeps the caret and typed text still while the background changes shape. Compare a clear action, connected search filters, tokens, a numeric stepper, validation and prompt insertion. [Read the input guide](docs/inputs.md). In the [Composer](https://fantasy194.github.io/morphic/#/components/Composer), add a line and delete it mid-transition. [Watch the field grow and settle](assets/composer-height.gif).
 
 [Project tasks](https://fantasy194.github.io/morphic/#/components/data) is the first **Morphic Data** example. Select adjacent rows, drag a column into the grouping strip or double-click a task name to edit it. A stable row ID keeps the selection attached to the task when its position changes. [Copy the complete table](https://fantasy194.github.io/morphic/docs/data.md) or [read the data contract](docs/data.md).
 
 [![The project task table with connected selection, progress and bulk actions](assets/project-tasks.png)](https://fantasy194.github.io/morphic/#/components/data)
 
-The site uses the same public controls as a consuming app. Try the [component directory](https://fantasy194.github.io/morphic/#/components), [drag the two disks](https://fantasy194.github.io/morphic/#/components/FusionField) or inspect the [code viewer](https://fantasy194.github.io/morphic/#/components/CodeBlock).
+The site uses the same public controls as a consuming app. Try the [component directory](https://fantasy194.github.io/morphic/#/components), [drag the two disks](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) or inspect the [code viewer](https://fantasy194.github.io/morphic/#/components/CodeBlock).
 
 ## Shape describes a relationship
 
@@ -31,11 +31,11 @@ Try [Select](https://fantasy194.github.io/morphic/#/components/Select) with Slow
 
 | Relationship | Try it |
 | --- | --- |
-| Attraction | A [slider](https://fantasy194.github.io/morphic/#/components/LiquidSlider) merges with its stop, then contracts. A [drop target](https://fantasy194.github.io/morphic/#/components/GooeyDraggable) rebounds when it accepts an item. |
+| Attraction | A [slider](https://fantasy194.github.io/morphic/#/components/Slider/magneticStop) merges with its stop, then contracts. A [drop target](https://fantasy194.github.io/morphic/#/components/GooeyDraggable) rebounds when it accepts an item. |
 | Fusion | [Adjacent filters](https://fantasy194.github.io/morphic/#/components/FilterChips) form a group. [Particles](https://fantasy194.github.io/morphic/#/components/MetaballLoader) gather while work is in progress. |
-| Separation | [Quick actions](https://fantasy194.github.io/morphic/#/components/LiquidMenu) fan out. A [composer](https://fantasy194.github.io/morphic/#/components/ChatComposer) releases a send button as you type. |
+| Separation | [Quick actions](https://fantasy194.github.io/morphic/#/components/Menu) fan out. A [composer](https://fantasy194.github.io/morphic/#/components/Composer) releases a send button as you type. |
 | Derivation | A [notification](https://fantasy194.github.io/morphic/#/components/SourceToast) grows from its bell and returns there. |
-| State transfer | [Tabs](https://fantasy194.github.io/morphic/#/components/GooeyTabs) switch panels. [Segments](https://fantasy194.github.io/morphic/#/components/SegmentedControl) select a value. Both use the same expand, travel and contract motion as [shared artwork](https://fantasy194.github.io/morphic/#/components/SharedElement). |
+| State transfer | [Tabs](https://fantasy194.github.io/morphic/#/components/GooeyTabs) switch panels. [Segments](https://fantasy194.github.io/morphic/#/components/RadioGroup/segmented) select a value. Both use the same expand, travel and contract motion as [shared artwork](https://fantasy194.github.io/morphic/#/components/SharedElement). |
 
 [Compare the three transitions](assets/shared-motion.gif). Segments and tabs share a superellipse contour. Their highlights follow the track with a 4px inset at rest. The artwork keeps its own shape as it changes containers.
 
@@ -45,7 +45,7 @@ Press **Add reminder** again while a [toast](https://fantasy194.github.io/morphi
 
 [Watch the same controls change from rounder to squarer corners](assets/contours.gif)
 
-In the [playground](https://fantasy194.github.io/morphic/), drag **Superellipse** or type a value into the field beside it. Watch the field itself, the renderer control and the [composer](https://fantasy194.github.io/morphic/#/components/ChatComposer) change together. An exponent of 2 gives circular corners, 3 is the default and 5 leaves more of each side straight. Motion presets preserve the exponent.
+In the [playground](https://fantasy194.github.io/morphic/), drag **Superellipse** or type a value into the field beside it. Watch the field itself, the renderer control and the [composer](https://fantasy194.github.io/morphic/#/components/Composer) change together. An exponent of 2 gives circular corners, 3 is the default and 5 leaves more of each side straight. Motion presets preserve the exponent.
 
 Set `superellipse` on `MotionProvider` to coordinate a whole interface. Nested providers can change it for one part of the page. The circular ends that meet a liquid joint stay round.
 
@@ -60,14 +60,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.6.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
 ```
 
 ```tsx
 'use client';
 
 import { useState } from 'react';
-import { LiquidSlider, MotionProvider, RollingNumber } from '@fantasy194/morphic';
+import { MotionProvider, RollingNumber, Slider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 export default function Level() {
@@ -75,7 +75,8 @@ export default function Level() {
 
   return (
     <MotionProvider stiffness={320} damping={0.76} fusionBlur={4}>
-      <LiquidSlider
+      <Slider
+        magneticStop
         label="Intensity"
         value={level}
         onValueChange={setLevel}
@@ -90,15 +91,21 @@ Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommit
 
 ## Components
 
-| Family | Public examples |
+The directory groups 46 runnable examples under 32 entries. Start with the action or value. For example, a form can add clearing, a second action and a filter panel to the same [Input](https://fantasy194.github.io/morphic/#/components/Input). [Switch the actions independently](https://fantasy194.github.io/morphic/#/components/Input/endAction) while keeping the draft.
+
+| Intent | Component and options |
 | --- | --- |
-| Foundations | `IconButton`, `Surface`, `CopyButton`, `CodeBlock` |
-| Motion | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair`, `FusionField` |
-| Inputs and actions | `Slider`, `Button`, `MagneticButton`, `Input`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `LiquidSlider`, `ChatComposer`, `FilterChips` |
-| Morphic Input | `LiquidInput`, `FluidSearch`, `LiquidTokens`, `MagneticStepper`, `AdaptiveValidation`, `AIComposer` |
-| Morphic Data | `MorphicTable`, `MorphicCheckbox`, `MorphicCell`, `MorphicFilter`, `MorphicProgress`, `MorphicPagination`, `MorphicContextMenu` |
-| Navigation | `Navigation`, `Link`, `SegmentedControl`, `GooeyTabs`, `Accordion` |
-| Overlays | `LiquidMenu`, `MorphingPopover`, `Dialog`, `SourceToast` |
+| Trigger an action | `Button` sizes to its label. Add `magnetic` for attraction or `iconLabel` for an icon. `CopyButton` adds clipboard handling. |
+| Edit one value | `Input` with optional `clearable`, `endAction`, `filters` and `status` |
+| Edit a draft, tags or a number | `Composer` with optional `suggestions`, `LiquidTokens`, `MagneticStepper` |
+| Choose or adjust | `Switch`, `Checkbox` with optional compact size, `RadioGroup` with optional `segmented`, `Select`, `FilterChips` with an applied mode, `Slider` with optional `magneticStop` |
+| Navigate or reveal content | `Navigation`, `Link`, `GooeyTabs`, `Accordion` |
+| Show a temporary surface | `Menu` with optional `contextual`, `MorphingPopover`, `Dialog`, `SourceToast` |
+| Work with structured data | `MorphicTable`, `MorphicCell`, `MorphicProgress`, `MorphicPagination` |
+| Present content | `Surface`, `CodeBlock` |
+| Animate relationships | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` and interactive `FusionField` |
+
+Earlier imports and links still work. The [component guide](docs/design-language.md#component-boundaries) explains how to choose a control and how the examples relate.
 
 [Base UI](https://base-ui.com/react/overview/quick-start) provides unstyled interaction primitives. Morphic adds interruptible springs, place-value reels and two ways to render fusion. Two disks meet with exact circular fillets. Several moving shapes can share a bounded SVG filter while text and controls stay sharp.
 

@@ -14,23 +14,33 @@ import {
   CodeBlock,
   Link,
   Navigation,
-  LiquidInput,
+  Input,
   Surface,
   MotionProvider,
-  SegmentedControl,
+  RadioGroup,
   Select,
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
-import { catalog, useLocale, Demo, install, route, title, useText } from './commons';
+import { useLocale, Demo, install, route, title, useText } from './commons';
+import {
+  componentFor,
+  components,
+  componentTitle,
+  groups,
+  searchComponents,
+  type Entry,
+} from './component-index';
 import api from './generated/api.json';
 import quickstart from '../docs/getting-started.md?raw';
 
-type Entry = (typeof catalog)[number];
 const slowable = new Set([
+  'Button',
+  'MagneticButton',
   'Navigation',
   'Slider',
   'LiquidInput',
+  'InputActions',
   'FluidSearch',
   'LiquidTokens',
   'MagneticStepper',
@@ -62,18 +72,8 @@ const slowable = new Set([
   'Stagger',
   'RollingNumber',
 ]);
-const groups = [
-  'Foundations',
-  'Motion',
-  'Inputs',
-  'Input surfaces',
-  'Morphic Data',
-  'Navigation',
-  'Overlays',
-];
-const zhNames = ['基础组件', '动效', '表单与操作', '流体输入', 'Morphic 数据', '导航', '浮层'];
 const transfers = [
-  { name: 'SegmentedControl', purpose: 'Choose a value', zh: '切换选项' },
+  { name: 'SegmentedControl', purpose: 'Choose one option', zh: '分段单选' },
   { name: 'GooeyTabs', purpose: 'Switch panels', zh: '切换面板' },
   { name: 'SharedElement', purpose: 'Move across layouts', zh: '跨容器移动' },
 ];
@@ -93,7 +93,6 @@ type ReferenceProps = {
   setReduce: (value: boolean) => void;
 };
 
-const entries = groups.flatMap((group) => catalog.filter((item) => item.group === group));
 function useCollections() {
   const t = useText();
   return [
@@ -133,9 +132,7 @@ function useIndex() {
   const families = collections.filter(({ value, label }) =>
     match(value, label, value === 'inputs' ? '输入' : '数据'),
   );
-  const results = entries.filter(({ name, group, zh }) =>
-    match(name, title(name), group, zh, zhNames[groups.indexOf(group)]),
-  );
+  const results = searchComponents(query);
   const clear = () => setSearch('');
   function jump(name: string) {
     window.location.hash = name === 'all' ? '#/components' : route(name);
@@ -143,7 +140,8 @@ function useIndex() {
   }
   const label = t('Search components', '搜索组件');
   const searchField = (
-    <LiquidInput
+    <Input
+      clearable
       type="search"
       label={label}
       hideLabel
@@ -152,7 +150,7 @@ function useIndex() {
       value={search}
       onValueChange={setSearch}
       onKeyDown={(e) => {
-        const first = results[0]?.name ?? families[0]?.value;
+        const first = results[0]?.example.name ?? families[0]?.value;
         if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && first) {
           e.preventDefault();
           e.currentTarget.blur();
@@ -172,17 +170,17 @@ function IndexGroups({
   value,
   onNavigate,
 }: {
-  results: Entry[];
+  results: ReturnType<typeof searchComponents>;
   value?: string;
   onNavigate?: () => void;
 }) {
   const t = useText();
   return (
     <>
-      {groups.map((group, i) => {
-        const items = results.filter((item) => item.group === group);
+      {groups.map(([group, zh]) => {
+        const items = results.filter(({ component }) => component.group === group);
         if (!items.length) return null;
-        const label = t(group, zhNames[i]);
+        const label = t(group, zh);
         return (
           <div key={group} className="nav-section">
             {value ? <strong>{label}</strong> : <h2>{label}</h2>}
@@ -191,7 +189,26 @@ function IndexGroups({
               label={label}
               value={value}
               onNavigate={onNavigate}
-              items={items.map(({ name }) => ({ value: name, label: title(name), href: route(name) }))}
+              items={items.map(({ component, example }) => {
+                const count = component.examples.length;
+                const matched = example.family && example.example;
+                return {
+                  value: component.name,
+                  href: route(example.name),
+                  label: (
+                    <>
+                      {component.label}
+                      {matched ? (
+                        <span className="example-note">{t(matched.en, matched.zh)}</span>
+                      ) : !value && count > 1 ? (
+                        <span className="example-note" aria-hidden="true">
+                          {t(`${count} examples`, `${count} 个示例`)}
+                        </span>
+                      ) : null}
+                    </>
+                  ),
+                };
+              })}
             />
           </div>
         );
@@ -235,6 +252,7 @@ function Directory() {
 
 export function Components({ current }: { current: Entry }) {
   const t = useText();
+  const component = componentFor(current);
   const locale = useLocale();
   const { searchField, results, families, collections, clear, jump, empty, query } = useIndex();
   const [mode, setMode] = useState('example');
@@ -259,17 +277,18 @@ export function Components({ current }: { current: Entry }) {
     const observer = new ResizeObserver(reveal);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [current.name, query]);
+  }, [component, query]);
   const all = { value: 'all', label: t('All components', '全部组件'), href: '#/components' };
   const onNavigate = () => {
     clear();
     setMode('example');
   };
-  const index = entries.indexOf(current);
-  const previous = entries[(index - 1 + entries.length) % entries.length];
-  const next = entries[(index + 1) % entries.length];
+  const index = components.indexOf(component);
+  const previous = components[(index - 1 + components.length) % components.length];
+  const next = components[(index + 1) % components.length];
   const file = `./examples/${current.name}.tsx`;
-  const content = mode === 'example' ? sources[file].trimEnd() : api[current.name as keyof typeof api];
+  const apiName = current.component ?? current.name;
+  const content = mode === 'example' ? sources[file].trimEnd() : api[apiName as keyof typeof api];
 
   return (
     <div className="reference">
@@ -285,24 +304,37 @@ export function Components({ current }: { current: Entry }) {
               onNavigate={onNavigate}
             />
           )}
-          <IndexGroups results={results} value={current.name} onNavigate={onNavigate} />
+          <IndexGroups results={results} value={component.name} onNavigate={onNavigate} />
           {empty}
         </div>
       </aside>
       <article className="detail">
         <Select
           className="mobile-jump"
-          value={current.name}
+          value={component.name}
           label={t('Choose a component', '选择组件')}
           onValueChange={(value) => {
             jump(value);
             setMode('example');
           }}
-          items={[all, ...collections, ...entries.map(({ name }) => ({ value: name, label: title(name) }))]}
+          items={[all, ...collections, ...components.map(({ name, label }) => ({ value: name, label }))]}
         />
         <header>
-          <h1>{title(current.name)}</h1>
-          <p>{t(current.description, current.zh)}</p>
+          <h1>{component.label}</h1>
+          {component.examples.length > 1 && (
+            <RadioGroup
+              segmented
+              className="example-switch"
+              label={t('Choose an example', '选择示例')}
+              value={current.name}
+              onValueChange={jump}
+              items={component.examples.map(({ name, example }) => ({
+                value: name,
+                label: example ? t(example.en, example.zh) : title(name),
+              }))}
+            />
+          )}
+          <p aria-live="polite">{t(current.description, current.zh)}</p>
         </header>
         <div className="preview-bar">
           <h2>{t('Preview', '实时预览')}</h2>
@@ -323,14 +355,24 @@ export function Components({ current }: { current: Entry }) {
             <Demo key={current.name + replay} name={current.name} component={examples[file]} />
           </MotionProvider>
         </Surface>
-        {current.group === 'Morphic Data' && (
-          <Link variant="plain" className="family-link" href="#/components/data">
-            {t('Open the project task table', '打开项目任务表')} <ArrowRight size={16} />
+        {(current.group === 'Morphic Data' || current.collection === 'data') && (
+          <Link
+            variant="plain"
+            className="family-link"
+            href="#/components/data"
+            endIcon={<ArrowRight size={16} />}
+          >
+            {t('Open the project task table', '打开项目任务表')}
           </Link>
         )}
-        {current.group === 'Input surfaces' && (
-          <Link variant="plain" className="family-link" href="#/components/inputs">
-            {t('Compare all six input patterns', '对比六种输入交互')} <ArrowRight size={16} />
+        {(current.collection === 'inputs' || component.id === 'Input' || component.id === 'Composer') && (
+          <Link
+            variant="plain"
+            className="family-link"
+            href="#/components/inputs"
+            endIcon={<ArrowRight size={16} />}
+          >
+            {t('Compare all six input patterns', '对比六种输入交互')}
           </Link>
         )}
         {transfers.some(({ name }) => name === current.name) && (
@@ -343,13 +385,14 @@ export function Components({ current }: { current: Entry }) {
                 aria-current={name === current.name ? 'page' : undefined}
               >
                 <span>{t(purpose, zh)}</span>
-                {title(name)}
+                {componentTitle(name)}
               </Link>
             ))}
           </nav>
         )}
         <div className="source-bar">
-          <SegmentedControl
+          <RadioGroup
+            segmented
             label={t('Reference', '参考资料')}
             value={mode}
             onValueChange={setMode}
@@ -360,22 +403,21 @@ export function Components({ current }: { current: Entry }) {
           />
           <Link
             variant="plain"
-            href={`./docs/components/${current.name}.md`}
+            href={`./docs/components/${component.id}.md`}
+            endIcon={<ArrowUpRight size={15} />}
             target="_blank"
             rel="noreferrer"
           >
-            Markdown <ArrowUpRight size={15} />
+            Markdown
           </Link>
         </div>
-        <CodeBlock language={locale} code={content} label={mode === 'example' ? 'TSX' : 'TypeScript'} />
+        <CodeBlock language={locale} code={content} label={mode === 'example' ? 'TSX' : apiName} />
         <div className="next-prev">
-          <Link variant="plain" href={route(previous.name)}>
-            <ChevronLeft size={15} />
-            {title(previous.name)}
+          <Link variant="plain" href={route(previous.name)} startIcon={<ChevronLeft size={15} />}>
+            {previous.label}
           </Link>
-          <Link variant="plain" href={route(next.name)}>
-            {title(next.name)}
-            <ChevronRight size={15} />
+          <Link variant="plain" href={route(next.name)} endIcon={<ChevronRight size={15} />}>
+            {next.label}
           </Link>
         </div>
       </article>
@@ -426,9 +468,13 @@ export function Guide() {
           )}
         </p>
         <CodeBlock language={locale} code={demo} />
-        <Link variant="plain" className="jump" href={route('LiquidSlider')}>
-          {t('Try Liquid Slider', '体验流体滑块')}
-          <ArrowRight size={16} />
+        <Link
+          variant="plain"
+          className="jump"
+          href={route('LiquidSlider')}
+          endIcon={<ArrowRight size={16} />}
+        >
+          {t('Try Slider with a magnetic stop', '体验滑块的终点吸附')}
         </Link>
       </section>
       <section>
@@ -468,9 +514,8 @@ export function Form() {
   );
 }`}
         />
-        <Link variant="plain" className="jump" href="#/playground">
+        <Link variant="plain" className="jump" href="#/playground" endIcon={<ArrowRight size={16} />}>
           {t('Try the superellipse slider', '试试超椭圆滑块')}
-          <ArrowRight size={16} />
         </Link>
       </section>
       <section>
@@ -494,17 +539,14 @@ export function Form() {
           <Link variant="plain" href="#/components/data">
             {t('Project task table', '项目任务表')}
           </Link>
-          <Link variant="plain" href="./docs/motion.md">
+          <Link variant="plain" href="./docs/motion.md" endIcon={<ArrowUpRight size={15} />}>
             {t('Motion API and geometry', '动效 API 与几何计算')}
-            <ArrowUpRight size={15} />
           </Link>
-          <Link variant="plain" href="./docs/design-language.md">
+          <Link variant="plain" href="./docs/design-language.md" endIcon={<ArrowUpRight size={15} />}>
             {t('Design principles', '设计原则')}
-            <ArrowUpRight size={15} />
           </Link>
-          <Link variant="plain" href="#/showcase">
+          <Link variant="plain" href="#/showcase" endIcon={<ArrowRight size={15} />}>
             {t('Playlist example', '歌单组合示例')}
-            <ArrowRight size={15} />
           </Link>
         </div>
       </section>

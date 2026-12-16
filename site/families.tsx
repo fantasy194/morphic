@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { ArrowRight, ChevronLeft, CodeXml, RotateCcw } from 'lucide-react';
 import { Accordion, Button, CodeBlock, Link, Surface, Switch, useMotion } from '@fantasy194/morphic';
-import { Demo, language, route, title, useText } from './commons';
+import { Demo, language, route, useText } from './commons';
 import LiquidInput from './examples/LiquidInput';
 import FluidSearch from './examples/FluidSearch';
 import LiquidTokens from './examples/LiquidTokens';
@@ -12,14 +12,38 @@ import Tasks from './recipes/Tasks';
 import tasksCode from './recipes/Tasks.tsx?raw';
 import tasksStyle from './recipes/tasks.css?raw';
 
-const inputs = {
-  LiquidInput,
-  FluidSearch,
-  LiquidTokens,
-  MagneticStepper,
-  AdaptiveValidation,
-  AIComposer,
-};
+const patterns = [
+  { name: 'LiquidInput', Example: LiquidInput, en: 'Clear a field', zh: '清空文本', api: 'Input clearable' },
+  {
+    name: 'FluidSearch',
+    Example: FluidSearch,
+    en: 'Filter results',
+    zh: '筛选搜索结果',
+    api: 'Input filters',
+  },
+  {
+    name: 'AdaptiveValidation',
+    Example: AdaptiveValidation,
+    en: 'Validate an email',
+    zh: '校验邮箱',
+    api: 'Input status',
+  },
+  { name: 'LiquidTokens', Example: LiquidTokens, en: 'Edit labels', zh: '编辑标签', api: 'LiquidTokens' },
+  {
+    name: 'MagneticStepper',
+    Example: MagneticStepper,
+    en: 'Adjust an estimate',
+    zh: '调整预估工时',
+    api: 'MagneticStepper',
+  },
+  {
+    name: 'AIComposer',
+    Example: AIComposer,
+    en: 'Insert a prompt',
+    zh: '插入提示词',
+    api: 'Composer suggestions',
+  },
+];
 
 export default function Families({
   page,
@@ -37,8 +61,12 @@ export default function Families({
   const data = page === 'data';
   return (
     <>
-      <Link variant="plain" href="#/components" className="family-link collection-back">
-        <ChevronLeft size={16} />
+      <Link
+        variant="plain"
+        href="#/components"
+        className="family-link collection-back"
+        startIcon={<ChevronLeft size={16} />}
+      >
         {t('Components', '组件')}
       </Link>
       <header className="page-heading family-heading">
@@ -75,8 +103,8 @@ export default function Families({
           <section className="task-example">
             <div className="section-heading">
               <h2>{t('Project tasks', '项目任务')}</h2>
-              <Link variant="plain" href={route('MorphicTable')}>
-                {t('Table API', '表格 API')} <ArrowRight size={16} />
+              <Link variant="plain" href={route('MorphicTable')} endIcon={<ArrowRight size={16} />}>
+                {t('Table API', '表格 API')}
               </Link>
             </div>
             <Tasks key={version + (zh ? 'zh' : 'en')} locale={zh ? 'zh' : 'en'} />
@@ -110,32 +138,47 @@ export default function Families({
           className="examples-grid inputs-grid"
           key={version}
         >
-          {Object.entries(inputs).map(([name, Example]) => (
+          {patterns.map(({ name, Example, en, zh, api }) => (
             <Surface as="article" radius={16} key={name}>
               <h2>
                 <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
-                  {title(name)}
+                  {t(en, zh)}
                 </Link>
               </h2>
+              <code className="pattern-api">{api}</code>
               <Demo name={name} component={Example} />
             </Surface>
           ))}
         </section>
       )}
       <div className="family-links">
-        <Link variant="plain" className="family-link" href={data ? './docs/data.md' : './docs/inputs.md'}>
-          {data ? t('Morphic Data guide', 'Morphic Data 指南') : t('Input design guide', '输入设计指南')}{' '}
-          <ArrowRight size={16} />
+        {!data && (
+          <Link
+            variant="plain"
+            className="family-link"
+            href={route('Input')}
+            endIcon={<ArrowRight size={16} />}
+          >
+            {t('All Input examples', '查看 Input 的所有示例')}
+          </Link>
+        )}
+        <Link
+          variant="plain"
+          className="family-link"
+          href={data ? './docs/data.md' : './docs/inputs.md'}
+          endIcon={<ArrowRight size={16} />}
+        >
+          {data ? t('Morphic Data guide', 'Morphic Data 指南') : t('Input design guide', '输入设计指南')}
         </Link>
         <Link
           variant="plain"
           className="family-link"
           href={data ? '#/components/inputs' : '#/components/data'}
+          endIcon={<ArrowRight size={16} />}
         >
           {data
             ? t('Try the input controls', '体验输入组件')
             : t('Open the project task table', '打开项目任务表')}{' '}
-          <ArrowRight size={16} />
         </Link>
       </div>
     </>

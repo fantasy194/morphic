@@ -32,15 +32,21 @@ test('LLM index links to every component and every linked document exists', () =
   assert.match(output('llms-full.txt'), /superellipse=\{3\.5\}/);
   const homepage = new URL(result.homepage);
   const links = [...text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((match) => new URL(match[1]));
-  assert.ok(links.length >= result.catalog.length + 4);
+  assert.ok(links.length >= result.families.length + 4);
   for (const link of links) {
     assert.equal(link.origin, homepage.origin);
     assert.ok(link.pathname.startsWith(homepage.pathname));
     const path = decodeURIComponent(link.pathname.slice(homepage.pathname.length));
     assert.ok(result.outputs.has('site/public/' + path), 'Broken local documentation link ' + link.href);
   }
-  for (const item of result.catalog) {
-    assert.ok(text.includes('/docs/components/' + item.name + '.md)'));
+  for (const { id, examples } of result.families) {
+    assert.ok(text.includes('/docs/components/' + id + '.md)'));
+    const page = output('site/public/docs/components/' + id + '.md');
+    for (const item of examples) {
+      assert.equal(output('site/public/docs/components/' + item.name + '.md'), page);
+      if (item.name !== id) assert.ok(!text.includes('/docs/components/' + item.name + '.md)'));
+      if (item.example) assert.ok(page.includes('### ' + item.example.en));
+    }
   }
 });
 
@@ -64,7 +70,7 @@ test('guide links resolve from every published copy, including index.md and llms
 
 test('every public component is documented with its runnable example and declaration', async () => {
   const full = output('llms-full.txt');
-  const catalogNames = new Set(result.catalog.map((item) => item.name));
+  const catalogNames = new Set(result.catalog.flatMap((item) => [item.name, item.component]));
   const api = await import('../dist/index.js');
   const runtime = Object.keys(api).filter((name) => /^[A-Z]/.test(name));
   assert.deepEqual(runtime.sort(), [...result.exportedComponents].sort());
@@ -84,7 +90,12 @@ test('every public component is documented with its runnable example and declara
       .trimEnd();
     assert.ok(page.includes(example), item.name + ' example is absent or stale');
     assert.ok(page.includes('## TypeScript API'), item.name + ' lacks its API');
-    assert.match(page, new RegExp('\\b' + item.name + '\\b'));
+    const name = item.component ?? item.name;
+    assert.match(page, new RegExp('\\b' + name + '\\b'));
+    const api = JSON.parse(output('site/generated/api.json'));
+    assert.ok(page.includes(api[name]), name + ' declaration is out of sync');
+    if (runtime.includes(item.name))
+      assert.ok(page.includes(api[item.name]), item.name + ' public export is missing');
     assert.ok(full.includes(page.trimEnd()), item.name + ' is missing from full context');
   }
   for (const name of ['useMotion', 'useSpring', 'useSpringEffect']) {

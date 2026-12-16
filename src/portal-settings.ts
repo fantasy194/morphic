@@ -3,6 +3,7 @@ import * as React from 'react';
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 const tokens = [
+  '--mp-font',
   '--mp-bg',
   '--mp-panel',
   '--mp-surface',

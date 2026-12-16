@@ -11,6 +11,8 @@
   position: relative;
   isolation: isolate;
   display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -43,7 +45,7 @@
   pointer-events: none;
 }
 
-/* Only the painted surface moves. The button's content and native target stay put. */
+/* Magnetic content follows the painted surface without scaling the text. */
 .mp-button__content {
   grid-area: 1 / 1;
   box-sizing: border-box;
@@ -54,6 +56,16 @@
   min-height: 44px;
   padding: 0.65rem 1.1rem;
   pointer-events: none;
+}
+
+.mp-button[data-mp-resizing] .mp-button__content {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: var(--mp-button-label-opacity, 1);
+}
+.mp-button[data-mp-resizing][data-mp-single-line] .mp-button__content {
+  white-space: nowrap;
 }
 
 .mp-button--compact {
@@ -151,6 +163,45 @@
 .mp-control__label {
   padding-inline-end: 0.35rem;
 }
+:where(.mp-checkbox--compact, .mp-data-checkbox) {
+  /* The outline must remain discernible on the panel in either color scheme. */
+  --mp-checkbox-outline: var(--mp-muted);
+}
+@supports (color: color-mix(in srgb, black, white)) {
+  :where(.mp-checkbox--compact, .mp-data-checkbox) {
+    --mp-checkbox-outline: color-mix(in srgb, var(--mp-muted) 72%, var(--mp-panel));
+  }
+}
+.mp-checkbox__label--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mp-checkbox--compact {
+  min-height: 28px;
+  gap: 0.5rem;
+}
+.mp-checkbox--compact .mp-checkbox__root {
+  width: 28px;
+  height: 28px;
+}
+.mp-checkbox--compact .mp-checkbox__root::before {
+  width: 18px;
+  height: 18px;
+  border-width: 1px;
+  border-color: var(--mp-checkbox-outline);
+  border-radius: calc(6px * var(--mp-corner-scale, 0.6667));
+  background: var(--mp-panel);
+}
+.mp-checkbox--compact .mp-checkbox__root[data-checked]::before,
+.mp-checkbox--compact .mp-checkbox__root[data-indeterminate]::before {
+  border-color: var(--mp-accent);
+  background: var(--mp-accent);
+}
 .mp-switch {
   gap: 0.55rem;
 }
@@ -234,7 +285,7 @@
 
 .mp-checkbox__root[data-checked]::before,
 .mp-checkbox__root[data-indeterminate]::before,
-.mp-radio__root[data-checked]::before {
+.mp-radio[data-checked] .mp-radio__root::before {
   border-color: var(--mp-accent, #b99eff);
   background: var(--mp-accent, #b99eff);
 }
@@ -270,6 +321,11 @@
   line-height: 1.4;
 }
 
+.mp-radio-group__label {
+  flex-basis: 100%;
+  margin-inline-start: 11px;
+}
+
 .mp-radio-group__items {
   display: flex;
   flex-wrap: wrap;
@@ -280,44 +336,6 @@
 .mp-field {
   display: grid;
   gap: 0.45rem;
-}
-
-.mp-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--mp-line, #46414f);
-  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
-  background: var(--mp-surface, #26232d);
-  color: var(--mp-text, #f4f1fa);
-  caret-color: var(--mp-accent, #b99eff);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.mp-input::placeholder {
-  color: var(--mp-muted, #aaa4b5);
-  opacity: 1;
-}
-.mp-input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.mp-input[aria-invalid='true'] {
-  border-color: var(--mp-danger, #ff8f9d);
-}
-.mp-field__hint,
-.mp-field__error {
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-.mp-field__hint {
-  color: var(--mp-muted, #aaa4b5);
-}
-.mp-field__error {
-  color: var(--mp-danger, #ff8f9d);
 }
 
 .mp-accordion {
@@ -400,13 +418,12 @@
   .mp-button__surface {
     corner-shape: inherit;
   }
-  .mp-input {
-    border-radius: 12px;
-    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
-  }
   .mp-checkbox__root::before {
     border-radius: 7px;
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-checkbox--compact .mp-checkbox__root::before {
+    border-radius: 6px;
   }
   .mp-accordion,
   .mp-accordion__trigger {
@@ -424,6 +441,7 @@
 @media (forced-colors: active) {
   .mp-switch__root::before,
   .mp-checkbox__root::before,
+  .mp-checkbox--compact .mp-checkbox__root::before,
   .mp-radio__root::before {
     border: 2px solid ButtonText;
   }
@@ -433,7 +451,9 @@
   .mp-switch__root[data-checked]::before,
   .mp-checkbox__root[data-checked]::before,
   .mp-checkbox__root[data-indeterminate]::before,
-  .mp-radio__root[data-checked]::before {
+  .mp-checkbox--compact .mp-checkbox__root[data-checked]::before,
+  .mp-checkbox--compact .mp-checkbox__root[data-indeterminate]::before,
+  .mp-radio[data-checked] .mp-radio__root::before {
     background: Highlight;
     border-color: Highlight;
   }

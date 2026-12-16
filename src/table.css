@@ -1,6 +1,5 @@
 /* Only decorative layers compress. Hit boxes, text and focus remain stationary. */
 .mp-data,
-.mp-conditions,
 .mp-data-facets {
   --mp-data-pressure: clamp(0, var(--mp-feedback, 1), 1.5);
   font-family: var(--mp-font);
@@ -11,7 +10,6 @@
 }
 .mp-data,
 .mp-data *,
-.mp-conditions *,
 .mp-data-facets * {
   box-sizing: border-box;
 }
@@ -80,10 +78,11 @@
 .mp-data-option:hover {
   background: var(--mp-surface);
 }
-.mp-data-option > label:not(.mp-data-checkbox) {
+.mp-data-option > .mp-checkbox {
   flex: 1;
-  cursor: pointer;
-  padding: 6px 5px 6px 0;
+  gap: 4px;
+  min-height: 34px;
+  padding-inline-end: 5px;
 }
 .mp-data-scroll {
   position: relative;
@@ -182,8 +181,7 @@
   padding-inline-start: 4px;
   min-width: 0;
 }
-.mp-data-button,
-.mp-condition button {
+.mp-data-button {
   font: inherit;
   background: none;
   border: none;
@@ -201,8 +199,7 @@
   touch-action: manipulation;
   border-radius: calc(10px * var(--mp-corner-scale, 0.66667));
 }
-.mp-data-button::before,
-.mp-condition button::before {
+.mp-data-button::before {
   content: '';
   pointer-events: none;
   position: absolute;
@@ -218,8 +215,7 @@
   color: var(--mp-muted);
   cursor: default;
 }
-.mp-data-button svg,
-.mp-condition svg {
+.mp-data-button svg {
   flex-shrink: 0;
 }
 .mp-data-button:not(:disabled):is(:hover, :focus-visible)::before {
@@ -233,8 +229,7 @@
 .mp-data-facets .mp-data-button:disabled {
   color: var(--mp-muted);
 }
-.mp-data-button:not(:disabled):is(:active, [data-mp-feedback-pressed])::before,
-.mp-condition button:not(:disabled):is(:active, [data-mp-feedback-pressed])::before {
+.mp-data-button:not(:disabled):is(:active, [data-mp-feedback-pressed])::before {
   background: var(--mp-track);
   transform: scale(calc(1 - 0.045 * var(--mp-data-pressure)), calc(1 - 0.085 * var(--mp-data-pressure)));
   transition-duration: 60ms;
@@ -366,52 +361,8 @@
   grid-column: 3;
   justify-self: end;
 }
-.mp-conditions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  max-width: 100%;
-  min-width: 0;
-}
 .mp-data .mp-conditions {
   padding-bottom: 12px;
-}
-.mp-condition {
-  max-width: 100%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  isolation: isolate;
-}
-.mp-condition button {
-  min-height: 30px;
-  border-radius: 15px;
-  font-size: 0.795rem;
-  line-height: 1.35;
-  font-weight: 620;
-  gap: 6px;
-  padding: 5px 10px 5px 13px;
-}
-.mp-condition button span {
-  overflow-wrap: anywhere;
-  min-width: 0;
-  text-align: start;
-}
-.mp-condition button::before {
-  background: var(--mp-soft);
-  clip-path: inset(0 0 0 calc(100% * (1 - var(--mp-condition-p))) round 16px);
-}
-.mp-condition button > * {
-  opacity: clamp(0, calc(var(--mp-condition-p) * 2 - 1), 1);
-}
-.mp-condition button:hover::before {
-  background: color-mix(in srgb, var(--mp-accent) 17%, var(--mp-soft));
-}
-.mp-condition[data-removing] {
-  pointer-events: none;
-}
-.mp-condition[data-removing] button > * {
-  visibility: hidden;
 }
 @media (hover: hover) {
   .mp-data-row:not([data-selected]):hover > td {
@@ -485,19 +436,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mp-data,
-  .mp-data-facets,
-  .mp-conditions {
+  .mp-data-facets {
     --mp-data-pressure: 0;
   }
-  .mp-data-button::before,
-  .mp-condition button::before {
+  .mp-data-button::before {
     transition: none;
   }
 }
-:is(.mp-data, .mp-conditions, .mp-data-facets)[data-mp-reduced] {
+:is(.mp-data, .mp-data-facets)[data-mp-reduced] {
   --mp-data-pressure: 0;
 }
-[data-mp-reduced] :is(.mp-data-button, .mp-condition button)::before {
+[data-mp-reduced] .mp-data-button::before {
   transition: none;
 }
 @media (forced-colors: active) {
@@ -506,8 +455,7 @@
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: calc(-1 * var(--mp-focus-width, 2px));
   }
-  .mp-data-button,
-  .mp-condition button {
+  .mp-data-button {
     outline: 1px solid ButtonText;
   }
   .mp-data-row[data-selected] > td {

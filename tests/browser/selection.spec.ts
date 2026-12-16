@@ -433,3 +433,25 @@ test('the shared animation loop becomes idle after both selections settle', asyn
   await expect(segment.locator('[data-mp-seam]')).toHaveCount(0);
   await expect(tabs.locator('[data-mp-seam]')).toHaveCount(0);
 });
+
+test('changing a radio presentation preserves the focused node and form value', async ({ page }) => {
+  await page.goto('/checks/selection.html?presentation');
+  const group = page.getByRole('radiogroup', { name: 'Period' });
+  const selected = group.getByRole('radio', { name: 'Full month' });
+  const form = page.locator('#presentation');
+  await group.getByRole('radio', { name: 'Day' }).press('ArrowRight');
+  await expect(selected).toBeFocused();
+  const original = await selected.elementHandle();
+  for (const segmented of [true, false]) {
+    await page.getByRole('button', { name: 'Change presentation' }).evaluate((el: HTMLElement) => el.click());
+    await expect(group.locator('.mp-segment')).toHaveCount(segmented ? 3 : 0);
+    await expect(selected).toBeFocused();
+    await expect(selected).toBeChecked();
+    expect(await selected.evaluate((el, before) => el === before, original)).toBe(true);
+    expect(await form.evaluate((el) => new FormData(el as HTMLFormElement).getAll('period'))).toEqual([
+      'long',
+    ]);
+  }
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(group.getByRole('radio', { name: 'Day' })).toBeChecked();
+});

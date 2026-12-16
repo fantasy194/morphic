@@ -10,20 +10,6 @@ const read = (file) =>
   readFile(new URL(file, source), 'utf8').then((content) => content.replace(/\r\n/g, '\n').trim());
 const save = (file, contents) => writeFile(new URL(file, source), contents + '\n');
 
-// The documentation view displays the exact declarations sent to LLM clients.
-const api = {};
-for (const { name } of JSON.parse(await read('site/catalog.json'))) {
-  const doc = await read('site/public/docs/components/' + name + '.md');
-  const fence = String.fromCharCode(96).repeat(3);
-  const block = doc
-    .split('## TypeScript API')[1]
-    ?.split(fence + 'ts\n')[1]
-    ?.split(fence)[0];
-  if (!block) throw new Error('Missing declaration for ' + name);
-  api[name] = block.trimEnd();
-}
-await save('site/generated/api.json', JSON.stringify(api));
-
 // Sample |x/a|^4 + |y/a|^4 = 1 at equal angles around the center.
 const contour = Array.from({ length: 144 }, (_, i) => {
   const t = (i * Math.PI) / 72;

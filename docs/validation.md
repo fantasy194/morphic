@@ -1,16 +1,16 @@
 # Verification
 
-These are local checks for the v0.6.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
+These are local checks for the v0.7.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
 
 | Check | Local result |
 | --- | --- |
 | `npm run build` | TypeScript library and declarations, generated guides, strict site type check and Vite build passed |
-| `npm test` | 50 tests passed, including the four original baseline checks and the Git install command in both READMEs and the guide |
-| `npm run test:browser:all` | 1,014 cases across Chromium, Firefox and WebKit. 1,010 passed on the first run and 4 were skipped for platform reasons. |
-| `npm run test:package` | Installed the tarball in separate React 18.2.0 and 19.3.1 consumers, checked TypeScript and rendered the 45 examples through React DOM Server in both |
-| `node scripts/check-site.mjs` | Verified the version on Morphic Data, the installation tag, palette persistence, the four main routes, six input patterns, growing composer, task table, original HTML, mark and all 52 links from `llms.txt` against the built files |
+| `npm test` | 53 tests passed, including the four original baseline checks and the Git install command in both READMEs and the guide |
+| `npm run test:browser:all` | 1,212 cases across Chromium, Firefox and WebKit. 1,208 passed on the first run and 4 were skipped for platform reasons. |
+| `npm run test:package` | Installed the tarball in separate React 18.2.0 and 19.3.1 consumers, checked TypeScript and rendered all 46 examples through React DOM Server in both |
+| `node scripts/check-site.mjs` | Verified the version on Morphic Data, the installation tag, palette persistence, the four main routes, six input patterns, optional input actions, button width changes, growing composer, task table, original HTML, mark and all 39 links from `llms.txt` against the built files |
 
-The full run used three workers on a separate Vite port with file watching disabled. No retries were needed. See [Limits](#limits) for the clipboard and touch cancellation cases.
+The release checks ran in a clean export of the staged files after `npm ci`, with three browser workers. The 114 library files and 72 production site files matched the local build byte for byte. See [Limits](#limits) for the clipboard and touch cancellation cases.
 
 ## Reproduce
 
@@ -29,10 +29,12 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 
 ## What the tests cover
 
+- Resolve old names, translated action labels and prop names to the same component. Open individual examples directly, use Back and Forward, and verify the active code and API.
+- Toggle radio presentation while an option has focus. Confirm focus, native form data, cancellation and reset. Check stepped ranges with a non-divisible maximum and verify that a refused update never commits.
 - Test six input patterns with controlled refusals, reset, composition, keyboard controls, focus return, interrupted transitions, content wrapping and slow motion. Confirm a new line retargets the height spring without scaling or filtering text.
 - Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the continuous tint on editable surfaces, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
 - Compare all six palettes in light and dark modes. Check the header, liquid bodies, text contrast, links and portaled menus. Verify that fast changes leave the last selection in place, that the reveal originates at the action, and that motion reduction never delays a change.
-- Check `FluidSearch` and `Select` over contrasting surfaces. Compare the outer shadow with `--mp-elevation: 0` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
+- Check `Input filters` and `Select` over contrasting surfaces. Compare the outer shadow with `--mp-elevation: 0` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
 - Check search, facet counts, sorting, grouping, column movement, selection across pages and inline editing. Resolve and reject pending edits while a record is hidden, re-ordered or removed. Ensure selection keeps cell alignment and rounded boundaries free of dividing lines.
 - Verify that the directory includes both collections, legacy deep links resolve, and labels and examples remain usable in English and Chinese. Copying code should reproduce the displayed source.
 
@@ -51,7 +53,21 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 - Narrow screens starting at 320 CSS pixels. Catalog navigation, visible examples and Markdown links. Automated axe checks on representative pages and fixtures in both themes.
 - Every public React component has a matching declaration and example or belongs to a guide. The two committed LLM files must agree with the current guides, examples and declarations.
 
-## v0.6.0 visual checks
+## v0.7.0 visual checks
+
+The production preview covered 46 examples at four settings in Chromium. At 320px, the checks used Chinese in light blue and English in dark violet. At 1360px, they used Chinese in dark slate and English in light teal. The 184 checks found no horizontal page overflow, clipped active example selector, page exceptions or axe violations in the example header and preview. The checks allowed scrolling inside the table and selection tracks.
+
+On the Button page, the English label expanded from about 104px to 162px, overshooting by about 1.5px. The reverse change returned to the original width. At one pointer position the magnetic surface and label both moved 12px to the left and about 4px up. The native target kept its original bounds. Separate tests interrupt the resize and turn off attraction while the surface is moving.
+
+Toggling `clearable` and `endAction` on the Input page retained the same input, draft and selected range. The form sent the new task by Enter and by its own button. Changing the global exponent from 2 to 5 changed the plain field’s SVG path. Forced colors used the material contour. The back link kept its keyboard cue on the icon in both collections.
+
+The previous tag’s 45 examples also compiled against the new public declarations and rendered in English and Chinese through React DOM Server. This check covers the example imports and props used in v0.6.0. Host styles that reach into component internals may still need changes.
+
+A separate React 19.3.1 project installed the tarball, rendered a form on the server, built the client with Vite and hydrated it in Chromium at 320px and 1200px. Toggling field actions kept the selection. Clearing, submitting by button or Enter, bookmarking and sending a suggested prompt worked without hydration errors.
+
+Two Firefox cases originally ended while the visible digits were still rolling. A traced run logged a React update warning 10ms after Playwright reported the context closed. The task filter and number reversal tests now check every visible digit at rest, including its blur and position. Both tests passed six consecutive times in Firefox without the warning.
+
+## Earlier v0.6.0 visual checks
 
 In Chromium at 390px and 1360px, the theme reveal began at the chosen control. Switching palettes, following the system theme and using the light or dark shortcut preserved the sorted rows, current page and selection count. The checks also compared the shadow on the open filter panel with the shadow disabled, in both light and dark mode.
 
@@ -83,6 +99,6 @@ Native CSS superellipse corners were available in the tested Chromium and WebKit
 
 The touchscreen cancellation case uses Chromium’s DevTools Protocol. The real clipboard case uses Chromium’s clipboard permissions. Firefox and WebKit skip those two cases each. Tap, pointer cancellation and clipboard success and failure with a test clipboard have separate checks.
 
-In the production preview, an axe scan with the task row menu closed returned no violations. A full-page scan with the menu open reported `aria-hidden-focus` on the two Base UI `data-base-ui-focus-guard` elements beside its trigger. The menu itself passes the scoped scan. These elements forward focus and are owned by the menu primitive. Keep the Tab, Shift+Tab and Escape checks when updating Base UI.
+In the v0.7.0 production preview, axe found no violations with the task row menu closed or within the open menu itself. A full-page scan of the open state flagged `aria-hidden-focus` on six Base UI `data-base-ui-focus-guard` elements around the trigger and portal. These elements forward focus. The keyboard tests check Tab to the next action, Shift+Tab back to the trigger and Escape to close and restore focus.
 
 Browser emulation does not cover physical phones or manual screen-reader use. WebKit on Windows does not establish Safari behavior on an Apple device. These checks do not measure frame rate or physical accuracy.

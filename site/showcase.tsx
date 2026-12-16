@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { CodeBlock, Link, SegmentedControl } from '@fantasy194/morphic';
+import { CodeBlock, Link, RadioGroup } from '@fantasy194/morphic';
 import { language, useText } from './commons';
 import Mixes from './recipes/Mixes';
 import source from './recipes/Mixes.tsx?raw';
@@ -25,7 +25,8 @@ export default function Showcase() {
       </header>
       <Mixes zh={zh} />
       <div className="source-bar">
-        <SegmentedControl
+        <RadioGroup
+          segmented
           label={t('Source files', '源文件')}
           value={file}
           onValueChange={setFile}
@@ -34,8 +35,14 @@ export default function Showcase() {
             { value: 'css', label: 'mixes.css' },
           ]}
         />
-        <Link variant="plain" href="./docs/composition.md" target="_blank" rel="noreferrer">
-          Markdown <ArrowUpRight size={15} />
+        <Link
+          variant="plain"
+          href="./docs/composition.md"
+          target="_blank"
+          rel="noreferrer"
+          endIcon={<ArrowUpRight size={15} />}
+        >
+          Markdown
         </Link>
       </div>
       <CodeBlock

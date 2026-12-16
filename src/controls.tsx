@@ -4,14 +4,14 @@ import * as React from 'react';
 import { feedbackKeyboard } from './feedback.js';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
-import { Radio as BaseRadio } from '@base-ui/react/radio';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { proximity, stepSpring } from './core/index.js';
 import { useMotion, useSpring } from './motion.js';
 import { useSurfaceTravel } from './use-surface-travel.js';
-import { useFormReset, useRadioState } from './form-state.js';
+import { useFormReset } from './form-state.js';
+import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
 import { cornerStyle } from './corners.js';
+import { useButtonSize } from './button-size.js';
 
 const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
@@ -64,27 +64,31 @@ export type ButtonSize = 'default' | 'compact';
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Let the surface and content follow a nearby pointer. The native target stays fixed. */
+  magnetic?: boolean;
+  /** Relative strength of magnetic attraction, from 0 to 1. Defaults to the provider setting. */
+  strength?: number;
+  /** Accessible name for icon-only content. Enables the circular action surface. */
+  iconLabel?: string;
 }
 
-export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-label' | 'aria-labelledby'> {
+export interface IconButtonProps extends Omit<
+  ButtonProps,
+  'children' | 'aria-label' | 'aria-labelledby' | 'iconLabel'
+> {
   /** Accessible name for the icon-only action. */
   label: string;
   children: React.ReactNode;
 }
 
-export interface MagneticButtonProps extends ButtonProps {
-  /** Relative strength of the attraction, from 0 to 1. Defaults to the provider setting. */
-  strength?: number;
-}
+export interface MagneticButtonProps extends Omit<ButtonProps, 'magnetic'> {}
 
-interface ButtonBaseProps extends MagneticButtonProps {
-  magnetic: boolean;
-}
-
-const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function ButtonBase(
+/** A native button with spring feedback, optional attraction and icon-only presentation. */
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    magnetic,
-    variant = 'primary',
+    magnetic = false,
+    iconLabel,
+    variant: requestedVariant,
     size = 'default',
     strength,
     type = 'button',
@@ -104,8 +108,10 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   },
   ref,
 ) {
-  const { attraction, reducedMotion, superellipse } = useMotion();
+  const variant = requestedVariant ?? (iconLabel != null ? 'ghost' : 'primary');
+  const { attraction, reducedMotion, superellipse, stiffness, damping } = useMotion();
   const elementRef = React.useRef<HTMLButtonElement>(null);
+  const contentRef = React.useRef<HTMLSpanElement>(null);
   React.useImperativeHandle(ref, () => elementRef.current as HTMLButtonElement, []);
   const [pressed, setPressed] = React.useState(false);
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
@@ -116,6 +122,16 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
   const round =
     typeof style?.borderRadius === 'string' && /^50%(?:\s+50%){0,3}$/.test(style.borderRadius.trim());
 
+  useButtonSize(elementRef, contentRef, {
+    children,
+    className,
+    disabled,
+    reducedMotion,
+    stiffness,
+    damping,
+    style,
+  });
+
   React.useEffect(() => {
     if (disabled || reducedMotion || !magnetic) {
       setOffset({ x: 0, y: 0 });
@@ -125,8 +141,9 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
 
   React.useEffect(() => {
     if (!magnetic || disabled || reducedMotion) return;
-    let previousX = 0;
-    let previousY = 0;
+    // Re-evaluate the first position after the attraction settings change.
+    let previousX = Number.NaN;
+    let previousY = Number.NaN;
     return subscribeMagneticPointer((event) => {
       const box = event && elementRef.current?.getBoundingClientRect();
       let nextX = 0;
@@ -147,21 +164,30 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
     });
   }, [magnetic, disabled, reducedMotion, strength, attraction]);
 
+  // Keep both layers together until the return spring finishes, even if
+  // the host switches magnetic off while the surface is still displaced.
+  const translation = `translate(${x}px, ${y}px)`;
   return (
     <button
       {...props}
       ref={elementRef}
       type={type}
       disabled={disabled}
+      aria-label={iconLabel ?? props['aria-label']}
       style={{ ...cornerStyle(superellipse), ...style }}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       data-mp-pressed={pressed && !disabled ? '' : undefined}
-      data-mp-round={round || (props as Record<string, unknown>)['data-mp-round'] != null ? '' : undefined}
+      data-mp-round={
+        round || iconLabel != null || (props as Record<string, unknown>)['data-mp-round'] != null
+          ? ''
+          : undefined
+      }
       className={join(
         'mp-button',
         `mp-button--${variant}`,
         size === 'compact' && 'mp-button--compact',
         magnetic && 'mp-button--magnetic',
+        iconLabel != null && 'mp-icon-button',
         className,
       )}
       onPointerDown={(event) => {
@@ -199,43 +225,36 @@ const ButtonBase = React.forwardRef<HTMLButtonElement, ButtonBaseProps>(function
         className="mp-button__surface"
         aria-hidden="true"
         style={{
-          transform: `translate(${x}px, ${y}px) scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
+          transform: `${translation} scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
         }}
       />
-      <span className="mp-button__content">{children}</span>
+      <span
+        ref={contentRef}
+        className="mp-button__content"
+        style={magnetic || x !== 0 || y !== 0 ? { transform: translation } : undefined}
+      >
+        {children}
+      </span>
     </button>
   );
 });
 
-/** A native button with a spring-driven press state. */
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(props, ref) {
-  return <ButtonBase {...props} ref={ref} magnetic={false} />;
-});
-
 /** An icon-only native button with an explicit accessible name. */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, children, variant = 'ghost', className, ...props },
+  { label, children, ...props },
   ref,
 ) {
   return (
-    <ButtonBase
-      {...props}
-      ref={ref}
-      magnetic={false}
-      variant={variant}
-      className={join('mp-icon-button', className)}
-      aria-label={label}
-      data-mp-round=""
-    >
+    <Button {...props} ref={ref} iconLabel={label}>
       {children}
-    </ButtonBase>
+    </Button>
   );
 });
 
 /** The visual surface follows the pointer while the native hit target remains fixed. */
 export const MagneticButton = React.forwardRef<HTMLButtonElement, MagneticButtonProps>(
   function MagneticButton(props, ref) {
-    return <ButtonBase {...props} ref={ref} magnetic />;
+    return <Button {...props} ref={ref} magnetic />;
   },
 );
 
@@ -328,72 +347,56 @@ type CheckboxRootProps = React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root
 
 export interface CheckboxProps extends Omit<
   CheckboxRootProps,
-  'children' | 'className' | 'render' | 'onCheckedChange'
+  'children' | 'className' | 'render' | 'onCheckedChange' | 'checked'
 > {
   label?: React.ReactNode;
   className?: string;
+  /** Show the label to assistive technology without occupying table space. */
+  hideLabel?: boolean;
+  /** The compact presentation fits dense rows while keeping the same behavior. */
+  size?: 'default' | 'compact';
+  /** A group of choices may be partially selected. */
+  checked?: boolean | 'mixed';
   onCheckedChange?: (checked: boolean) => void;
-}
-
-function CheckboxIndicator({
-  checked,
-  indeterminate,
-  elementProps,
-}: {
-  checked: boolean;
-  indeterminate: boolean;
-  elementProps: React.ComponentPropsWithRef<'span'>;
-}) {
-  const progress = useSpring(checked || indeterminate ? 1 : 0);
-  return (
-    <span
-      {...elementProps}
-      style={{
-        ...elementProps.style,
-        opacity: Math.max(0, Math.min(1, progress)),
-        transform: `scale(${Math.max(0, progress)})`,
-      }}
-    >
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
-        <path
-          d={indeterminate ? 'M3.5 8h9' : 'M3 8.1 6.3 11.2 13 4.6'}
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
 }
 
 /** An accessible checkbox, including indeterminate and form states. */
 export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(function Checkbox(
-  { label, className, onCheckedChange, disabled, checked, defaultChecked, form, style, ...props },
+  {
+    label,
+    hideLabel = false,
+    size = 'default',
+    className,
+    onCheckedChange,
+    disabled,
+    checked,
+    defaultChecked,
+    indeterminate,
+    form,
+    style,
+    ...props
+  },
   ref,
 ) {
   const { superellipse, reducedMotion } = useMotion();
   const labelRef = React.useRef<HTMLLabelElement>(null);
-  const initial = React.useRef(Boolean(defaultChecked));
-  const [uncontrolled, setUncontrolled] = React.useState(initial.current);
-  const actualChecked = checked === undefined ? uncontrolled : checked;
-  useFormReset(
-    labelRef,
+  const { selected, mixed, request } = useCheckboxState(labelRef, {
+    checked,
+    defaultChecked,
+    indeterminate,
     form,
-    () => prepareCheckboxReset(labelRef.current, checked === undefined ? initial.current : checked),
-    () => {
-      const next = checked === undefined ? initial.current : checked;
-      if (checked === undefined) setUncontrolled(next);
-      const input = labelRef.current?.querySelector('input[type="checkbox"]');
-      if (input instanceof HTMLInputElement) input.checked = next;
-    },
-  );
+    onCheckedChange,
+  });
   return (
     <label
       ref={labelRef}
       {...feedbackKeyboard}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-      className={join('mp-checkbox', disabled && 'mp-control--disabled')}
+      className={join(
+        'mp-checkbox',
+        size === 'compact' && 'mp-checkbox--compact',
+        disabled && 'mp-control--disabled',
+      )}
     >
       <BaseCheckbox.Root
         {...props}
@@ -405,180 +408,25 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
             ? (state) => ({ ...cornerStyle(superellipse), ...style(state) })
             : { ...cornerStyle(superellipse), ...style }
         }
-        checked={actualChecked}
-        onCheckedChange={(next) => {
-          if (checked === undefined) setUncontrolled(next);
-          onCheckedChange?.(next);
-        }}
+        checked={selected}
+        indeterminate={mixed}
+        onCheckedChange={request}
         className={join('mp-checkbox__root', className)}
       >
         <BaseCheckbox.Indicator
           keepMounted
           className="mp-checkbox__indicator"
           render={(elementProps, state) => (
-            <CheckboxIndicator
-              elementProps={elementProps}
-              checked={state.checked}
-              indeterminate={state.indeterminate}
-            />
+            <span {...elementProps}>
+              <CheckboxGlyph selected={state.checked} mixed={state.indeterminate} />
+            </span>
           )}
         />
       </BaseCheckbox.Root>
-      {label != null && <span className="mp-control__label">{label}</span>}
-    </label>
-  );
-});
-
-export interface RadioItem {
-  value: string;
-  label: React.ReactNode;
-  disabled?: boolean;
-}
-
-export interface RadioGroupProps {
-  label: string;
-  items: RadioItem[];
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string) => void;
-  name?: string;
-  form?: string;
-  disabled?: boolean;
-  readOnly?: boolean;
-  required?: boolean;
-  className?: string;
-}
-
-function RadioIndicator({
-  checked,
-  elementProps,
-}: {
-  checked: boolean;
-  elementProps: React.ComponentPropsWithRef<'span'>;
-}) {
-  const progress = useSpring(checked ? 1 : 0);
-  return (
-    <span
-      {...elementProps}
-      style={{
-        ...elementProps.style,
-        transform: `scale(${Math.max(0, progress)})`,
-        opacity: Math.max(0, Math.min(1, progress)),
-      }}
-    />
-  );
-}
-
-/** A labelled radio group with keyboard navigation and native form values. */
-export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
-  { label, items, className, disabled, onValueChange, value, defaultValue, form, ...props },
-  ref,
-) {
-  const { reducedMotion } = useMotion();
-  const labelId = React.useId();
-  const { groupRef, actualValue, select } = useRadioState(value, defaultValue, onValueChange, form);
-  return (
-    <div
-      ref={groupRef}
-      {...feedbackKeyboard}
-      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-      className={join('mp-radio-group', className)}
-    >
-      <div id={labelId} className="mp-radio-group__label">
-        {label}
-      </div>
-      <BaseRadioGroup
-        {...props}
-        ref={ref}
-        disabled={disabled}
-        form={form}
-        value={actualValue}
-        aria-labelledby={labelId}
-        className="mp-radio-group__items"
-        onValueChange={(next) => select(next as string)}
-      >
-        {items.map((item) => (
-          <label
-            key={item.value}
-            className={join('mp-radio', (disabled || item.disabled) && 'mp-control--disabled')}
-          >
-            <BaseRadio.Root value={item.value} disabled={item.disabled} className="mp-radio__root">
-              <BaseRadio.Indicator
-                keepMounted
-                className="mp-radio__indicator"
-                render={(elementProps, state) => (
-                  <RadioIndicator elementProps={elementProps} checked={state.checked} />
-                )}
-              />
-            </BaseRadio.Root>
-            <span className="mp-control__label">{item.label}</span>
-          </label>
-        ))}
-      </BaseRadioGroup>
-    </div>
-  );
-});
-
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: React.ReactNode;
-  hint?: React.ReactNode;
-  error?: React.ReactNode;
-}
-
-/** A labelled input that connects its hint and validation message to assistive technology. */
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
-  {
-    label,
-    hint,
-    error,
-    id,
-    className,
-    style,
-    'aria-describedby': describedBy,
-    'aria-invalid': ariaInvalid,
-    ...props
-  },
-  ref,
-) {
-  const { superellipse, reducedMotion } = useMotion();
-  const generatedId = React.useId();
-  const inputId = id || generatedId;
-  const hintId = `${inputId}-hint`;
-  const errorId = `${inputId}-error`;
-  const hasHint = hint != null && hint !== false && hint !== '';
-  const hasError = error != null && error !== false && error !== '';
-  const description =
-    [describedBy, hasHint ? hintId : undefined, hasError ? errorId : undefined].filter(Boolean).join(' ') ||
-    undefined;
-  return (
-    <div className="mp-field" data-mp-feedback-reduced={reducedMotion ? '' : undefined}>
       {label != null && (
-        <label className="mp-field__label" htmlFor={inputId}>
-          {label}
-        </label>
+        <span className={join('mp-control__label', hideLabel && 'mp-checkbox__label--hidden')}>{label}</span>
       )}
-      <div className="mp-field__surface">
-        <input
-          {...props}
-          ref={ref}
-          id={inputId}
-          style={{ ...cornerStyle(superellipse), ...style }}
-          className={join('mp-input', className)}
-          aria-invalid={hasError ? true : ariaInvalid}
-          aria-describedby={description}
-        />
-      </div>
-      {hasHint && (
-        <div className="mp-field__hint" id={hintId}>
-          {hint}
-        </div>
-      )}
-      {hasError && (
-        <div className="mp-field__error" id={errorId}>
-          {error}
-        </div>
-      )}
-    </div>
+    </label>
   );
 });
 

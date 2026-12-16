@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdaptiveValidation } from '@fantasy194/morphic';
+import { Input } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
@@ -8,7 +8,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const status = !touched || !email ? 'idle' : valid ? 'valid' : 'invalid';
   return (
-    <AdaptiveValidation
+    <Input
       label={zh ? '团队成员邮箱' : 'Team member email'}
       name="email"
       type="email"

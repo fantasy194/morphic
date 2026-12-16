@@ -8,7 +8,7 @@ import type * as React from 'react';
  */
 const targetSelector = [
   '.mp-checkbox__root',
-  '.mp-radio__root',
+  '.mp-radio',
   '.mp-switch__root',
   '.mp-segment',
   '.mp-tab',

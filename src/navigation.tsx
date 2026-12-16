@@ -9,14 +9,26 @@ import { useMotion } from './motion.js';
 export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
   /** Text links carry an underline. Plain links inherit the surrounding color. */
   variant?: 'text' | 'plain';
+  /** A decorative leading glyph, for example the chevron on a back link. */
+  startIcon?: React.ReactNode;
   /** A decorative trailing glyph. Hover and press feedback stay with this glyph even in a wide link. */
   endIcon?: React.ReactNode;
+}
+
+function linkIcon(icon: React.ReactNode) {
+  if (icon == null || typeof icon === 'boolean') return null;
+  return (
+    <span className="mp-link__icon mp-feedback-material" aria-hidden="true">
+      {icon}
+    </span>
+  );
 }
 
 /** A native anchor with a stable hit target and feedback in its material. */
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   {
     variant = 'text',
+    startIcon,
     endIcon,
     children,
     className,
@@ -29,7 +41,8 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
   ref,
 ) {
   const { reducedMotion, superellipse } = useMotion();
-  const hasIcon = endIcon != null && typeof endIcon !== 'boolean';
+  const leading = linkIcon(startIcon);
+  const trailing = linkIcon(endIcon);
   return (
     <a
       {...props}
@@ -38,7 +51,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
         'mp-link',
         `mp-link--${variant}`,
         'mp-feedback-target',
-        hasIcon && 'mp-link--with-icon',
+        (leading || trailing) && 'mp-link--with-icon',
         className,
       ]
         .filter(Boolean)
@@ -58,16 +71,9 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
         feedbackKeyboard.onBlurCapture(event);
       }}
     >
-      {hasIcon ? (
-        <>
-          {children}
-          <span className="mp-link__icon mp-feedback-material" aria-hidden="true">
-            {endIcon}
-          </span>
-        </>
-      ) : (
-        children
-      )}
+      {leading}
+      {children}
+      {trailing}
     </a>
   );
 });

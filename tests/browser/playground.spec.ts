@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import catalog from '../../site/catalog.json' with { type: 'json' };
+import { expectSettledDigits } from './rolling-digits';
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
@@ -161,28 +162,42 @@ test('all live examples have source, public types and a working Markdown link', 
   await expect(page).toHaveURL(/RollingNumber$/);
   await page.setViewportSize({ width: 360, height: 762 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const { name } of catalog) {
+  for (const root of catalog.filter((item) => !item.family)) {
+    const id = root.component ?? root.name;
     await page.getByRole('combobox', { name: 'Choose a component' }).click();
     await page
       .getByRole('option', {
-        name: name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^AI(?=[A-Z])/, 'AI '),
+        name: root.title ?? id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^AI(?=[A-Z])/, 'AI '),
         exact: true,
       })
       .click();
-    await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
-    await expect(page.locator('.detail > .mp-code-block pre code')).toContainText('@fantasy194/morphic');
-    await page.getByRole('radio', { name: 'API', exact: true }).click();
-    await expect(page.locator('.detail > .mp-code-block pre code')).toContainText(name);
-    const href = `./docs/components/${name}.md`;
-    await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', href);
-    const response = await page.request.get(href);
-    expect(response.ok()).toBeTruthy();
-    expect(await response.text()).toContain('## TypeScript API');
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-      name,
-    ).toBeLessThanOrEqual(0);
-    await page.getByRole('radio', { name: 'Example' }).click();
+    const examples = [root, ...catalog.filter((item) => item.family === root.name)];
+    for (const { name, component, example, exampleKey } of examples) {
+      if (example) {
+        const group = page.getByRole('radiogroup', { name: 'Choose an example' });
+        await expect(group.getByRole('radio')).toHaveCount(examples.length);
+        const choice = group.getByRole('radio', { name: example.en, exact: true });
+        if (exampleKey) await choice.click();
+        await expect(choice).toBeChecked();
+      }
+      await expect(page).toHaveURL(
+        new RegExp('#/components/' + id + (exampleKey ? '/' + exampleKey : '') + '$'),
+      );
+      await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
+      await expect(page.locator('.detail > .mp-code-block pre code')).toContainText('@fantasy194/morphic');
+      await page.getByRole('radio', { name: 'API', exact: true }).click();
+      await expect(page.locator('.detail > .mp-code-block pre code')).toContainText(component ?? name);
+      const href = `./docs/components/${id}.md`;
+      await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', href);
+      const response = await page.request.get(href);
+      expect(response.ok()).toBeTruthy();
+      expect(await response.text()).toContain('## TypeScript API');
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        name,
+      ).toBeLessThanOrEqual(0);
+      await page.getByRole('radio', { name: 'Example', exact: true }).click();
+    }
   }
 });
 
@@ -309,6 +324,7 @@ test('one tab surface travels and rolling digits match the final target on rever
   await digits.getByRole('button', { name: 'Add 125' }).click();
   await expect(digits.locator('.mp-rolling-sr')).toHaveText('10,115');
   await expect(digits.locator('.mp-rolling-selectable')).toHaveText('10,115');
+  await expectSettledDigits(digits, [10_115]);
 });
 
 async function checkLayout(page: Page) {
@@ -352,7 +368,7 @@ test('the component directory owns the family links, search and active component
   const main = page.getByRole('navigation', { name: 'Main', exact: true });
   await page.goto('/#/components');
   await expect(main.getByRole('link')).toHaveText(['Playground', 'Components', 'Showcase', 'Docs']);
-  await expect(page.locator('.directory-index a')).toHaveCount(catalog.length);
+  await expect(page.locator('.directory-index a')).toHaveCount(catalog.filter((item) => !item.family).length);
   const search = page.getByRole('searchbox', { name: 'Search components' });
   await search.fill('stepper');
   await expect(page.locator('.directory-index a')).toHaveText(['Magnetic Stepper']);

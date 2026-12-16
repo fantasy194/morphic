@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AIComposer } from '@fantasy194/morphic';
+import { Composer } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -16,7 +16,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       ];
   return (
     <div style={{ width: '100%', maxWidth: 430 }}>
-      <AIComposer
+      <Composer
         label={zh ? '项目提示词' : 'Project prompt'}
         placeholder={zh ? '想了解项目的什么情况？' : 'What would you like to know about the project?'}
         value={draft}

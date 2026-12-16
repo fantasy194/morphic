@@ -27,7 +27,7 @@
   .mp-segment,
   .mp-switch__root,
   .mp-checkbox__root,
-  .mp-radio__root,
+  .mp-radio,
   .mp-radial-trigger,
   .mp-radial-item,
   .mp-overlay-trigger,
@@ -98,6 +98,7 @@
 .mp-data-checkbox__box {
   --mp-mark-inset: calc(-1 * (var(--mp-focus-gap, 2px) + var(--mp-focus-size, 4px)));
 }
+.mp-radio:focus-visible .mp-radio__root::after,
 .mp-data-checkbox__input:focus-visible + .mp-data-checkbox__box::after,
 :is(
     .mp-button,
@@ -105,7 +106,6 @@
     .mp-filter-chip,
     .mp-switch__root,
     .mp-checkbox__root,
-    .mp-radio__root,
     .mp-radial-trigger,
     .mp-radial-item,
     .mp-overlay-trigger:not(:where(.mp-fluid-search__filter *)),
@@ -160,7 +160,6 @@
     color: var(--mp-accent-ink);
   }
 }
-.mp-field:has(.mp-input[aria-invalid='true']),
 .mp-data-cell__control:has(.mp-data-cell__input[aria-invalid='true']) {
   --mp-field-ink: var(--mp-danger);
 }
@@ -172,27 +171,8 @@
   }
 }
 @media (forced-colors: none) {
-  .mp-field__surface > .mp-input:focus,
   .mp-liquid-tokens__field:has(.mp-liquid-tokens__input:focus) {
     animation: mp-field-wash-in var(--mp-focus-time, 260ms) var(--mp-feedback-ease, ease-out);
-  }
-}
-.mp-field:has(.mp-input:focus) > .mp-field__label {
-  color: var(--mp-field-ink, var(--mp-focus));
-}
-.mp-input:focus {
-  outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
-  outline-offset: calc(-1 * var(--mp-focus-width, 2px));
-}
-@supports selector(:has(*)) {
-  .mp-field__surface > .mp-input:focus {
-    outline: none;
-    caret-color: var(--mp-field-ink, var(--mp-focus));
-    background-color: color-mix(
-      in srgb,
-      var(--mp-field-ink, var(--mp-focus)) var(--mp-focus-wash, 10%),
-      var(--mp-surface)
-    );
   }
 }
 .mp-button--ghost:not([aria-pressed='true']):focus-visible .mp-button__surface,
@@ -200,7 +180,8 @@
 .mp-overlay-close:focus-visible {
   background-color: color-mix(in srgb, var(--mp-focus) var(--mp-focus-wash, 10%), transparent);
 }
-:where(.mp-checkbox__root, .mp-switch__root, .mp-radio__root):focus-visible::before,
+.mp-radio:focus-visible .mp-radio__root::before,
+:where(.mp-checkbox__root, .mp-switch__root):focus-visible::before,
 .mp-data-checkbox__input:focus-visible + .mp-data-checkbox__box::before {
   box-shadow: 0 0 0 var(--mp-focus-halo, 4px) color-mix(in srgb, var(--mp-focus) 14%, transparent);
 }
@@ -261,13 +242,9 @@
   }
 
   .mp-data-checkbox__input:focus-visible + .mp-data-checkbox__box,
-  .mp-field__surface > .mp-input:focus,
   .mp-data-cell__control:has(.mp-data-cell__input:focus) .mp-data-cell__surface {
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: var(--mp-focus-gap, 2px);
-  }
-  .mp-field__surface:has(.mp-input:focus)::after {
-    display: none;
   }
   .mp-data-cell__control:has(.mp-data-cell__input:focus) .mp-data-cell__surface,
   :is(.mp-tab, .mp-segment, .mp-menu-item, .mp-data-menu-item, .mp-source-toast-button):focus-visible {

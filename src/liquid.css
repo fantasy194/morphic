@@ -45,6 +45,8 @@
 .mp-liquid-slider-surface {
   position: relative;
   height: 68px;
+  overflow: hidden;
+  overflow: clip;
 }
 
 .mp-liquid-slider-art,
@@ -60,6 +62,9 @@
   position: absolute;
   inset: 0;
   height: 68px;
+  /* ResizeObserver updates the viewBox after a viewport resize. Keep the old
+     drawing bounded during that frame so it cannot widen the document. */
+  overflow: hidden;
 }
 
 .mp-liquid-slider-control {
@@ -71,6 +76,28 @@
   touch-action: none;
   user-select: none;
   cursor: pointer;
+}
+
+.mp-liquid-slider:dir(rtl) .mp-liquid-slider-control {
+  inset-inline: 23px 55px;
+}
+
+.mp-liquid-slider-stop-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  color: var(--mp-bg);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mp-liquid-slider-stop-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .mp-liquid-slider-stop {
@@ -271,6 +298,12 @@
   .mp-liquid-drag-hit:focus-visible {
     outline: var(--mp-focus-width, 2px) solid Highlight;
     outline-offset: var(--mp-focus-gap, 2px);
+  }
+  /* The slider's artwork is clipped to its own bounds while resizing. Keep
+     the high-contrast focus contour inside that same stable hit target. */
+  .mp-liquid-slider-thumb:focus-within,
+  .mp-liquid-slider-stop:focus-visible {
+    outline-offset: calc(-1 * var(--mp-focus-width, 2px));
   }
   .mp-liquid-slider-thumb:has(.mp-liquid-slider-stop:focus-visible) {
     outline: none;

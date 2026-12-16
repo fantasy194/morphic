@@ -107,7 +107,118 @@
   text-overflow: ellipsis;
 }
 
+/* Applied filters share the same selection state but expose a remove action. */
+.mp-conditions {
+  --mp-condition-pressure: clamp(0, var(--mp-feedback, 1), 1.5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--mp-text);
+  font-family: var(--mp-font);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: start;
+}
+.mp-conditions * {
+  box-sizing: border-box;
+}
+.mp-condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  max-width: 100%;
+  min-width: 0;
+}
+.mp-condition button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 10px 5px 13px;
+  border: none;
+  border-radius: 15px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.795rem;
+  line-height: 1.35;
+  font-weight: 620;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mp-condition button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mp-soft);
+  clip-path: inset(0 0 0 calc(100% * (1 - var(--mp-condition-p))) round 16px);
+  pointer-events: none;
+  transition:
+    transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out),
+    background-color 120ms ease-out;
+}
+.mp-condition button > * {
+  opacity: clamp(0, calc(var(--mp-condition-p) * 2 - 1), 1);
+}
+.mp-condition button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.mp-condition svg {
+  flex-shrink: 0;
+}
+.mp-condition button:hover:not(:disabled)::before {
+  background: color-mix(in srgb, var(--mp-accent) 17%, var(--mp-soft));
+}
+.mp-condition button:not(:disabled):is(:active, [data-mp-feedback-pressed])::before {
+  background: var(--mp-track);
+  transform: scale(
+    calc(1 - 0.045 * var(--mp-condition-pressure)),
+    calc(1 - 0.085 * var(--mp-condition-pressure))
+  );
+  transition-duration: 60ms;
+}
+.mp-condition button:disabled {
+  cursor: not-allowed;
+}
+.mp-condition:not([data-removing]) button:disabled {
+  opacity: 0.55;
+}
+.mp-condition[data-removing] {
+  pointer-events: none;
+}
+.mp-condition[data-removing] button > * {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-conditions {
+    --mp-condition-pressure: 0;
+  }
+  .mp-condition button::before {
+    transition: none;
+  }
+}
+.mp-conditions[data-mp-reduced] {
+  --mp-condition-pressure: 0;
+}
+[data-mp-reduced] .mp-condition button::before {
+  transition: none;
+}
+
 @media (forced-colors: active) {
+  .mp-condition button {
+    outline: 1px solid ButtonText;
+  }
   .mp-filter-chip[aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -3px;

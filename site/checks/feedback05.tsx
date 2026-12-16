@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Button, Checkbox, Input, RadioGroup, Switch } from '../../src/controls';
+import { Accordion, Button, Checkbox, Switch } from '../../src/controls';
+import { Input } from '../../src/field-surfaces';
 import { FilterChips } from '../../src/filter-chips';
 import { LiquidSlider } from '../../src/liquid';
 import { MotionProvider } from '../../src/motion';
 import { Select } from '../../src/select';
-import { GooeyTabs, SegmentedControl } from '../../src/selection';
+import { GooeyTabs, RadioGroup, SegmentedControl } from '../../src/selection';
 import { ChatComposer } from '../../src/composer';
 import { SourceToast } from '../../src/source-toast';
 import '@fantasy194/morphic/styles.css';

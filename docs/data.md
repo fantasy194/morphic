@@ -31,12 +31,16 @@ The component uses a native `table`, column headers and separate row groups. It 
 | Export | Purpose |
 | --- | --- |
 | `MorphicTable` | Composes the data view, grouping, selection, editor and actions. |
-| `MorphicCheckbox` | Compact controlled checkbox with `true`, `false` or `'mixed'`. Supply a name through `label`. Associate visible text with `id` and `htmlFor`. |
+| `Input` | Combine `clearable` and `filters` to search and refine the result in one field. |
+| `RadioGroup segmented` | Choose one preset view. A compact `Select` presents the same value on narrow screens. |
+| `Checkbox size="compact"` | Toggle a condition or row with a label. A page can be partially selected with `checked="mixed"`. |
 | `MorphicCell` | Inline text editor with cancellable drafts and asynchronous acceptance. |
-| `MorphicFilter` | Controlled list of applied conditions. Supply `items` and handle `onRemove`. |
+| `FilterChips variant="applied"` | Pass the active values and accept removals in `onValueChange`. |
 | `MorphicProgress` | Shows an accepted value from 0 to 100. Unavailable values remain indeterminate. |
-| `MorphicContextMenu` | Row action trigger and menu, with keyboard navigation and focus return. |
+| `Menu contextual` | Anchor actions to a row. Use `contextTargetRef` to open them from its context menu event. |
 | `MorphicPagination` | Controlled one-based page navigation. The highlight follows the accepted page. |
+
+The table keeps a native `MorphicCheckbox` input for selection, sharing the same mark and accepted state as `Checkbox`. This preserves the DOM `indeterminate` property and the native ref. Existing callers of `MorphicFilter` and `MorphicContextMenu` can keep using their original callback contracts.
 
 ## Project tasks example
 

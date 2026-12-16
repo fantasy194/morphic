@@ -13,6 +13,33 @@ import { ChoiceSurface, FieldSurface, gap, ramp } from './select-surface.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
+// A font or layout change can resize both the source and its portaled sheet.
+// Set the first width before paint, then move subsequent writes outside the
+// observer delivery that measured the source. The popup can be shallower in
+// the DOM, so resizing it synchronously would lose a resize notification.
+function useSheetWidth(trigger: React.RefObject<HTMLButtonElement | null>, open: boolean) {
+  const [width, setWidth] = React.useState<number>();
+  useLayout(() => {
+    const element = trigger.current;
+    if (!open || !element) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      setWidth(element.getBoundingClientRect().width);
+    };
+    measure();
+    const observer = new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [open, trigger]);
+  return width;
+}
+
 function ChevronIcon({ progress }: { progress: number }) {
   const side = 9.5 + 5 * progress;
   return (
@@ -98,6 +125,7 @@ export function Select({
   const popup = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const portalSettings = usePortalSettings(trigger, open);
+  const sheetWidth = useSheetWidth(trigger, open);
   useLayout(() => {
     // The sheet is retained for its return animation. Never leave keyboard
     // focus inside a subtree that has already left the accessibility tree.
@@ -268,7 +296,9 @@ export function Select({
       </div>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
+          positionMethod="fixed"
           className="mp-select-positioner"
+          style={sheetWidth ? { width: sheetWidth } : undefined}
           alignItemWithTrigger={false}
           sideOffset={offset}
           align="start"

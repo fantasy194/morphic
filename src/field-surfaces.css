@@ -18,13 +18,28 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 48px;
+  min-height: 44px;
   min-width: 0;
+}
+
+/* A stand-alone input has the same shared curvature as the liquid field,
+   with a quieter corner radius and a fine edge suited to forms. */
+.mp-liquid-field__material[data-mp-progress='0.000'] [data-mp-body] {
+  stroke: var(--mp-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-liquid-field:has(.mp-liquid-field__input[aria-invalid='true'])
+  .mp-liquid-field__material[data-mp-progress='0.000']
+  [data-mp-body] {
+  stroke: var(--mp-danger);
 }
 
 .mp-liquid-field__material {
   position: absolute;
   inset: 0;
+  inset-inline-end: auto;
   width: 100%;
   height: 100%;
   fill: var(--mp-surface);
@@ -66,8 +81,9 @@
   width: 100%;
   height: 48px;
   min-width: 0;
-  padding: 0 calc(var(--mp-action-width, 48px) + 10px) 0 16px;
-  padding-inline-end: calc(var(--mp-action-width, 48px) + 10px);
+  min-height: 44px;
+  padding: 0 16px;
+  padding-inline-end: min(max(16px, calc(var(--mp-action-width, 0px) + 10px)), max(16px, calc(100% - 72px)));
   padding-inline-start: 16px;
   border: 0;
   border-radius: calc(24px * var(--mp-corner-scale, 0.6666667));
@@ -105,6 +121,12 @@
   .mp-liquid-field__input:focus {
     outline: none;
   }
+  /* A caller may paint an opaque background directly on the native input.
+     In that case the underlying focus wash is covered, so retain a contour. */
+  .mp-liquid-field__input[data-mp-custom-background]:focus {
+    outline: var(--mp-focus-width, 2px) solid var(--mp-field-ink, var(--mp-focus));
+    outline-offset: var(--mp-focus-gap, 2px);
+  }
   .mp-liquid-field__control:has(> .mp-liquid-field__input:focus) .mp-focus-contour {
     display: inline;
   }
@@ -117,7 +139,7 @@
 .mp-liquid-field__action,
 .mp-fluid-search__filter .mp-popover-trigger {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: 50%;
   inset-inline-end: 0;
   box-sizing: border-box;
   display: grid;
@@ -132,7 +154,67 @@
   color: var(--mp-text);
   font: inherit;
   cursor: pointer;
+  transform: translateY(-50%);
   -webkit-tap-highlight-color: transparent;
+}
+
+.mp-liquid-field__actions {
+  position: absolute;
+  inset: 0;
+  inset-inline-end: auto;
+  box-sizing: border-box;
+  width: 100%;
+  pointer-events: none;
+}
+
+.mp-liquid-field__actions > .mp-liquid-field__action {
+  pointer-events: auto;
+}
+
+.mp-liquid-field__actions > .mp-liquid-field__action:disabled {
+  pointer-events: none;
+}
+
+/* Narrow controls keep the text field and each action usable. */
+.mp-liquid-field[data-stacked] .mp-liquid-field__control {
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-liquid-field[data-stacked] .mp-liquid-field__actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 4px 4px;
+}
+
+.mp-liquid-field[data-stacked] .mp-liquid-field__actions > .mp-liquid-field__action,
+.mp-liquid-field[data-stacked] .mp-fluid-search__filter .mp-popover-trigger,
+.mp-liquid-field[data-stacked] .mp-liquid-field__feedback {
+  position: relative;
+  inset: auto !important;
+  transform: none;
+  flex: none;
+}
+
+.mp-liquid-field[data-stacked] .mp-liquid-field__feedback {
+  max-width: 100%;
+}
+
+.mp-liquid-field[data-stacked] .mp-liquid-field__feedback:not([data-visible]),
+.mp-liquid-field[data-stacked] .mp-liquid-field__action[aria-hidden='true'] {
+  display: none;
+}
+
+.mp-liquid-field[data-stacked] .mp-fluid-search__filter {
+  position: relative;
+  inset: auto;
+  width: 48px;
+  height: 48px;
+  flex: none;
 }
 
 .mp-liquid-field__action:focus-visible,
@@ -159,12 +241,23 @@
   pointer-events: none;
 }
 
+.mp-liquid-field__action:disabled,
+.mp-fluid-search__filter .mp-popover-trigger:disabled {
+  color: var(--mp-muted);
+  opacity: 0.55;
+}
+
 .mp-liquid-field[data-disabled] {
   opacity: 0.55;
 }
 
 .mp-liquid-field[data-disabled] .mp-liquid-field__input {
   cursor: not-allowed;
+}
+
+.mp-liquid-field__action > span {
+  display: inline-grid;
+  place-items: center;
 }
 
 .mp-liquid-field__action svg,
@@ -252,15 +345,15 @@
 
 .mp-liquid-field__feedback {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+  inset-block-start: 50%;
+  inset-inline-end: var(--mp-clear-offset, 0px);
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   width: max-content;
-  max-width: calc(100% - 90px);
+  max-width: calc(100% - var(--mp-input-space, 90px) - var(--mp-clear-offset, 0px));
   min-width: 48px;
   height: 48px;
   padding-inline: 13px;
@@ -270,6 +363,7 @@
   line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
+  transform: translateY(-50%);
 }
 
 .mp-liquid-field__feedback > span {
@@ -278,7 +372,8 @@
 }
 
 .mp-liquid-field[data-validation='invalid'] .mp-liquid-field__feedback,
-.mp-liquid-field[data-validation='invalid'] .mp-liquid-field__message {
+.mp-liquid-field[data-validation='invalid'] .mp-liquid-field__message,
+.mp-liquid-field__error {
   color: var(--mp-danger);
 }
 

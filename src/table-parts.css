@@ -310,6 +310,7 @@
   isolation: isolate;
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 36px;
   box-sizing: border-box;
   padding: 8px 10px;

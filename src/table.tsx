@@ -12,15 +12,17 @@ import {
 } from 'react';
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpring } from './motion.js';
-import { FluidSearch, LiquidInput } from './field-surfaces.js';
-import { SegmentedControl } from './selection.js';
+import { Input } from './field-surfaces.js';
+import { Checkbox } from './controls.js';
+import { RadioGroup } from './selection.js';
 import { RollingNumber } from './rolling-number.js';
 import { Select } from './select.js';
 import { feedbackKeyboard } from './feedback.js';
 import { DraftSlot, useTableDrafts } from './table-drafts.js';
 import { MorphicCell } from './table-cell.js';
-import { MorphicFilter } from './table-filter.js';
-import { MorphicContextMenu, MorphicPagination } from './table-parts.js';
+import { FilterChips } from './filter-chips.js';
+import { Menu } from './menu.js';
+import { MorphicPagination } from './table-parts.js';
 import { useTableColumns } from './table-columns.js';
 import { MorphicCheckbox, SelectionDock, SelectionRail } from './table-selection.js';
 import {
@@ -214,26 +216,24 @@ function Filters<Row>({
   update: (next: MorphicTableView['filters']) => void;
   language: 'en' | 'zh';
 }) {
-  const uid = useId();
   const { reducedMotion } = useMotion();
   return (
     <div className="mp-data-facets" data-mp-reduced={reducedMotion || undefined}>
-      {columns.map(({ id, label }, columnIndex) => {
+      {columns.map(({ id, label }) => {
         const values = visibleValues(filters, id);
         return (
           <fieldset key={id}>
             <legend>{label}</legend>
-            {Array.from(options.get(id) ?? [], ([value, text], index) => (
+            {Array.from(options.get(id) ?? [], ([value, text]) => (
               <div key={value} className="mp-data-option">
-                <MorphicCheckbox
-                  id={uid + '-' + columnIndex + '-' + index}
+                <Checkbox
+                  size="compact"
                   label={text}
                   checked={values.includes(value)}
                   onCheckedChange={(state) =>
                     update(updateFilter(filters, id, selectedAfter(values, [value], state)))
                   }
                 />
-                <label htmlFor={uid + '-' + columnIndex + '-' + index}>{text}</label>
               </div>
             ))}
           </fieldset>
@@ -458,7 +458,8 @@ export function MorphicTable<Row>({
       <div className="mp-data-toolbar">
         {quickProps && (
           <>
-            <SegmentedControl
+            <RadioGroup
+              segmented
               className="mp-data-quick"
               {...quickProps}
               items={quickItems.map(({ value, label, count }) => ({
@@ -481,44 +482,45 @@ export function MorphicTable<Row>({
           </>
         )}
         <div className="mp-data-search">
-          {facets.length ? (
-            <FluidSearch
-              {...searchProps}
-              label={searchLabel}
-              hideLabel
-              onValueChange={(query) => change({ query, page: 1 })}
-              filterLabel={facetCount ? filterTitle + ' (' + facetCount + ')' : filterTitle}
-              filterTitle={filterTitle}
-              closeLabel={t('Close filters', '关闭筛选')}
-              filters={
-                <Filters
-                  language={language}
-                  columns={facets}
-                  filters={current.filters}
-                  options={data.options}
-                  update={updateFilters}
-                />
-              }
-            />
-          ) : (
-            <LiquidInput
-              {...searchProps}
-              type="search"
-              label={searchLabel}
-              hideLabel
-              clearLabel={t('Clear search', '清空搜索')}
-              onValueChange={(query) => change({ query, page: 1 })}
-            />
-          )}
+          <Input
+            {...searchProps}
+            type="search"
+            label={searchLabel}
+            hideLabel
+            clearable
+            clearLabel={t('Clear search', '清空搜索')}
+            onValueChange={(query) => change({ query, page: 1 })}
+            filters={
+              facets.length
+                ? {
+                    label: facetCount ? filterTitle + ' (' + facetCount + ')' : filterTitle,
+                    title: filterTitle,
+                    closeLabel: t('Close filters', '关闭筛选'),
+                    content: (
+                      <Filters
+                        language={language}
+                        columns={facets}
+                        filters={current.filters}
+                        options={data.options}
+                        update={updateFilters}
+                      />
+                    ),
+                  }
+                : undefined
+            }
+          />
         </div>
       </div>
-      <MorphicFilter
+      <FilterChips
+        variant="applied"
         label={t('Applied filters', '已选筛选条件')}
-        items={conditions}
+        items={conditions.map(({ id, label }) => ({ value: id, label }))}
+        value={conditions.map(({ id }) => id)}
         emptyFocusRef={search}
         removeLabel={(item) => t('Remove ', '移除') + item.label}
-        onRemove={(id) => {
-          const item = conditions.find((entry) => entry.id === id);
+        onValueChange={(values) => {
+          const remaining = new Set(values);
+          const item = conditions.find((entry) => !remaining.has(entry.id));
           if (!item) return;
           updateFilters(
             updateFilter(
@@ -716,15 +718,16 @@ export function MorphicTable<Row>({
                             })}
                             {!!perRow.length && (
                               <td className="mp-data-utility">
-                                <MorphicContextMenu
+                                <Menu
+                                  contextual
                                   label={t('Actions for ', '操作 ') + id}
-                                  actions={perRow.map((action) => ({
-                                    id: action.id,
+                                  items={perRow.map((action) => ({
+                                    value: action.id,
                                     label: action.label,
                                     destructive: action.destructive,
                                     disabled: action.disabled?.([row]),
                                   }))}
-                                  onAction={(actionId) => {
+                                  onSelect={(actionId) => {
                                     const action = perRow.find((item) => item.id === actionId);
                                     if (action && !action.disabled?.([row])) action.onSelect([row]);
                                   }}

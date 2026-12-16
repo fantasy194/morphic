@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { fillet } from './core/index.js';
-import { FilletPaint } from './joint-paint.js';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { AdjacentBridge, shareRow, useAdjacentLayout } from './adjacent-material.js';
+import { cornerStyle } from './corners.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 
@@ -24,77 +32,166 @@ export interface FilterChipsProps {
   /** Initial selected values for an uncontrolled group. */
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
+  /** Applied conditions show selected values as remove actions. */
+  variant?: 'toggle' | 'applied';
+  /** Accessible name for a remove action in the applied variant. */
+  removeLabel?: (item: FilterChipItem) => string;
+  /** Focus destination after the accepted removal of the last condition. */
+  emptyFocusRef?: RefObject<HTMLElement | null>;
   disabled?: boolean;
   className?: string;
 }
 
-type ChipRect = { x: number; y: number; width: number; height: number };
-type ChipLayout = { width: number; height: number; rects: ChipRect[] };
-const initialLayout: ChipLayout = { width: 0, height: 0, rects: [] };
-const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+function AppliedChip({
+  item,
+  present,
+  disabled,
+  onRemove,
+  onRest,
+  removeLabel,
+}: {
+  item: FilterChipItem;
+  present: boolean;
+  disabled: boolean;
+  onRemove: (item: FilterChipItem, button: HTMLButtonElement) => void;
+  onRest: (value: string) => void;
+  removeLabel: string;
+}) {
+  const progress = useSpring(present ? 1 : 0, { from: 0 });
+  const amount = clamp01(progress);
+  useEffect(() => {
+    if (!present && progress === 0) onRest(item.value);
+  }, [item.value, present, progress, onRest]);
+
+  return (
+    <div
+      className="mp-condition"
+      data-removing={present ? undefined : ''}
+      aria-hidden={present ? undefined : true}
+      style={{ '--mp-condition-p': amount } as CSSProperties}
+    >
+      <button
+        {...feedbackKeyboard}
+        type="button"
+        aria-label={removeLabel}
+        disabled={disabled || !present}
+        onClick={(event) => onRemove(item, event.currentTarget)}
+      >
+        <span>{item.label}</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="m4 4 8 8m0-8-8 8" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+function AppliedFilters({
+  label,
+  items,
+  selected,
+  onRemove,
+  removeLabel,
+  emptyFocusRef,
+  disabled,
+  className,
+}: {
+  label: string;
+  items: readonly FilterChipItem[];
+  selected: readonly string[];
+  onRemove: (item: FilterChipItem) => void;
+  removeLabel?: (item: FilterChipItem) => string;
+  emptyFocusRef?: RefObject<HTMLElement | null>;
+  disabled: boolean;
+  className?: string;
+}) {
+  const { superellipse, reducedMotion } = useMotion();
+  const container = useRef<HTMLDivElement>(null);
+  const applied = useMemo(() => items.filter((item) => selected.includes(item.value)), [items, selected]);
+  const [previous, setPrevious] = useState(applied);
+  const [paint, setPaint] = useState([...applied]);
+  if (previous !== applied) {
+    const values = new Set(applied.map((item) => item.value));
+    const next = [...applied];
+    paint.forEach((item, index) => {
+      if (!reducedMotion && !values.has(item.value)) next.splice(index, 0, item);
+    });
+    setPrevious(applied);
+    setPaint(next);
+  }
+
+  const pending = useRef<{ value: string; index: number; button: HTMLButtonElement } | null>(null);
+  useEffect(() => {
+    const request = pending.current;
+    if (!request || applied.some((item) => item.value === request.value)) return;
+    pending.current = null;
+    const doc = request.button.ownerDocument;
+    // A delayed decision must never steal focus from another control.
+    if (doc.activeElement !== request.button && doc.activeElement !== doc.body) return;
+    const buttons = container.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+    const target = buttons?.[Math.min(request.index, buttons.length - 1)] ?? emptyFocusRef?.current;
+    target?.focus({ preventScroll: true });
+  }, [applied, emptyFocusRef]);
+  const active = new Set(applied.map((item) => item.value));
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  if (!paint.length) return null;
+
+  function remove(item: FilterChipItem, button: HTMLButtonElement) {
+    if (disabled || item.disabled) return;
+    pending.current = {
+      value: item.value,
+      button,
+      index: applied.findIndex((entry) => entry.value === item.value),
+    };
+    onRemove(item);
+  }
+  function defaultRemoveLabel(item: FilterChipItem) {
+    const name =
+      item.ariaLabel ??
+      (typeof item.label === 'string' || typeof item.label === 'number' ? item.label : item.value);
+    return 'Remove ' + name;
+  }
+
+  return (
+    <div
+      ref={container}
+      className={['mp-conditions', className].filter(Boolean).join(' ')}
+      role="group"
+      tabIndex={-1}
+      aria-label={label}
+      style={cornerStyle(superellipse)}
+      data-mp-reduced={reducedMotion || undefined}
+    >
+      {paint.map((item) => (
+        <AppliedChip
+          key={item.value}
+          item={item}
+          present={active.has(item.value)}
+          disabled={disabled || Boolean(item.disabled)}
+          onRemove={remove}
+          onRest={(value) =>
+            setPaint((current) =>
+              activeRef.current.has(value) ? current : current.filter((entry) => entry.value !== value),
+            )
+          }
+          removeLabel={removeLabel?.(item) ?? defaultRemoveLabel(item)}
+        />
+      ))}
+    </div>
+  );
+}
+
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-
-function sameLayout(a: ChipLayout, b: ChipLayout): boolean {
-  if (a.width !== b.width || a.height !== b.height || a.rects.length !== b.rects.length) return false;
-  return a.rects.every((rect, index) => {
-    const next = b.rects[index];
-    return rect.x === next.x && rect.y === next.y && rect.width === next.width && rect.height === next.height;
-  });
-}
-
-/** Keep SVG coordinates in the same space as the measured, wrapped controls. */
-function useChipLayout(ref: RefObject<HTMLDivElement | null>, items: readonly FilterChipItem[], gap: number) {
-  const [layout, setLayout] = useState(initialLayout);
-
-  useClientLayoutEffect(() => {
-    const group = ref.current;
-    if (!group) return;
-    const view = group.ownerDocument.defaultView;
-    let frame = 0;
-    let disposed = false;
-    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>(':scope > .mp-filter-chip'));
-    const measure = () => {
-      frame = 0;
-      if (disposed) return;
-      const bounds = group.getBoundingClientRect();
-      const rects = buttons.map((button) => {
-        const rect = button.getBoundingClientRect();
-        return {
-          x: rect.left - bounds.left,
-          y: rect.top - bounds.top,
-          width: rect.width,
-          height: rect.height,
-        };
-      });
-      const next = { width: bounds.width, height: bounds.height, rects };
-      setLayout((current) => (sameLayout(current, next) ? current : next));
-    };
-    const schedule = () => {
-      if (!disposed && !frame && view) frame = view.requestAnimationFrame(measure);
-    };
-    measure();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
-    observer?.observe(group);
-    buttons.forEach((button) => observer?.observe(button));
-    // Direction and layout classes can move controls without resizing them.
-    const mutationObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
-    for (let ancestor: Element | null = group; ancestor; ancestor = ancestor.parentElement) {
-      mutationObserver?.observe(ancestor, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
-    }
-    view?.addEventListener('resize', schedule);
-    // Font loads can change a label's width even when the outer group is fixed.
-    group.ownerDocument.fonts?.ready.then(schedule).catch(() => {});
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      mutationObserver?.disconnect();
-      view?.removeEventListener('resize', schedule);
-      if (frame && view) view.cancelAnimationFrame(frame);
-    };
-  }, [ref, items, gap]);
-
-  return layout;
-}
 
 function ChipButton({
   item,
@@ -133,80 +230,36 @@ function ChipButton({
   );
 }
 
-function ChipBridge({
-  a,
-  b,
-  connected,
-  from,
-  to,
-}: {
-  a: ChipRect;
-  b: ChipRect;
-  connected: boolean;
-  from: string;
-  to: string;
-}) {
-  const motion = useMotion();
-  const progress = clamp01(useSpring(connected ? 1 : 0));
-  const left = a.x <= b.x ? a : b;
-  const right = a.x <= b.x ? b : a;
-  const leftRadius = left.height / 2;
-  const rightRadius = right.height / 2;
-  const x1 = left.x + left.width - leftRadius;
-  const x2 = right.x + rightRadius;
-  const y1 = left.y + leftRadius;
-  const y2 = right.y + rightRadius;
-  // Keeping the disk centers fixed preserves exact circle-to-circle tangency.
-  // As the spring retracts the radius, the neck narrows until it separates.
-  const bridge = fillet(x1, y1, leftRadius, x2, y2, rightRadius, motion.radius * progress);
-  if (!bridge) return null;
-  return (
-    <FilletPaint
-      data-mp-chip-bridge=""
-      data-from={from}
-      data-to={to}
-      bridge={bridge}
-      first={{ x: x1, y: y1 }}
-      second={{ x: x2, y: y2 }}
-      fill="var(--mp-accent)"
-      blur={motion.fusionBlur}
-      release={1 - progress}
-    />
-  );
-}
-
-/** Multiple independent filters that connect only when neighboring choices are selected. */
-export function FilterChips({
+function ToggleFilters({
   label,
   items,
-  value,
-  defaultValue = [],
-  onValueChange,
-  disabled = false,
+  selected,
+  onToggle,
+  disabled,
   className,
-}: FilterChipsProps) {
-  const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);
-  const selected = value ?? uncontrolled;
+}: {
+  label: string;
+  items: readonly FilterChipItem[];
+  selected: readonly string[];
+  onToggle: (item: FilterChipItem) => void;
+  disabled: boolean;
+  className?: string;
+}) {
   const { radius, reducedMotion } = useMotion();
   // A fillet needs a smaller gap than its radius. Keep this relationship at
   // low material-radius settings so selected neighbors can still connect.
   const gap = Math.min(8, Math.max(0, radius * 0.65));
   const groupRef = useRef<HTMLDivElement>(null);
-  const layout = useChipLayout(groupRef, items, gap);
+  const layout = useAdjacentLayout(groupRef, {
+    selector: ':scope > .mp-filter-chip',
+    revision: items,
+    spacing: gap,
+  });
   const ready =
     layout.width > 0 &&
     layout.height > 0 &&
     layout.rects.length === items.length &&
     layout.rects.every((rect) => rect.width > 0 && rect.height > 0);
-
-  function toggle(item: FilterChipItem) {
-    if (disabled || item.disabled) return;
-    const next = selected.includes(item.value)
-      ? selected.filter((entry) => entry !== item.value)
-      : [...selected, item.value];
-    if (value === undefined) setUncontrolled(next);
-    onValueChange?.(next);
-  }
 
   return (
     <div
@@ -232,15 +285,14 @@ export function FilterChips({
             const first = layout.rects[index];
             const second = layout.rects[index + 1];
             // Neighboring DOM items that wrap onto different rows must never merge.
-            const sameRow = Math.abs(first.y + first.height / 2 - second.y - second.height / 2) < 1;
-            return sameRow ? (
-              <ChipBridge
+            return shareRow(first, second) ? (
+              <AdjacentBridge
                 key={JSON.stringify([item.value, next.value])}
                 a={first}
                 b={second}
-                from={item.value}
-                to={next.value}
-                connected={selected.includes(item.value) && selected.includes(next.value)}
+                attributes={{ 'data-mp-chip-bridge': '', 'data-from': item.value, 'data-to': next.value }}
+                fill="var(--mp-accent)"
+                active={selected.includes(item.value) && selected.includes(next.value)}
               />
             ) : null;
           })}
@@ -252,9 +304,60 @@ export function FilterChips({
           item={item}
           disabled={disabled || Boolean(item.disabled)}
           selected={selected.includes(item.value)}
-          onToggle={() => toggle(item)}
+          onToggle={() => onToggle(item)}
         />
       ))}
     </div>
+  );
+}
+
+/** Choose independent filters, or remove the filters already applied. */
+export function FilterChips({
+  label,
+  items,
+  value,
+  defaultValue = [],
+  onValueChange,
+  variant = 'toggle',
+  removeLabel,
+  emptyFocusRef,
+  disabled = false,
+  className,
+}: FilterChipsProps) {
+  const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);
+  const selected = value ?? uncontrolled;
+
+  function toggle(item: FilterChipItem) {
+    if (disabled || item.disabled) return;
+    const next = selected.includes(item.value)
+      ? selected.filter((entry) => entry !== item.value)
+      : [...selected, item.value];
+    if (value === undefined) setUncontrolled(next);
+    onValueChange?.(next);
+  }
+
+  if (variant === 'applied') {
+    return (
+      <AppliedFilters
+        label={label}
+        items={items}
+        selected={selected}
+        onRemove={toggle}
+        removeLabel={removeLabel}
+        emptyFocusRef={emptyFocusRef}
+        disabled={disabled}
+        className={className}
+      />
+    );
+  }
+  return (
+    <ToggleFilters
+      label={label}
+      items={items}
+      selected={selected}
+      onToggle={toggle}
+      disabled={disabled}
+      className={className}
+    />
   );
 }

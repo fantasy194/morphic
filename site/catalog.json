@@ -1,9 +1,12 @@
 [
   {
     "name": "LiquidSlider",
-    "group": "Inputs",
-    "description": "Drag the thumb to the upper stop. On release the two disks fuse into one and shrink around the infinity mark. Press it to jump to the maximum, or use arrow keys for fine control.",
-    "zh": "把滑块拖到终点再松开，两颗圆会合成一颗，再收拢到无穷符号周围。点按符号可直接设为最大值，方向键可以微调。"
+    "family": "Slider",
+    "component": "Slider",
+    "exampleKey": "magneticStop",
+    "example": {"en": "Magnetic stop", "zh": "终点吸附"},
+    "description": "Add magneticStop for a second target at the maximum. Drag near the stop or press it to set the maximum.",
+    "zh": "开启 magneticStop，在上限增加吸附操作。把滑块拖近终点，或点按终点直接设为最大值。"
   },
   {
     "name": "RollingNumber",
@@ -31,63 +34,76 @@
   },
   {
     "name": "MagneticButton",
-    "group": "Inputs",
-    "description": "Move the pointer near the button to attract its surface. The hit target stays fixed. Use for a primary action that benefits from emphasis.",
-    "zh": "鼠标靠近时，按钮表面跟随指针，点击区域保持固定。适用于值得强调的主要操作。"
+    "family": "Button",
+    "component": "Button",
+    "exampleKey": "magnetic",
+    "example": {"en": "Magnetic", "zh": "磁吸"},
+    "description": "With magnetic enabled, the label and icon move with the surface. The button keeps its original click target.",
+    "zh": "开启 magnetic 后，文字、图标和背景一起跟随指针，点击区域保持固定。"
   },
   {
     "name": "Button",
-    "group": "Inputs",
-    "description": "Give a deliberate action a spring press and release. This native button defaults to type=\"button\". Set type=\"submit\" for forms.",
-    "zh": "按下和松开时给出弹簧反馈。原生按钮默认为普通操作，提交表单时请设置 type=\"submit\"。"
+    "group": "Foundations",
+    "example": {"en": "Label", "zh": "文字"},
+    "description": "Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type=\"submit\" to submit a form.",
+    "zh": "点击收藏，再取消收藏。按钮会随文字宽度弹性伸缩。提交表单时请设置 type=\"submit\"。"
   },
   {
     "name": "Switch",
-    "group": "Inputs",
+    "group": "Selection",
     "description": "Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.",
     "zh": "切换设置时立即更新状态。圆点先鼓起，滑到另一端后收拢。用 checked 控制当前值，或用 defaultChecked 指定初始值。"
   },
   {
     "name": "Checkbox",
-    "group": "Inputs",
+    "group": "Selection",
+    "example": {"en": "Form", "zh": "表单"},
     "description": "Choose independent options. Use indeterminate for a mixed group and name for native form submission.",
     "zh": "独立勾选多个选项。用 indeterminate 表示部分选中，使用 name 提交表单。"
   },
   {
     "name": "RadioGroup",
-    "group": "Inputs",
+    "group": "Selection",
+    "example": {"en": "Options", "zh": "选项"},
     "description": "Choose one option from a labelled set. Arrow keys change the selection and skip disabled options.",
     "zh": "从带有标签的一组选项中选择一个。方向键会跳过禁用项。"
   },
   {
     "name": "Input",
     "group": "Inputs",
-    "description": "Connect a field to its label, hint and validation message. Set superellipse on MotionProvider to match the corners of the other controls.",
-    "zh": "为输入框关联标签、提示和校验信息。在 MotionProvider 上调整 superellipse，让输入框与其他控件共用同一套转角。"
+    "example": {"en": "Basic", "zh": "基础"},
+    "description": "Type a collection name to try the length check. The field follows the corner shape set by MotionProvider.",
+    "zh": "输入收藏夹名称，试试长度校验。输入框的轮廓跟随 MotionProvider 的全局超椭圆设置。"
   },
   {
     "name": "ChatComposer",
     "group": "Inputs",
+    "component": "Composer",
+    "example": {"en": "Message", "zh": "消息"},
     "description": "Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft.",
     "zh": "连续点击加号或按 Shift+Enter 换行，观察输入框如何随行数伸缩。按 Enter 发送，输入法选字时不会误发，发送失败会保留草稿。"
   },
   {
     "name": "Select",
-    "group": "Inputs",
+    "group": "Selection",
     "description": "A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.",
     "zh": "列表从箭头处拉出，选定或按 Escape 后沿原路收回。移动的高亮表示预览，勾号表示当前值。设置 name 可以随表单提交。"
   },
   {
     "name": "FilterChips",
-    "group": "Inputs",
+    "group": "Selection",
+    "example": {"en": "Toggle", "zh": "切换筛选"},
     "description": "Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard.",
     "zh": "选择相邻的筛选条件后，同一行的标签会连在一起。每个标签仍可单独点击或用键盘切换。"
   },
   {
     "name": "SegmentedControl",
-    "group": "Navigation",
-    "description": "Choose one setting for the current view. The highlight expands and slides into place, following the superellipse curve of the track. Arrow keys skip disabled choices.",
-    "zh": "为当前视图选择一个设置。选中块先放大，滑到新位置后沿外框的超椭圆曲线收拢。方向键会跳过禁用项。"
+    "family": "RadioGroup",
+    "component": "RadioGroup",
+    "exampleKey": "segmented",
+    "example": {"en": "Segmented", "zh": "分段"},
+    "description": "Add segmented to place the same options on one track. The group still submits one value and supports arrow keys.",
+    "zh": "加上 segmented，把选项放到同一条轨道上。仍可用方向键选择，表单只提交一个值。"
   },
   {
     "name": "Accordion",
@@ -98,6 +114,8 @@
   {
     "name": "LiquidMenu",
     "group": "Overlays",
+    "component": "Menu",
+    "example": {"en": "Quick actions", "zh": "快捷操作"},
     "description": "Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu.",
     "zh": "从一个触发点展开最多四个快捷操作。项目更多时自动切换成列表菜单。"
   },
@@ -134,12 +152,16 @@
   {
     "name": "FusionPair",
     "group": "Motion",
+    "title": "Fusion",
+    "example": {"en": "Geometry", "zh": "几何绘制"},
     "description": "Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group.",
     "zh": "在自己的 SVG 中绘制一对圆。靠近时以相切的内凹圆弧连接，柔焦只出现在连接处。把文字和交互目标放在绘图组外。"
   },
   {
     "name": "FusionField",
-    "group": "Motion",
+    "family": "FusionPair",
+    "exampleKey": "interactive",
+    "example": {"en": "Interactive", "zh": "拖动交互"},
     "description": "Drag either disk or use the arrow keys to change the distance. A nearby pair can snap back together when you release it.",
     "zh": "拖动任意一颗圆或按方向键改变间距。在两颗圆即将分离的位置松手，它们可以重新吸附。"
   },
@@ -151,39 +173,66 @@
   },
   {
     "name": "LiquidInput",
-    "group": "Input surfaces",
-    "description": "Type a task title. The clear button separates from the field and rejoins it when the value is empty. The input and caret stay in place.",
-    "zh": "输入任务名称，清除按钮从右侧分离。清空后按钮融回输入框，文字和光标始终保持清晰。"
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "clearable",
+    "example": {"en": "Clear", "zh": "清空"},
+    "collection": "inputs",
+    "description": "Set clearable on Input to reveal a clear action as you type. Clearing the field returns focus to it.",
+    "zh": "为 Input 开启 clearable，输入文字后会浮现清空按钮。清空后焦点会回到输入框。"
+  },
+  {
+    "name": "InputActions",
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "endAction",
+    "example": {"en": "Action", "zh": "尾部操作"},
+    "description": "Attach a button with endAction. Toggle it and clearable independently while editing the same task.",
+    "zh": "通过 endAction 加一个操作按钮。试着分别开关添加和清空按钮，输入中的任务名称会保留。"
   },
   {
     "name": "FluidSearch",
-    "group": "Input surfaces",
-    "description": "Type to narrow the task list. Open the connected filter panel to refine the results. Escape closes the panel and returns focus to the trigger.",
-    "zh": "输入关键词缩小任务范围，点开筛选按钮下方相连的面板细化结果。Esc 关闭面板并将焦点送回按钮。"
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "filters",
+    "example": {"en": "Search", "zh": "搜索筛选"},
+    "collection": "inputs",
+    "description": "Give Input a filters panel to refine the search. Escape closes the panel and returns focus to the filter button.",
+    "zh": "为 Input 配置 filters，搜索时就可以展开筛选面板。按 Escape 关闭面板并将焦点移回筛选按钮。"
   },
   {
     "name": "LiquidTokens",
-    "group": "Input surfaces",
+    "group": "Inputs",
+    "collection": "inputs",
     "description": "Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.",
     "zh": "按回车添加标签。相邻标签短暂相连再分开。点击移除按钮，或在输入为空时用退格键操作标签。"
   },
   {
     "name": "MagneticStepper",
-    "group": "Input surfaces",
+    "group": "Inputs",
+    "collection": "inputs",
     "description": "Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.",
     "zh": "悬停或聚焦，数字两旁的按钮向外舒展。可点击加减、使用方向键或直接输入数值。"
   },
   {
     "name": "AdaptiveValidation",
-    "group": "Input surfaces",
-    "description": "Edit the address, then leave the field. The feedback surface follows the supplied validation state. A text message explains the result.",
-    "zh": "输入邮箱地址后移出焦点。反馈区域根据实际校验结果改变形态，并用文字说明原因。"
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "status",
+    "example": {"en": "Validate", "zh": "校验"},
+    "collection": "inputs",
+    "description": "Pass the result of your own validation to Input. In this example, leaving the email field checks its format.",
+    "zh": "将校验结果传给 Input，反馈会随状态变化。在这个示例中，离开输入框时会检查邮箱格式。"
   },
   {
     "name": "AIComposer",
-    "group": "Input surfaces",
-    "description": "Choose a prompt to bring it into the current selection. Typing or moving the caret during the transfer cancels it. Sending stays a separate action.",
-    "zh": "选择建议，将内容带入当前选区。途中输入或移动光标会取消转移，发送需单独确认。"
+    "family": "ChatComposer",
+    "component": "Composer",
+    "exampleKey": "suggestions",
+    "example": {"en": "Suggestions", "zh": "提示词"},
+    "collection": "inputs",
+    "description": "Add suggestions to insert a prompt at the current selection. You can still edit the draft before sending.",
+    "zh": "通过 suggestions 提供可插入的提示词。内容会插入当前选区，发送前仍可修改草稿。"
   },
   {
     "name": "MorphicTable",
@@ -193,9 +242,13 @@
   },
   {
     "name": "MorphicCheckbox",
-    "group": "Morphic Data",
-    "description": "Select individual tasks or the whole visible set. The header shows a mixed state when only some rows are checked.",
-    "zh": "逐条选择任务或全选可见行。只选中部分记录时，表头显示半选状态。"
+    "family": "Checkbox",
+    "component": "Checkbox",
+    "exampleKey": "compact",
+    "example": {"en": "Row selection", "zh": "行选择"},
+    "collection": "data",
+    "description": "Use size=\"compact\" for short rows. The group checkbox reflects whether some or all of the rows are selected.",
+    "zh": "用 size=\"compact\" 在紧凑行里显示勾选框。勾选部分行时，组控件会显示半选状态。"
   },
   {
     "name": "MorphicCell",
@@ -205,9 +258,13 @@
   },
   {
     "name": "MorphicFilter",
-    "group": "Morphic Data",
-    "description": "Each applied condition grows a removable surface. Removing one moves keyboard focus to the next available condition.",
-    "zh": "每条生效条件会展开为可单独移除的筛选项。移除后键盘焦点移到相邻条件。"
+    "family": "FilterChips",
+    "component": "FilterChips",
+    "exampleKey": "applied",
+    "example": {"en": "Applied filters", "zh": "已选条件"},
+    "collection": "data",
+    "description": "Set variant=\"applied\" to show just the active filters. When one is removed, focus moves to the next available action.",
+    "zh": "设置 variant=\"applied\" 只显示已应用的筛选条件。移除一项后，焦点会移到下一个可操作项。"
   },
   {
     "name": "MorphicProgress",
@@ -223,15 +280,22 @@
   },
   {
     "name": "MorphicContextMenu",
-    "group": "Morphic Data",
-    "description": "Open the task menu with the action button, right-click or Shift + F10. Use arrow keys to choose and Escape to close.",
-    "zh": "点击操作按钮、右键或按 Shift + F10 打开任务菜单。方向键选择，Esc 关闭。"
+    "family": "LiquidMenu",
+    "component": "Menu",
+    "exampleKey": "contextual",
+    "example": {"en": "Context menu", "zh": "上下文菜单"},
+    "collection": "data",
+    "description": "Set contextual to open the menu from a row. Use the action button, right-click or press Shift + F10.",
+    "zh": "加上 contextual，菜单就可以从当前行展开。点击操作按钮、右键单击或按 Shift + F10 都能打开。"
   },
   {
     "name": "IconButton",
-    "group": "Foundations",
-    "description": "Give a single icon a stable hit area, an accessible name and a responsive surface.",
-    "zh": "为单个图标提供稳定的点击区域、无障碍名称和按压反馈。"
+    "family": "Button",
+    "component": "Button",
+    "exampleKey": "iconLabel",
+    "example": {"en": "Icon", "zh": "图标"},
+    "description": "Set iconLabel to name an icon-only button. It keeps its circular shape when the saved state changes.",
+    "zh": "用 iconLabel 为纯图标按钮提供无障碍名称。收藏状态改变时，按钮保持圆形。"
   },
   {
     "name": "Surface",
@@ -241,7 +305,7 @@
   },
   {
     "name": "Link",
-    "group": "Navigation",
+    "group": "Foundations",
     "description": "Keep native link behavior and make hover, keyboard focus and press visible.",
     "zh": "保留原生链接行为，让悬停、键盘聚焦和按压清晰可见。"
   },
@@ -253,13 +317,16 @@
   },
   {
     "name": "Slider",
-    "group": "Inputs",
+    "group": "Selection",
+    "example": {"en": "Compact", "zh": "紧凑"},
     "description": "Adjust a parameter with a compact track, a rolling value and native keyboard steps.",
     "zh": "使用紧凑滑轨和滚动数值调整参数，也可以用键盘步进。"
   },
   {
     "name": "CopyButton",
-    "group": "Foundations",
+    "family": "Button",
+    "exampleKey": "copy",
+    "example": {"en": "Copy", "zh": "复制"},
     "description": "Copy text and show the result after the clipboard responds.",
     "zh": "复制文本并在剪贴板返回结果后显示反馈。"
   },

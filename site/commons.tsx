@@ -1,8 +1,6 @@
 import { createContext, useContext, type ComponentType } from 'react';
-import catalog from './catalog.json';
 import metadata from '../package.json';
 
-export { catalog };
 export const version = metadata.version;
 export const repo = 'https://github.com/fantasy194/morphic';
 export const install = `npm install git+${repo}.git#v${version}`;
@@ -15,9 +13,7 @@ export function useText() {
   return (english: string, chinese: string) => (zh ? chinese : english);
 }
 
-export const route = (name: string) => '#/components/' + name;
-export const title = (name: string) =>
-  name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^AI(?=[A-Z])/, 'AI ');
+export { route, title } from './component-index';
 
 export function Demo({
   name,
