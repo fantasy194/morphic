@@ -327,6 +327,41 @@ test('one tab surface travels and rolling digits match the final target on rever
   await expectSettledDigits(digits, [10_115]);
 });
 
+test('wide fallback fonts keep the primary navigation together across header breakpoints', async ({
+  page,
+}) => {
+  await page.goto('/#/docs');
+  const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+  await expect(nav.getByRole('link')).toHaveCount(4);
+  await page.addStyleTag({ content: '.mast { --mp-font: Verdana, system-ui, sans-serif; }' });
+  for (const width of [320, 386, 441, 781, 792, 880, 881, 941, 1081]) {
+    await page.setViewportSize({ width, height: 850 });
+    const { header, brand, tools, links } = await nav.evaluate((node) => {
+      const box = (element: Element) => element.getBoundingClientRect().toJSON();
+      return {
+        header: box(node.closest('.mast-inner')!),
+        brand: box(document.querySelector('.mast .wordmark')!),
+        tools: box(document.querySelector('.mast .tools')!),
+        links: Array.from(node.querySelectorAll('a'), box),
+      };
+    });
+    const context = `header at ${width}px`;
+    expect(brand.right, context).toBeLessThanOrEqual(tools.left + 0.5);
+    expect(tools.right, context).toBeLessThanOrEqual(header.right + 0.5);
+    for (const [index, link] of links.entries()) {
+      expect(link.top, context).toBeCloseTo(links[0].top, 0);
+      expect(link.bottom, context).toBeLessThanOrEqual(header.bottom + 0.5);
+      expect(link.left, context).toBeGreaterThanOrEqual((links[index - 1]?.right ?? header.left) - 0.5);
+      expect(link.right, context).toBeLessThanOrEqual(header.right + 0.5);
+      if (link.top < tools.bottom) {
+        expect(link.left, context).toBeGreaterThanOrEqual(brand.right - 0.5);
+        expect(link.right, context).toBeLessThanOrEqual(tools.left + 0.5);
+      }
+    }
+    await checkLayout(page);
+  }
+});
+
 async function checkLayout(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   const excess = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
