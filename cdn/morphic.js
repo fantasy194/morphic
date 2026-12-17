@@ -1,4 +1,4 @@
-/*! Morphic v0.7.1 | MIT License
+/*! Morphic v0.7.2 | MIT License
 
 MIT License
 
@@ -13355,23 +13355,26 @@ function Zg({ label: t, items: n, select: r, className: i, open: a, setOpen: o, 
 	}, []);
 	return e.useEffect(() => () => {
 		window.removeEventListener("pointerup", C), window.removeEventListener("pointercancel", C), window.removeEventListener("blur", C), window.removeEventListener("keyup", w), window.removeEventListener("blur", w);
-	}, [C, w]), e.useEffect(() => {
-		let e = g.current, t = s?.current ?? e?.closest("tr");
-		if (!t || !e || !n.length) return;
-		let r = (n) => {
+	}, [C, w]), qg(() => {
+		let e = g.current;
+		if (!e || !n.length) return;
+		let t = (t, n) => {
 			if (!(n instanceof Element) || !t.contains(n) || t.matches("tr") && n.closest("tr") !== t) return !1;
 			let r = n.closest("button, input, textarea, select, a[href], [contenteditable]:not([contenteditable=\"false\"]), [role=\"button\"]");
 			return !r || r === e;
-		}, i = (n) => {
-			if (!r(n.target)) return;
+		}, r = (n) => {
+			let r = n.currentTarget;
+			if (!(r instanceof HTMLElement) || !t(r, n.target)) return;
 			n.preventDefault();
-			let i = n.target, a = e.contains(i) ? null : t.matches("tr") ? i.closest("td, th") ?? t : t;
+			let i = n.target, a = e.contains(i) ? null : r.matches("tr") ? i.closest("td, th") ?? r : r;
 			p(a), h(document.activeElement instanceof HTMLElement ? document.activeElement : null), a || e.focus({ preventScroll: !0 }), o(!0);
-		}, a = (e) => i(e), c = (e) => {
-			(e.shiftKey && e.key === "F10" || e.key === "ContextMenu") && i(e);
+		}, i = (e) => {
+			(e.shiftKey && e.key === "F10" || e.key === "ContextMenu") && r(e);
+		}, a = null, c = !1, l = () => {
+			c || (a = s?.current ?? e.closest("tr"), a?.addEventListener("contextmenu", r), a?.addEventListener("keydown", i));
 		};
-		return t.addEventListener("contextmenu", a), t.addEventListener("keydown", c), () => {
-			t.removeEventListener("contextmenu", a), t.removeEventListener("keydown", c);
+		return s ? queueMicrotask(l) : l(), () => {
+			c = !0, a?.removeEventListener("contextmenu", r), a?.removeEventListener("keydown", i);
 		};
 	}, [
 		n.length,

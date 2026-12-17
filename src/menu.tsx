@@ -918,11 +918,10 @@ function ContextMenuView({
     [release, releaseKey],
   );
 
-  React.useEffect(() => {
+  useClientLayoutEffect(() => {
     const trigger = triggerRef.current;
-    const row = contextTargetRef?.current ?? trigger?.closest('tr');
-    if (!row || !trigger || !items.length) return;
-    const canOpenFrom = (target: EventTarget | null) => {
+    if (!trigger || !items.length) return;
+    const canOpenFrom = (row: HTMLElement, target: EventTarget | null) => {
       if (!(target instanceof Element) || !row.contains(target)) return false;
       if (row.matches('tr') && target.closest('tr') !== row) return false;
       const interactive = target.closest(
@@ -931,7 +930,8 @@ function ContextMenuView({
       return !interactive || interactive === trigger;
     };
     const openFromRow = (event: MouseEvent | KeyboardEvent) => {
-      if (!canOpenFrom(event.target)) return;
+      const row = event.currentTarget;
+      if (!(row instanceof HTMLElement) || !canOpenFrom(row, event.target)) return;
       event.preventDefault();
       const target = event.target as Element;
       const anchor = trigger.contains(target)
@@ -944,15 +944,25 @@ function ContextMenuView({
       if (!anchor) trigger.focus({ preventScroll: true });
       setOpen(true);
     };
-    const onContextMenu = (event: MouseEvent) => openFromRow(event);
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') openFromRow(event);
     };
-    row.addEventListener('contextmenu', onContextMenu);
-    row.addEventListener('keydown', onKeyDown);
+    let target: HTMLElement | null = null;
+    let disposed = false;
+    const attach = () => {
+      if (disposed) return;
+      target = contextTargetRef?.current ?? trigger.closest('tr');
+      target?.addEventListener('contextmenu', openFromRow);
+      target?.addEventListener('keydown', onKeyDown);
+    };
+    // A parent ref can be assigned after this child's layout effect. Resolve
+    // it at the end of the same commit, before the first input or paint.
+    if (contextTargetRef) queueMicrotask(attach);
+    else attach();
     return () => {
-      row.removeEventListener('contextmenu', onContextMenu);
-      row.removeEventListener('keydown', onKeyDown);
+      disposed = true;
+      target?.removeEventListener('contextmenu', openFromRow);
+      target?.removeEventListener('keydown', onKeyDown);
     };
   }, [items.length, contextTargetRef, contextTargetRef?.current]);
 

@@ -59,14 +59,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/core.js) works on its own.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.1
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.2
 ```
 
 ```tsx

@@ -61,6 +61,44 @@ test('a generic contextual target opens with Shift+F10 and restores its focus on
   await expect(page.getByTestId('events')).toHaveText('region-copy');
 });
 
+for (const [id, label] of [
+  ['region', 'Region actions'],
+  ['row', 'Row actions'],
+]) {
+  test(`the ${id} handles Shift+F10 on its first render`, async ({ page }) => {
+    // A regular Playwright press can arrive after passive effects. Dispatch as
+    // soon as React has committed the target and attached the ancestor ref.
+    await page.addInitScript((id) => {
+      const observer = new MutationObserver(() => {
+        const target = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+        if (!target) return;
+        observer.disconnect();
+        queueMicrotask(() => {
+          target.focus();
+          const event = new KeyboardEvent('keydown', {
+            key: 'F10',
+            shiftKey: true,
+            bubbles: true,
+            cancelable: true,
+          });
+          target.dispatchEvent(event);
+          target.dataset.handled = String(event.defaultPrevented);
+        });
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    }, id);
+    await page.reload();
+    const target = page.getByTestId(id);
+    await expect(target).toHaveAttribute('data-handled', 'true');
+    const popup = page.getByRole('menu', { name: label });
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await expect(target).toBeFocused();
+    await expect(page.getByTestId('events')).toBeEmpty();
+  });
+}
+
 test('the contextual presentation automatically binds to its table row', async ({ page }) => {
   const row = page.getByTestId('row');
   await row.focus();

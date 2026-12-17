@@ -1,5 +1,9 @@
 # Verification
 
+## v0.7.2
+
+The first-render checks in `tests/browser/menu-unified.spec.ts` send Shift+F10 as soon as a target mounts. They cover a parent supplied by ref and a table row inferred from the trigger. They check that the event is handled, the menu opens and Escape restores focus without choosing an action. All six cases reproduced the missed shortcut on v0.7.1 and passed after the fix in Chromium, Firefox and WebKit.
+
 ## v0.7.1
 
 - A clean export of the staged files passed `npm ci`, all 55 unit and documentation checks, and `npm run build`. The 114 library files, 73 site files and three browser files matched the local build byte for byte. The package checks installed the tarball, checked TypeScript and rendered all 46 examples under React 18.2.0 and 19.3.1.

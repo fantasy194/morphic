@@ -1,5 +1,9 @@
 # Maintainer handoff
 
+## v0.7.2
+
+Keep context-menu shortcuts available from the first paint. A table row is already reachable from the trigger during layout. An explicit `contextTargetRef` may point to a parent whose ref React attaches later in the same commit. Resolve that target in a microtask and cancel pending registration on cleanup. Keep native context menus working on nested form controls.
+
 ## v0.7.1
 
 - Compare a row menu over selected tasks and on an identical background. Test both opening directions with the pointer on and off the button. The joint and button center should remain free of shadow. Check the disconnected row context action separately.

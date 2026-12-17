@@ -2,6 +2,8 @@
 
 ## Current
 
+v0.7.2 makes the first Shift+F10 and right-click available as soon as a contextual menu's target appears.
+
 v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from a GitHub tag. Menus, dialogs and suggestions use a dedicated floating color. Connected panels preserve their source color and share elevation settings.
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
