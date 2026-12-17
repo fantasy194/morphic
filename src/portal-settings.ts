@@ -6,6 +6,7 @@ const tokens = [
   '--mp-font',
   '--mp-bg',
   '--mp-panel',
+  '--mp-floating',
   '--mp-surface',
   '--mp-track',
   '--mp-line',

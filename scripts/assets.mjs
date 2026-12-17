@@ -67,7 +67,7 @@ for (const name of packages) {
   notices.set(text, names);
 }
 const header =
-  '# Third-party notices\n\nMorphic is licensed under MIT. The library depends on Base UI. The interactive site also bundles React, Lucide icons and Manrope. Their original terms follow.';
+  '# Third-party notices\n\nMorphic is licensed under MIT. The browser module bundles Base UI and its supporting libraries. It imports React and React DOM from the host. The interactive site also bundles React, Lucide icons and Manrope. Their original terms follow.';
 await save(
   'THIRD_PARTY_NOTICES.md',
   [

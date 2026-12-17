@@ -57,10 +57,16 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ## Install
 
+### Browser with jsDelivr
+
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/core.js) works on its own.
+
+### React project with Git
+
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.1
 ```
 
 ```tsx
@@ -129,7 +135,8 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). The [original HTML](index.html) al
 | Command | Result |
 | --- | --- |
 | `npm test` | Original demo, geometry, springs, SSR, exported API and documentation checks |
-| `npm run build` | Typed library in `dist/`, generated guides and static site in `site-dist/` |
+| `npm run build` | Typed library in `dist/`, tagged browser files in `cdn/`, generated guides and static site in `site-dist/` |
+| `npm run check:cdn` | Check the local HTML with the built files and live React dependencies. Add `-- --live` after publishing the tag and site. |
 | `npm run test:package` | Install the built tarball in isolated React 18 and 19 projects, type-check and server-render every example |
 | `npx playwright install chromium --only-shell` | Install the headless browser for local checks |
 | `npm run test:browser` | Run the browser suite against the original and React playgrounds |

@@ -219,6 +219,8 @@ export async function prepareDocs(root = projectRoot) {
     ...coreFiles.map((file) => read(root, 'dist/core/' + file + '.d.ts')),
   ]);
   const outputs = new Map();
+  const cdn = await read(root, 'docs/cdn.html');
+  outputs.set('site/public/cdn.html', cdn);
   outputs.set('site/public/index.md', start);
   outputs.set('site/public/docs/getting-started.md', start);
   outputs.set('site/public/docs/motion.md', motion);
@@ -342,13 +344,14 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
-    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Set --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
+    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     '## Guides',
     '',
     '- [Getting started](' +
       link('docs/getting-started.md') +
       ') — installation, theme and the first component.',
+    '- [Browser example](' + link('cdn.html') + ') — audio controls loaded from a GitHub tag via jsDelivr.',
     '- [Motion](' + link('docs/motion.md') + ') — shared settings, springs, layout, stagger and geometry.',
     '- [Design language](' + link('docs/design-language.md') + ') — interaction principles and guardrails.',
     '- [Morphic Input](' + link('docs/inputs.md') + ') — six patterns with stable text and native editing.',
@@ -394,6 +397,10 @@ export async function prepareDocs(root = projectRoot) {
     '---',
     '',
     start.trimEnd(),
+    '',
+    '## Standalone jsDelivr example',
+    '',
+    codeBlock('html', cdn.trimEnd()),
     '',
     '---',
     '',

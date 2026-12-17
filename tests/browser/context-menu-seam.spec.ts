@@ -277,6 +277,34 @@ test('the photographed row keeps a continuous, tangent join while hover feedback
   await expectSolidCenter(page, after);
   expect(after.path).not.toBe(before.path);
   await expect(menu.locator('[filter]:not(path[data-mp-bridge])')).toHaveCount(0);
+
+  // Escape clears aria-expanded before the portal finishes retracting.
+  // Check the rendered fill against the fading joint throughout that exit.
+  const samples = await trigger.evaluateHandle((button) => {
+    const popup = document.getElementById(button.getAttribute('aria-controls')!)!;
+    const context = document.createElement('canvas').getContext('2d')!;
+    const errors: number[] = [];
+    const sample = () => {
+      if (!popup.isConnected) return;
+      const opacity = Number(getComputedStyle(popup).opacity);
+      if (opacity > 0.05 && opacity < 0.95) {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = getComputedStyle(button, '::before').backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        const alpha = context.getImageData(0, 0, 1, 1).data[3] / 255;
+        errors.push(Math.abs(alpha - opacity));
+      }
+      requestAnimationFrame(sample);
+    };
+    sample();
+    return errors;
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.mp-data-menu-popup')).toHaveCount(0);
+  const errors = await samples.jsonValue();
+  expect(errors.length).toBeGreaterThan(0);
+  expect(Math.max(...errors)).toBeLessThan(0.1);
+  await expect(trigger).toBeFocused();
 });
 
 test('the exact joint follows both opening directions, horizontal collisions and themes', async ({

@@ -4,10 +4,20 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
+### Browser with jsDelivr
+
+Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
+
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/core.js) directly. It has no React or stylesheet dependency.
+
+### React project with Git
+
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.1
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -64,7 +74,7 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 
 Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
-To soften the shadows on floating controls, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
+Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 

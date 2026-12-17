@@ -150,6 +150,16 @@ try {
     `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#${tag}`,
     'The installation command must use the displayed version',
   );
+  await page.getByRole('radio', { name: 'jsDelivr' }).click();
+  await page.waitForURL('**/#/docs/cdn');
+  assert.equal(
+    await page.getByLabel('cdn.html code', { exact: true }).textContent(),
+    (await readFile(new URL('docs/cdn.html', project), 'utf8')).trimEnd(),
+    'The copied browser example must match the standalone file',
+  );
+  assert.equal(await page.getByRole('link', { name: 'Open example' }).getAttribute('href'), './cdn.html');
+  await page.getByRole('radio', { name: 'GitHub' }).click();
+  await page.waitForURL('**/#/docs');
   await page.getByRole('button', { name: 'Color theme', exact: true }).click();
   await page.getByRole('button', { name: 'Teal', exact: true }).click();
   await page.getByRole('radio', { name: 'Dark', exact: true }).click();
@@ -163,7 +173,7 @@ try {
     base.href +
       ' verified ' +
       tag +
-      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, playlist, guide and ' +
+      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, playlist, Git and jsDelivr guides and ' +
       links.length +
       ' llms.txt links.',
   );

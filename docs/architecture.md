@@ -12,6 +12,10 @@ Morphic ships an ESM library, a browser playground and the original eight-intera
 
 The TypeScript compiler writes JavaScript modules and declarations to `dist/`. A small build script resolves the local stylesheet imports in order. The package lists React and React DOM as peers to avoid a second copy in a host. It depends on `@base-ui/react` for controls with complex semantics. The core subpath has no runtime imports outside the core, though the package manifest still lists the React dependencies.
 
+### Browser files
+
+`npm run build:cdn` builds three files for versioned GitHub URLs. `cdn/morphic.js` contains the public React entry and Base UI. The import map supplies React and React DOM, including the JSX runtime. `cdn/morphic.css` follows the same stylesheet import order as the package. `cdn/core.js` is a standalone ES module. The site serves [the browser example](cdn.html) verbatim and its guide imports that same file as text. Only the example requests CDN resources.
+
 ## Why Base UI
 
 Unstyled primitives provide focus management, form integration, popup positioning, keyboard navigation and ARIA relationships. That leaves Morphic in control of the moving visual. The cost is a React-specific adapter and peer dependencies. Keeping the geometry and scheduler separate gives non-React experiments a reusable entry point. The original HTML continues to need no build step.
@@ -57,7 +61,7 @@ The editor's native element handles typing, selection, validity and composition.
 
 The column controls share `useHeightSpring` with multiline fields. `src/menu-geometry.ts` joins the measured action and menu with curves tangent to their boundaries. Editing, selection and row focus retain separate visual targets.
 
-`src/elevation.css` shares a pair of shadows across floating panels. A CSS box shadow follows standard panels. SVG menu and choice surfaces use a drop shadow on the body alone. Draw the connector after the body to protect the junction. `usePortalSettings` carries local elevation overrides into detached surfaces.
+`src/elevation.css` shares a pair of shadows across floating panels. A CSS box shadow follows standard panels. SVG menu and choice surfaces use a drop shadow on the body alone. Draw the connector after the body to protect the junction. A menu opened from the row button shares its floating fill with the button and seam. A context click on the row skips that attachment. `usePortalSettings` carries local `--mp-floating` and `--mp-elevation` overrides into detached surfaces.
 
 ## Building the site with the library
 

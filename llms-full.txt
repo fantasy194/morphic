@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.7.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.7.1. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -12,10 +12,20 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
+### Browser with jsDelivr
+
+Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
+
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/core.js) directly. It has no React or stylesheet dependency.
+
+### React project with Git
+
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.1
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -72,7 +82,7 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 
 Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
-To soften the shadows on floating controls, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
+Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -118,6 +128,61 @@ Use Tab to move through a field and its actions. The active field takes on a tin
 - The operating system's reduced-motion preference is respected automatically and reacts to changes.
 
 The original standalone HTML remains usable without installing any packages. The React controls do not load that HTML, make requests, or load external fonts.
+
+## Standalone jsDelivr example
+
+```html
+<!doctype html>
+<html lang="en" data-mp-palette="blue">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audio settings · Morphic</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css" />
+    <style>
+      body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
+      main { width: min(25rem, 92%); margin: 16vh auto; }
+      .audio { display: grid; gap: 24px; padding: clamp(18px, 5vw, 32px); }
+      h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.04em; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+          "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
+          "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
+          "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">Loading audio controls…</main>
+    <script type="module">
+      import { createElement as h } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { Select, Slider, Surface } from '@fantasy194/morphic';
+
+      createRoot(document.getElementById('app')).render(
+        h(Surface, { className: 'audio' },
+          h('h1', null, 'Audio settings'),
+          h(Select, {
+            label: 'Output',
+            defaultValue: 'studio',
+            items: [
+              { value: 'studio', label: 'Studio speakers' },
+              { value: 'headphones', label: 'Headphones' }
+            ]
+          }),
+          h(Slider, { label: 'Volume', magneticStop: true, defaultValue: 65, suffix: '%' })
+        )
+      );
+    </script>
+  </body>
+</html>
+```
 
 ---
 
@@ -207,6 +272,8 @@ When a button changes from “Bookmark” to “Remove bookmark”, its intrinsi
 Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
 
 ## Floating surfaces
+
+`--mp-floating` sets the fill of menus, dialogs and token suggestions. Each palette uses white in light mode and a lighter shade of its neutral surface in dark mode. A row menu carries this color through its join to the open button. A filter panel or select sheet keeps its field's material.
 
 `--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
 
@@ -408,7 +475,9 @@ Set the palette independently of light and dark mode. Each changes paper, contro
 
 ## Depth follows overlap
 
-Keep persistent controls and reading surfaces flat. A menu or filter panel that covers other content needs a visible edge across both light and dark backgrounds. Give its body a small contact shadow and a wider, softer shadow. Draw the join above the shadow so it reads as a continuous piece of material. Keep text, icons and hit targets out of the effect.
+Keep persistent controls and reading surfaces flat. When a menu covers selected rows, give it a distinct fill. The row button, curved join and menu share that fill. An input or select already has a visible surface, so its panel keeps that color.
+
+Check the edge where the panel crosses onto a matching background. A tight contact shadow defines the edge and a wider, softer shadow shows the overlap. Paint the join above both shadows. Keep text, icons and hit targets out of the effect.
 
 ## Content, interaction and material
 

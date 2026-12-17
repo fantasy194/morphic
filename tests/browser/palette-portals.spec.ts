@@ -4,6 +4,7 @@ const coreColorTokens = [
   '--mp-bg',
   '--mp-panel',
   '--mp-surface',
+  '--mp-floating',
   '--mp-track',
   '--mp-line',
   '--mp-text',
@@ -193,5 +194,54 @@ test('table filters, group select and row menu inherit the table palette', async
       (element as HTMLElement).dataset.mpPalette = 'amber';
       (element as HTMLElement).style.setProperty('--mp-accent', '#124678');
     });
+  }
+});
+
+test('row menu text remains legible while an open menu changes palettes and modes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('morphic-lang', 'en'));
+  await page.goto('/#/components/data');
+  const trigger = page.getByRole('button', { name: 'Actions for MT-142' });
+  await trigger.click();
+  const menu = page.getByRole('menu', { name: 'Actions for MT-142' });
+  await expect(menu).toBeVisible();
+
+  for (const theme of ['light', 'dark']) {
+    for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+      await page.locator('html').evaluate(
+        (html, values) => {
+          html.dataset.mpTheme = values.theme;
+          html.dataset.mpPalette = values.palette;
+        },
+        { theme, palette },
+      );
+      await expectSourceColors(trigger, menu);
+      const contrast = await menu.evaluate((element) => {
+        const text = element.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])');
+        const surface = element.querySelector<SVGElement>('.mp-data-menu-surface');
+        if (!text || !surface) throw new Error('Menu text or surface is missing');
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d')!;
+        const luminance = (value: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = value;
+          context.fillRect(0, 0, 1, 1);
+          const channels = Array.from(context.getImageData(0, 0, 1, 1).data)
+            .slice(0, 3)
+            .map((channel) => {
+              const srgb = channel / 255;
+              return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+            });
+          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        };
+        const [light, dark] = [
+          luminance(getComputedStyle(text).color),
+          luminance(getComputedStyle(surface).fill),
+        ].sort((a, b) => b - a);
+        return (light + 0.05) / (dark + 0.05);
+      });
+      expect(contrast, `${theme} / ${palette}`).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });

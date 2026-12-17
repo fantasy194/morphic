@@ -2,7 +2,9 @@
 
 ## Current
 
-v0.7.0 groups the component library by task. Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
+v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from a GitHub tag. Menus, dialogs and suggestions use a dedicated floating color. Connected panels preserve their source color and share elevation settings.
+
+Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
 The component directory groups 46 examples under 32 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 

@@ -33,6 +33,7 @@ import {
 } from './component-index';
 import api from './generated/api.json';
 import quickstart from '../docs/getting-started.md?raw';
+import browserExample from '../docs/cdn.html?raw';
 
 const slowable = new Set([
   'Button',
@@ -86,7 +87,7 @@ const sources = import.meta.glob<string>('./examples/*.tsx', {
 
 type Collection = 'inputs' | 'data';
 type ReferenceProps = {
-  guide: boolean;
+  guide?: 'git' | 'cdn';
   current?: Entry;
   collection?: Collection;
   reduce: boolean;
@@ -117,7 +118,7 @@ function useCollections() {
 }
 
 export default function Reference({ guide, current, collection, reduce, setReduce }: ReferenceProps) {
-  if (guide) return <Guide />;
+  if (guide) return <Guide method={guide} />;
   if (collection)
     return <Families key={collection} page={collection} reduce={reduce} setReduce={setReduce} />;
   return current ? <Components current={current} /> : <Directory />;
@@ -429,7 +430,7 @@ const demo = quickstart.split('```tsx')[1].split('```')[0].trim();
 const preset = quickstart.split('```html')[1].split('```')[0].trim();
 const theme = quickstart.split('```css')[1].split('```')[0].trim();
 
-export function Guide() {
+export function Guide({ method }: { method: 'git' | 'cdn' }) {
   const locale = useLocale();
   const t = useText();
   return (
@@ -438,26 +439,68 @@ export function Guide() {
         <h1>{t('Get started', '快速开始')}</h1>
         <p>
           {t(
-            'Morphic uses shape to show which controls belong together. Try the shared highlights, staggered actions and rolling numbers in a React project.',
-            'Morphic 通过形变展现控件之间的关系。在 React 项目中试试共享高亮、错峰展开和数字滚动。',
+            'Try Morphic in a React project or open a standalone HTML file to see how the controls move together.',
+            '在 React 项目中使用 Morphic，或直接打开 HTML 示例，体验控件之间的联动。',
           )}
         </p>
       </header>
       <section>
-        <h2>{t('Install from GitHub', '从 GitHub 安装')}</h2>
-        <p>
-          {t(
-            'Start in an ESM project with React and React DOM 18.2+ or 19. Use Git, npm and Node 22.12+ to build the tagged source.',
-            '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
-          )}
-        </p>
-        <CodeBlock language={locale} label="Terminal" code={install} />
-        <p>
-          {t(
-            'Import the stylesheet once at the application entry point. A motion provider is optional.',
-            '在应用入口引入一次样式表即可。需要统一调整弹簧或轮廓时，可添加 MotionProvider。',
-          )}
-        </p>
+        <div className="source-bar">
+          <h2>{t('Use Morphic', '接入 Morphic')}</h2>
+          <RadioGroup
+            segmented
+            label={t('Installation method', '接入方式')}
+            value={method}
+            onValueChange={(value) => {
+              window.location.hash = value === 'cdn' ? '#/docs/cdn' : '#/docs';
+            }}
+            items={[
+              { value: 'git', label: 'GitHub' },
+              { value: 'cdn', label: 'jsDelivr' },
+            ]}
+          />
+        </div>
+        {method === 'git' ? (
+          <>
+            <p>
+              {t(
+                'Start in an ESM project with React and React DOM 18.2+ or 19. Use Git, npm and Node 22.12+ to build the tagged source.',
+                '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
+              )}
+            </p>
+            <CodeBlock language={locale} label="Terminal" code={install} />
+            <p>
+              {t(
+                'Import the stylesheet once at the application entry point. A motion provider is optional.',
+                '在应用入口引入一次样式表即可。需要统一调整弹簧或轮廓时，可添加 MotionProvider。',
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              {t(
+                'Save this HTML file and open it in a modern browser. jsDelivr loads the module and styles from the same GitHub tag. The import map shares one copy of React with your page.',
+                '保存为 HTML 文件，用现代浏览器打开即可。jsDelivr 从同一个 GitHub 标签加载组件和样式，导入映射让组件与页面共用同一份 React。',
+              )}
+            </p>
+            <div className="docs-links">
+              <Link
+                variant="plain"
+                href="./cdn.html"
+                endIcon={<ArrowUpRight size={15} />}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('Open example', '打开示例')}
+              </Link>
+              <Link variant="plain" href="./cdn.html" download="morphic.html">
+                {t('Download HTML', '下载 HTML')}
+              </Link>
+            </div>
+            <CodeBlock language={locale} label="cdn.html" code={browserExample.trimEnd()} />
+          </>
+        )}
       </section>
       <section>
         <h2>{t('Connect a slider to a number', '让数字跟随滑块')}</h2>

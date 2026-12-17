@@ -85,6 +85,8 @@ Portaled popups follow the theme, elevation, focus and feedback tokens of their 
 
 ## Floating surfaces
 
+`--mp-floating` sets the fill of menus, dialogs and token suggestions. Each palette uses white in light mode and a lighter shade of its neutral surface in dark mode. A row menu carries this color through its join to the open button. A filter panel or select sheet keeps its field's material.
+
 `--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
 
 ```css

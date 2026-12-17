@@ -1,0 +1,87 @@
+// Before release, serve only Morphic from disk. React still comes from the
+// public import map. After release, exercise the unmodified Pages document.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { chromium, firefox, webkit } from '@playwright/test';
+
+const live = process.argv.includes('--live');
+const engines = process.argv.includes('--all') ? [chromium, firefox, webkit] : [chromium];
+const root = new URL('../', import.meta.url);
+const read = (path) => readFile(new URL(path, root));
+const { homepage, repository, version } = JSON.parse(await read('package.json'));
+const prefix = `https://cdn.jsdelivr.net/gh/${repository.slice('github:'.length)}@v${version}/cdn/`;
+const files = new Map();
+for (const file of ['morphic.js', 'morphic.css', 'core.js']) {
+  files.set(prefix + file, await read('cdn/' + file));
+}
+const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const source = new URL('docs/cdn.html', root);
+const example = live ? new URL('cdn.html', homepage) : source;
+
+for (const engine of engines) {
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 820 } });
+    const errors = [];
+    const responses = new Map();
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('requestfailed', (request) => errors.push(request.url() + ' ' + request.failure()?.errorText));
+    page.on('response', (response) => {
+      if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
+      if (files.has(response.url())) responses.set(response.url(), response);
+    });
+    if (!live) {
+      await page.route('https://cdn.jsdelivr.net/gh/**', async (route) => {
+        const url = route.request().url();
+        if (!files.has(url)) return route.abort();
+        return route.fulfill({
+          body: files.get(url),
+          contentType: url.endsWith('.css') ? 'text/css' : 'text/javascript',
+          headers: { 'access-control-allow-origin': '*' },
+        });
+      });
+    }
+    const navigation = await page.goto(example.href, { timeout: 60_000 });
+    if (live) {
+      assert.equal(navigation.status(), 200);
+      assert.equal(digest(await navigation.body()), digest(await read('docs/cdn.html')), 'Stale CDN example');
+    }
+    assert.deepEqual(errors, []);
+    await page.getByRole('heading', { name: 'Audio settings' }).waitFor();
+    const select = page.getByRole('combobox', { name: 'Output' });
+    await select.click();
+    await page.getByRole('option', { name: 'Headphones' }).click();
+    assert.equal((await select.innerText()).trim(), 'Headphones');
+    const slider = page.getByRole('slider', { name: 'Volume' });
+    assert.equal(await slider.inputValue(), '65');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.inputValue(), '66');
+    await page.evaluate(() => (document.documentElement.dataset.mpTheme = 'dark'));
+    assert.equal(
+      await page.locator('.audio').evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(24, 33, 48)',
+    );
+    await select.press('Enter');
+    await page.getByRole('option', { name: 'Studio speakers' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('listbox').waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const neck = await page.evaluate(async (url) => {
+      const { fillet } = await import(url);
+      return fillet(0, 0, 20, 40, 0, 20, 8)?.neck;
+    }, prefix + 'core.js');
+    assert.ok(neck > 0);
+    for (const [url, expected] of files) {
+      const response = responses.get(url);
+      assert.ok(response?.ok(), 'Missing ' + url);
+      assert.equal(digest(await response.body()), digest(expected), url);
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      `${engine.name()} verified ${example.href} and all three v${version} files (${live ? 'live' : 'local'}).`,
+    );
+  } finally {
+    await browser.close();
+  }
+}

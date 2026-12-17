@@ -24,7 +24,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Check generated files
-        run: git diff --exit-code -- llms.txt llms-full.txt THIRD_PARTY_NOTICES.md assets/morphic.svg
+        run: git diff --exit-code -- llms.txt llms-full.txt THIRD_PARTY_NOTICES.md assets/morphic.svg cdn/
       - name: Test the tarball with React 18 and 19
         run: npm run test:package
       - run: npx playwright install --with-deps chromium --only-shell

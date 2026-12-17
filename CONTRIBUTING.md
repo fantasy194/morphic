@@ -18,6 +18,6 @@ npm run test:browser
 npm run test:package
 ```
 
-Commit regenerated `llms.txt` and `llms-full.txt` when an API, guide or example changes. Keep private reference images, credentials, build outputs and local browser reports out of the repository. The original `index.html` is the standalone reference.
+Commit regenerated `llms.txt` and `llms-full.txt` when an API, guide or example changes. Commit the three generated files in `cdn/` when they change. jsDelivr serves these exact files from GitHub tags. Run `npm run check:cdn` to try the HTML example with local Morphic files and live React dependencies. Keep private reference images, credentials, `dist/`, `site-dist/` and local browser reports out of the repository. The original `index.html` is the standalone reference.
 
 For interaction changes, include the tested browsers, viewport sizes, themes and any untested cases. A recording of the relevant state change is helpful. For a bug, include the shortest reproduction you have, the version, expected behavior and actual result.

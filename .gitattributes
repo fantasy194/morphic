@@ -3,5 +3,6 @@
 *.gif binary
 *.woff2 binary
 *.tgz binary
+/cdn/* linguist-generated=true
 /index.html -text
 /reference/gooey-slider-demo.html -text

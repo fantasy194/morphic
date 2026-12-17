@@ -32,12 +32,13 @@
   --mp-success: #78d5a4;
 }
 
-/* Semantic roles in light, dark order. Use motion for large liquid bodies,
-   accent for controls and focus for the active interaction. */
+/* Semantic roles in light, dark order. Floating panels sit above controls and
+   selection. A panel that grows out of a field keeps the field's material. */
 :root,
 [data-mp-palette='violet'] {
   --mp-bg: light-dark(#f8f8fb, #141419);
   --mp-panel: light-dark(#ffffff, #1e1e25);
+  --mp-floating: light-dark(#ffffff, #3e3e48);
   --mp-surface: light-dark(#f1f1f6, #292932);
   --mp-track: light-dark(#d8d6e3, #454251);
   --mp-line: light-dark(#e0dfe8, #393843);
@@ -54,6 +55,7 @@
 [data-mp-palette='blue'] {
   --mp-bg: light-dark(#f6f8fc, #101722);
   --mp-panel: light-dark(#ffffff, #182130);
+  --mp-floating: light-dark(#ffffff, #394558);
   --mp-surface: light-dark(#edf2fa, #222f43);
   --mp-track: light-dark(#ced9ea, #40516d);
   --mp-line: light-dark(#dce4f0, #334359);
@@ -70,6 +72,7 @@
 [data-mp-palette='teal'] {
   --mp-bg: light-dark(#f5f9f8, #0c1919);
   --mp-panel: light-dark(#ffffff, #142624);
+  --mp-floating: light-dark(#ffffff, #344a48);
   --mp-surface: light-dark(#eaf3f1, #1d3331);
   --mp-track: light-dark(#c6ddd8, #3c5a55);
   --mp-line: light-dark(#d5e5e1, #2c4743);
@@ -86,6 +89,7 @@
 [data-mp-palette='amber'] {
   --mp-bg: light-dark(#fcf9f4, #1d1711);
   --mp-panel: light-dark(#ffffff, #2a2119);
+  --mp-floating: light-dark(#ffffff, #4e4339);
   --mp-surface: light-dark(#f6f0e7, #392e23);
   --mp-track: light-dark(#e2d5c3, #61503b);
   --mp-line: light-dark(#e9dfd0, #4a3c2e);
@@ -102,6 +106,7 @@
 [data-mp-palette='rose'] {
   --mp-bg: light-dark(#fcf7f9, #201318);
   --mp-panel: light-dark(#ffffff, #2d1d25);
+  --mp-floating: light-dark(#ffffff, #503e46);
   --mp-surface: light-dark(#f7eef2, #3c2931);
   --mp-track: light-dark(#e5ced9, #634554);
   --mp-line: light-dark(#eedde5, #4f333f);
@@ -118,6 +123,7 @@
 [data-mp-palette='slate'] {
   --mp-bg: light-dark(#f7f8fa, #151719);
   --mp-panel: light-dark(#ffffff, #202327);
+  --mp-floating: light-dark(#ffffff, #33393f);
   --mp-surface: light-dark(#eef0f3, #2a2f35);
   --mp-track: light-dark(#d1d6dd, #4b515a);
   --mp-line: light-dark(#dee2e8, #3b424b);
@@ -137,6 +143,7 @@
   [data-mp-theme='light'] {
     --mp-bg: #f8f8fb;
     --mp-panel: #ffffff;
+    --mp-floating: #ffffff;
     --mp-surface: #f1f1f6;
     --mp-track: #d8d6e3;
     --mp-line: #e0dfe8;
@@ -152,6 +159,7 @@
   [data-mp-theme='dark'] {
     --mp-bg: #141419;
     --mp-panel: #1e1e25;
+    --mp-floating: #3e3e48;
     --mp-surface: #292932;
     --mp-track: #454251;
     --mp-line: #393843;

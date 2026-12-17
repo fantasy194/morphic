@@ -262,7 +262,7 @@ button, a, input { touch-action: manipulation; }
 .guide section > * + * { margin-top: 14px; }
 .guide section p { font-size: 16px; }
 .showcase { max-width: 1000px; margin: 0 auto; }
-.showcase .source-bar { flex-wrap: wrap; }
+.showcase .source-bar, .guide .source-bar { flex-wrap: wrap; }
 .docs-links { flex-wrap: wrap; column-gap: 24px; }
 @media (min-width: 941px) and (max-height: 820px) {
   .mast-inner { height: 66px; }

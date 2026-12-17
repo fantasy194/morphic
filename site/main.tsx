@@ -182,7 +182,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         >
           {(page === 'components' || page === 'docs') && (
             <Reference
-              guide={page === 'docs'}
+              guide={page === 'docs' ? (slug === 'cdn' ? 'cdn' : 'git') : undefined}
               current={component}
               collection={collection}
               reduce={reduce}

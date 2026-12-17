@@ -1,5 +1,11 @@
 # Maintainer handoff
 
+## v0.7.1
+
+- Compare a row menu over selected tasks and on an identical background. Test both opening directions with the pointer on and off the button. The joint and button center should remain free of shadow. Check the disconnected row context action separately.
+- Keep the Git installation command and all three jsDelivr URLs pinned to the release tag. Update both READMEs, `docs/getting-started.md` and `docs/cdn.html`. The latter supplies the runnable example, the download and the guide's code block.
+- Run `npm run build` and `npm run check:cdn` before tagging. Commit all three `cdn/` files with the generated guides and notices. After GitHub Pages deploys, run `npm run check:cdn -- --live`. Treat each published tag as immutable. Keep `"private": true` in package.json to prevent accidental publication to npm.
+
 ## v0.7.0
 
 - Start with the [value and commit rule](design-language.md#component-boundaries). Each of the 32 directory entries can have several runnable examples. `site/catalog.json` assigns the group to the root. Give a variant a `family`, `exampleKey`, bilingual example label and, where needed, a `component` for its real import. Keep older slugs and imports usable.

@@ -51,7 +51,9 @@ Set the palette independently of light and dark mode. Each changes paper, contro
 
 ## Depth follows overlap
 
-Keep persistent controls and reading surfaces flat. A menu or filter panel that covers other content needs a visible edge across both light and dark backgrounds. Give its body a small contact shadow and a wider, softer shadow. Draw the join above the shadow so it reads as a continuous piece of material. Keep text, icons and hit targets out of the effect.
+Keep persistent controls and reading surfaces flat. When a menu covers selected rows, give it a distinct fill. The row button, curved join and menu share that fill. An input or select already has a visible surface, so its panel keeps that color.
+
+Check the edge where the panel crosses onto a matching background. A tight contact shadow defines the edge and a wider, softer shadow shows the overlap. Paint the join above both shadows. Keep text, icons and hit targets out of the effect.
 
 ## Content, interaction and material
 

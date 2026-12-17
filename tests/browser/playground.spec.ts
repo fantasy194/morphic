@@ -368,6 +368,33 @@ async function checkLayout(page: Page) {
   expect(excess).toBeLessThanOrEqual(0);
 }
 
+test('the jsDelivr guide offers the same HTML for copying and downloading at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await page.goto('/#/docs');
+  const git = page.getByRole('radio', { name: 'GitHub' });
+  const cdn = page.getByRole('radio', { name: 'jsDelivr' });
+  await git.waitFor();
+  await expect(git).toBeChecked();
+  await git.press('ArrowRight');
+  await expect(cdn).toBeFocused();
+  await expect(cdn).toBeChecked();
+  await expect(page).toHaveURL(/#\/docs\/cdn$/);
+  await page.reload();
+  await cdn.waitFor();
+  await expect(cdn).toBeChecked();
+  await checkLayout(page);
+  await expect(page.getByRole('link', { name: 'Open example' })).toHaveAttribute('href', './cdn.html');
+  const download = page.getByRole('link', { name: 'Download HTML' });
+  await expect(download).toHaveAttribute('download', 'morphic.html');
+  const file = await page.request.get(await download.evaluate((link: HTMLAnchorElement) => link.href));
+  expect(file.ok()).toBe(true);
+  expect(await page.getByLabel('cdn.html code').textContent()).toBe((await file.text()).trimEnd());
+  await git.click();
+  await expect(page).toHaveURL(/#\/docs$/);
+  await expect(page.getByLabel('Terminal code')).toContainText('npm install git+');
+});
+
 test('navigation stays usable at 320px and intermediate widths, with no axe violations in both themes', async ({
   page,
 }) => {

@@ -124,7 +124,7 @@
   padding: 6px 9px;
   border: 1px solid var(--mp-line);
   border-radius: calc(8px * var(--mp-corner-scale, 1));
-  background: var(--mp-panel);
+  background: var(--mp-floating);
   color: var(--mp-text);
   font-size: 12px;
   font-weight: 600;
@@ -164,7 +164,7 @@
   box-sizing: border-box;
   font-family: var(--mp-font, system-ui, sans-serif);
   color: var(--mp-text);
-  background: var(--mp-panel);
+  background: var(--mp-floating);
   border: 1px solid var(--mp-line);
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 1));
   outline: none;
@@ -217,7 +217,7 @@
 }
 
 .mp-menu-item[data-disabled] {
-  opacity: 0.45;
+  opacity: 0.54;
   cursor: not-allowed;
 }
 

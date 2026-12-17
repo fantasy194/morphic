@@ -121,6 +121,7 @@ test('freshness check catches an example change without relying on git', async (
     const inputs = [
       'package.json',
       'docs/getting-started.md',
+      'docs/cdn.html',
       'docs/motion.md',
       'docs/design-language.md',
       'docs/inputs.md',

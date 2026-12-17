@@ -230,7 +230,7 @@
   list-style: none;
   border: 1px solid var(--mp-line);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
-  background: var(--mp-panel);
+  background: var(--mp-floating);
 }
 
 .mp-liquid-tokens__options li {

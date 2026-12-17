@@ -57,10 +57,16 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ## 安装
 
+### 通过 jsDelivr 在浏览器中使用
+
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.1/cdn/core.js)。
+
+### 在 React 项目中通过 Git 安装
+
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.7.1
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -127,7 +133,7 @@ npm ci
 npm run dev
 ```
 
-默认地址为 [127.0.0.1:5173](http://127.0.0.1:5173)。使用 `npm test` 运行核心和文档测试，`npm run build` 生成组件库与静态站点。先安装 Chromium，再运行 `npm run test:browser`。`npm pack` 可以生成本地安装包。原版 [index.html](index.html) 保留八种交互，可离线直接打开。
+默认地址为 [127.0.0.1:5173](http://127.0.0.1:5173)。使用 `npm test` 运行核心和文档测试，`npm run build` 生成组件库、`cdn/` 下的浏览器文件与静态站点。先安装 Chromium，再运行 `npm run test:browser`。`npm run check:cdn` 用本地构建和在线 React 依赖验证 HTML 示例，标签和网站发布后用 `npm run check:cdn -- --live` 验证公网文件。`npm pack` 可以生成本地安装包。原版 [index.html](index.html) 保留八种交互，可离线直接打开。
 
 ## 致谢
 

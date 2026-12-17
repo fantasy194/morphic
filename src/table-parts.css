@@ -184,6 +184,11 @@
   text-align: end;
 }
 
+.mp-data-menu-trigger,
+.mp-data-menu-popup {
+  --mp-menu-release: 280ms;
+}
+
 .mp-data-menu-trigger {
   position: relative;
   isolation: isolate;
@@ -210,17 +215,30 @@
   border-radius: inherit;
   background: transparent;
   pointer-events: none;
-  transition: transform var(--mp-data-feedback-time) var(--mp-feedback-ease, ease-out);
+  /* Base UI clears data-popup-open as soon as dismissal starts. Keep the
+     paint attached while the joint and panel retract, even after Escape. */
+  transition:
+    transform var(--mp-data-feedback-time) var(--mp-feedback-ease, ease-out),
+    background-color var(--mp-menu-release) ease-out,
+    box-shadow var(--mp-menu-release) ease-out;
 }
 
-.mp-data-menu-trigger:hover:not(:disabled),
-.mp-data-menu-trigger[data-popup-open] {
+.mp-data-menu-trigger:hover:not(:disabled, [data-popup-open]) {
   color: var(--mp-text);
 }
 
-.mp-data-menu-trigger:hover:not(:disabled)::before,
-.mp-data-menu-trigger[data-popup-open]::before {
+.mp-data-menu-trigger:hover:not(:disabled, [data-popup-open])::before {
   background: var(--mp-surface);
+}
+
+.mp-data-menu-trigger[data-popup-open] {
+  --mp-menu-release: 0ms;
+  color: var(--mp-accent);
+}
+
+/* A row-anchored context menu has no bridge to the ellipsis button. */
+.mp-data-menu-trigger[data-popup-open]:not([data-row-anchor])::before {
+  background: var(--mp-floating);
 }
 
 @media (hover: hover) {
@@ -266,7 +284,7 @@
 
 .mp-data-menu-popup[data-ending-style] {
   pointer-events: none;
-  transition-duration: 280ms;
+  transition-duration: var(--mp-menu-release);
 }
 
 .mp-data-menu-popup[data-mp-focus-visible] {
@@ -281,7 +299,7 @@
   display: block;
   border-radius: calc(13px * var(--mp-corner-scale, 0.6667));
   overflow: visible;
-  fill: var(--mp-surface);
+  fill: var(--mp-floating);
   pointer-events: none;
 }
 
@@ -292,7 +310,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: var(--mp-surface);
+  fill: var(--mp-floating);
   pointer-events: none;
 }
 
@@ -353,7 +371,7 @@
 }
 
 .mp-data-menu-item[data-disabled] {
-  opacity: 0.45;
+  opacity: 0.54;
   cursor: not-allowed;
 }
 

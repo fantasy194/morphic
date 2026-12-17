@@ -1,5 +1,20 @@
 # Verification
 
+## v0.7.1
+
+- A clean export of the staged files passed `npm ci`, all 55 unit and documentation checks, and `npm run build`. The 114 library files, 73 site files and three browser files matched the local build byte for byte. The package checks installed the tarball, checked TypeScript and rendered all 46 examples under React 18.2.0 and 19.3.1.
+- In the project table, open the first row's menu over the two selected rows. Flip the menu above a lower row and compare both directions. The tests compare the shadow at zero and normal elevation, including a local override that exactly matches the row fill. They sample both sides, the edge, the join and the center of the button. Move the pointer away and press Escape to compare the opacity of the source and joint as they fade.
+- The production preview showed distinct fills for selected rows and menus in all twelve combinations of palette and mode. The ellipsis, connector and panel used the same fill. A context click on a cell produced a detached menu. The forced-colors checks cover a visible system boundary and the active option.
+- At 320px the guide switches between Git and jsDelivr with the arrow keys and preserves the selected route on reload. Both the downloaded file and the text passed to the copy action ran outside the project in Chromium.
+- Chromium, Firefox and WebKit ran the standalone HTML with the local release files and React from jsDelivr. A separate 390px page using the same import map and `<Menu contextual>` showed both shadows in light and dark mode, restored focus on Escape and ran the selected action on a context click.
+- `node scripts/check-site.mjs` checked all 40 links from `llms.txt` against the production preview, including the standalone example. The browser suite covers 1,227 cases across three engines. Four depend on Chromium-only features as described under Limits.
+
+### Verify browser distribution
+
+Run `npm run check:cdn -- --all` after building. The test opens `docs/cdn.html` from disk and intercepts the project's GitHub CDN URLs with the files in `cdn/`. It loads React and React DOM from jsDelivr. Use `npm run check:cdn -- --live --all` only after publishing the tag and deploying Pages. This mode loads the public page without interception, compares SHA-256 digests of the HTML, JS and CSS, and exercises the select, slider, dark palette and standalone geometry module. Omit `--all` for Chromium alone.
+
+## v0.7.0
+
 These are local checks for the v0.7.0 release on Windows with Node 22.17.0 and npm 10.9.2. The [workflow](../.github/workflows/verify.yml) runs the core suite, package checks, Chromium tests and production site checks on Linux before deploying from main.
 
 | Check | Local result |
@@ -99,6 +114,6 @@ Native CSS superellipse corners were available in the tested Chromium and WebKit
 
 The touchscreen cancellation case uses Chromium’s DevTools Protocol. The real clipboard case uses Chromium’s clipboard permissions. Firefox and WebKit skip those two cases each. Tap, pointer cancellation and clipboard success and failure with a test clipboard have separate checks.
 
-In the v0.7.0 production preview, axe found no violations with the task row menu closed or within the open menu itself. A full-page scan of the open state flagged `aria-hidden-focus` on six Base UI `data-base-ui-focus-guard` elements around the trigger and portal. These elements forward focus. The keyboard tests check Tab to the next action, Shift+Tab back to the trigger and Escape to close and restore focus.
+In the v0.7.0 and v0.7.1 production previews, axe found no violations with the task row menu closed or within the open menu itself. A full-page scan of the open state flagged `aria-hidden-focus` on six Base UI `data-base-ui-focus-guard` elements around the trigger and portal. These elements forward focus. The keyboard tests check Tab to the next action, Shift+Tab back to the trigger and Escape to close and restore focus.
 
 Browser emulation does not cover physical phones or manual screen-reader use. WebKit on Windows does not establish Safari behavior on an Apple device. These checks do not measure frame rate or physical accuracy.

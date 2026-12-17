@@ -36,9 +36,10 @@ async function comparePaint(
   popup: Rect,
   trigger: Rect,
   input?: Rect,
+  selectedRow?: Rect,
 ) {
   return page.evaluate(
-    async ({ elevated, flat, popup, trigger, input }) => {
+    async ({ elevated, flat, popup, trigger, input, selectedRow }) => {
       const decode = async (source: string) => {
         const image = new Image();
         image.src = 'data:image/png;base64,' + source;
@@ -92,6 +93,43 @@ async function comparePaint(
       const field = input
         ? region(input.x + 12, input.y + 8, input.x + input.width - 68, input.y + input.height - 8)
         : undefined;
+      const selectedTop = selectedRow && Math.max(selectedRow.y + 6, top + 14);
+      const selectedBottom = selectedRow && Math.min(selectedRow.y + selectedRow.height - 6, bottom - 14);
+      const selected =
+        selectedTop !== undefined && selectedBottom !== undefined && selectedBottom > selectedTop
+          ? (() => {
+              const colorAt = (x: number, y: number) => {
+                const index = (Math.floor(y) * off.width + Math.floor(x)) * 4;
+                return [off.data[index], off.data[index + 1], off.data[index + 2]];
+              };
+              // These positions stay on solid paint at either side of the menu.
+              const y = selectedTop + Math.min(6, (selectedBottom - selectedTop) / 2);
+              const surface = colorAt(right - 15, y);
+              const background = colorAt(right + 12, y);
+              const luminance = (color: number[]) => {
+                const linear = color.map((channel) => {
+                  const c = channel / 255;
+                  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+              };
+              const [lighter, darker] = [luminance(surface), luminance(background)].sort((a, b) => b - a);
+              return {
+                height: selectedBottom - selectedTop,
+                contrast: (lighter + 0.05) / (darker + 0.05),
+                surface,
+                background,
+                left: region(left - 8, selectedTop, left - 2, selectedBottom),
+                right: region(right + 2, selectedTop, right + 8, selectedBottom),
+                // Exclude the trigger, which occupies the trailing end.
+                top: region(left + 15, top - 8, right - 42, top - 2),
+                contact: (() => {
+                  const joint = trigger.y < popup.y ? top : bottom;
+                  return region(center - 3, joint - 3, center + 3, joint + 4);
+                })(),
+              };
+            })()
+          : undefined;
       return {
         outsideCount: outside.reduce((sum, sample) => sum + sample.count, 0),
         outsideMax: Math.max(...outside.map((sample) => sample.maximum)),
@@ -99,6 +137,7 @@ async function comparePaint(
         join,
         source,
         field,
+        selected,
       };
     },
     {
@@ -107,15 +146,25 @@ async function comparePaint(
       popup,
       trigger,
       input,
+      selectedRow,
     },
   );
 }
 
-async function snapshots(page: Page, scope: Locator, popup: Locator, trigger: Locator, input?: Locator) {
+async function snapshots(
+  page: Page,
+  scope: Locator,
+  popup: Locator,
+  trigger: Locator,
+  input?: Locator,
+  selectedRow?: Locator,
+) {
   const panel = await popup.boundingBox();
   const triggerBox = await trigger.boundingBox();
   const field = input ? await input.boundingBox() : undefined;
-  if (!panel || !triggerBox || (input && !field)) throw new Error('Visible popup geometry is unavailable');
+  const row = selectedRow ? await selectedRow.boundingBox() : undefined;
+  if (!panel || !triggerBox || (input && !field) || (selectedRow && !row))
+    throw new Error('Visible popup geometry is unavailable');
   // A Select exposes the whole field as its trigger; the liquid connection is
   // anchored to the round action at its trailing end.
   const button =
@@ -125,7 +174,7 @@ async function snapshots(page: Page, scope: Locator, popup: Locator, trigger: Lo
   const elevated = await page.screenshot({ animations: 'disabled', scale: 'css' });
   await setLocalElevation(scope, popup, '0');
   const flat = await page.screenshot({ animations: 'disabled', scale: 'css' });
-  return comparePaint(page, elevated, flat, panel, button, field || undefined);
+  return comparePaint(page, elevated, flat, panel, button, field || undefined, row || undefined);
 }
 
 test('Fluid Search elevates only its connected panel in both themes', async ({ page }) => {
@@ -208,6 +257,82 @@ test('Select shares the local elevation contract and remains keyboard operable',
   }
 });
 
+test('row actions stay distinct over selected rows and retain depth over the same color', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('morphic-lang', 'en'));
+
+  for (const { theme, side, triggerId, rowId, height } of [
+    { theme: 'light', side: 'bottom', triggerId: 'MT-142', rowId: 'MT-141', height: 1000 },
+    { theme: 'dark', side: 'top', triggerId: 'MT-139', rowId: 'MT-140', height: 750 },
+  ]) {
+    await page.setViewportSize({ width: 1600, height });
+    await page.goto(`/?row-elevation-theme=${theme}#/components/data`);
+    await page.locator('html').evaluate((html, mode) => {
+      html.dataset.mpTheme = mode;
+      html.dataset.mpPalette = 'blue';
+    }, theme);
+
+    const scope = page.locator('.mp-data');
+    const selected = page.locator(`tr[data-row-id="${rowId}"]`);
+    const name = `Actions for ${triggerId}`;
+    const trigger = page.getByRole('button', { name });
+    await expect(page.locator('tr[data-row-id="MT-141"]')).toHaveAttribute('data-selected', 'true');
+    await expect(page.locator('tr[data-row-id="MT-140"]')).toHaveAttribute('data-selected', 'true');
+    if (side === 'top') await trigger.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+    await trigger.click();
+    const menu = page.getByRole('menu', { name });
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('data-side', side);
+    await expect(menu.locator('.mp-data-menu-seam path[data-mp-bridge]')).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await noFilterOnContent(menu.getByRole('menuitem', { name: 'Complete' }));
+
+    // Sample the actual selected row both inside and outside the popup, without
+    // its shadow. This catches an otherwise unobvious same-hue foreground.
+    const ordinary = await snapshots(page, scope, menu, trigger, undefined, selected);
+    expect(ordinary.selected, JSON.stringify(ordinary)).toBeDefined();
+    expect(ordinary.selected!.height, JSON.stringify(ordinary)).toBeGreaterThan(20);
+    expect(ordinary.selected!.contrast, JSON.stringify(ordinary)).toBeGreaterThan(1.08);
+    expect(ordinary.source.maximum, JSON.stringify(ordinary)).toBeLessThanOrEqual(2);
+
+    // A host may place a menu above a surface of exactly the same color.
+    // Its local color override must reach the portal before taking the pair.
+    const rowColor = await selected
+      .locator('td')
+      .nth(1)
+      .evaluate((cell) => getComputedStyle(cell).backgroundColor);
+    await scope.evaluate(
+      (element: HTMLElement, color) => element.style.setProperty('--mp-floating', color),
+      rowColor,
+    );
+    await expect
+      .poll(() =>
+        menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-floating').trim()),
+      )
+      .toBe(rowColor);
+    await setLocalElevation(scope, menu, '1');
+    const matched = await snapshots(page, scope, menu, trigger, undefined, selected);
+    const colors = matched.selected!;
+    expect(
+      Math.max(...colors.surface.map((channel, index) => Math.abs(channel - colors.background[index]))),
+      JSON.stringify(matched),
+    ).toBeLessThanOrEqual(2);
+    for (const edge of [colors.left, colors.right, colors.top]) {
+      expect(edge.count, JSON.stringify(matched)).toBeGreaterThan(20);
+      expect(edge.maximum, JSON.stringify(matched)).toBeGreaterThan(2);
+    }
+    expect(matched.source.maximum, JSON.stringify(matched)).toBeLessThanOrEqual(2);
+    expect(colors.contact.maximum, JSON.stringify(matched)).toBeLessThanOrEqual(2);
+
+    await setLocalElevation(scope, menu, '1');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test('a flush theme popover casts a shadow away from its trigger', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -281,5 +406,43 @@ test('forced colors remove elevation while preserving keyboard access', async ({
   await expect(option).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('row action menus keep a boundary over matching backgrounds in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  test.skip(
+    !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    'Forced colors unsupported',
+  );
+  await page.addInitScript(() => localStorage.setItem('morphic-lang', 'en'));
+  await page.goto('/#/components/data');
+  const scope = page.locator('.mp-data');
+  const trigger = page.getByRole('button', { name: 'Actions for MT-140' });
+  await expect(page.locator('tr[data-row-id="MT-139"]')).not.toHaveAttribute('data-selected', 'true');
+  await trigger.click();
+  const menu = page.getByRole('menu', { name: 'Actions for MT-140' });
+  await expect(menu).toBeVisible();
+  const surface = menu.locator('.mp-data-menu-surface');
+  const colors = await surface.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const text = element.closest('[role="menu"]')!.querySelector<HTMLElement>('[role="menuitem"]')!;
+    return {
+      fill: style.fill,
+      border: style.borderTopStyle,
+      borderColor: style.borderTopColor,
+      filter: style.filter,
+      text: getComputedStyle(text).color,
+    };
+  });
+  expect(colors.border).toBe('solid');
+  expect(colors.borderColor).not.toBe(colors.fill);
+  expect(colors.text).not.toBe(colors.fill);
+  expect(colors.filter).toBe('none');
+  const result = await snapshots(page, scope, menu, trigger);
+  expect(result.outsideCount, JSON.stringify(result)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
   await expect(trigger).toBeFocused();
 });

@@ -977,6 +977,7 @@ function ContextMenuView({
       <BaseMenu.Trigger
         ref={triggerRef}
         className={['mp-data-menu-trigger', className].filter(Boolean).join(' ')}
+        data-row-anchor={rowAnchor ? '' : undefined}
         aria-label={label}
         disabled={items.length === 0}
         data-mp-reduced-motion={reducedMotion || undefined}
