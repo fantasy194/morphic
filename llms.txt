@@ -4,7 +4,9 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
+Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
+
+For a compact desktop form, set density="compact" on Input (32px tall, native numeric size preserved) and size="compact" on Switch, RadioGroup or SegmentedControl. A compact Switch has a 32×18px track inside a 44×32px pointer target that grows to 44×44px on touch devices.
 
 ## Guides
 
@@ -47,16 +49,16 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 
 ## Selection
 
-- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value. Examples include Setting, Pending change.
+- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value. Examples include Setting, Pending change, Compact.
 - [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission. Examples include Form, Row selection.
-- [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options. Examples include Options, Segmented.
+- [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options. Examples include Options, Segmented, Compact.
 - [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field. Examples include Single, Search and create, Multiple and paged.
 - [FilterChips](https://fantasy194.github.io/morphic/docs/components/FilterChips.md) — Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard. Examples include Toggle, Applied filters.
 - [Slider](https://fantasy194.github.io/morphic/docs/components/Slider.md) — Adjust a parameter with a compact track, a rolling value and native keyboard steps. Examples include Compact, Magnetic stop.
 
 ## Inputs
 
-- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Search, Validate, Async suggestion.
+- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Loading, Search, Validate, Async suggestion, Compact.
 - [FieldLabel](https://fantasy194.github.io/morphic/docs/components/FieldLabel.md) — Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.
 - [Calendar](https://fantasy194.github.io/morphic/docs/components/Calendar.md) — Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar. Examples include Date, Date range, Multiple, Date & time, Time range, Quick select, Inline.
 - [Composer](https://fantasy194.github.io/morphic/docs/components/Composer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft. Examples include Message, Suggestions.

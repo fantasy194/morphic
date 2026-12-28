@@ -135,6 +135,7 @@ function fanFitsViewport(trigger: HTMLElement, count: number): boolean {
  * Larger sets use a readable list instead of shrinking interactive targets.
  */
 function QuickMenuView({ label, items, select, className, open, setOpen }: MenuViewProps) {
+  const outlineId = 'mp-radial-outline-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [exiting, setExiting] = React.useState(false);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   const { reducedMotion, radius: filletRadius, fusionBlur, superellipse } = useMotion();
@@ -374,6 +375,10 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
       return bridge ? [{ key: `${index}-${second.key}`, bridge, first, second }] : [];
     }),
   );
+  const outlineLeft = Math.min(...disks.map((disk) => disk.x - disk.radius)) - 4;
+  const outlineTop = Math.min(...disks.map((disk) => disk.y - disk.radius)) - 4;
+  const outlineRight = Math.max(...disks.map((disk) => disk.x + disk.radius)) + 4;
+  const outlineBottom = Math.max(...disks.map((disk) => disk.y + disk.radius)) + 4;
 
   return (
     <BaseMenu.Root open={open} onOpenChange={changeOpen} actionsRef={actionsRef} modal={false}>
@@ -422,6 +427,47 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
                 viewBox={`0 0 ${origin.width} ${origin.height}`}
                 aria-hidden="true"
               >
+                <defs>
+                  <mask
+                    id={outlineId}
+                    maskUnits="userSpaceOnUse"
+                    x={outlineLeft}
+                    y={outlineTop}
+                    width={outlineRight - outlineLeft}
+                    height={outlineBottom - outlineTop}
+                  >
+                    <rect
+                      x={outlineLeft}
+                      y={outlineTop}
+                      width={outlineRight - outlineLeft}
+                      height={outlineBottom - outlineTop}
+                      fill="white"
+                    />
+                    <g fill="black">
+                      {bridges.map(({ key, bridge }) => (
+                        <path key={key} d={bridge.d} />
+                      ))}
+                      {disks.map((disk) => (
+                        <circle key={disk.key} cx={disk.x} cy={disk.y} r={disk.radius} />
+                      ))}
+                    </g>
+                  </mask>
+                </defs>
+                <g
+                  className="mp-radial-outline"
+                  mask={`url(#${outlineId})`}
+                  fill="none"
+                  stroke="var(--mp-floating-border, var(--mp-line))"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                >
+                  {bridges.map(({ key, bridge }) => (
+                    <path key={key} d={bridge.d} />
+                  ))}
+                  {disks.map((disk) => (
+                    <circle key={disk.key} cx={disk.x} cy={disk.y} r={disk.radius} />
+                  ))}
+                </g>
                 <g className="mp-radial-solid" fill="var(--mp-accent)">
                   {bridges.map(({ key, ...join }) => (
                     <FilletPaint key={key} {...join} blur={fusionBlur} />
@@ -573,6 +619,7 @@ function ContextPopup({
   rowAnchor,
   returnTo,
 }: ContextPopupProps) {
+  const outlineId = 'mp-context-outline-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const { reducedMotion, fusionBlur, superellipse, radius } = useMotion();
   const popupRef = React.useRef<HTMLDivElement>(null);
   const positionerRef = React.useRef<HTMLDivElement>(null);
@@ -777,6 +824,14 @@ function ContextPopup({
           blur: fusionBlur * (1 + 1.875 * Math.sin(Math.PI * p)),
         })
       : null;
+  const source =
+    box && !rowAnchor
+      ? { x: box.sourceX, y: box.sourceY, rx: box.sourceRadiusX, ry: box.sourceRadiusY }
+      : null;
+  const outlineLeft = Math.min(surfaceLeft, source ? source.x - source.rx : surfaceLeft) - 4;
+  const outlineTop = Math.min(surfaceTop, source ? source.y - source.ry : surfaceTop) - 4;
+  const outlineRight = Math.max(surfaceLeft + surfaceWidth, source ? source.x + source.rx : 0) + 4;
+  const outlineBottom = Math.max(surfaceTop + surfaceHeight, source ? source.y + source.ry : 0) + 4;
   return (
     <BaseMenu.Positioner
       positionMethod="fixed"
@@ -841,6 +896,49 @@ function ContextPopup({
             aria-hidden="true"
           >
             <JointPaint d={seam.d} bounds={seam.bounds} blur={fusionBlur} release={Math.sin(Math.PI * p)} />
+          </svg>
+        )}
+        {box && surfacePath && (
+          <svg
+            className="mp-data-menu-outline"
+            viewBox={`0 0 ${box.popupWidth} ${box.popupHeight}`}
+            aria-hidden="true"
+          >
+            <defs>
+              <mask
+                id={outlineId}
+                maskUnits="userSpaceOnUse"
+                x={outlineLeft}
+                y={outlineTop}
+                width={outlineRight - outlineLeft}
+                height={outlineBottom - outlineTop}
+              >
+                <rect
+                  x={outlineLeft}
+                  y={outlineTop}
+                  width={outlineRight - outlineLeft}
+                  height={outlineBottom - outlineTop}
+                  fill="white"
+                />
+                <g fill="black">
+                  <path d={surfacePath} transform={`translate(${surfaceLeft} ${surfaceTop})`} />
+                  {source && <ellipse cx={source.x} cy={source.y} rx={source.rx} ry={source.ry} />}
+                  {seam && <path d={seam.d} />}
+                </g>
+              </mask>
+            </defs>
+            <g
+              className="mp-data-menu-contour"
+              mask={`url(#${outlineId})`}
+              fill="none"
+              stroke="var(--mp-floating-border, var(--mp-line))"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            >
+              <path d={surfacePath} transform={`translate(${surfaceLeft} ${surfaceTop})`} />
+              {source && <ellipse cx={source.x} cy={source.y} rx={source.rx} ry={source.ry} />}
+              {seam && <path d={seam.d} />}
+            </g>
           </svg>
         )}
         <div

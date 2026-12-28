@@ -441,6 +441,9 @@
   .mp-select-trigger .mp-focus-contour {
     display: inline;
   }
+  .mp-select-source-outline {
+    display: none;
+  }
   .mp-select-trigger .mp-focus-contour__ring {
     fill: CanvasText;
     forced-color-adjust: none;

@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.9.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.10.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -20,16 +20,16 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.10.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -114,7 +114,7 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 
 Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Use `--mp-primary` and `--mp-primary-ink` to give solid primary buttons a distinct fill and text color. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
-Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
+Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or select keeps its source color. Set `--mp-floating-border` on a container to customize the solid outline, including panels opened from that container. The default mixes 23% of the palette accent into the floating fill. This replaces the `--mp-elevation` shadow setting from v0.9.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -146,6 +146,31 @@ Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAc
 Change `--mp-feedback` on the document to tune visual pressure for all controls, including portaled menus. The default is `1`. Choose `0` to retain color and focus without extra compression. See the [motion tokens](https://fantasy194.github.io/morphic/docs/motion.md).
 
 Use Tab to move through a field and its actions. The active field takes on a tint while a check or selected background stays with the saved value. Set `--mp-focus-wash` on a container to tune the tint. Use `--mp-focus-size` and `--mp-focus-span` for compact controls with a focus mark. Forced colors use a system outline.
+
+### Compact desktop forms
+
+For a 32px row, set `density="compact"` on Input and `size="compact"` on Switch, RadioGroup or SegmentedControl. RadioGroup supports compact sizing for both ordinary and segmented options. Omitting the prop or passing `"default"` keeps each original size. The native Input `size` remains a numeric width in characters, not a length limit. A compact switch has a 32×18px track inside a 44×32px desktop target. The target grows to 44×44px on touch-capable devices, including those with a mouse. Allow the row to grow for touch and when several input actions wrap.
+
+Try the compact [Input](https://fantasy194.github.io/morphic/#/components/Input/compact), [Switch](https://fantasy194.github.io/morphic/#/components/Switch/compact) and [RadioGroup](https://fantasy194.github.io/morphic/#/components/RadioGroup/compact) examples.
+
+```tsx
+import { Input, SegmentedControl, Switch } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+
+export function CompactControls() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <Input density="compact" type="search" label="Search" hideLabel size={18} clearable />
+      <Switch size="compact" label="Enabled" />
+      <SegmentedControl
+        size="compact"
+        label="View"
+        items={[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]}
+      />
+    </div>
+  );
+}
+```
 
 ## A date filter
 
@@ -234,7 +259,7 @@ The original standalone HTML remains usable without installing any packages. The
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Audio settings · Morphic</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css" />
     <style>
       body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
       main { width: min(25rem, 92%); margin: 16vh auto; }
@@ -248,7 +273,7 @@ The original standalone HTML remains usable without installing any packages. The
           "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
           "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
           "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
-          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js"
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js"
         }
       }
     </script>
@@ -364,25 +389,21 @@ Spring-driven controls such as `Button` use the provider's stiffness and damping
 
 When a button changes from “Bookmark” to “Remove bookmark”, its intrinsic width follows a spring. A longer label that wraps also changes the height. A second click can redirect both spring values. A fixed width remains under the caller's control. Reduced motion applies the final size immediately.
 
-Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+Portaled popups follow the theme, outline, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
 
 ## Floating surfaces
 
 `--mp-floating` sets the fill of menus, dialogs and token suggestions. Each palette uses white in light mode and a lighter shade of its neutral surface in dark mode. A row menu carries this color through its join to the open button. A filter panel or select sheet keeps its field's material.
 
-`--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
+A solid one-pixel `--mp-floating-border` outlines each floating surface. By default its color is a blend of 23% palette accent and 77% floating fill. Set it to a CSS color when a container needs a stronger edge. The previous numeric `--mp-elevation` setting no longer applies.
 
 ```css
-:root {
-  --mp-elevation: 0.85;
-}
-
-.flat-preview {
-  --mp-elevation: 0;
+.task-board {
+  --mp-floating-border: color-mix(in srgb, var(--mp-accent) 36%, var(--mp-floating));
 }
 ```
 
-The contact shadow is close to the edge. The diffuse shadow falls away from the source. A connected sheet casts its shadow before the bridge is painted, so the joint remains the color of the source. The shadow follows the existing opening motion. Forced colors use system boundaries.
+Connected menus, choices and popovers trace the outside contour as it changes. No line crosses the join. Detached surfaces retain their own perimeter. Forced colors use a system boundary. Focus rings, selected rows and modal backdrops keep their separate purposes.
 
 ## Focus and selection
 
@@ -509,9 +530,9 @@ The separate multi-object filter uses a blur and an alpha threshold to construct
 
 ## Interactive material
 
-[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
+[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) defaults to a center distance range of 34–215 model units. Set `minDistance={0}` to allow full overlap, as in the playground. When one disk contains the other, the pair has a single grip. Pull it in either direction to separate the disks. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
 
-`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance and a neck width. The width is null for detached disks and in filter mode. The example in the playground uses this readout for its caption.
+`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance, disk overlap (`none`, `partial` or `full`) and neck width. The width is null for detached or fully contained disks and in filter mode. The example in the playground uses this readout for its caption.
 
 ## Headless core
 
@@ -585,11 +606,11 @@ Use the smallest surface that unambiguously identifies the target. In the lab, t
 
 Set the palette independently of light and dark mode. Each changes paper, controls, ink and liquid bodies together. A tag and its connecting material share one fill with enough contrast against the focused field. Keep success and error cues stable across palettes. In the playground, a deliberate theme change spreads from the control that changed it. Page content stays at its original size and position. Reduced motion applies the new colors immediately.
 
-## Depth follows overlap
+## Outlines show overlap
 
 Keep persistent controls and reading surfaces flat. When a menu covers selected rows, give it a distinct fill. The row button, curved join and menu share that fill. An input or select already has a visible surface, so its panel keeps that color.
 
-Check the edge where the panel crosses onto a matching background. A tight contact shadow defines the edge and a wider, softer shadow shows the overlap. Paint the join above both shadows. Keep text, icons and hit targets out of the effect.
+Where a panel crosses a matching background, trace its outside edge with a solid, one-pixel line. Mix a little accent into the floating fill to define that line. A connected button, neck and panel read as one shape. A detached panel has its own complete outline. Keep icon, text and focus layers independent of that paint.
 
 ## Content, interaction and material
 
@@ -609,11 +630,11 @@ Start with the state someone changes and the operation that commits it. A presen
 
 | Starting point | Add a capability | Keep separate |
 | --- | --- | --- |
-| `Input` edits one native value | `clearable`, `endAction`, `status` and `filters` can share one field | `LiquidTokens` edits a list. `MagneticStepper` has numeric bounds and a draft. |
+| `Input` edits one native value | `clearable`, `endAction`, `status`, `filters` and `density="compact"` can share one field | `LiquidTokens` edits a list. `MagneticStepper` has numeric bounds and a draft. |
 | `Composer` sends a multiline draft | `suggestions`, `onAttach` and `onVoice` leave the textarea mounted | Sending can be rejected, so preserve the draft until acceptance. |
 | `Button` fires an action | `magnetic` moves paint and label together. `iconLabel` names an icon. Intrinsic bounds respond to content. | `CopyButton` owns a clipboard request. `Link` follows an address. |
 | `Checkbox` toggles an independent choice | `size="compact"`, `hideLabel` and `checked="mixed"` support dense rows and partial selection | `Switch` represents a binary setting. It has no partial state. |
-| `RadioGroup` accepts one choice | `segmented` puts the choices on a track | `Select` opens a list. `GooeyTabs` switches panels. `SharedElement` moves a visual between layouts. |
+| `RadioGroup` accepts one choice | `segmented` puts the choices on a track; `size="compact"` works in either presentation | `Select` opens a list. `GooeyTabs` switches panels. `SharedElement` moves a visual between layouts. |
 | `Slider` chooses a range value | `magneticStop` adds a second target at the last reachable step | `MorphicProgress` reports completed work. |
 | `FilterChips` selects conditions | `variant="applied"` displays conditions that can be removed | A tag editor can also create values. |
 | `Menu` offers commands | `contextual` anchors a command list to the relevant item | `MorphingPopover` can contain a form. `Dialog` takes modal focus. |
@@ -624,6 +645,8 @@ Start with the state someone changes and the operation that commits it. A presen
 | `RefreshControl` requests new data | Optional countdown and activity signals pause background updates. | The owner confirms completion, decides when to retry and supplies the latest successful timestamp. |
 
 The directory groups examples by these decisions. A new visual preset should start as a small example using existing props. Introduce a new public name when a caller must manage a distinct task.
+
+Compact controls keep the same value and keyboard contract. Allow room for wrapped input actions and for the larger touch target of a compact `Switch`.
 
 ## Selection through time
 
@@ -689,6 +712,8 @@ For a moving selection, pair the outer track and inner highlight. The global `su
 
 ## Design references
 
+The input loading gesture follows the supplied Glide study in `morphic-flow.html`. The traveling wave indicates pending work. Its shape never signals a successful result.
+
 - [Liquid Glass](https://github.com/bilalgursen/liquid-glass) informed the timing of a surface stretching from an origin and returning to it. Morphic uses solid fills, local softness and independently computed paths.
 - [Liquid Glass Toast](https://liquidglass.onemorethink.dev/docs/toast) inspired a local response around the arriving message. Morphic draws a small field of points and deforms its own capsule. It never captures or distorts the host page.
 - [Base UI](https://base-ui.com/react/overview/quick-start) supplies unstyled interaction primitives for the React layer.
@@ -739,6 +764,34 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 ```
 
 [Try both switches](https://fantasy194.github.io/morphic/#/components/Input/endAction) with a draft in the field. Each switch adds or removes one capability without replacing the native input. When space runs out the actions move below the editor.
+
+For a 32px field, use [`density="compact"`](https://fantasy194.github.io/morphic/#/components/Input/compact). Omit it or use `density="default"` for the 48px field. Native `size` remains a numeric width in characters, so `<Input label="Find tasks" density="compact" size={18} />` keeps both meanings. The field CSS sets its width to 100%; `size` does not limit the entered length. Allow extra height when actions wrap.
+
+## Loading while editing
+
+[Try the traveling wave](https://fantasy194.github.io/morphic/#/components/Input/loading). Set `loading={pending}` to join the action and field into a single moving shape. The value, selection, caret and buttons stay in their original positions. The host starts, finishes and cancels the request.
+
+```tsx
+<Input
+  label="Find tasks"
+  hideLabel
+  name="query"
+  value={query}
+  onValueChange={setQuery}
+  loading={pending && { period: 1.28, dots: true, paused }}
+  endAction={
+    pending
+      ? { label: 'Stop search', icon: <Icon name="x" />, onClick: cancel }
+      : { label: 'Search', icon: <Icon name="arrow-up" />, onClick: search }
+  }
+/>
+```
+
+The period defaults to 1.28 seconds at normal speed and accepts 0.65–12 seconds. The wave follows the shared motion speed. Set `dots: false` to hide the trail. A visible label or hint reserves its side of the field. For dense forms, disable the dots or leave about 52px of space on the exposed sides.
+
+The input reports `aria-busy="true"` while loading and stays editable. Pausing the wave leaves the busy state intact. Use a status message to explain work to screen readers. Keep validation separate through `status` and `message`. The example stops on edit or Escape and starts again on Enter. Those choices belong to the host.
+
+Reduced motion holds the shape still. In forced colors, the native text and focus outline remain visible. A filter panel keeps its attachment while open. A narrow field with wrapped actions retains its fill and skips the wave.
 
 ## Which interaction fits?
 
@@ -2476,6 +2529,50 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Compact
+
+Try two settings in a single toolbar. With size="compact" the switch track measures 32 × 18px. Its click target extends beyond the track.
+
+```tsx
+import { useState } from 'react';
+import { CodeBlock, Switch } from '@fantasy194/morphic';
+
+const code = `const visible = items.filter(item => item.visible);
+const labels = visible.map(item => item.label);`;
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [numbers, setNumbers] = useState(true);
+  const [wrap, setWrap] = useState(true);
+
+  return (
+    <div style={{ display: 'grid', width: '100%', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+        <Switch
+          size="compact"
+          label={zh ? '显示行号' : 'Line numbers'}
+          checked={numbers}
+          onCheckedChange={setNumbers}
+        />
+        <Switch
+          size="compact"
+          label={zh ? '自动换行' : 'Wrap lines'}
+          checked={wrap}
+          onCheckedChange={setWrap}
+        />
+      </div>
+      <CodeBlock
+        label="JavaScript"
+        language={zh ? 'zh' : 'en'}
+        code={code}
+        lineNumbers={numbers}
+        wrap={wrap}
+      />
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -2487,9 +2584,13 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch';
 
 type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
 
-export interface SwitchProps extends Omit<SwitchRootProps, 'children' | 'className' | 'render' | 'onCheckedChange'> {
+/** Compact switches fit 32px desktop rows, with a larger target on touch screens. */
+export type SwitchSize = 'default' | 'compact';
+
+export interface SwitchProps extends Omit<SwitchRootProps, 'children' | 'className' | 'render' | 'onCheckedChange' | 'size'> {
     label?: React.ReactNode;
     className?: string;
+    size?: SwitchSize;
     onCheckedChange?: (checked: boolean) => void;
     /** Keep the accepted value visible and prevent changes while work is in progress. */
     loading?: boolean;
@@ -2700,6 +2801,43 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Compact
+
+Set size="compact" for a 32px row. Choose an option and switch between segments and radio buttons. Both presentations share one value.
+
+```tsx
+import { useState } from 'react';
+import { RadioGroup, Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [segmented, setSegmented] = useState(true);
+
+  return (
+    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+      <Switch
+        size="compact"
+        label={zh ? '分段显示' : 'Show as segments'}
+        checked={segmented}
+        onCheckedChange={setSegmented}
+      />
+      <RadioGroup
+        name="view"
+        label={zh ? '布局' : 'Layout'}
+        size="compact"
+        segmented={segmented}
+        defaultValue="grid"
+        items={[
+          { label: zh ? '网格' : 'Grid', value: 'grid' },
+          { label: zh ? '列表' : 'List', value: 'list' },
+          { label: zh ? '堆叠' : 'Stack', value: 'stack' },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -2736,6 +2874,8 @@ export interface RadioGroupProps extends Omit<SelectionProps, 'value' | 'default
     required?: boolean;
     /** Show the options on one track with a travelling selection. */
     segmented?: boolean;
+    /** Compact rows and segmented tracks fit a 32px desktop form. */
+    size?: 'default' | 'compact';
 }
 
 /** One form value, displayed as labelled radio buttons or a segmented track. */
@@ -2778,6 +2918,8 @@ export interface RadioGroupProps extends Omit<SelectionProps, 'value' | 'default
     required?: boolean;
     /** Show the options on one track with a travelling selection. */
     segmented?: boolean;
+    /** Compact rows and segmented tracks fit a 32px desktop form. */
+    size?: 'default' | 'compact';
 }
 
 export type SegmentedControlProps = Omit<RadioGroupProps, 'segmented'>;
@@ -2904,6 +3046,99 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         {added && (zh ? `已添加「${added}」` : `Added “${added}”`)}
       </output>
     </form>
+  );
+}
+```
+
+### Loading
+
+The wave travels along the field while the text stays still. Edit or press Escape to stop, then press Enter to restart this local demo.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, Icon, Input, Slider, Switch, useMotion } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const input = useRef<HTMLInputElement>(null);
+  const { reducedMotion } = useMotion();
+  const [query, setQuery] = useState(zh ? '列出本周待办任务' : 'Show this week’s tasks');
+  const [busy, setBusy] = useState(true);
+  const [dots, setDots] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [period, setPeriod] = useState(1.28);
+
+  function update(next: boolean) {
+    setBusy(next && !!query.trim());
+    setPaused(false);
+  }
+
+  return (
+    <div style={{ width: '100%', display: 'grid', gap: 52 }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px' }}>
+        <span
+          role="status"
+          style={{ marginInlineEnd: 'auto', color: 'var(--mp-accent)', fontSize: 14, fontWeight: 650 }}
+        >
+          {busy ? (zh ? '查询中' : 'Searching') : zh ? '待查询' : 'Ready'}
+        </span>
+        <Switch label={zh ? '点阵' : 'Dots'} checked={dots} onCheckedChange={setDots} />
+        {!reducedMotion && (
+          <Button
+            variant="secondary"
+            size="compact"
+            disabled={!busy}
+            onClick={() => setPaused((previous) => !previous)}
+          >
+            {paused ? (zh ? '继续' : 'Resume') : zh ? '暂停' : 'Pause'}
+          </Button>
+        )}
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy) update(true);
+        }}
+      >
+        <Input
+          ref={input}
+          label={zh ? '查询任务' : 'Find tasks'}
+          hideLabel
+          name="query"
+          value={query}
+          style={{ height: 56, fontSize: 16, paddingInlineStart: 20 }}
+          placeholder={zh ? '输入查询内容' : 'Enter a query'}
+          loading={busy && { dots, period, paused }}
+          onValueChange={(value) => {
+            setQuery(value);
+            update(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing) update(false);
+          }}
+          endAction={{
+            label: busy ? (zh ? '停止查询' : 'Stop search') : zh ? '开始查询' : 'Start search',
+            icon: <Icon name={busy ? 'x' : 'arrow-up'} />,
+            disabled: !busy && !query.trim(),
+            onClick: () => {
+              update(!busy);
+              input.current?.focus();
+            },
+          }}
+        />
+      </form>
+      {!reducedMotion && (
+        <Slider
+          label={zh ? '循环间隔' : 'Wave interval'}
+          value={period}
+          onValueChange={setPeriod}
+          min={0.8}
+          max={2.4}
+          step={0.04}
+          suffix=" s"
+        />
+      )}
+    </div>
   );
 }
 ```
@@ -3167,6 +3402,56 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Compact
+
+Set density="compact" for a 32px input. Switch back to the default height as you type. The native size attribute still accepts a character count.
+
+```tsx
+import { useState } from 'react';
+import { Icon, Input, Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [compact, setCompact] = useState(true);
+  const [reveal, setReveal] = useState(false);
+  const density = compact ? 'compact' : 'default';
+
+  return (
+    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+      <Switch
+        size="compact"
+        label={zh ? '紧凑布局' : 'Compact layout'}
+        checked={compact}
+        onCheckedChange={setCompact}
+      />
+      <Input
+        density={density}
+        type="search"
+        size={18}
+        label={zh ? '搜索' : 'Search'}
+        defaultValue="Morphic"
+        clearable
+        clearLabel={zh ? '清空搜索' : 'Clear search'}
+      />
+      <Input
+        density={density}
+        type={reveal ? 'text' : 'password'}
+        autoComplete="off"
+        label={zh ? '隐藏文本' : 'Masked text'}
+        placeholder={zh ? '输入示例文字' : 'Type sample text'}
+        clearable
+        clearLabel={zh ? '清空示例文字' : 'Clear sample text'}
+        endAction={{
+          label: reveal ? (zh ? '隐藏文字' : 'Hide text') : zh ? '显示文字' : 'Show text',
+          icon: <Icon name={reveal ? 'eye-off' : 'eye'} />,
+          onClick: () => setReveal(!reveal),
+        }}
+      />
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -3196,8 +3481,20 @@ export interface InputFilters {
     onOpenChange?: (open: boolean) => void;
 }
 
+/** Customize the travelling crest without starting or cancelling a request. */
+export interface InputLoadingOptions {
+    /** Show a trail above and below the field where there is no label or help text. */
+    dots?: boolean;
+    /** Seconds between waves at normal speed. Defaults to 1.28, clamped to 0.65–12. */
+    period?: number;
+    /** Freeze the current wave while keeping the input busy and editable. */
+    paused?: boolean;
+}
+
 /** A native input with optional, independently controlled material responses. */
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+    /** A 32px field for dense layouts. Native size remains a numeric character count. */
+    density?: 'default' | 'compact';
     label?: React.ReactNode;
     /** Keep the label for assistive technology while hiding it visually. */
     hideLabel?: boolean;
@@ -3217,6 +3514,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
     message?: React.ReactNode;
     /** A separate, named action at the end of the field. */
     endAction?: InputAction;
+    /** Show pending work. Pass false to settle. Input value and cancellation belong to the host. */
+    loading?: boolean | InputLoadingOptions;
     /** Grow a filter panel from a search field. The host owns its content. */
     filters?: InputFilters;
 }
@@ -5526,12 +5825,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <FusionField
         showFields
         label={zh ? '拖动双圆' : 'Drag the circles'}
+        minDistance={0}
         value={distance}
         onValueChange={setDistance}
       />
       <Slider
         label={zh ? '圆心间距' : 'Distance'}
-        min={34}
+        min={0}
         max={215}
         value={distance}
         suffix="px"
@@ -5572,15 +5872,19 @@ import { type CSSProperties, type ReactNode } from 'react';
 export interface FusionFieldReading {
     /** The animated center distance in the SVG coordinate system. */
     distance: number;
-    /** A geometric measurement only. Null when apart or using the filter. */
+    /** Disk overlap, independent of whether a fillet or filter joins their edges. */
+    overlap: 'none' | 'partial' | 'full';
+    /** Null when detached, fully contained or using the filter. */
     neck: number | null;
 }
 
 export interface FusionFieldProps {
     label: string;
-    /** Center distance in model units, clamped to 34–215. */
+    /** Center distance in model units, clamped between `minDistance` and 215. */
     value?: number;
     defaultValue?: number;
+    /** Minimum center distance in model units, from 0 to 215. Defaults to 34. */
+    minDistance?: number;
     /** Requests a change. Escape and pointer cancellation request the starting value. */
     onValueChange?: (value: number) => void;
     renderer?: 'geometry' | 'filter';

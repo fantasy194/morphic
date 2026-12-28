@@ -1,4 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function expectPerimeters(panel: Locator, count: 1 | 2) {
+  // A detached trigger and panel have separate closed subpaths. Attached
+  // surfaces share one stroke around the trigger, neck and panel.
+  const edge = panel.locator('.mp-popover-outline__line');
+  await expect(edge).toBeVisible();
+  await expect(edge).toHaveCSS('stroke-width', '1px');
+  await expect.poll(async () => ((await edge.getAttribute('d'))?.match(/M /g) ?? []).length).toBe(count);
+}
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
@@ -18,7 +27,7 @@ for (const width of [1280, 320]) {
       const input = dialog.getByRole('textbox', { name: 'View name' });
       await expect(input).toBeFocused();
       await expect(dialog).toHaveAttribute('data-detached', 'true');
-      await expect(dialog.locator('.mp-popover-seam')).toHaveCount(0);
+      await expectPerimeters(dialog, 2);
       await expect
         .poll(async () => {
           const panel = (await dialog.boundingBox())!;
@@ -77,7 +86,7 @@ test('RTL popovers flip, constrain fixed widths and keep natural content attache
   await expect(panel).toBeHidden();
   await page.getByRole('button', { name: 'Project owner' }).click();
   const owner = page.getByRole('dialog', { name: 'Owner' });
-  await expect(owner.locator('.mp-popover-seam')).toBeVisible();
+  await expectPerimeters(owner, 1);
   const width = (await owner.boundingBox())!.width;
   expect(width).toBeGreaterThanOrEqual(168);
   expect(width).toBeLessThan(272);

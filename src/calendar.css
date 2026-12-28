@@ -93,6 +93,7 @@
   overscroll-behavior: contain;
   scroll-padding-block: 0.75rem 3.75rem;
   background: var(--mp-floating);
+  border: 1px solid var(--mp-floating-border);
   border-radius: calc((18px + 6px * var(--mp-cal-unfold)) * var(--mp-corner-scale, 0.6667));
   clip-path: inset(
     0 calc(max(0px, (100% - var(--mp-cal-source-width)) / 2) * (1 - var(--mp-cal-unfold)))

@@ -2,16 +2,62 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
-async function setLocalElevation(scope: Locator, popup: Locator, value: '0' | '1') {
-  await scope.evaluate(
-    (element: HTMLElement, next) => element.style.setProperty('--mp-elevation', next),
-    value,
-  );
+test('detached panels inherit a solid outline from their local scope without a shadow', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  async function verify(selector: string) {
+    const panel = page.locator(selector).first();
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('box-shadow', 'none');
+    await expect(panel).toHaveCSS('border-top-width', '1px');
+    await expect(panel).toHaveCSS('border-top-style', 'solid');
+    await expect(panel).toHaveCSS('border-top-color', 'rgb(150, 75, 20)');
+    await page
+      .locator('main')
+      .first()
+      .evaluate((node) => node.style.setProperty('--mp-floating-border', '#12a7bb'));
+    await expect(panel).toHaveCSS('border-bottom-color', 'rgb(18, 167, 187)');
+    expect(await panel.evaluate((el) => getComputedStyle(el).filter)).not.toContain('drop-shadow');
+    await page.keyboard.press('Escape');
+  }
+  async function openFixture(fixture: string) {
+    await page.goto('/checks/' + fixture);
+    await page
+      .locator('main')
+      .first()
+      .evaluate((node) => node.style.setProperty('--mp-floating-border', '#964b14'));
+  }
+  await openFixture('overlays.html');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await verify('.mp-dialog-popup');
+  await openFixture('overlays.html');
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await verify('.mp-menu-popup');
+  await openFixture('calendar.html?case=single');
+  await page.locator('.mp-cal-trigger').click();
+  await verify('.mp-cal-popup');
+  await openFixture('actions-tooltip.html');
+  await page.getByRole('button', { name: 'Inspect artwork' }).focus();
+  await verify('.mp-tooltip-popup');
+  await openFixture('tokens05.html');
+  await page.getByRole('combobox', { name: 'Task labels' }).focus();
+  await verify('.mp-liquid-tokens__options');
+  await openFixture('toast-store.html');
+  await page.getByRole('button', { name: 'Add undo' }).click();
+  await verify('.mp-toast');
+});
+
+async function setLocalBorder(scope: Locator, popup: Locator, hidden: boolean) {
+  const border = await scope.evaluate((element: HTMLElement, hide) => {
+    if (hide) element.style.setProperty('--mp-floating-border', 'transparent');
+    else element.style.removeProperty('--mp-floating-border');
+    return getComputedStyle(element).getPropertyValue('--mp-floating-border').trim();
+  }, hidden);
+  expect(border).not.toBe('');
   await expect
     .poll(() =>
-      popup.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-elevation').trim()),
+      popup.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-floating-border').trim()),
     )
-    .toBe(value);
+    .toBe(border);
 }
 
 async function noFilterOnContent(locator: Locator) {
@@ -28,18 +74,18 @@ async function noFilterOnContent(locator: Locator) {
   expect(effects).toEqual([]);
 }
 
-/** Compare the same live popup with only its inherited elevation changed. */
+/** Compare the same live popup with only its inherited outline color changed. */
 async function comparePaint(
   page: Page,
-  elevated: Buffer,
-  flat: Buffer,
+  outlined: Buffer,
+  unlined: Buffer,
   popup: Rect,
   trigger: Rect,
   input?: Rect,
   selectedRow?: Rect,
 ) {
   return page.evaluate(
-    async ({ elevated, flat, popup, trigger, input, selectedRow }) => {
+    async ({ outlined, unlined, popup, trigger, input, selectedRow }) => {
       const decode = async (source: string) => {
         const image = new Image();
         image.src = 'data:image/png;base64,' + source;
@@ -55,7 +101,7 @@ async function comparePaint(
           height: image.height,
         };
       };
-      const [on, off] = await Promise.all([decode(elevated), decode(flat)]);
+      const [on, off] = await Promise.all([decode(outlined), decode(unlined)]);
       const difference = (x: number, y: number) => {
         const index = (y * on.width + x) * 4;
         return Math.max(
@@ -78,10 +124,16 @@ async function comparePaint(
       const right = popup.x + popup.width;
       const top = popup.y;
       const bottom = popup.y + popup.height;
+      const edges = [
+        region(left - 2, top + 25, left + 2, bottom - 22),
+        region(right - 2, top + 25, right + 2, bottom - 22),
+      ];
       const outside = [
         region(left - 12, top + 25, left - 2, bottom - 22),
         region(right + 2, top + 25, right + 12, bottom - 22),
-        region(left + 25, bottom + 2, right - 25, bottom + 12),
+        trigger.y < popup.y
+          ? region(left + 25, bottom + 2, right - 25, bottom + 12)
+          : region(left + 25, top - 12, right - 25, top - 2),
       ];
       const triggerBottom = trigger.y + trigger.height;
       const gapTop = triggerBottom <= top ? triggerBottom : bottom;
@@ -119,10 +171,10 @@ async function comparePaint(
                 contrast: (lighter + 0.05) / (darker + 0.05),
                 surface,
                 background,
-                left: region(left - 8, selectedTop, left - 2, selectedBottom),
-                right: region(right + 2, selectedTop, right + 8, selectedBottom),
+                left: region(left - 2, selectedTop, left + 2, selectedBottom),
+                right: region(right - 2, selectedTop, right + 2, selectedBottom),
                 // Exclude the trigger, which occupies the trailing end.
-                top: region(left + 15, top - 8, right - 42, top - 2),
+                top: region(left + 15, top - 2, right - 42, top + 2),
                 contact: (() => {
                   const joint = trigger.y < popup.y ? top : bottom;
                   return region(center - 3, joint - 3, center + 3, joint + 4);
@@ -131,6 +183,7 @@ async function comparePaint(
             })()
           : undefined;
       return {
+        edge: Math.min(...edges.map((sample) => sample.count)),
         outsideCount: outside.reduce((sum, sample) => sum + sample.count, 0),
         outsideMax: Math.max(...outside.map((sample) => sample.maximum)),
         gap: gapBottom - gapTop,
@@ -141,8 +194,8 @@ async function comparePaint(
       };
     },
     {
-      elevated: elevated.toString('base64'),
-      flat: flat.toString('base64'),
+      outlined: outlined.toString('base64'),
+      unlined: unlined.toString('base64'),
       popup,
       trigger,
       input,
@@ -171,16 +224,19 @@ async function snapshots(
     triggerBox.width > triggerBox.height * 1.5
       ? { ...triggerBox, x: triggerBox.x + triggerBox.width - triggerBox.height, width: triggerBox.height }
       : triggerBox;
-  const elevated = await page.screenshot({ animations: 'disabled', scale: 'css' });
-  await setLocalElevation(scope, popup, '0');
-  const flat = await page.screenshot({ animations: 'disabled', scale: 'css' });
-  return comparePaint(page, elevated, flat, panel, button, field || undefined, row || undefined);
+  await expect(popup).toHaveCSS('box-shadow', 'none');
+  await setLocalBorder(scope, popup, false);
+  const outlined = await page.screenshot({ animations: 'disabled', scale: 'css' });
+  await setLocalBorder(scope, popup, true);
+  const unlined = await page.screenshot({ animations: 'disabled', scale: 'css' });
+  await setLocalBorder(scope, popup, false);
+  return comparePaint(page, outlined, unlined, panel, button, field || undefined, row || undefined);
 }
 
-test('Fluid Search elevates only its connected panel in both themes', async ({ page }) => {
+test('Fluid Search outlines its connected panel in both themes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['light', 'dark']) {
-    await page.goto(`/?elevation-theme=${theme}#/components/FluidSearch`);
+    await page.goto(`/?outline-theme=${theme}#/components/FluidSearch`);
     const search = page.getByRole('searchbox', { name: 'Search tasks' });
     const trigger = page.getByRole('button', { name: /^Task filters,/ });
     const scope = search.locator('xpath=ancestor::article[1]');
@@ -196,9 +252,11 @@ test('Fluid Search elevates only its connected panel in both themes', async ({ p
     await expect(option).toBeVisible();
     await expect
       .poll(() =>
-        dialog.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-elevation').trim()),
+        dialog.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue('--mp-floating-border').trim(),
+        ),
       )
-      .toBe('1');
+      .not.toBe('');
     await noFilterOnContent(search);
     await noFilterOnContent(dialog.getByText('Show status'));
     await noFilterOnContent(option);
@@ -208,17 +266,17 @@ test('Fluid Search elevates only its connected panel in both themes', async ({ p
     await expect(fieldMaterial).toHaveCSS('box-shadow', 'none');
 
     const result = await snapshots(page, scope, dialog, trigger, search);
-    expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.edge, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.outsideCount, JSON.stringify(result)).toBe(0);
     expect(result.gap, JSON.stringify(result)).toBeGreaterThan(4);
     expect(result.join.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
     expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
     expect(result.field?.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
     expect(
       await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--mp-elevation').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--mp-floating-border').trim(),
       ),
-    ).toBe('1');
-    await setLocalElevation(scope, dialog, '1');
+    ).not.toBe('');
     await option.focus();
     await expect(option).toBeFocused();
     await option.press('Space');
@@ -230,10 +288,10 @@ test('Fluid Search elevates only its connected panel in both themes', async ({ p
   }
 });
 
-test('Select shares the local elevation contract and remains keyboard operable', async ({ page }) => {
+test('Select shares the local outline contract and remains keyboard operable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['light', 'dark']) {
-    await page.goto(`/?elevation-theme=${theme}#/components/Select`);
+    await page.goto(`/?outline-theme=${theme}#/components/Select`);
     const select = page.getByRole('combobox', { name: 'Audio output' });
     const scope = select.locator('xpath=ancestor::article[1]');
     await expect(select).toBeVisible();
@@ -245,11 +303,11 @@ test('Select shares the local elevation contract and remains keyboard operable',
     await expect(option).toBeVisible();
     await noFilterOnContent(option);
     const result = await snapshots(page, scope, popup, select);
-    expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.edge, JSON.stringify(result)).toBeGreaterThan(20);
+    expect(result.outsideCount, JSON.stringify(result)).toBe(0);
     expect(result.gap, JSON.stringify(result)).toBeGreaterThan(4);
     expect(result.join.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
     expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
-    await setLocalElevation(scope, popup, '1');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(select).toHaveText('Headphones');
@@ -257,7 +315,7 @@ test('Select shares the local elevation contract and remains keyboard operable',
   }
 });
 
-test('row actions stay distinct over selected rows and retain depth over the same color', async ({
+test('row actions stay distinct over selected rows and keep their outline over the same color', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -268,7 +326,7 @@ test('row actions stay distinct over selected rows and retain depth over the sam
     { theme: 'dark', side: 'top', triggerId: 'MT-139', rowId: 'MT-140', height: 750 },
   ]) {
     await page.setViewportSize({ width: 1600, height });
-    await page.goto(`/?row-elevation-theme=${theme}#/components/data`);
+    await page.goto(`/?row-outline-theme=${theme}#/components/data`);
     await page.locator('html').evaluate((html, mode) => {
       html.dataset.mpTheme = mode;
       html.dataset.mpPalette = 'blue';
@@ -290,7 +348,7 @@ test('row actions stay distinct over selected rows and retain depth over the sam
     await noFilterOnContent(menu.getByRole('menuitem', { name: 'Complete' }));
 
     // Sample the actual selected row both inside and outside the popup, without
-    // its shadow. This catches an otherwise unobvious same-hue foreground.
+    // its outline. This catches an otherwise unobvious same-hue foreground.
     const ordinary = await snapshots(page, scope, menu, trigger, undefined, selected);
     expect(ordinary.selected, JSON.stringify(ordinary)).toBeDefined();
     expect(ordinary.selected!.height, JSON.stringify(ordinary)).toBeGreaterThan(20);
@@ -312,8 +370,8 @@ test('row actions stay distinct over selected rows and retain depth over the sam
         menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-floating').trim()),
       )
       .toBe(rowColor);
-    await setLocalElevation(scope, menu, '1');
     const matched = await snapshots(page, scope, menu, trigger, undefined, selected);
+    expect(matched.outsideCount, JSON.stringify(matched)).toBe(0);
     const colors = matched.selected!;
     expect(
       Math.max(...colors.surface.map((channel, index) => Math.abs(channel - colors.background[index]))),
@@ -326,14 +384,13 @@ test('row actions stay distinct over selected rows and retain depth over the sam
     expect(matched.source.maximum, JSON.stringify(matched)).toBeLessThanOrEqual(2);
     expect(colors.contact.maximum, JSON.stringify(matched)).toBeLessThanOrEqual(2);
 
-    await setLocalElevation(scope, menu, '1');
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
   }
 });
 
-test('a flush theme popover casts a shadow away from its trigger', async ({ page }) => {
+test('a flush theme popover outlines the panel without tinting the trigger', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Color theme', exact: true });
@@ -343,13 +400,14 @@ test('a flush theme popover casts a shadow away from its trigger', async ({ page
   await expect(dialog).toBeVisible();
   await noFilterOnContent(dialog.getByRole('button', { name: 'Teal' }));
   const result = await snapshots(page, scope, dialog, trigger);
-  expect(result.outsideCount, JSON.stringify(result)).toBeGreaterThan(20);
+  expect(result.edge, JSON.stringify(result)).toBeGreaterThan(20);
+  expect(result.outsideCount, JSON.stringify(result)).toBe(0);
   expect(result.source.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
 
-test('forced colors remove elevation while preserving keyboard access', async ({ page }) => {
+test('forced colors keep a solid edge while preserving keyboard access', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   test.skip(
     !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
@@ -427,16 +485,20 @@ test('row action menus keep a boundary over matching backgrounds in forced color
   const surface = menu.locator('.mp-data-menu-surface');
   const colors = await surface.evaluate((element) => {
     const style = getComputedStyle(element);
-    const text = element.closest('[role="menu"]')!.querySelector<HTMLElement>('[role="menuitem"]')!;
+    const menu = element.closest('[role="menu"]')!;
+    const text = menu.querySelector<HTMLElement>('[role="menuitem"]')!;
+    const contour = getComputedStyle(menu.querySelector('.mp-data-menu-contour')!);
     return {
       fill: style.fill,
-      border: style.borderTopStyle,
-      borderColor: style.borderTopColor,
+      border: contour.strokeWidth,
+      borderColor: contour.stroke,
       filter: style.filter,
       text: getComputedStyle(text).color,
     };
   });
-  expect(colors.border).toBe('solid');
+  // The mask hides the inner half of the 2px stroke, leaving a 1px outer edge.
+  expect(colors.border).toBe('2px');
+  expect(colors.borderColor).not.toBe('none');
   expect(colors.borderColor).not.toBe(colors.fill);
   expect(colors.text).not.toBe(colors.fill);
   expect(colors.filter).toBe('none');

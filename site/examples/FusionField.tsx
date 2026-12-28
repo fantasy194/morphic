@@ -9,12 +9,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <FusionField
         showFields
         label={zh ? '拖动双圆' : 'Drag the circles'}
+        minDistance={0}
         value={distance}
         onValueChange={setDistance}
       />
       <Slider
         label={zh ? '圆心间距' : 'Distance'}
-        min={34}
+        min={0}
         max={215}
         value={distance}
         suffix="px"

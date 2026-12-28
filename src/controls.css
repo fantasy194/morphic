@@ -266,16 +266,32 @@
 }
 
 .mp-switch__root {
-  width: 48px;
+  width: max(44px, var(--mp-switch-track-width, 48px));
   border-radius: 24px;
+}
+
+.mp-switch--compact {
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+/* Match a compact input row on a desktop without overlapping adjacent
+   buttons. Coarse pointers keep the full 44px target. */
+@media (pointer: fine) and (not (any-pointer: coarse)) {
+  .mp-switch--compact {
+    min-height: 32px;
+  }
+  .mp-switch--compact .mp-switch__root {
+    height: 32px;
+  }
 }
 
 .mp-switch__root::before {
   position: absolute;
-  top: 8px;
-  left: 0;
-  width: 48px;
-  height: 28px;
+  top: calc((100% - var(--mp-switch-track-height, 28px)) / 2);
+  left: calc((100% - var(--mp-switch-track-width, 48px)) / 2);
+  width: var(--mp-switch-track-width, 48px);
+  height: var(--mp-switch-track-height, 28px);
   box-sizing: border-box;
   border: 1px solid var(--mp-line, #46414f);
   border-radius: 99px;
@@ -290,10 +306,10 @@
 
 .mp-switch__thumb {
   position: absolute;
-  top: 12px;
-  left: 4px;
-  width: 20px;
-  height: 20px;
+  top: calc((100% - var(--mp-switch-thumb-size, 20px)) / 2);
+  left: calc((100% - var(--mp-switch-track-width, 48px)) / 2 + var(--mp-switch-inset, 4px));
+  width: var(--mp-switch-thumb-size, 20px);
+  height: var(--mp-switch-thumb-size, 20px);
   border-radius: 50%;
   background: var(--mp-text, #f4f1fa);
   pointer-events: none;
@@ -301,9 +317,9 @@
 
 .mp-switch__thumb .mp-loading {
   position: absolute;
-  inset: 4px;
-  width: 12px;
-  height: 12px;
+  inset: 20%;
+  width: 60%;
+  height: 60%;
   color: var(--mp-bg, #141419);
 }
 
@@ -384,6 +400,25 @@
   flex-wrap: wrap;
   gap: 0 0.8rem;
   margin-inline-start: -11px;
+}
+
+.mp-radio-group--compact {
+  margin-inline-start: -7px;
+}
+.mp-radio-group--compact > .mp-radio-group__label {
+  margin-inline-start: 7px;
+}
+.mp-radio-group--compact > .mp-radio {
+  min-height: 32px;
+  font-size: 0.8125rem;
+}
+.mp-radio-group--compact .mp-radio__root {
+  width: 32px;
+  height: 32px;
+}
+.mp-radio-group--compact .mp-radio__root::before {
+  width: 18px;
+  height: 18px;
 }
 
 .mp-field {

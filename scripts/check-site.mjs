@@ -98,6 +98,16 @@ try {
   for (const { palette, theme, local, direct } of palettes)
     assert.deepEqual(local, direct, 'Nested ' + palette + ' ' + theme + ' has different colors');
   assert.equal(new Set(palettes.map(({ local }) => local[0])).size, 16, 'Distinct palette backgrounds');
+  await lab.press('Home');
+  await page.waitForFunction(() => {
+    const pair = document.querySelector('[data-testid="lab"]');
+    return (
+      pair?.getAttribute('aria-valuenow') === '0' &&
+      pair.querySelectorAll('[data-mp-fusion-grip]').length === 1 &&
+      pair.querySelectorAll('[data-mp-fusion] > circle').length === 1
+    );
+  });
+  assert.equal(await page.getByRole('slider', { name: 'Distance', exact: true }).inputValue(), '0');
   await lab.press('End');
   await page.waitForFunction(() => {
     const grips = document.querySelectorAll('.mp-fusion-field__contact');
@@ -157,6 +167,47 @@ try {
   await page.getByRole('button', { name: 'Last 15 min', exact: true }).click();
   await page.locator('[data-example="CalendarQuick"] .mp-cal-trigger[title]').waitFor();
   assert.match(await datePill.getAttribute('title'), /\d{2}:\d{2}:\d{2}/);
+  await page.goto(new URL('#/components/Input/loading', base).href);
+  const query = page.getByRole('textbox', { name: 'Find tasks' });
+  await page.locator('.preview [data-mp-glide-wave]').waitFor();
+  assert.equal(await query.getAttribute('aria-busy'), 'true');
+  await query.press('Escape');
+  assert.equal(await query.getAttribute('aria-busy'), null);
+  await query.press('Enter');
+  await page.locator('.preview [data-mp-glide-wave]').waitFor();
+  await page.goto(new URL('#/components/Input/compact', base).href);
+  const preview = page.locator('.preview .demo');
+  const search = preview.getByRole('searchbox', { name: 'Search' });
+  await search.fill('Release check');
+  assert.equal(await search.getAttribute('size'), '18');
+  assert.equal((await search.boundingBox()).height, 32);
+  await preview.getByRole('switch', { name: 'Compact layout' }).press('Space');
+  assert.equal((await search.boundingBox()).height, 48);
+  assert.equal(await search.inputValue(), 'Release check');
+  await page.goto(new URL('#/components/Switch/compact', base).href);
+  await preview.getByRole('switch', { name: 'Line numbers' }).press('Space');
+  await preview.locator('.mp-code-block code:not([data-mp-code-lines])').waitFor();
+  await page.goto(new URL('#/components/RadioGroup/compact', base).href);
+  const list = preview.getByRole('radio', { name: 'List' });
+  await list.click();
+  await preview.getByRole('switch', { name: 'Show as segments' }).press('Space');
+  await preview.locator('.mp-radio-group--compact').waitFor();
+  assert.equal(await list.getAttribute('aria-checked'), 'true');
+  assert.equal((await list.boundingBox()).height, 32);
+  const sidebar = page.locator('.sidebar .links');
+  await sidebar.getByRole('link', { name: 'Surface', exact: true }).click();
+  await sidebar.getByRole('link', { name: 'Link', exact: true }).press('Enter');
+  await page.waitForURL('**/#/components/Link');
+  await sidebar.locator('a[aria-current="page"] .mp-navigation__indicator').waitFor();
+  assert.equal(
+    await sidebar.evaluate((index) => {
+      const target = index.querySelector('a[aria-current="page"]').getBoundingClientRect();
+      const box = index.getBoundingClientRect();
+      return target.left - box.left >= 6 && box.right - target.right >= 6;
+    }),
+    true,
+    'The sidebar has no room for the moving selection',
+  );
   await page.goto(new URL('#/components/Input/endAction', base).href);
   const task = page.getByRole('textbox', { name: 'New task' });
   await task.fill('Verify release');
@@ -222,6 +273,13 @@ try {
   await page.getByRole('radio', { name: 'GitHub' }).click();
   await page.waitForURL('**/#/docs');
   await page.getByRole('button', { name: 'Color theme', exact: true }).click();
+  const contour = page.locator('.mp-popover-outline__line');
+  await contour.waitFor({ state: 'attached' });
+  await page.waitForFunction(() => {
+    const outline = document.querySelector('.mp-popover-outline__line');
+    return outline && outline.getAttribute('d') && getComputedStyle(outline).stroke !== 'none';
+  });
+  assert.equal(await contour.evaluate((path) => getComputedStyle(path).strokeWidth), '1px');
   await page.getByRole('button', { name: 'Teal', exact: true }).click();
   await page.getByRole('radio', { name: 'Dark', exact: true }).click();
   const themed = page.locator('html[data-mp-palette="teal"][data-mp-theme="dark"]:not([data-theme-reveal])');
@@ -234,7 +292,7 @@ try {
     base.href +
       ' verified ' +
       tag +
-      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
+      ', palette persistence, focus, complete fusion, sidebar travel, floating outline, Input loading and actions, compact controls, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
       links.length +
       ' llms.txt links.',
   );

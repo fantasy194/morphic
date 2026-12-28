@@ -21,8 +21,15 @@ test('the browser modules match the public exports and run with the host React',
   assert.match(button, /<button\b/);
   assert.match(button, /Bookmark/);
   const css = await read('cdn/morphic.css');
+  assert.doesNotMatch(css, /--mp-elevation|drop-shadow\(/);
   assert.doesNotMatch(css, /@import\b/);
-  for (const token of ['--mp-floating', '--mp-elevation', '.mp-data-menu-seam', 'corner-shape:']) {
+  for (const token of [
+    '--mp-floating',
+    '--mp-floating-border',
+    '.mp-input-glide',
+    '.mp-data-menu-seam',
+    'corner-shape:',
+  ]) {
     assert.ok(css.includes(token), token);
   }
 });

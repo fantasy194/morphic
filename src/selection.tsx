@@ -53,6 +53,8 @@ export interface RadioGroupProps extends Omit<SelectionProps, 'value' | 'default
   required?: boolean;
   /** Show the options on one track with a travelling selection. */
   segmented?: boolean;
+  /** Compact rows and segmented tracks fit a 32px desktop form. */
+  size?: 'default' | 'compact';
 }
 
 export type SegmentedControlProps = Omit<RadioGroupProps, 'segmented'>;
@@ -91,7 +93,11 @@ function railCornerRadius(group: HTMLElement, boxes: DOMRect[], style: CSSStyleD
 
 // Clip the viewport, not the scrollable content. A rail has an outline even
 // without a selected item. Rebuild when the track, end labels or profile change.
-function useTrackOutline(ref: RefObject<HTMLElement | null> | null, items: readonly Choice[]) {
+function useTrackOutline(
+  ref: RefObject<HTMLElement | null> | null,
+  items: readonly Choice[],
+  size: RadioGroupProps['size'] = 'default',
+) {
   const { superellipse } = useMotion();
   // Inline item arrays often change identity on every render. ResizeObserver
   // handles changes to labels. Reconnect only when the keyed elements change.
@@ -147,7 +153,7 @@ function useTrackOutline(ref: RefObject<HTMLElement | null> | null, items: reado
       rail.style.removeProperty('--mp-contact-inset');
       choices.forEach((item) => item.style.removeProperty('--mp-contact-clip'));
     };
-  }, [ref, superellipse, keys]);
+  }, [ref, superellipse, keys, size]);
 }
 
 // Measure the actual checked radio. Base UI remains responsible for the
@@ -156,6 +162,7 @@ function useCheckedBounds(
   ref: RefObject<HTMLDivElement | null> | null,
   value: string | null,
   items: readonly Choice[],
+  size: RadioGroupProps['size'],
 ) {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const lastVisible = useRef<{ item: HTMLElement; trackWidth: number; left: number; width: number } | null>(
@@ -216,7 +223,7 @@ function useCheckedBounds(
       observer?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [ref, value, items]);
+  }, [ref, value, items, size]);
   return bounds;
 }
 
@@ -358,6 +365,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
     className,
     dir,
     segmented = false,
+    size = 'default',
   },
   ref,
 ) {
@@ -366,8 +374,8 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   const { groupRef, actualValue, select } = useRadioState(value, defaultValue, onValueChange, form);
   useImperativeHandle(ref, () => groupRef.current!, [groupRef, dir]);
   const track = segmented ? groupRef : null;
-  useTrackOutline(track, items);
-  const bounds = useCheckedBounds(track, actualValue, items);
+  useTrackOutline(track, items, size);
+  const bounds = useCheckedBounds(track, actualValue, items, size);
   const group = (
     <BaseRadioGroup
       ref={groupRef}
@@ -384,7 +392,11 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
       {...feedbackKeyboard}
       value={actualValue}
       onValueChange={(next) => select(next as string)}
-      className={[segmented ? 'mp-segments' : 'mp-radio-group mp-radio-group__items', className]
+      className={[
+        segmented ? 'mp-segments' : 'mp-radio-group mp-radio-group__items',
+        size === 'compact' && (segmented ? 'mp-segments--compact' : 'mp-radio-group--compact'),
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
     >

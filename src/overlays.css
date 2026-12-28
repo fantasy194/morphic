@@ -122,7 +122,7 @@
   width: max-content;
   max-width: min(200px, calc(100vw - 16px));
   padding: 6px 9px;
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-floating-border, var(--mp-line));
   border-radius: calc(8px * var(--mp-corner-scale, 1));
   background: var(--mp-floating);
   color: var(--mp-text);
@@ -154,6 +154,14 @@
   border-color: transparent;
 }
 
+.mp-popover-trigger[data-mp-popover-painted] {
+  background: var(--mp-floating);
+}
+
+.mp-popover-trigger[data-mp-popover-painted]:not(:active, [data-mp-feedback-pressed]) {
+  --mp-contact-opacity: 0;
+}
+
 .mp-overlay-positioner {
   z-index: 1000;
 }
@@ -165,7 +173,7 @@
   font-family: var(--mp-font, system-ui, sans-serif);
   color: var(--mp-text);
   background: var(--mp-floating);
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-floating-border, var(--mp-line));
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 1));
   outline: none;
   opacity: 1;
@@ -259,14 +267,15 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  border: 0;
+  border: 1px solid var(--mp-floating-border, var(--mp-line));
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 1));
-  background: var(--mp-surface);
+  background: var(--mp-floating);
   pointer-events: none;
 }
 
-.mp-popover-popup[data-detached] .mp-popover-surface {
-  background: var(--mp-floating);
+.mp-popover-surface[data-mp-outlined] {
+  border: 0;
+  background: transparent;
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -283,14 +292,24 @@
   }
 }
 
-.mp-popover-seam {
+.mp-popover-outline {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: var(--mp-surface);
   pointer-events: none;
+}
+
+.mp-popover-outline__fill {
+  fill: var(--mp-floating);
+}
+
+.mp-popover-outline__line {
+  fill: none;
+  stroke: var(--mp-floating-border, var(--mp-line));
+  stroke-width: 1px;
+  stroke-linejoin: round;
 }
 
 .mp-popover-inner {
@@ -432,8 +451,16 @@
   .mp-popover-trigger {
     border-color: ButtonText;
   }
-  .mp-popover-seam {
-    display: none;
+  .mp-popover-trigger[data-mp-popover-painted] {
+    border-color: transparent;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .mp-popover-outline__fill {
+    fill: Canvas;
+  }
+  .mp-popover-outline__line {
+    stroke: CanvasText;
   }
   .mp-menu-popup,
   .mp-popover-surface,
@@ -443,8 +470,13 @@
     color: CanvasText;
     background: Canvas;
   }
-  .mp-popover-surface {
+  .mp-popover-surface:not([data-mp-outlined]) {
     border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .mp-popover-surface[data-mp-outlined] {
+    border: 0;
+    background: transparent;
   }
   .mp-menu-item[data-highlighted] {
     color: HighlightText;

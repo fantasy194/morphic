@@ -31,6 +31,8 @@ For two disks with radii `a` and `b` and fillet radius `r`, the fillet center li
 
 `surface-travel.ts` integrates position, size and expansion as separate spring values. The surface expands, travels and contracts. A second choice can redirect it while it is moving. `RadioGroup segmented`, `GooeyTabs` and `Switch` render from this state with fixed targets. `SharedElement` uses the same calculation for cross-container movement, including the active option in `Select` and the cover in the playlist.
 
+Compact `Switch`, `RadioGroup` and `SegmentedControl` retain the same accepted value and native form behavior as their default sizes. A size change must keep the thumb or selection aligned with its target without implying a new choice. `RadioGroup` supports the compact size in both ordinary and segmented presentations.
+
 `SharedLayout` scopes a map to a React subtree. Outgoing layout-effect cleanup records the current visual rectangle and the running motion state. A new element with the same ID in the same commit consumes that snapshot. Unused snapshots expire in a microtask. The destination applies translation and scale at the top left and clears the transform on rest or reduced motion. Stable keys preserve number place values. Keying a `Stagger` subtree starts a fresh entrance.
 
 `superellipse.ts` approximates a Lamé quadrant with cubic Bézier segments and computes its outward normal. `selection-outline.ts` gives the track and the SVG highlight the same profile. The inner path follows the normal by the measured padding, with a convex fallback for offsets that would fold. Short end labels limit the horizontal radii of both paths. A resize or a change to the global exponent updates the track. CSS surfaces use `superellipse(log2(n))` via `cornerStyle` and fall back to a scaled radius when needed.
@@ -47,6 +49,8 @@ A notification uses two expanding end caps. Its circular fillet grows in radius 
 
 The editor's native element handles typing, selection, validity and composition. `src/field-surfaces.tsx` owns a single `Input` and optional clear, validation, action and filter targets. The geometry changes without rotating through different editor implementations. A joining end can transition to circular arcs inside `superellipsePath`. The other end keeps the provider exponent. The filter popover shares Select panel geometry. `LiquidInput`, `FluidSearch` and `AdaptiveValidation` translate earlier props into this same editor.
 
+`Input density="compact"` sets a 32px field and scales its action and material geometry. Its native numeric `size` attribute remains independent of density. The default field remains 48px tall.
+
 `src/composer.tsx` exposes `Composer` for sendable text. `composer-implementation.tsx` coordinates optional suggestions with `composer-core.tsx`, which owns the textarea and sending. `src/liquid-tokens.tsx` and `src/filter-chips.tsx` share same-line measurement and paint in `src/adjacent-material.tsx`. The tag editor accepts a string array. The filter group selects existing choices or removes applied conditions. `src/magnetic-stepper.tsx` separates an unfinished text draft from the numeric value.
 
 `src/height-spring.ts` starts at the measured height. A later line wrap, deletion or width change retargets the existing spring. The composer uses one height for the native editable viewport, SVG profile and button alignment. The token field measures an unconstrained row inside its moving viewport. Neither mechanism applies a transform to editable text.
@@ -61,7 +65,9 @@ The editor's native element handles typing, selection, validity and composition.
 
 The column controls share `useHeightSpring` with multiline fields. `src/menu-geometry.ts` joins the measured action and menu with curves tangent to their boundaries. Editing, selection and row focus retain separate visual targets.
 
-`src/elevation.css` shares a pair of shadows across floating panels. A CSS box shadow follows standard panels. SVG menu and choice surfaces use a drop shadow on the body alone. Draw the connector after the body to protect the junction. A menu opened from the row button shares its floating fill with the button and seam. A context click on the row skips that attachment. `usePortalSettings` carries local `--mp-floating` and `--mp-elevation` overrides into detached surfaces.
+`src/tokens.css` defines a palette-aware `--mp-floating-border` shared by panels and SVG contours. `usePortalSettings` carries it and `--mp-floating` from the source. A dialog, calendar popup, tooltip, detached menu, token suggestion list or notification uses a CSS border or its SVG equivalent. `src/popover-contour.ts` traces the trigger and growing body in the same coordinate system. Row and radial menus mask their overlapping shapes. Choice sheets share tangent points with their source and leave the neck open when placement flips.
+
+`Input` controls the pending flag and the native input owns edits. `src/input-glide.tsx` paints the changing boundary on the material layer. A spring first closes the gap to the end action. Only the crest coordinates and the two sources illuminating the fixed dot grid update on subsequent frames. The wave unsubscribes when the field is off screen, its context is inactive, motion is reduced or the host pauses it. An attached filter panel takes priority over the wave.
 
 ### Calendar
 

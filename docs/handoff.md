@@ -1,5 +1,13 @@
 # Maintainer handoff
 
+## v0.10.0
+
+- Start at `#/components/Input/loading`. Toggle dots, pause, change the interval, then edit or stop. Enter restarts the local demonstration. Keep application cancellation independent of the loading indicator.
+- Try `#/components/Input/compact`, `#/components/Switch/compact` and `#/components/RadioGroup/compact`. Change sizes with normal and reduced motion, preserve the input draft and accepted selection, and check both ordinary and segmented radios. A compact switch uses a 44×32px desktop target and a 44×44px target on touch-capable devices.
+- Compare the theme popover, a flipped search sheet and a row menu over a selected row. One continuous solid edge surrounds connected surfaces. Set `--mp-floating-border` at the source to check portal inheritance.
+- In the playground, press Home on either distance control, then pull the single grip left and right. Both renderers reach 0px. Existing `FusionField` consumers default to 34px.
+- Switch between Surface and Link on the component page. Leave space inside the scrollport for the spring's overshoot. Keep keyboard focus at the target while the selection travels underneath the labels.
+
 ## v0.9.0
 
 - Rapidly reverse Calendar between the year dots and day numerals, page across months and reopen all six pill examples. The inline example stays visible. Keep the fixed hit targets and data graphics.
@@ -40,7 +48,7 @@ The header palette and mode controls operate across the entire site. Check the t
 
 Review hover, keyboard focus and pressure separately. The active route keeps one line. Title links respond at the icon. A selection’s gray face follows its outer curve. Fields show an even tint and a separate button owns its own focus. Check a prompt halfway through absorption, the edit pencil on a selected row, the menu seam on both sides of the viewport and the column controls while reversing.
 
-Keep `--mp-elevation` local to overlapping panels. Compare the outside edge and the joint separately with elevation enabled and disabled. The setting inherits through portals. Plain buttons in `site/checks/` pair foreground and background colors explicitly to keep the test harness readable under WebKit dark mode.
+The v0.10.0 outline supersedes the earlier panel shadows. Plain buttons in `site/checks/` pair foreground and background colors explicitly to keep the test harness readable under WebKit dark mode.
 
 ## v0.5.0
 

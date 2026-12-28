@@ -179,7 +179,7 @@ export default function Example() {
       attraction={${material.attraction}}${reduce ? '\n      reducedMotion' : ''}
     >
       <div style={{ '--mp-feedback': ${feedback} } as CSSProperties}>
-        <FusionField label="Drag distance" defaultValue={${distance}} renderer="${geometry ? 'geometry' : 'filter'}"${fields ? ' showFields' : ''} />
+        <FusionField label="Drag distance" defaultValue={${distance}} renderer="${geometry ? 'geometry' : 'filter'}"${fields ? ' showFields' : ''} minDistance={0} />
         <Slider magneticStop label="Intensity" defaultValue={100} />
         <Input label="Collection name" placeholder="Evening mix" />
       </div>
@@ -287,32 +287,38 @@ export default function Example() {
             className="lab-field"
             label={t('Drag distance', '拖动圆心间距')}
             value={distance}
+            minDistance={0}
             onValueChange={changeDistance}
             renderer={geometry ? 'geometry' : 'filter'}
             showFields={fields}
           >
-            {({ neck }) => (
-              <div className="stage-footer">
-                <span>
-                  <Icon name="move-horizontal" size={17} />
-                  {t('Drag to separate', '拖动分离')}
-                </span>
-                <span className="lab-status">
-                  <i />
-                  {!geometry
-                    ? t('Alpha threshold', '透明度阈值')
-                    : neck === null
-                      ? t('Separate', '已分离')
-                      : t('Fused', '已融合')}
-                  {neck !== null && (
-                    <span>
-                      {' '}
-                      · {t('Neck', '连接宽度')} {Math.round(neck)} px
-                    </span>
-                  )}
-                </span>
-              </div>
-            )}
+            {({ overlap, neck }) => {
+              const joined = neck !== null || overlap === 'partial';
+              return (
+                <div className="stage-footer">
+                  <span>
+                    <Icon name="move-horizontal" size={17} />
+                    {t('Drag to separate', '拖动分离')}
+                  </span>
+                  <span className="lab-status">
+                    <i />
+                    {overlap === 'full'
+                      ? t('Fully merged', '完全融合')
+                      : !geometry
+                        ? t('Alpha threshold', '透明度阈值')
+                        : joined
+                          ? t('Fused', '已融合')
+                          : t('Separate', '已分离')}
+                    {neck !== null && (
+                      <span>
+                        {' '}
+                        · {t('Neck', '连接宽度')} {Math.round(neck)} px
+                      </span>
+                    )}
+                  </span>
+                </div>
+              );
+            }}
           </FusionField>
         </div>
         <div className="parameters">
@@ -341,7 +347,7 @@ export default function Example() {
           <Slider
             label={t('Distance', '圆心间距')}
             value={distance}
-            min={34}
+            min={0}
             max={215}
             suffix="px"
             onValueChange={changeDistance}

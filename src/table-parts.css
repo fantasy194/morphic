@@ -247,8 +247,7 @@
      paint attached while the joint and panel retract, even after Escape. */
   transition:
     transform var(--mp-data-feedback-time) var(--mp-feedback-ease, ease-out),
-    background-color var(--mp-menu-release) ease-out,
-    box-shadow var(--mp-menu-release) ease-out;
+    background-color var(--mp-menu-release) ease-out;
 }
 
 .mp-data-menu-trigger:hover:not(:disabled, [data-popup-open]) {
@@ -331,15 +330,18 @@
   pointer-events: none;
 }
 
-.mp-data-menu-seam {
+.mp-data-menu-seam,
+.mp-data-menu-outline {
   position: absolute;
   z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: var(--mp-floating);
   pointer-events: none;
+}
+.mp-data-menu-seam {
+  fill: var(--mp-floating);
 }
 
 .mp-data-menu-items {
@@ -471,7 +473,8 @@
     background: Highlight;
     forced-color-adjust: none;
   }
-  .mp-data-menu-surface {
-    border: 1px solid CanvasText;
+  .mp-data-menu-contour {
+    stroke: CanvasText;
+    forced-color-adjust: none;
   }
 }

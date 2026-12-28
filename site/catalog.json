@@ -295,6 +295,15 @@
     "zh": "通过 endAction 加一个操作按钮。试着分别开关添加和清空按钮，输入中的任务名称会保留。"
   },
   {
+    "name": "InputLoading",
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "loading",
+    "example": {"en": "Loading", "zh": "加载中"},
+    "description": "The wave travels along the field while the text stays still. Edit or press Escape to stop, then press Enter to restart this local demo.",
+    "zh": "加载时，波峰沿输入框向右移动，文字和按钮保持原位。编辑或按 Esc 停止，按回车重新开始。示例仅在本地运行。"
+  },
+  {
     "name": "FluidSearch",
     "family": "Input",
     "component": "Input",
@@ -574,6 +583,33 @@
     "example": {"en": "Pending change", "zh": "等待确认"},
     "description": "Keep the accepted switch value while a change is pending. Disable repeated changes until it completes.",
     "zh": "等待操作完成时保留已确认的开关状态，并阻止重复切换。"
+  },
+  {
+    "name": "InputCompact",
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "compact",
+    "example": {"en": "Compact", "zh": "紧凑"},
+    "description": "Set density=\"compact\" for a 32px input. Switch back to the default height as you type. The native size attribute still accepts a character count.",
+    "zh": "设置 density=\"compact\" 后，输入框高 32px。切换布局时保留已输入的内容。原生 size 仍表示字符数。"
+  },
+  {
+    "name": "SwitchCompact",
+    "family": "Switch",
+    "component": "Switch",
+    "exampleKey": "compact",
+    "example": {"en": "Compact", "zh": "紧凑"},
+    "description": "Try two settings in a single toolbar. With size=\"compact\" the switch track measures 32 × 18px. Its click target extends beyond the track.",
+    "zh": "在同一行切换行号和自动换行。设置 size=\"compact\" 后，开关轨道为 32×18px，轨道周围也能点击。"
+  },
+  {
+    "name": "RadioGroupCompact",
+    "family": "RadioGroup",
+    "component": "RadioGroup",
+    "exampleKey": "compact",
+    "example": {"en": "Compact", "zh": "紧凑"},
+    "description": "Set size=\"compact\" for a 32px row. Choose an option and switch between segments and radio buttons. Both presentations share one value.",
+    "zh": "设置 size=\"compact\" 后，每行高 32px。先选择布局，再切换分段和普通单选，选中的值会保留。"
   },
   {
     "name": "DialogControlled",

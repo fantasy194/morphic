@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compact controls verification</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+        font-family: var(--mp-font);
+      }
+      main {
+        box-sizing: border-box;
+        width: min(100%, 680px);
+        margin: auto;
+        padding: 20px;
+        display: grid;
+        gap: 20px;
+      }
+      form,
+      section {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+      h1,
+      h2 {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      output {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./compact-switches.tsx"></script>
+  </body>
+</html>

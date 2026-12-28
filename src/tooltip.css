@@ -8,7 +8,7 @@
   max-height: min(calc(100vh - 16px), var(--available-height, calc(100vh - 16px)));
   overflow: auto;
   padding: 8px 10px;
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-floating-border);
   border-radius: calc(10px * var(--mp-corner-scale, 0.6666667));
   background: var(--mp-floating);
   color: var(--mp-text);
@@ -16,7 +16,6 @@
   overflow-wrap: anywhere;
   opacity: 1;
   transition: opacity 120ms ease-out;
-  box-shadow: 0 2px 12px rgb(0 0 0 / calc(0.18 * clamp(0, var(--mp-elevation, 1), 1.5)));
 }
 
 .mp-tooltip-popup[data-starting-style],
@@ -44,6 +43,5 @@
     border-color: CanvasText;
     color: CanvasText;
     background: Canvas;
-    box-shadow: none;
   }
 }

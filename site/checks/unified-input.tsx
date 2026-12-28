@@ -16,6 +16,7 @@ function Checks() {
   const [actions, setActions] = React.useState(0);
   const [submits, setSubmits] = React.useState(0);
   const [actionDisabled, setActionDisabled] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
   const [rtl, setRtl] = React.useState(false);
   const [exponent, setExponent] = React.useState(3);
   const [clearable, setClearable] = React.useState(false);
@@ -60,9 +61,17 @@ function Checks() {
             setSubmits((count) => count + 1);
           }}
         >
-          <Input label="Plain" name="plain" defaultValue={defaultText} hint="Native hint" />
+          <Input
+            label="Plain"
+            name="plain"
+            defaultValue={defaultText}
+            hint="Native hint"
+            loading={busy}
+            aria-busy={false}
+          />
           <Input
             label="Controlled"
+            loading={busy}
             name="controlled"
             value={value}
             onChange={(event) => {
@@ -102,6 +111,7 @@ function Checks() {
           <Input label="Disabled" value="Locked" disabled clearable clearLabel="Clear disabled" />
           <Input
             label="Complete search"
+            loading={busy}
             name="complete"
             dir={rtl ? 'rtl' : 'ltr'}
             defaultValue="Plans"
@@ -132,7 +142,12 @@ function Checks() {
           <button type="reset">Reset external form</button>
         </form>
         <Input label="External" name="external" form="external-form" defaultValue="Outside" clearable />
-        <Input label="Custom width" defaultValue="Sized" style={{ width: 240 }} />
+        <Input
+          label="Custom width"
+          defaultValue="Sized"
+          style={{ width: 240 }}
+          loading={busy && { dots: false }}
+        />
         <Input label="Custom paint" defaultValue="Visible focus" style={{ backgroundColor: '#e1f2f9' }} />
         <Input label="Attachment" type="file" clearable clearLabel="Clear attachment" />
         <div style={{ width: 78 }}>
@@ -147,6 +162,9 @@ function Checks() {
         <output data-testid="refusals">{refusals}</output>
         <output data-testid="actions">{actions}</output>
         <output data-testid="submits">{submits}</output>
+        <button type="button" onClick={() => setBusy((old) => !old)}>
+          Toggle busy
+        </button>
       </main>
     </MotionProvider>
   );

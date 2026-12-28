@@ -31,16 +31,16 @@ export function useSurfaceTravel(left: number, width: number, height: number): S
 
   useClientLayoutEffect(() => {
     settings.current = motion;
-    const next = retargetSurfaceTravel(
-      engine.current,
-      { x: left, y: 0, width, height },
-      motion.reducedMotion,
-    );
+    // The height is shared by every choice on a horizontal rail. A new height
+    // means the rail itself resized. Fit the new geometry before paint so that
+    // a thumb or highlight cannot overflow while the former spring settles.
+    const immediate = motion.reducedMotion || Math.abs(height - engine.current.target.height) > 0.01;
+    const next = retargetSurfaceTravel(engine.current, { x: left, y: 0, width, height }, immediate);
     if (next !== engine.current) {
       engine.current = next;
       setFrame(surfaceFrame(next));
     }
-    if (motion.reducedMotion) {
+    if (immediate) {
       stop.current?.();
       stop.current = null;
       return;

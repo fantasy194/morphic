@@ -87,9 +87,12 @@ test('lab switches renderers, cancels a drag, and exports the current material',
   await expect(lab).toHaveAttribute('aria-valuenow', '215');
   await expect(bridge).toHaveCount(0);
   await lab.press('Home');
-  await expect(bridge).toHaveCount(1);
+  await expect(lab).toHaveAttribute('aria-valuenow', '0');
+  await expect(lab.locator('[data-mp-fusion-grip]')).toHaveCount(1);
+  await expect(bridge).toHaveCount(0);
   await lab.press('Shift+ArrowRight');
-  await expect(lab).toHaveAttribute('aria-valuenow', '44');
+  await expect(lab).toHaveAttribute('aria-valuenow', '10');
+  await expect(bridge).toHaveCount(1);
   await page.getByRole('radio', { name: 'Filter' }).click();
   await expect(bridge).toHaveCount(0);
   await expect(lab.locator('g[filter]')).toHaveCount(1);

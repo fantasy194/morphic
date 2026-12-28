@@ -81,25 +81,21 @@ Spring-driven controls such as `Button` use the provider's stiffness and damping
 
 When a button changes from “Bookmark” to “Remove bookmark”, its intrinsic width follows a spring. A longer label that wraps also changes the height. A second click can redirect both spring values. A fixed width remains under the caller's control. Reduced motion applies the final size immediately.
 
-Portaled popups follow the theme, elevation, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
+Portaled popups follow the theme, outline, focus and feedback tokens of their trigger, even when a setting changes while a menu is open.
 
 ## Floating surfaces
 
 `--mp-floating` sets the fill of menus, dialogs and token suggestions. Each palette uses white in light mode and a lighter shade of its neutral surface in dark mode. A row menu carries this color through its join to the open button. A filter panel or select sheet keeps its field's material.
 
-`--mp-elevation` controls the strength of the shadows on open menus, select sheets, suggestions, popovers and dialogs. It defaults to `1` and accepts numbers from `0` to `1.5`. Use `0` for a flat surface. The setting never changes the shape, stacking order or hit target.
+A solid one-pixel `--mp-floating-border` outlines each floating surface. By default its color is a blend of 23% palette accent and 77% floating fill. Set it to a CSS color when a container needs a stronger edge. The previous numeric `--mp-elevation` setting no longer applies.
 
 ```css
-:root {
-  --mp-elevation: 0.85;
-}
-
-.flat-preview {
-  --mp-elevation: 0;
+.task-board {
+  --mp-floating-border: color-mix(in srgb, var(--mp-accent) 36%, var(--mp-floating));
 }
 ```
 
-The contact shadow is close to the edge. The diffuse shadow falls away from the source. A connected sheet casts its shadow before the bridge is painted, so the joint remains the color of the source. The shadow follows the existing opening motion. Forced colors use system boundaries.
+Connected menus, choices and popovers trace the outside contour as it changes. No line crosses the join. Detached surfaces retain their own perimeter. Forced colors use a system boundary. Focus rings, selected rows and modal backdrops keep their separate purposes.
 
 ## Focus and selection
 
@@ -226,9 +222,9 @@ The separate multi-object filter uses a blur and an alpha threshold to construct
 
 ## Interactive material
 
-[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) displays a pair with a center distance of 34–215 model units. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
+[`FusionField`](https://fantasy194.github.io/morphic/#/components/FusionPair/interactive) defaults to a center distance range of 34–215 model units. Set `minDistance={0}` to allow full overlap, as in the playground. When one disk contains the other, the pair has a single grip. Pull it in either direction to separate the disks. Drag either disk to change the distance. Use Arrow keys for two units, Shift with an arrow for ten, or Home and End for the bounds. Escape and pointer cancellation request the starting value. Supply `value` and `onValueChange` to share the accepted distance with a `Slider`. Use `defaultValue` for local state.
 
-`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance and a neck width. The width is null for detached disks and in filter mode. The example in the playground uses this readout for its caption.
+`renderer="geometry"` uses the same analytic bridge as `FusionPair`. The filter renderer applies an alpha threshold to the disks. Grips and readouts stay outside the filter. An optional child function receives the animated distance, disk overlap (`none`, `partial` or `full`) and neck width. The width is null for detached or fully contained disks and in filter mode. The example in the playground uses this readout for its caption.
 
 ## Headless core
 

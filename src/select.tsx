@@ -597,7 +597,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               } as React.CSSProperties
             }
           >
-            <ChoiceSurface progress={progress} size={controlSize} />
+            <ChoiceSurface progress={progress} size={controlSize} sourceRef={trigger} />
             {enhanced ? (
               <div className="mp-select-panel">
                 {searchEnabled && (

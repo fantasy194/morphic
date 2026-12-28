@@ -18,14 +18,18 @@ import { useMotion, useSpring } from './motion.js';
 export interface FusionFieldReading {
   /** The animated center distance in the SVG coordinate system. */
   distance: number;
-  /** A geometric measurement only. Null when apart or using the filter. */
+  /** Disk overlap, independent of whether a fillet or filter joins their edges. */
+  overlap: 'none' | 'partial' | 'full';
+  /** Null when detached, fully contained or using the filter. */
   neck: number | null;
 }
 export interface FusionFieldProps {
   label: string;
-  /** Center distance in model units, clamped to 34–215. */
+  /** Center distance in model units, clamped between `minDistance` and 215. */
   value?: number;
   defaultValue?: number;
+  /** Minimum center distance in model units, from 0 to 215. Defaults to 34. */
+  minDistance?: number;
   /** Requests a change. Escape and pointer cancellation request the starting value. */
   onValueChange?: (value: number) => void;
   renderer?: 'geometry' | 'filter';
@@ -39,18 +43,30 @@ export interface FusionFieldProps {
   children?: (reading: FusionFieldReading) => ReactNode;
 }
 
-const clamp = (value: number) =>
-  Number.isFinite(value) ? Math.min(215, Math.max(34, Math.round(value))) : 102;
+const minimumDistance = (value: number) =>
+  Number.isFinite(value) ? Math.min(215, Math.max(0, Math.round(value))) : 34;
+const clamp = (value: number, minimum: number) =>
+  Number.isFinite(value) ? Math.min(215, Math.max(minimum, Math.round(value))) : Math.max(minimum, 102);
 const center = 181.5;
+const largeRadius = 52;
+const smallRadius = 43;
+const containment = largeRadius - smallRadius;
+
+function smoothstep(value: number) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
 
 function pointerX(event: PointerEvent<SVGSVGElement>) {
   const matrix = event.currentTarget.getScreenCTM();
   return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x : 0;
 }
-function Grab({ x }: { x: number }) {
+function Grab({ x, opacity = 1 }: { x: number; opacity?: number }) {
   return (
     <g
       transform={`translate(${x}, 79)`}
+      opacity={opacity}
+      data-mp-fusion-grip=""
       color="var(--mp-fusion-mark, var(--mp-motion-ink, var(--mp-accent-ink)))"
       aria-hidden="true"
     >
@@ -66,6 +82,7 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
     label,
     value,
     defaultValue = 102,
+    minDistance = 34,
     onValueChange,
     renderer = 'geometry',
     showFields = false,
@@ -77,14 +94,17 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
   ref,
 ) {
   const { radius, attraction, fusionBlur, reducedMotion } = useMotion();
-  const [local, setLocal] = useState(() => clamp(defaultValue));
-  const distance = clamp(value ?? local);
+  const minimum = minimumDistance(minDistance);
+  const [local, setLocal] = useState(() => clamp(defaultValue, minimum));
+  const distance = clamp(value ?? local, minimum);
   const setDistance = (next: number) => {
-    if (value === undefined) setLocal(next);
-    onValueChange?.(next);
+    const clamped = clamp(next, minimum);
+    if (value === undefined) setLocal(clamped);
+    onValueChange?.(clamped);
   };
   const geometry = renderer === 'geometry';
   const [dragging, setDragging] = useState(false);
+  const [gripSide, setGripSide] = useState<-1 | 1>(-1);
   // A programmatically focused SVG can match :focus-visible even on a mouse press.
   const [pointerFocus, setPointerFocus] = useState(false);
   const drag = useRef<{
@@ -92,12 +112,24 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
     x: number;
     distance: number;
     original: number;
+    originalSide: -1 | 1;
     sign: number;
     target: SVGSVGElement;
   } | null>(null);
-  const d = Math.max(24, Math.min(224, useSpring(distance, { immediate: dragging, precision: 0.02 })));
+  const d = Math.max(
+    Math.min(24, minimum),
+    Math.min(224, useSpring(distance, { immediate: dragging, precision: 0.02 })),
+  );
   const a = center - d / 2,
     b = a + d;
+  // In the opt-in overlap range the smaller disk is hidden inside the larger
+  // one. Let its grip emerge from the first grip only as the disk reappears.
+  const secondGrip = minimum < 34 ? smoothstep((d - containment) / 20) : 1;
+  const secondFilterDisk = minimum < 34 ? smoothstep((d - containment) / 12) : 1;
+  const dragRight = minimum < 34 && gripSide > 0;
+  // Keep the held grip under the pointer even before a second one appears.
+  const heldGrip = dragRight ? b : a;
+  const otherGrip = heldGrip + (dragRight ? -d : d) * secondGrip;
   const id = 'mp-field-' + useId().replace(/[^\w-]/g, '');
   const paint = 'var(--mp-fusion-fill, var(--mp-motion, var(--mp-accent)))';
   const finish = () => {
@@ -113,6 +145,7 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
     const grab = drag.current;
     if (grab && (pointer === undefined || pointer === grab.id)) {
       finish();
+      setGripSide(grab.originalSide);
       if (!disabled) setDistance(grab.original);
     }
   };
@@ -130,7 +163,7 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
         aria-label={label}
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
-        aria-valuemin={34}
+        aria-valuemin={minimum}
         aria-valuemax={215}
         aria-valuenow={distance}
         aria-valuetext={distance + ' px'}
@@ -138,30 +171,37 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
           if (disabled || drag.current || event.button !== 0 || !event.isPrimary) return;
           setPointerFocus(true);
           const x = pointerX(event);
+          const sign = distance <= containment && d <= containment ? 0 : x < center ? -1 : 1;
+          if (minimum < 34 && sign !== 0) setGripSide(sign);
           drag.current = {
             id: event.pointerId,
             target: event.currentTarget,
             x,
-            distance: d,
+            // Grabbing a fully merged target while its spring is settling must
+            // not turn a click into a new, non-zero distance.
+            distance: sign === 0 ? distance : d,
             original: distance,
-            sign: x < center ? -1 : 1,
+            originalSide: gripSide,
+            sign,
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           event.currentTarget.focus({ preventScroll: true });
-          setDistance(clamp(d));
+          setDistance(sign === 0 ? distance : d);
           setDragging(true);
         }}
         onPointerMove={(event) => {
           const grab = drag.current;
           if (disabled || !grab || grab.id !== event.pointerId) return;
-          setDistance(clamp(grab.distance + 2 * grab.sign * (pointerX(event) - grab.x)));
+          const delta = pointerX(event) - grab.x;
+          if (grab.sign === 0 && Math.abs(delta) > 0.01) setGripSide(delta > 0 ? 1 : -1);
+          setDistance(grab.distance + 2 * (grab.sign === 0 ? Math.abs(delta) : grab.sign * delta));
         }}
         onPointerUp={(event) => {
           if (disabled || event.pointerId !== drag.current?.id) return;
           finish();
-          const cutoff = threshold(52, 43, radius);
+          const cutoff = threshold(largeRadius, smallRadius, radius);
           if (geometry && attraction && Math.abs(distance - cutoff) < attraction * 10) {
-            setDistance(clamp(cutoff - 15 * attraction));
+            setDistance(cutoff - 15 * attraction);
           }
         }}
         onPointerCancel={(event) => cancel(event.pointerId)}
@@ -183,12 +223,12 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
             ArrowLeft: distance - step,
             ArrowUp: distance + step,
             ArrowRight: distance + step,
-            Home: 34,
+            Home: minimum,
             End: 215,
           };
           if (Object.hasOwn(next, event.key)) {
             event.preventDefault();
-            if (!drag.current) setDistance(clamp(next[event.key]));
+            if (!drag.current) setDistance(next[event.key]);
           }
         }}
       >
@@ -209,25 +249,28 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
             strokeWidth=".65"
             strokeDasharray="2 3"
           >
-            <circle cx={a} cy="79" r={52 + 10 + attraction * 13} />
-            <circle cx={b} cy="79" r={43 + 10 + attraction * 13} />
-            <path d={`M${a} 79H${b}`} />
+            <circle cx={a} cy="79" r={largeRadius + 10 + attraction * 13} />
+            {secondGrip > 0 && (
+              <circle cx={b} cy="79" r={smallRadius + 10 + attraction * 13} opacity={secondGrip} />
+            )}
+            {secondGrip > 0 && <path d={`M${a} 79H${b}`} opacity={secondGrip} />}
           </g>
         )}
         {geometry ? (
-          <FusionPair x1={a} y1={79} r1={52} x2={b} y2={79} r2={43} fill={paint} />
+          <FusionPair x1={a} y1={79} r1={largeRadius} x2={b} y2={79} r2={smallRadius} fill={paint} />
         ) : (
           <g fill={paint} filter={`url(#${id})`}>
-            <circle cx={a} cy="79" r="52" />
-            <circle cx={b} cy="79" r="43" />
+            <circle cx={a} cy="79" r={largeRadius} />
+            {secondFilterDisk > 0 && <circle cx={b} cy="79" r={smallRadius} opacity={secondFilterDisk} />}
           </g>
         )}
-        <Grab x={a} />
-        <Grab x={b} />
+        <Grab x={heldGrip} />
+        {secondGrip > 0 && <Grab x={otherGrip} opacity={secondGrip} />}
       </svg>
       {children?.({
         distance: d,
-        neck: geometry ? (fillet(a, 79, 52, b, 79, 43, radius)?.neck ?? null) : null,
+        overlap: d <= containment ? 'full' : d < largeRadius + smallRadius ? 'partial' : 'none',
+        neck: geometry ? (fillet(a, 79, largeRadius, b, 79, smallRadius, radius)?.neck ?? null) : null,
       })}
     </>
   );

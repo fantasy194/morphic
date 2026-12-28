@@ -23,6 +23,10 @@ test('the playground puts keyboard focus on the moving grip dots and releases af
   await page.goto('/');
   const field = page.getByTestId('lab');
   const handles = field.locator('.mp-fusion-field__contact');
+  // The held grip stays mounted when the other one merges into it. Either
+  // side can be held, so measure both edges instead of assuming DOM order.
+  const gripPositions = () =>
+    handles.evaluateAll((dots) => dots.map((dot) => dot.getBoundingClientRect().x).sort((a, b) => a - b));
   await expect(handles).toHaveCount(2);
   await page.evaluate(() => document.fonts.ready);
   for (const mode of ['Geometry', 'Filter']) {
@@ -53,13 +57,21 @@ test('the playground puts keyboard focus on the moving grip dots and releases af
         .first()
         .evaluate((n) => getComputedStyle(n).fill !== getComputedStyle(n.nextElementSibling!).stroke),
     ).toBe(true);
-    const previous = await handles.last().boundingBox();
+    await expect(handles).toHaveCount(2);
+    const [left, right] = await gripPositions();
     await page.keyboard.press('End');
     await expect(field).toHaveAttribute('aria-valuenow', '215');
-    await expect.poll(async () => (await handles.last().boundingBox())!.x).toBeGreaterThan(previous!.x + 10);
+    await expect
+      .poll(async () => {
+        const [nextLeft, nextRight] = await gripPositions();
+        return Math.min(left - nextLeft, nextRight - right);
+      })
+      .toBeGreaterThan(10);
     await expect(field).toHaveCSS('outline-style', 'none');
     await page.keyboard.press('Home');
-    await expect(field).toHaveAttribute('aria-valuenow', '34');
+    await expect(field).toHaveAttribute('aria-valuenow', '0');
+    await expect(handles).toHaveCount(1);
+    await expect(handles.first()).toHaveCSS('opacity', '1');
     await field.click();
     await expect
       .poll(() => handles.last().evaluate((n) => Number(getComputedStyle(n).opacity)))

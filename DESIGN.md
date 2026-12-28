@@ -153,7 +153,7 @@ At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examp
 
 ## Elevation and depth
 
-Use adjacent fills and thin borders for resting surfaces. Reserve shadows for panels that overlap other content. `--mp-elevation` sets their strength from `0` to `1.5`, with `1` as the default. A connected panel casts the shadow below its bridge. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
+Use adjacent fills and thin borders for resting surfaces. Give a floating surface a solid one-pixel outline in `--mp-floating-border`. A joined trigger and panel have a single outside contour. Leave the center of the join clear, even as it opens or flips. Keep focus marks visible independently of the border.
 
 **Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters. A short label can roll and soften on its own layer while its container moves. The accepted label stays accessible throughout.
 

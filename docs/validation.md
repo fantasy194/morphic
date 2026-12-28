@@ -1,5 +1,15 @@
 # Verification
 
+## v0.10.0
+
+The library has 48 component entries and 103 examples. Check the built package, workbench and tagged browser files separately.
+
+- `input-glide.test.mjs` and `input-loading.spec.ts` check geometry, stable selection, form data, cancellation, pause, visibility and reduced motion. Verify that a visible label or hint has no dots behind it.
+- `floating-borders.spec.ts`, the outline tests and `palette-portals.spec.ts` compare live surfaces before and after a local border override. Check the perimeter, unchanged interior and absence of a halo separately. Include same-color rows, forced colors and flipped or detached panels.
+- `flow-pair.test.mjs` and `flow-pair.spec.ts` cover one grip at full containment, re-separation, both renderers, touch, keyboard and pointer cancellation.
+- `sidebar-motion.spec.ts` checks the moving highlight against the real scrollport, including a change of direction, short windows, manual scrolling and a return from mobile.
+- Check the compact Input, Switch and RadioGroup examples with keyboard, form reset, reduced motion and both themes. Change sizes during normal motion and verify the switch thumb and segmented highlight stay aligned. Check ordinary and segmented radios, native Input `size`, narrow wrapped actions, and the switch's 44×32px desktop and 44×44px touch targets, including a touch device with a mouse.
+
 ## v0.9.0
 
 The directory has 48 component entries and 99 examples. Run `npm test`, `npm run build`, `npm run test:package` and `npm run test:browser:all` before verifying the production site and browser distribution. The baseline stays directly runnable.
@@ -87,7 +97,7 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 - Test six input patterns with controlled refusals, reset, composition, keyboard controls, focus return, interrupted transitions, content wrapping and slow motion. Confirm a new line retargets the height spring without scaling or filtering text.
 - Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the continuous tint on editable surfaces, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
 - Compare all eight palettes in light and dark modes. Check the header, liquid bodies, text contrast, links and portaled menus. Verify that fast changes leave the last selection in place, that the reveal originates at the action, and that motion reduction never delays a change.
-- Check `Input filters` and `Select` over contrasting surfaces. Compare the outer shadow with `--mp-elevation: 0` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
+- Check `Input filters` and `Select` over contrasting surfaces. Compare the outer edge with `--mp-floating-border: transparent` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
 - Check search, facet counts, sorting, grouping, column movement, selection across pages and inline editing. Resolve and reject pending edits while a record is hidden, re-ordered or removed. Ensure selection keeps cell alignment and rounded boundaries free of dividing lines.
 - Verify that the directory includes both collections, legacy deep links resolve, and labels and examples remain usable in English and Chinese. Copying code should reproduce the displayed source.
 

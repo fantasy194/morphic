@@ -104,7 +104,8 @@ for (const engine of engines) {
     await page.evaluate(async () => {
       const { createElement: h } = await import('react');
       const { createRoot } = await import('react-dom/client');
-      const { Button, Icon, TextTransition, SourceToast } = await import('@fantasy194/morphic');
+      const { Button, Icon, TextTransition, SourceToast, Input, Switch, SegmentedControl, FusionField } =
+        await import('@fantasy194/morphic');
       const scope = document.createElement('div');
       scope.id = 'component-check';
       scope.dataset.mpPalette = 'aqua';
@@ -115,6 +116,24 @@ for (const engine of engines) {
           'section',
           null,
           h(Button, null, h(Icon, { name: 'bell' }), h(TextTransition, null, 'Reminders')),
+          h(Input, {
+            name: 'pending',
+            label: 'Pending query',
+            defaultValue: 'Edit me',
+            density: 'compact',
+            size: 18,
+            loading: true,
+          }),
+          h(Switch, { size: 'compact', label: 'Wrap lines' }),
+          h(SegmentedControl, {
+            label: 'Layout',
+            size: 'compact',
+            items: [
+              { value: 'grid', label: 'Grid' },
+              { value: 'list', label: 'List' },
+            ],
+          }),
+          h(FusionField, { label: 'Merged pair', minDistance: 0, defaultValue: 0 }),
           h(SourceToast, {
             items: [
               { id: '1', title: 'First' },
@@ -126,6 +145,29 @@ for (const engine of engines) {
       );
     });
     const scope = page.locator('#component-check');
+    const query = scope.getByRole('textbox', { name: 'Pending query' });
+    await scope.locator('[data-mp-glide-wave]').waitFor();
+    assert.equal(await query.getAttribute('aria-busy'), 'true');
+    assert.equal(await query.getAttribute('size'), '18');
+    assert.equal((await query.boundingBox()).height, 32);
+    await query.fill('Still editable');
+    assert.equal(await query.inputValue(), 'Still editable');
+    const compactSwitch = scope.getByRole('switch', { name: 'Wrap lines' });
+    const track = await compactSwitch.evaluate((el) => {
+      const style = getComputedStyle(el, '::before');
+      return [style.width, style.height];
+    });
+    assert.deepEqual(track, ['32px', '18px']);
+    await compactSwitch.press('Space');
+    assert.equal(await compactSwitch.getAttribute('aria-checked'), 'true');
+    const layout = scope.getByRole('radiogroup', { name: 'Layout' });
+    assert.equal((await layout.boundingBox()).height, 32);
+    await layout.getByRole('radio', { name: 'Grid' }).press('ArrowRight');
+    await layout.locator('[role="radio"][aria-checked="true"]').filter({ hasText: 'List' }).waitFor();
+    assert.equal(await scope.locator('[data-mp-fusion-grip]').count(), 1);
+    assert.ok(
+      await scope.evaluate((node) => getComputedStyle(node).getPropertyValue('--mp-floating-border').trim()),
+    );
     const button = scope.getByRole('button', { name: 'Reminders', exact: true });
     await button.locator('.mp-icon').waitFor();
     await scope.locator('.mp-source-stack-row[data-ready]').nth(1).waitFor();

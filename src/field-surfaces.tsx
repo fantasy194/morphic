@@ -7,12 +7,13 @@ import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { FilletPaint } from './joint-paint.js';
 import { FocusContour } from './field-focus.js';
+import { InputGlide } from './input-glide.js';
 import { Icon } from './icon.js';
 import { FieldLabel } from './field-label.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
-import { ChoiceSurface, gap } from './select-surface.js';
+import { ChoiceSourceOutline, ChoiceSurface, gap } from './select-surface.js';
 import { superellipsePath } from './superellipse.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -48,8 +49,20 @@ export interface InputFilters {
   onOpenChange?: (open: boolean) => void;
 }
 
+/** Customize the travelling crest without starting or cancelling a request. */
+export interface InputLoadingOptions {
+  /** Show a trail above and below the field where there is no label or help text. */
+  dots?: boolean;
+  /** Seconds between waves at normal speed. Defaults to 1.28, clamped to 0.65–12. */
+  period?: number;
+  /** Freeze the current wave while keeping the input busy and editable. */
+  paused?: boolean;
+}
+
 /** A native input with optional, independently controlled material responses. */
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** A 32px field for dense layouts. Native size remains a numeric character count. */
+  density?: 'default' | 'compact';
   label?: React.ReactNode;
   /** Keep the label for assistive technology while hiding it visually. */
   hideLabel?: boolean;
@@ -69,6 +82,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   message?: React.ReactNode;
   /** A separate, named action at the end of the field. */
   endAction?: InputAction;
+  /** Show pending work. Pass false to settle. Input value and cancellation belong to the host. */
+  loading?: boolean | InputLoadingOptions;
   /** Grow a filter panel from a search field. The host owns its content. */
   filters?: InputFilters;
 }
@@ -195,8 +210,8 @@ function useWidth<T extends Element>(ref: React.RefObject<T | null>, initial: nu
   return width;
 }
 
-function useMaterialSize(ref: React.RefObject<SVGSVGElement | null>) {
-  const [size, setSize] = React.useState({ width: 320, height: 48 });
+function useMaterialSize(ref: React.RefObject<SVGSVGElement | null>, controlSize: number) {
+  const [size, setSize] = React.useState({ width: 320, height: controlSize });
   useLayout(() => {
     const element = ref.current;
     if (!element) return;
@@ -264,42 +279,95 @@ function useInputPaintWidth(
 const FieldMaterial = React.memo(function FieldMaterial({
   amount,
   actionWidth,
+  controlSize,
   fluid = true,
   width: explicitWidth,
+  loading,
+  above,
+  below,
+  connected,
+  connectionProgress,
+  stacked,
 }: {
   amount: number;
   actionWidth: number;
+  controlSize: number;
   fluid?: boolean;
   width?: number;
+  loading?: InputProps['loading'];
+  above: boolean;
+  below: boolean;
+  connected: boolean;
+  connectionProgress: number;
+  stacked: boolean;
 }) {
   const surface = React.useRef<SVGSVGElement>(null);
-  const { width, height } = useMaterialSize(surface);
+  const { width, height } = useMaterialSize(surface, controlSize);
+  const scale = controlSize / 48;
   const { radius, fusionBlur, superellipse } = useMotion();
-  const p = clamp(amount, 0, 1);
-  const limit = Math.min(24, height / 2, width / 2);
-  const restRadius = Math.min(16, limit);
-  const r = restRadius + (limit - restRadius) * clamp((p - 0.15) * 4, 0, 1);
-  const tailRadius = Math.min(24, height / 2, width / 2);
+  // While a filter panel is attached, its real circular anchor owns the
+  // edge. A second row of controls also needs the normal field corners.
+  const canGlide = !connected && !stacked && width > height;
+  const progress = useSpring(loading && canGlide ? 1 : 0, { damping: 1, immediate: !canGlide });
+  const join = clamp(progress * 2, 0, 1);
+  const level = clamp(progress * 2 - 1, 0, 1);
+  const p = clamp(amount, 0, 1) * (1 - join);
+  // Keep the previous options through the return so a disabled trail cannot
+  // flash on when an options object is replaced with false.
+  const previous = React.useRef<InputLoadingOptions | undefined>(undefined);
+  const settings = loading ? (typeof loading === 'object' ? loading : undefined) : previous.current;
+  useLayout(() => {
+    if (loading) previous.current = settings;
+  }, [loading, settings]);
+  const limit = Math.min(controlSize / 2, height / 2, width / 2);
+  const restRadius = Math.min(stacked ? 16 : 16 * scale, limit);
+  const normalRadius = restRadius + (limit - restRadius) * clamp((p - 0.15) * 4, 0, 1);
+  const r = normalRadius + (height / 2 - normalRadius) * join;
+  const tailRadius = limit;
   const centerY = height / 2;
-  const tailWidth = clamp(actionWidth, Math.min(48, width), Math.max(48, width - 36));
-  const contraction = Math.min(tailWidth + 4, Math.max(0, width - 2 * r));
+  const tailWidth = clamp(
+    actionWidth,
+    Math.min(controlSize, width),
+    Math.max(controlSize, width - 36 * scale),
+  );
+  const contraction = Math.min(tailWidth + 4 * scale, Math.max(0, width - 2 * r));
   const bodyWidth = Math.max(2 * r, width - contraction * p);
   const first = bodyWidth - r;
   const second = width - tailWidth + tailRadius;
-  const arc = Math.min(18, Math.max(10, radius * 0.8));
+  const arc = Math.min(18, Math.max(10, radius * 0.8)) * scale;
   const bridge = first < second ? fillet(first, centerY, r, second, centerY, tailRadius, arc) : null;
   // Round just the joining end before it reaches the action's circular cap.
-  const bodyPath = superellipsePath(bodyWidth, height, superellipse, r, r, 0, {
-    progress: fluid ? p / 0.15 : 0,
-  });
+  const bodyPath = superellipsePath(
+    bodyWidth,
+    height,
+    superellipse + (2 - superellipse) * Math.max(join, stacked ? connectionProgress : 0),
+    r,
+    r,
+    0,
+    {
+      progress: fluid ? p / 0.15 : 0,
+    },
+  );
   const tailPath = superellipsePath(
     tailWidth,
     tailRadius * 2,
-    superellipse,
+    superellipse + (2 - superellipse) * connectionProgress,
     tailRadius,
     tailRadius,
     0,
     'both',
+  );
+  const outline = (
+    <>
+      {bridge && <path d={bridge.d} />}
+      <path d={bodyPath} />
+      {p > 0 &&
+        (tailWidth <= controlSize ? (
+          <circle cx={second} cy={centerY} r={tailRadius} />
+        ) : (
+          <path transform={`translate(${width} ${centerY - tailRadius}) scale(-1 1)`} d={tailPath} />
+        ))}
+    </>
   );
   return (
     <svg
@@ -312,6 +380,11 @@ const FieldMaterial = React.memo(function FieldMaterial({
       data-mp-action-width={actionWidth.toFixed(2)}
       style={explicitWidth === undefined ? undefined : { width: explicitWidth }}
     >
+      {connected && (
+        <ChoiceSourceOutline width={width} height={height} className="mp-fluid-search__edge">
+          {outline}
+        </ChoiceSourceOutline>
+      )}
       {bridge && (
         <FilletPaint
           bridge={bridge}
@@ -322,7 +395,7 @@ const FieldMaterial = React.memo(function FieldMaterial({
       )}
       <path data-mp-body="" d={bodyPath} />
       {p > 0 &&
-        (tailWidth <= 48 ? (
+        (tailWidth <= controlSize ? (
           <circle data-mp-tail="" cx={second} cy={centerY} r={tailRadius} />
         ) : (
           <path
@@ -331,15 +404,19 @@ const FieldMaterial = React.memo(function FieldMaterial({
             d={tailPath}
           />
         ))}
+      {level > 0 && (
+        <InputGlide
+          width={width}
+          height={height}
+          level={level}
+          period={settings?.period}
+          paused={settings?.paused || !loading}
+          above={above && settings?.dots !== false}
+          below={below && settings?.dots !== false}
+        />
+      )}
       <FocusContour width={width} height={height}>
-        {bridge && <path d={bridge.d} />}
-        <path d={bodyPath} />
-        {p > 0 &&
-          (tailWidth <= 48 ? (
-            <circle cx={second} cy={centerY} r={tailRadius} />
-          ) : (
-            <path transform={`translate(${width} ${centerY - tailRadius}) scale(-1 1)`} d={tailPath} />
-          ))}
+        {outline}
       </FocusContour>
     </svg>
   );
@@ -365,6 +442,7 @@ interface FieldFrameProps {
   amount: number;
   actionWidth: number;
   inputActionWidth?: number;
+  controlSize: number;
   rootClassName?: string;
   rootStyle?: React.CSSProperties;
   inputProps: React.InputHTMLAttributes<HTMLInputElement>;
@@ -376,6 +454,9 @@ interface FieldFrameProps {
   invalid?: boolean;
   status?: ValidationStatus;
   hideLabel?: boolean;
+  loading?: InputProps['loading'];
+  connected: boolean;
+  connectionProgress: number;
 }
 
 function FieldFrame({
@@ -398,6 +479,7 @@ function FieldFrame({
   amount,
   actionWidth,
   inputActionWidth,
+  controlSize,
   rootClassName,
   rootStyle,
   inputProps,
@@ -409,6 +491,9 @@ function FieldFrame({
   invalid,
   status,
   hideLabel,
+  loading,
+  connected,
+  connectionProgress,
 }: FieldFrameProps) {
   const { superellipse, reducedMotion } = useMotion();
   const { disabled, dir } = inputProps;
@@ -420,9 +505,18 @@ function FieldFrame({
       data-readonly={inputProps.readOnly || undefined}
       data-mp-reduced-motion={reducedMotion ? '' : undefined}
       data-validation={status}
+      data-density={controlSize === 32 ? 'compact' : undefined}
       data-stacked={stacked ? '' : undefined}
+      data-mp-loading={loading ? '' : undefined}
+      data-filter-connected={connected ? '' : undefined}
       dir={dir}
-      style={{ ...cornerStyle(superellipse), ...rootStyle }}
+      style={
+        {
+          ...cornerStyle(superellipse),
+          '--mp-input-size': controlSize + 'px',
+          ...rootStyle,
+        } as React.CSSProperties
+      }
     >
       {label != null && (
         <FieldLabel
@@ -436,10 +530,17 @@ function FieldFrame({
       )}
       <div ref={control} className="mp-liquid-field__control mp-field__surface">
         <FieldMaterial
+          controlSize={controlSize}
           amount={stacked ? 0 : amount}
           actionWidth={actionWidth}
           fluid={fluid && !stacked}
           width={materialWidth}
+          loading={loading}
+          above={label == null || !!hideLabel}
+          below={!present(hint) && !present(message) && !present(error)}
+          connected={connected}
+          connectionProgress={connectionProgress}
+          stacked={stacked}
         />
         <input
           {...inputProps}
@@ -458,6 +559,7 @@ function FieldFrame({
             change(next);
           }}
           aria-describedby={description}
+          aria-busy={loading ? true : inputProps['aria-busy']}
           aria-invalid={invalid || inputProps['aria-invalid']}
           data-mp-layer="interaction"
           data-mp-custom-background={inputStyle?.background || inputStyle?.backgroundColor ? '' : undefined}
@@ -491,14 +593,22 @@ function FieldFrame({
 
 function FilterAction({
   config,
+  controlSize,
   disabled,
   dir,
   onProgress,
+  sourceTailWidth,
+  sourceStacked,
+  sourceControl,
 }: {
   config: InputFilters;
+  controlSize: number;
   disabled?: boolean;
   dir?: string;
   onProgress: (progress: number) => void;
+  sourceTailWidth: number;
+  sourceStacked: boolean;
+  sourceControl: React.RefObject<HTMLDivElement | null>;
 }) {
   const {
     content,
@@ -565,8 +675,9 @@ function FilterAction({
           <Popover.Positioner
             positionMethod="fixed"
             className="mp-fluid-search__positioner"
+            anchor={sourceStacked ? sourceControl : undefined}
             dir={rightToLeft ? 'rtl' : 'ltr'}
-            sideOffset={gap}
+            sideOffset={gap * (controlSize / 48)}
             align="end"
             collisionPadding={8}
           >
@@ -588,7 +699,13 @@ function FilterAction({
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setVisibleFocus(false);
               }}
             >
-              <ChoiceSurface progress={progress} />
+              <ChoiceSurface
+                size={controlSize}
+                progress={progress}
+                sourceRef={trigger}
+                sourceTailWidth={sourceTailWidth}
+                sourceStacked={sourceStacked}
+              />
               <div
                 className="mp-popover-inner mp-fluid-search__panel"
                 style={
@@ -627,6 +744,7 @@ interface InputFieldProps extends InputProps {
  */
 const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function InputField(
   {
+    density = 'default',
     label,
     hideLabel,
     requiredIndicator,
@@ -641,6 +759,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
     statusLabel,
     message,
     endAction,
+    loading,
     filters,
     presentation = 'input',
     id,
@@ -668,20 +787,23 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
   const hasStatus = validation !== 'idle';
   const amount = useSpring(hasClear || hasStatus || !!endAction || !!filters ? 1 : 0);
   const [filterProgress, setFilterProgress] = React.useState(0);
-  const measured = useWidth(feedback, 48, status !== undefined);
+  const compact = density === 'compact';
+  const controlSize = compact ? 32 : 48;
+  const measured = useWidth(feedback, controlSize, status !== undefined);
   const controlWidth = useWidth(control, 320);
   const materialWidth = useInputPaintWidth(input, control);
-  const statusWidth = hasStatus ? Math.max(48, measured) : 0;
-  const filterOffset = filters ? 48 : 0;
+  const statusWidth = hasStatus ? Math.max(controlSize, measured) : 0;
+  const filterOffset = filters ? controlSize : 0;
   const endOffset = filterOffset;
-  const clearOffset = endOffset + (endAction ? 48 : 0);
-  const statusOffset = clearOffset + (hasClear ? 48 : 0);
-  const actionWidth = Math.max(statusOffset + statusWidth, clearable ? 48 : 0);
+  const clearOffset = endOffset + (endAction ? controlSize : 0);
+  const statusOffset = clearOffset + (hasClear ? controlSize : 0);
+  const actionWidth = Math.max(statusOffset + statusWidth, clearable ? controlSize : 0);
   const animatedActionWidth = useSpring(actionWidth);
   const hasVisibleAction = hasClear || hasStatus || !!endAction || !!filters;
   const type = inputProps.type || (filters ? 'search' : 'text');
   const search = type === 'search';
-  const stacked = hasVisibleAction && actionWidth > (materialWidth ?? controlWidth) - (search ? 120 : 90);
+  const inputSpace = compact ? (search ? 88 : 64) : search ? 120 : 90;
+  const stacked = hasVisibleAction && actionWidth > (materialWidth ?? controlWidth) - inputSpace;
   const labels: Record<ValidationStatus, string> = {
     idle: '',
     validating: 'Checking',
@@ -721,6 +843,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
   return (
     <FieldFrame
       root={root}
+      controlSize={controlSize}
       control={control}
       input={input}
       label={label}
@@ -748,6 +871,9 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
       fluid={fluid}
       stacked={stacked}
       materialWidth={materialWidth}
+      loading={loading}
+      connected={!!filters && filterProgress > 0.001}
+      connectionProgress={filterProgress}
       rootClassName={
         presentation === 'input'
           ? ['mp-field', search && 'mp-fluid-search'].filter(Boolean).join(' ')
@@ -780,7 +906,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
                   {
                     opacity: hasStatus ? clamp(amount, 0, 1) : 0,
                     '--mp-clear-offset': `${statusOffset}px`,
-                    '--mp-input-space': search ? '120px' : '90px',
+                    '--mp-input-space': inputSpace + 'px',
                   } as React.CSSProperties
                 }
               >
@@ -822,9 +948,20 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
           {filters && (
             <FilterAction
               config={filters}
+              controlSize={controlSize}
               disabled={inputProps.disabled}
               dir={inputProps.dir}
               onProgress={setFilterProgress}
+              sourceTailWidth={
+                stacked
+                  ? controlSize
+                  : Math.max(
+                      controlSize,
+                      Math.min(animatedActionWidth, (materialWidth ?? controlWidth) - controlSize * 0.75),
+                    )
+              }
+              sourceStacked={stacked}
+              sourceControl={control}
             />
           )}
         </>

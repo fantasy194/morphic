@@ -7,20 +7,18 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
+  border-radius: calc(18px * var(--mp-corner-scale, 0.6666667));
   color: var(--mp-accent);
   background: transparent;
 }
 @supports (corner-shape: superellipse(1)) {
   .tools .mp-popover-trigger {
-    border-radius: 12px;
+    border-radius: 18px;
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
   }
 }
-.tools .mp-popover-trigger[aria-expanded='true'] {
-  background: var(--mp-surface);
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
+.tools .mp-popover-trigger[data-mp-popover-painted] {
+  background: var(--mp-floating);
 }
 
 .tools .mp-popover-trigger[aria-expanded='true']:not(:active, [data-mp-feedback-pressed]) {

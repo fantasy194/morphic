@@ -541,37 +541,42 @@ test('a large fillet radius still releases branches on a narrow viewport', async
   }
 });
 
-test('popover seam stays flat and keeps text unfiltered in both themes', async ({ page }) => {
+test('popover has a continuous solid outline and keeps text unfiltered in both themes', async ({ page }) => {
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => document.documentElement.setAttribute('data-mp-theme', value), theme);
     const trigger = page.getByRole('button', { name: 'More filters' });
     await trigger.click();
     const popup = page.getByRole('dialog', { name: 'Filters' });
-    await expect(popup.locator('.mp-popover-seam [data-mp-seam] path[filter]').first()).toBeVisible();
-    await expect
-      .poll(async () => Number(await popup.locator('feGaussianBlur').getAttribute('stdDeviation')))
-      .toBeCloseTo(0.64, 3);
+    const outline = popup.locator('.mp-popover-outline__line');
+    await expect(outline).toBeVisible();
+    await expect(outline).toHaveCSS('stroke-width', '1px');
+    await expect(popup.locator('.mp-popover-outline__fill')).toBeVisible();
+    await expect(popup.locator('filter')).toHaveCount(0);
     const appearance = await popup.evaluate((element) => {
       const surface = getComputedStyle(element.querySelector('.mp-popover-surface')!);
       const inner = getComputedStyle(element.querySelector('.mp-popover-inner')!);
+      const fill = getComputedStyle(element.querySelector('.mp-popover-outline__fill')!);
+      const line = getComputedStyle(element.querySelector('.mp-popover-outline__line')!);
       return {
-        background: surface.backgroundColor,
+        fill: fill.fill,
+        stroke: line.stroke,
         border: surface.borderTopWidth,
         shadow: surface.boxShadow,
         textFilter: inner.filter,
       };
     });
-    expect(appearance.background).toBe(
+    expect(appearance.fill).toBe(
       await trigger.evaluate((element) => getComputedStyle(element).backgroundColor),
     );
+    expect(appearance.stroke).not.toBe('none');
     expect(appearance).toMatchObject({ border: '0px', shadow: 'none', textFilter: 'none' });
     await page.keyboard.press('Escape');
     await expect(popup).not.toBeVisible();
   }
   await page.getByRole('button', { name: 'Unblurred panel' }).click();
   const unblurred = page.getByRole('dialog', { name: 'Quiet panel' });
-  await expect(unblurred.locator('.mp-popover-seam path[data-mp-bridge]').first()).toBeVisible();
-  await expect(unblurred.locator('.mp-popover-seam [data-mp-seam]')).toHaveCount(0);
+  await expect(unblurred.locator('.mp-popover-outline__line')).toBeVisible();
+  await expect(unblurred.locator('.mp-popover-outline__line')).toHaveCSS('stroke-width', '1px');
   await expect(unblurred.locator('filter')).toHaveCount(0);
 });
 

@@ -55,12 +55,9 @@
   box-sizing: border-box;
   min-inline-size: 0;
   padding: 14px;
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-floating-border);
   border-radius: calc(17px * var(--mp-corner-scale, 0.667));
   background: var(--mp-floating);
-  box-shadow:
-    0 2px 5px rgb(0 0 0 / 0.08),
-    0 6px 10px rgb(0 0 0 / 0.15);
   animation: mp-toast-arrive 180ms ease-out both;
   --mp-toast-signal: var(--mp-accent);
 }

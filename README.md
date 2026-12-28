@@ -6,7 +6,7 @@
 
 [Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
-**Morphic v0.9.0** groups 99 examples under 48 component entries. Open the [calendar](https://fantasy194.github.io/morphic/#/components/Calendar) to unfold the date pill, pick a range, select several dates or try a time preset. In [Project activity](https://fantasy194.github.io/morphic/#/components/data), apply a date range and select a chart point to see its events.
+**Morphic v0.10.0** groups 103 examples under 48 component entries. [Try a loading input](https://fantasy194.github.io/morphic/#/components/Input/loading) with a moving outline and a stationary caret. In the [playground](https://fantasy194.github.io/morphic/), drag the disks into one circle and pull them apart again. Open the theme picker to see the new continuous outline around its button and panel.
 
 For a working screen, combine [date and time fields](docs/inputs.md#calendar) with a searchable `Select` and a [paged table](docs/data.md#server-owned-pages). `SectionHeader`, `SplitPane` and `ScrollArea` take care of the surrounding layout. `MorphicChart` and `MorphicTimeline` expose the same data as observations and ordered events.
 
@@ -63,14 +63,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/core.js) works on its own.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.10.0
 ```
 
 ```tsx
@@ -102,6 +102,8 @@ Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommit
 ## Components
 
 Start with the action or value. For example, a form can add clearing, a second action and a filter panel to the same [Input](https://fantasy194.github.io/morphic/#/components/Input). [Switch the actions independently](https://fantasy194.github.io/morphic/#/components/Input/endAction) while keeping the draft.
+
+For dense layouts, try the compact [Input](https://fantasy194.github.io/morphic/#/components/Input/compact), [Switch](https://fantasy194.github.io/morphic/#/components/Switch/compact) and [RadioGroup](https://fantasy194.github.io/morphic/#/components/RadioGroup/compact). Input uses `density="compact"`, leaving its native numeric `size` attribute intact. Switch, RadioGroup and SegmentedControl use `size="compact"`.
 
 | Intent | Component and options |
 | --- | --- |

@@ -39,6 +39,34 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 
 [Try both switches](https://fantasy194.github.io/morphic/#/components/Input/endAction) with a draft in the field. Each switch adds or removes one capability without replacing the native input. When space runs out the actions move below the editor.
 
+For a 32px field, use [`density="compact"`](https://fantasy194.github.io/morphic/#/components/Input/compact). Omit it or use `density="default"` for the 48px field. Native `size` remains a numeric width in characters, so `<Input label="Find tasks" density="compact" size={18} />` keeps both meanings. The field CSS sets its width to 100%; `size` does not limit the entered length. Allow extra height when actions wrap.
+
+## Loading while editing
+
+[Try the traveling wave](https://fantasy194.github.io/morphic/#/components/Input/loading). Set `loading={pending}` to join the action and field into a single moving shape. The value, selection, caret and buttons stay in their original positions. The host starts, finishes and cancels the request.
+
+```tsx
+<Input
+  label="Find tasks"
+  hideLabel
+  name="query"
+  value={query}
+  onValueChange={setQuery}
+  loading={pending && { period: 1.28, dots: true, paused }}
+  endAction={
+    pending
+      ? { label: 'Stop search', icon: <Icon name="x" />, onClick: cancel }
+      : { label: 'Search', icon: <Icon name="arrow-up" />, onClick: search }
+  }
+/>
+```
+
+The period defaults to 1.28 seconds at normal speed and accepts 0.65–12 seconds. The wave follows the shared motion speed. Set `dots: false` to hide the trail. A visible label or hint reserves its side of the field. For dense forms, disable the dots or leave about 52px of space on the exposed sides.
+
+The input reports `aria-busy="true"` while loading and stays editable. Pausing the wave leaves the busy state intact. Use a status message to explain work to screen readers. Keep validation separate through `status` and `message`. The example stops on edit or Escape and starts again on Enter. Those choices belong to the host.
+
+Reduced motion holds the shape still. In forced colors, the native text and focus outline remain visible. A filter panel keeps its attachment while open. A narrow field with wrapped actions retains its fill and skips the wave.
+
 ## Which interaction fits?
 
 | Pattern | Relationship | Behavior |

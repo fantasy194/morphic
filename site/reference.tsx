@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import {
   Icon,
   Button,
@@ -47,6 +47,8 @@ const slowable = new Set([
   'Slider',
   'LiquidInput',
   'InputActions',
+  'InputLoading',
+  'InputCompact',
   'FluidSearch',
   'LiquidTokens',
   'MagneticStepper',
@@ -70,12 +72,14 @@ const slowable = new Set([
   'LiquidSlider',
   'LiquidTransition',
   'SegmentedControl',
+  'RadioGroupCompact',
   'SourceToast',
   'SourceToastSingle',
   'FusionPair',
   'FusionField',
   'SharedElement',
   'Switch',
+  'SwitchCompact',
   'Stagger',
   'RollingNumber',
 ]);
@@ -267,24 +271,52 @@ export function Components({ current }: { current: Entry }) {
   const showSlow = slowable.has(current.name) && !reducedMotion;
   const list = useRef<HTMLDivElement>(null);
   const [exampleTrack, setExampleTrack] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (query) return;
+  useLayoutEffect(() => {
     const node = list.current;
-    const active = node?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!node || !active) return;
-    function reveal() {
-      if (!node || !active || !node.clientHeight) return;
+    if (!node) return;
+    const active = query ? null : node.querySelector<HTMLElement>('a[aria-current="page"]');
+    let frame = 0;
+    let hadViewport = node.clientHeight > 0;
+    function reveal(force = false) {
+      frame = 0;
+      if (!node) return;
+      const before = node.getBoundingClientRect();
+      const oldLink = active?.getBoundingClientRect();
+      // Do not pull the index back to the current route if someone has
+      // deliberately scrolled elsewhere to browse it.
+      const keepVisible =
+        force || !!(oldLink && oldLink.top >= before.top + 8 && oldLink.bottom <= before.bottom - 8);
+      // Before the sticky sidebar reaches its top inset, its natural top can
+      // be lower than 22px. Limit the scrollport to the space actually visible.
+      const available = Math.max(0, Math.floor(window.innerHeight - Math.max(0, before.top) - 8));
+      const maxHeight = `${available}px`;
+      if (node.style.maxHeight !== maxHeight) node.style.maxHeight = maxHeight;
+      const hasViewport = node.clientHeight > 0;
+      const becameVisible = !hadViewport && hasViewport;
+      hadViewport = hasViewport;
+      if (!active || (!keepVisible && !becameVisible) || !hasViewport) return;
       const box = node.getBoundingClientRect();
       const link = active.getBoundingClientRect();
-      const top = Math.max(box.top, 0);
-      const bottom = Math.min(box.bottom, window.innerHeight);
+      const top = Math.max(box.top + 8, 8);
+      const bottom = Math.min(box.bottom - 8, window.innerHeight - 8);
+      if (bottom <= top) return;
       if (link.top < top || link.bottom > bottom)
         node.scrollTop += link.top - top - (bottom - top - link.height) / 2;
     }
-    reveal();
-    const observer = new ResizeObserver(reveal);
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(() => reveal());
+    }
+    reveal(true);
+    const observer = new ResizeObserver(schedule);
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule);
+    };
   }, [component, query]);
   const all = { value: 'all', label: t('All components', '全部组件'), href: '#/components' };
   const onNavigate = () => {

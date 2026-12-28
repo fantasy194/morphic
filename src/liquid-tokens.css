@@ -240,7 +240,7 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-floating-border);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
   background: var(--mp-floating);
 }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Popover outline verification</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      main { min-height: 100vh; background: #e8e8e8; color: #20202a; }
+      .case { position: fixed; }
+      .circle { top: 40px; right: 12px; }
+      .circle .mp-popover-trigger { min-height: 44px; width: 44px; height: 44px; padding: 0; border-radius: 50%; corner-shape: round; }
+      .wide { left: 22px; bottom: 30px; }
+      .wide .mp-popover-trigger { width: 220px; }
+      .detached { left: 50%; top: 100px; }
+      .matched { left: 50%; bottom: 25px; }
+      .extras { position: fixed; left: 25px; top: 32px; display: flex; gap: 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./flow-popover.tsx"></script>
+  </body>
+</html>

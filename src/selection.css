@@ -41,6 +41,18 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+.mp-segments--compact {
+  padding: 3px;
+}
+
+.mp-segments--compact .mp-segment {
+  min-width: 36px;
+  min-height: 26px;
+  padding-inline: 10px;
+  border-radius: calc(13px * var(--mp-corner-scale, 0.6667));
+  font-size: 0.8125rem;
+}
+
 .mp-selection-label {
   display: inline-flex;
   align-items: center;

@@ -92,7 +92,7 @@ try {
         "const css = readFileSync(new URL(import.meta.resolve('@fantasy194/morphic/styles.css')), 'utf8');",
         "assert.ok(css.includes('.mp-rolling-number') && !css.includes('@import'));",
         "for (const selector of ['.mp-icon','.mp-text-transition','.mp-cal-panel','.mp-chart','.mp-timeline','.mp-split-pane','.mp-section-header','.mp-loading']) assert.ok(css.includes(selector), selector);",
-        "for (const token of ['--mp-feedback','--mp-elevation','--mp-floating','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','--mp-primary','--mp-primary-ink','--mp-code-font','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
+        "for (const token of ['--mp-feedback','--mp-floating-border','.mp-input-glide','--mp-floating','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','--mp-primary','--mp-primary-ink','--mp-code-font','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
         "for (const name of ['violet','blue','teal','aqua','cyan','amber','rose','slate']) assert.ok(css.includes(\"[data-mp-palette='\" + name + \"']\"), name);",
         'assert.ok(fillet(0,0,52,102,0,43,16)?.d);',
         ...catalog.map(

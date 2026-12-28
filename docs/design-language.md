@@ -49,11 +49,11 @@ Use the smallest surface that unambiguously identifies the target. In the lab, t
 
 Set the palette independently of light and dark mode. Each changes paper, controls, ink and liquid bodies together. A tag and its connecting material share one fill with enough contrast against the focused field. Keep success and error cues stable across palettes. In the playground, a deliberate theme change spreads from the control that changed it. Page content stays at its original size and position. Reduced motion applies the new colors immediately.
 
-## Depth follows overlap
+## Outlines show overlap
 
 Keep persistent controls and reading surfaces flat. When a menu covers selected rows, give it a distinct fill. The row button, curved join and menu share that fill. An input or select already has a visible surface, so its panel keeps that color.
 
-Check the edge where the panel crosses onto a matching background. A tight contact shadow defines the edge and a wider, softer shadow shows the overlap. Paint the join above both shadows. Keep text, icons and hit targets out of the effect.
+Where a panel crosses a matching background, trace its outside edge with a solid, one-pixel line. Mix a little accent into the floating fill to define that line. A connected button, neck and panel read as one shape. A detached panel has its own complete outline. Keep icon, text and focus layers independent of that paint.
 
 ## Content, interaction and material
 
@@ -73,11 +73,11 @@ Start with the state someone changes and the operation that commits it. A presen
 
 | Starting point | Add a capability | Keep separate |
 | --- | --- | --- |
-| `Input` edits one native value | `clearable`, `endAction`, `status` and `filters` can share one field | `LiquidTokens` edits a list. `MagneticStepper` has numeric bounds and a draft. |
+| `Input` edits one native value | `clearable`, `endAction`, `status`, `filters` and `density="compact"` can share one field | `LiquidTokens` edits a list. `MagneticStepper` has numeric bounds and a draft. |
 | `Composer` sends a multiline draft | `suggestions`, `onAttach` and `onVoice` leave the textarea mounted | Sending can be rejected, so preserve the draft until acceptance. |
 | `Button` fires an action | `magnetic` moves paint and label together. `iconLabel` names an icon. Intrinsic bounds respond to content. | `CopyButton` owns a clipboard request. `Link` follows an address. |
 | `Checkbox` toggles an independent choice | `size="compact"`, `hideLabel` and `checked="mixed"` support dense rows and partial selection | `Switch` represents a binary setting. It has no partial state. |
-| `RadioGroup` accepts one choice | `segmented` puts the choices on a track | `Select` opens a list. `GooeyTabs` switches panels. `SharedElement` moves a visual between layouts. |
+| `RadioGroup` accepts one choice | `segmented` puts the choices on a track; `size="compact"` works in either presentation | `Select` opens a list. `GooeyTabs` switches panels. `SharedElement` moves a visual between layouts. |
 | `Slider` chooses a range value | `magneticStop` adds a second target at the last reachable step | `MorphicProgress` reports completed work. |
 | `FilterChips` selects conditions | `variant="applied"` displays conditions that can be removed | A tag editor can also create values. |
 | `Menu` offers commands | `contextual` anchors a command list to the relevant item | `MorphingPopover` can contain a form. `Dialog` takes modal focus. |
@@ -88,6 +88,8 @@ Start with the state someone changes and the operation that commits it. A presen
 | `RefreshControl` requests new data | Optional countdown and activity signals pause background updates. | The owner confirms completion, decides when to retry and supplies the latest successful timestamp. |
 
 The directory groups examples by these decisions. A new visual preset should start as a small example using existing props. Introduce a new public name when a caller must manage a distinct task.
+
+Compact controls keep the same value and keyboard contract. Allow room for wrapped input actions and for the larger touch target of a compact `Switch`.
 
 ## Selection through time
 
@@ -152,6 +154,8 @@ The mark uses a fourth-order superellipse. Only the neck between the disks is so
 For a moving selection, pair the outer track and inner highlight. The global `superellipse` exponent controls the turn, from round (2) to more rectangular (5), with 3 as the default. Apply the same exponent to the free corners of fields, buttons, sheets and the composer. Keep the circular contact points that define a fillet. Keep a consistent gap through the corners when the selection rests on the first or last item. This applies to the compact renderer control, view settings and panel tabs. A switch retains its circular thumb and circular track ends.
 
 ## Design references
+
+The input loading gesture follows the supplied Glide study in `morphic-flow.html`. The traveling wave indicates pending work. Its shape never signals a successful result.
 
 - [Liquid Glass](https://github.com/bilalgursen/liquid-glass) informed the timing of a surface stretching from an origin and returning to it. Morphic uses solid fills, local softness and independently computed paths.
 - [Liquid Glass Toast](https://liquidglass.onemorethink.dev/docs/toast) inspired a local response around the arriving message. Morphic draws a small field of points and deforms its own capsule. It never captures or distorts the host page.

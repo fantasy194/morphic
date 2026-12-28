@@ -5,6 +5,7 @@ const coreColorTokens = [
   '--mp-panel',
   '--mp-surface',
   '--mp-floating',
+  '--mp-floating-border',
   '--mp-track',
   '--mp-line',
   '--mp-text',

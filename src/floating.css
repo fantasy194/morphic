@@ -1,0 +1,11 @@
+/* Selection is inset into the open surface. A dark panel uses the deeper
+   panel tone, so its active row remains distinct from the outer contour. */
+@media (forced-colors: none) {
+  @supports (color: light-dark(white, black)) {
+    .mp-menu-item::before,
+    .mp-data-menu-item[data-highlighted]::before,
+    .mp-liquid-tokens__options li[aria-selected='true'] {
+      background: light-dark(var(--mp-soft), var(--mp-panel));
+    }
+  }
+}

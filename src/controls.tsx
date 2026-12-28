@@ -282,12 +282,21 @@ export const MagneticButton = React.forwardRef<HTMLButtonElement, MagneticButton
 
 type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
 
+/** Compact switches fit 32px desktop rows, with a larger target on touch screens. */
+export type SwitchSize = 'default' | 'compact';
+
+const switchGeometry = {
+  default: { trackWidth: 48, trackHeight: 28, thumbSize: 20, inset: 4 },
+  compact: { trackWidth: 32, trackHeight: 18, thumbSize: 14, inset: 2 },
+} as const;
+
 export interface SwitchProps extends Omit<
   SwitchRootProps,
-  'children' | 'className' | 'render' | 'onCheckedChange'
+  'children' | 'className' | 'render' | 'onCheckedChange' | 'size'
 > {
   label?: React.ReactNode;
   className?: string;
+  size?: SwitchSize;
   onCheckedChange?: (checked: boolean) => void;
   /** Keep the accepted value visible and prevent changes while work is in progress. */
   loading?: boolean;
@@ -296,14 +305,20 @@ export interface SwitchProps extends Omit<
 function SwitchThumb({
   checked,
   loading,
+  geometry,
   elementProps,
 }: {
   checked: boolean;
   loading: boolean;
+  geometry: (typeof switchGeometry)[SwitchSize];
   elementProps: React.ComponentPropsWithRef<'span'>;
 }) {
-  const frame = useSurfaceTravel(checked ? 20 : 0, 20, 20);
-  const x = Math.max(-2, Math.min(42 - frame.width, frame.x));
+  const { trackWidth, thumbSize, inset } = geometry;
+  const travel = trackWidth - thumbSize - inset * 2;
+  const frame = useSurfaceTravel(checked ? travel : 0, thumbSize, thumbSize);
+  // Leave half the inset on each side even at the peak of the spring.
+  const overshoot = inset / 2;
+  const x = Math.max(-overshoot, Math.min(travel + overshoot - (frame.width - thumbSize), frame.x));
   return (
     <span
       {...elementProps}
@@ -311,7 +326,7 @@ function SwitchThumb({
       style={{
         ...elementProps.style,
         transformOrigin: 'top left',
-        transform: `translate(${x}px, ${frame.y}px) scale(${frame.width / 20}, ${frame.height / 20})`,
+        transform: `translate(${x}px, ${frame.y}px) scale(${frame.width / thumbSize}, ${frame.height / thumbSize})`,
       }}
     >
       {loading && <LoadingIndicator label={null} />}
@@ -321,10 +336,22 @@ function SwitchThumb({
 
 /** An accessible switch with a springing thumb and a native form value. */
 export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
-  { label, className, onCheckedChange, disabled, loading = false, checked, defaultChecked, form, ...props },
+  {
+    label,
+    className,
+    size = 'default',
+    onCheckedChange,
+    disabled,
+    loading = false,
+    checked,
+    defaultChecked,
+    form,
+    ...props
+  },
   ref,
 ) {
   const { reducedMotion } = useMotion();
+  const geometry = switchGeometry[size] ?? switchGeometry.default;
   const labelRef = React.useRef<HTMLLabelElement>(null);
   const initial = React.useRef(Boolean(defaultChecked));
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
@@ -347,7 +374,19 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
       {...feedbackKeyboard}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       data-mp-loading={loading ? '' : undefined}
-      className={join('mp-switch', inactive && 'mp-control--disabled')}
+      className={join(
+        'mp-switch',
+        size === 'compact' && 'mp-switch--compact',
+        inactive && 'mp-control--disabled',
+      )}
+      style={
+        {
+          '--mp-switch-track-width': `${geometry.trackWidth}px`,
+          '--mp-switch-track-height': `${geometry.trackHeight}px`,
+          '--mp-switch-thumb-size': `${geometry.thumbSize}px`,
+          '--mp-switch-inset': `${geometry.inset}px`,
+        } as React.CSSProperties
+      }
     >
       <BaseSwitch.Root
         {...props}
@@ -365,7 +404,12 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
         <BaseSwitch.Thumb
           className="mp-switch__thumb"
           render={(elementProps, state) => (
-            <SwitchThumb elementProps={elementProps} checked={state.checked} loading={loading} />
+            <SwitchThumb
+              elementProps={elementProps}
+              checked={state.checked}
+              loading={loading}
+              geometry={geometry}
+            />
           )}
         />
       </BaseSwitch.Root>
