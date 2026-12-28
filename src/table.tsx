@@ -24,6 +24,7 @@ import { FilterChips } from './filter-chips.js';
 import { Menu } from './menu.js';
 import { getRowActivationProps, MorphicPagination, MorphicSortButton } from './table-parts.js';
 import { ErrorState } from './error-state.js';
+import { Icon } from './icon.js';
 import { useTableColumns } from './table-columns.js';
 import { MorphicCheckbox, SelectionDock, SelectionRail } from './table-selection.js';
 import {
@@ -162,19 +163,9 @@ const emptyView: MorphicTableView = {
 function Caret({ expanded }: { expanded: boolean }) {
   const angle = useSpring(expanded ? 90 : 0);
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m6 3.5 4.5 4.5L6 12.5" transform={'rotate(' + angle + ' 8 8)'} />
-    </svg>
+    <span style={{ display: 'inline-flex', transform: `rotate(${angle}deg)` }}>
+      <Icon name="chevron-right" size={16} />
+    </span>
   );
 }
 

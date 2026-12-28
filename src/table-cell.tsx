@@ -6,6 +6,7 @@ import { feedbackKeyboard } from './feedback.js';
 import * as React from 'react';
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpringEffect } from './motion.js';
+import { Icon } from './icon.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -26,31 +27,6 @@ export interface MorphicCellProps {
   /** Optional display for the confirmed value. The editor always uses value. */
   children?: React.ReactNode;
   className?: string;
-}
-
-function EditIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M3 11.8 3.5 9l6.9-6.9a1.6 1.6 0 0 1 2.3 2.3l-6.9 6.9-2.8.5Z" />
-      <path d="m9.4 3.1 3.5 3.5" />
-    </svg>
-  );
-}
-
-function SaveIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-      <path d="m3.2 8.1 3.1 3.1 6.5-6.5" />
-    </svg>
-  );
-}
-
-function CancelIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-      <path d="m4.3 4.3 7.4 7.4M11.7 4.3l-7.4 7.4" />
-    </svg>
-  );
 }
 
 /**
@@ -272,7 +248,7 @@ export function MorphicCell({
               }}
             >
               <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <SaveIcon />
+              <Icon name="check" size={16} />
             </button>
             <button
               type="button"
@@ -287,7 +263,7 @@ export function MorphicCell({
               }}
             >
               <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <CancelIcon />
+              <Icon name="x" size={16} />
             </button>
             <span className="mp-data-cell__sr" id={hintId}>
               {copy.hint}
@@ -329,7 +305,7 @@ export function MorphicCell({
               }}
             >
               <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <EditIcon />
+              <Icon name="pencil" size={16} />
             </button>
           </>
         )}

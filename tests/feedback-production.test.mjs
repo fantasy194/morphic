@@ -10,7 +10,8 @@ test('a capped badge exposes the real count and keeps decorative marks hidden', 
   const markup = renderToStaticMarkup(
     createElement(Badge, { count: 125, maxCount: 99, dot: true }, 'Messages'),
   );
-  assert.match(markup, /mp-badge__count" aria-hidden="true">99\+<\/span>/);
+  assert.match(markup, /mp-badge__count" aria-hidden="true"><span class="mp-rolling-number">/);
+  assert.match(markup, /mp-rolling-sr">99\+<\/span>/);
   assert.match(markup, /mp-badge__sr"> 125<\/span>/);
   assert.match(markup, /mp-badge__dot" aria-hidden="true"/);
   assert.match(renderToStaticMarkup(createElement(Badge, { count: 0 })), /mp-badge__sr">0<\/span>/);

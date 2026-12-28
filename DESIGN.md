@@ -34,34 +34,34 @@ colors:
   disk-dark: "#b49aff"
 typography:
   display:
-    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontFamily: "Manrope, Manrope Variable, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "clamp(2.2rem, 4.3vw, 3.4rem)"
     fontWeight: 780
     lineHeight: 1.14
     letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontFamily: "Manrope, Manrope Variable, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "25px"
     fontWeight: 760
     lineHeight: 1.14
     letterSpacing: "-0.032em"
   title:
-    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontFamily: "Manrope, Manrope Variable, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 720
     lineHeight: 1.14
     letterSpacing: "-0.018em"
   body:
-    fontFamily: "Manrope, system-ui, PingFang SC, Microsoft YaHei, sans-serif"
+    fontFamily: "Manrope, Manrope Variable, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "15px"
     lineHeight: 1.65
   control:
-    fontFamily: "system-ui, -apple-system, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontFamily: "Manrope, Manrope Variable, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "0.9rem"
     fontWeight: 650
     lineHeight: 1.2
   code:
-    fontFamily: "SFMono-Regular, Consolas, Liberation Mono, monospace"
+    fontFamily: "ui-monospace, SFMono-Regular, Consolas, Liberation Mono, Noto Sans Mono CJK SC, Noto Sans SC Variable, Noto Sans SC, PingFang SC, Microsoft YaHei, monospace"
     fontSize: "13.5px"
     lineHeight: 1.7
 rounded:
@@ -120,11 +120,12 @@ Liquid Motion System provides direct manipulation, ordered entrances, shared ele
 
 ## Colors
 
-**Color roles.** Pick the color family with `data-mp-palette` and the brightness with `data-mp-theme`. The six presets are `violet` (default), `blue`, `teal`, `amber`, `rose` and `slate`. Each defines a complete set of related surfaces. Use roles from `src/tokens.css` throughout a component. Keep success and error colors independent of the chosen accent.
+**Color roles.** Pick the color family with `data-mp-palette` and the brightness with `data-mp-theme`. The eight presets are `violet` (default), `blue`, `teal`, `aqua`, `cyan`, `amber`, `rose` and `slate`. Each defines a complete set of related surfaces. Use roles from `src/tokens.css` throughout a component. Keep success and error colors independent of the chosen accent.
 
 | Pair | Function |
 | --- | --- |
-| `--mp-accent` and `--mp-accent-ink` | Primary control and its foreground |
+| `--mp-accent` and `--mp-accent-ink` | Selected controls, small actions and their foregrounds |
+| `--mp-primary` and `--mp-primary-ink` | Optional fill and text for a solid primary Button. Aqua and Cyan use the bright material with dark text. Other presets use the accent pair. |
 | `--mp-soft` and `--mp-text` | Selected backgrounds and readable labels |
 | `--mp-bg` and `--mp-panel` | Page and primary work surfaces |
 | `--mp-surface`, `--mp-track` and `--mp-line` | Control backgrounds, tracks and fine separators |
@@ -137,7 +138,7 @@ The site also defines `--stage`, `--stage-ink` and `--blob` for the large experi
 
 ## Typography
 
-The site uses variable Manrope for headings, body and controls. Library components inherit the system sans stack through `--mp-font`. Code uses SFMono-Regular, Consolas and Liberation Mono with a monospace fallback.
+Use variable Manrope for the Latin alphabet and figures. Noto Sans SC supplies simplified Chinese. Set `--mp-font` on a host to replace the base face. Override `--mp-heading-font`, `--mp-control-font` or `--mp-number-font` where one role needs a different face. Code uses `--mp-code-font`. The reference site serves its own font subsets, and the library falls back to locally available fonts.
 
 - The responsive playground title uses the `display` token. Component reference titles range from 35px to 47px.
 - The `headline` and `title` tokens describe section and example headings.
@@ -154,7 +155,9 @@ At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examp
 
 Use adjacent fills and thin borders for resting surfaces. Reserve shadows for panels that overlap other content. `--mp-elevation` sets their strength from `0` to `1.5`, with `1` as the default. A connected panel casts the shadow below its bridge. The dialog backdrop uses `rgb(13 10 23 / 0.55)`. The range thumb uses `0 0 0 1px var(--mp-accent)` to draw a crisp ring.
 
-**Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters.
+**Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters. A short label can roll and soften on its own layer while its container moves. The accepted label stays accessible throughout.
+
+**Iconography.** Use the Lucide set in `Icon` with currentColor, consistent stroke weight and optical sizes appropriate to the adjacent type. Give icon-only actions a name. Preserve original paths for geometry, data and animation. Keep the Morphic mark distinct.
 
 ## Motion
 

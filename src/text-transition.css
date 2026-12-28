@@ -1,0 +1,46 @@
+.mp-text-transition {
+  display: inline-grid;
+  position: relative;
+  box-sizing: content-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.mp-text-transition__layer {
+  grid-area: 1 / 1;
+  display: block;
+  min-inline-size: 0;
+  transform-origin: center;
+}
+
+.mp-text-transition__layer[aria-hidden='true'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A spring can undershoot by a fraction of a glyph. Keep both labels on
+   one line while the box moves, without preventing natural wrapping at rest. */
+.mp-text-transition[data-mp-resizing][data-mp-single-line] > .mp-text-transition__layer {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  justify-self: center;
+  inline-size: max-content;
+  max-inline-size: none;
+}
+
+.mp-text-transition[data-mp-resizing][data-mp-single-line] > [aria-hidden='true'] {
+  inset-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-text-transition__layer {
+    filter: none !important;
+  }
+}

@@ -406,9 +406,11 @@ test('draggable target bends only during preview and returns on cancellation', a
   await expect(pair).toHaveAttribute('data-mp-fusion', 'joined');
   await expect(pair.locator('[data-mp-bridge]')).toHaveAttribute('d', /A/);
   await expect(pair.locator('[data-mp-seam] path[data-mp-bridge][filter]')).toHaveCount(1);
-  await expect(area.locator('.mp-liquid-drag-art > g[stroke]')).not.toHaveAttribute('filter');
+  const marks = area.locator('.mp-liquid-drag-art > g:has(> .mp-icon)');
+  await expect(marks).not.toHaveAttribute('filter');
+  await expect(marks.locator('.mp-icon')).toHaveCount(2);
   await page.mouse.move(rect.x + rect.width - 64, rect.y + 68, { steps: 5 });
-  await expect(area.locator('.mp-liquid-drag-art > g[stroke] > path')).toHaveAttribute('opacity', '0');
+  await expect(marks.locator('.lucide-plus')).toHaveAttribute('opacity', '0');
   await expect(page.getByTestId('attached')).toHaveText('false');
   await dragCancel(page, hit);
   await expect(page.getByTestId('attached')).toHaveText('false');

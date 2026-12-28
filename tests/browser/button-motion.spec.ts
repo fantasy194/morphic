@@ -174,7 +174,9 @@ test('magnetic content follows its surface while the native target remains fixed
   const directIcon = page.getByTestId('direct-icon');
   await expect(directIcon).toHaveAccessibleName('Direct icon');
   await expect(directIcon).toHaveAttribute('data-mp-round', '');
-  expect((await directIcon.boundingBox())!.width).toBe(44);
+  // Firefox computes DOMRect edges at subpixel precision even for a 44px square.
+  await expect(directIcon).toHaveCSS('width', '44px');
+  expect((await directIcon.boundingBox())!.width).toBeCloseTo(44, 3);
   await button.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('count')).toHaveText('1');

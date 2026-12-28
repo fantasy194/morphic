@@ -3,7 +3,7 @@
 .mp-cal-popup {
   box-sizing: border-box;
   color: var(--mp-text);
-  font: 500 0.875rem/1.45 var(--mp-font);
+  font: 500 0.875rem/1.45 var(--mp-control-font, var(--mp-font));
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
 }
@@ -36,19 +36,13 @@
 .mp-cal-trigger svg {
   flex-shrink: 0;
 }
-.mp-calendar[data-presentation='expand'] .mp-cal-trigger {
-  border-radius: 100vw;
-  corner-shape: round;
-}
-.mp-calendar[data-presentation='expand'] .mp-cal-trigger .mp-button__surface {
+.mp-calendar:not([data-presentation='inline']) .mp-cal-trigger .mp-button__surface {
   background: var(--mp-text);
-  border-radius: inherit;
-  corner-shape: round;
 }
-.mp-calendar[data-presentation='expand'] .mp-cal-trigger .mp-button__content {
+.mp-calendar:not([data-presentation='inline']) .mp-cal-trigger .mp-button__content {
   color: var(--mp-panel);
 }
-.mp-calendar[data-presentation='expand'] .mp-cal-trigger {
+.mp-calendar:not([data-presentation='inline']) .mp-cal-trigger {
   color: var(--mp-panel);
 }
 .mp-cal-expansion {
@@ -59,7 +53,9 @@
   --mp-intrinsic-height: initial;
 }
 .mp-cal-expansion[aria-hidden='true'],
-.mp-cal-expansion[data-arriving] {
+.mp-cal-expansion[data-arriving],
+.mp-cal-window[aria-hidden='true'],
+.mp-cal-window[data-arriving] {
   pointer-events: none;
 }
 .mp-cal-window[data-resizing] {
@@ -67,6 +63,11 @@
 }
 .mp-cal-expansion > div {
   padding-top: 0.875rem;
+}
+.mp-cal-window > div {
+  /* The sticky action row has a negative margin. Keep it inside the measured
+     body so switching from natural height to the resize spring is seamless. */
+  display: flow-root;
 }
 .mp-cal-panel {
   --mp-cal-band: var(--mp-soft);
@@ -81,6 +82,9 @@
   max-width: calc(100vw - 16px);
 }
 .mp-cal-popup {
+  --mp-cal-unfold: 1;
+  --mp-cal-source-width: 100%;
+  --mp-cal-source-height: 36px;
   width: min(21.5rem, calc(100vw - 16px), var(--available-width, 100vw));
   max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
@@ -89,23 +93,51 @@
   overscroll-behavior: contain;
   scroll-padding-block: 0.75rem 3.75rem;
   background: var(--mp-floating);
-  border-radius: calc(24px * var(--mp-corner-scale, 0.6667));
+  border-radius: calc((18px + 6px * var(--mp-cal-unfold)) * var(--mp-corner-scale, 0.6667));
+  clip-path: inset(
+    0 calc(max(0px, (100% - var(--mp-cal-source-width)) / 2) * (1 - var(--mp-cal-unfold)))
+      calc(max(0px, 100% - var(--mp-cal-source-height)) * (1 - var(--mp-cal-unfold))) round
+      calc(18px * (1 - var(--mp-cal-unfold)))
+  );
   outline: none;
-  opacity: 1;
-  transition:
-    opacity 140ms ease-out,
-    translate 180ms ease-out;
 }
-.mp-cal-popup[data-starting-style],
+.mp-cal-popup[data-side='top'] {
+  clip-path: inset(
+    calc(max(0px, 100% - var(--mp-cal-source-height)) * (1 - var(--mp-cal-unfold)))
+      calc(max(0px, (100% - var(--mp-cal-source-width)) / 2) * (1 - var(--mp-cal-unfold))) 0 round
+      calc(18px * (1 - var(--mp-cal-unfold)))
+  );
+}
+.mp-cal-popup[data-side='right'] {
+  clip-path: inset(
+    calc(max(0px, (100% - var(--mp-cal-source-height)) / 2) * (1 - var(--mp-cal-unfold)))
+      calc(max(0px, 100% - var(--mp-cal-source-width)) * (1 - var(--mp-cal-unfold)))
+      calc(max(0px, (100% - var(--mp-cal-source-height)) / 2) * (1 - var(--mp-cal-unfold))) 0 round
+      calc(18px * (1 - var(--mp-cal-unfold)))
+  );
+}
+.mp-cal-popup[data-side='left'] {
+  clip-path: inset(
+    calc(max(0px, (100% - var(--mp-cal-source-height)) / 2) * (1 - var(--mp-cal-unfold))) 0
+      calc(max(0px, (100% - var(--mp-cal-source-height)) / 2) * (1 - var(--mp-cal-unfold)))
+      calc(max(0px, 100% - var(--mp-cal-source-width)) * (1 - var(--mp-cal-unfold))) round
+      calc(18px * (1 - var(--mp-cal-unfold)))
+  );
+}
 .mp-cal-popup[data-ending-style] {
-  opacity: 0;
-  translate: 0 -4px;
-}
-.mp-cal-popup[data-side='top']:is([data-starting-style], [data-ending-style]) {
-  translate: 0 4px;
+  pointer-events: none;
+  /* Controlled open can change outside Base UI's event callback. The spring
+     explicitly ends this phase when it settles, even at custom stiffness. */
+  animation: mp-cal-exit-hold 1s linear infinite;
 }
 .mp-cal-popup[data-mp-feedback-reduced] {
-  transition: none;
+  animation: none;
+}
+@keyframes mp-cal-exit-hold {
+  from,
+  to {
+    opacity: 1;
+  }
 }
 .mp-cal-heading,
 .mp-cal-actions,
@@ -127,18 +159,14 @@
   color: var(--mp-muted);
 }
 .mp-cal-down {
-  transform: rotate(90deg);
   transition: transform 0.18s ease-out;
 }
 .mp-cal-title[aria-expanded='true'] .mp-cal-down {
-  transform: rotate(-90deg);
-}
-.mp-cal-back,
-.mp-cal-next:dir(rtl) {
   transform: rotate(180deg);
 }
-.mp-cal-back:dir(rtl) {
-  transform: none;
+.mp-cal-back:dir(rtl),
+.mp-cal-next:dir(rtl) {
+  transform: scaleX(-1);
 }
 .mp-cal-stage {
   position: relative;
@@ -177,14 +205,20 @@
 .mp-cal-year {
   opacity: calc(var(--mp-cal-arrive, 1) * var(--mp-cal-reveal, 1));
 }
-.mp-cal-expansion :is(.mp-cal-heading, .mp-cal-panel > :not(.mp-cal-browser)) {
+:is(.mp-cal-expansion, .mp-cal-window) :is(.mp-cal-heading, .mp-cal-panel > :not(.mp-cal-browser)) {
   opacity: var(--mp-cal-reveal, 1);
 }
-.mp-cal-expansion :is(.mp-cal-grid, .mp-cal-year, .mp-cal-heading):has(:focus-visible) {
+:is(.mp-cal-expansion, .mp-cal-window) :is(.mp-cal-grid, .mp-cal-year, .mp-cal-heading):has(:focus-visible) {
   opacity: 1;
 }
-.mp-cal-stage:has(:focus-visible) .mp-cal-drops {
+:is(.mp-cal-expansion, .mp-cal-window) .mp-cal-panel:has(:focus-visible) > :not(.mp-cal-browser) {
+  opacity: 1;
+}
+.mp-cal-stage:has(:focus-visible) .mp-cal-flight {
   display: none;
+}
+.mp-cal-stage[data-zooming]:not(:has(:focus-visible)) :is(.mp-cal-grid, .mp-cal-year) {
+  pointer-events: none;
 }
 .mp-cal-mark {
   transform-origin: center;
@@ -253,16 +287,20 @@
   height: 100%;
   line-height: 1;
 }
+.mp-cal-panel .mp-cal-heading .mp-icon-button {
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
 .mp-cal-days [role='gridcell'] {
   position: relative;
 }
 .mp-cal-day {
+  font-family: var(--mp-number-font, inherit);
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6667));
   font-size: 0.875rem;
   font-size: clamp(0.75rem, 4.6cqi, 0.9rem);
 }
@@ -270,6 +308,17 @@
 .mp-cal-month > *,
 .mp-cal-preset svg {
   pointer-events: none;
+}
+.mp-cal-digit {
+  translate: var(--mp-cal-slide, 0);
+  opacity: var(--mp-cal-slide-alpha, 1);
+}
+.mp-cal-digit:dir(rtl) {
+  translate: calc(-1 * var(--mp-cal-slide, 0px));
+}
+.mp-cal-day:focus-visible .mp-cal-digit {
+  translate: none;
+  opacity: 1;
 }
 .mp-cal-day:is([aria-disabled='true'], :disabled):not([data-endpoint]) {
   color: color-mix(in srgb, var(--mp-muted) 57%, transparent);
@@ -304,7 +353,7 @@
 .mp-cal-spot {
   position: absolute;
   inset: 9%;
-  border-radius: 50%;
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6667));
   background: var(--mp-surface);
   pointer-events: none;
   z-index: -1;
@@ -494,6 +543,7 @@
 }
 .mp-cal-clock {
   flex: 1;
+  min-width: min(100%, 7rem);
   font-weight: 600;
   font-size: 0.8125rem;
 }
@@ -521,6 +571,7 @@
   border-radius: calc(10px * var(--mp-corner-scale, 0.667));
   text-align: center;
   font: inherit;
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
   background: transparent;
   color: inherit;
@@ -562,7 +613,7 @@
 }
 @supports (corner-shape: superellipse(1.5)) {
   .mp-cal-popup {
-    border-radius: 24px;
+    border-radius: calc(18px + 6px * var(--mp-cal-unfold));
   }
   .mp-cal-month {
     border-radius: 16px;
@@ -574,11 +625,21 @@
   .mp-cal-time input {
     border-radius: 10px;
   }
+  .mp-cal-day,
+  .mp-cal-spot {
+    border-radius: 14px;
+  }
+  .mp-cal-panel .mp-cal-heading .mp-icon-button {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.585));
+  }
   .mp-cal-month,
   .mp-cal-preset,
   .mp-cal-popup,
   .mp-cal-time,
-  .mp-cal-time input {
+  .mp-cal-time input,
+  .mp-cal-day,
+  .mp-cal-spot {
     corner-shape: superellipse(var(--mp-corner-k, 1.585));
   }
 }

@@ -194,8 +194,18 @@
   {
     "name": "SourceToast",
     "group": "Overlays",
-    "description": "Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.",
-    "zh": "通知展开后，再按一次 Add reminder。波动从按钮一侧传过胶囊，计时重新开始。更新标题、正文或 notificationKey 均可触发。悬停或聚焦可暂停计时。"
+    "example": {"en": "Stack", "zh": "层叠通知"},
+    "description": "Press the bell to add reminders. Each notification unfolds from the same source. Dismiss one, undo an addition or clear all notifications.",
+    "zh": "连续点击铃铛添加提醒。每条通知都从铃铛展开，可以单独关闭、撤销添加或清空通知。"
+  },
+  {
+    "name": "SourceToastSingle",
+    "family": "SourceToast",
+    "component": "SourceToast",
+    "exampleKey": "single",
+    "example": {"en": "Single", "zh": "单条通知"},
+    "description": "Add a reminder, then add another while the capsule is open. A wave moves from the bell through the message and its timer restarts. Hover or focus to pause.",
+    "zh": "添加提醒后再点一次，波纹会从铃铛传过胶囊，计时重新开始。悬停或聚焦可暂停计时。"
   },
   {
     "name": "MorphingPopover",
@@ -401,6 +411,12 @@
     "zh": "用 iconLabel 为纯图标按钮提供无障碍名称。收藏状态改变时，按钮保持圆形。"
   },
   {
+    "name": "Icon",
+    "group": "Foundations",
+    "description": "Choose a Lucide icon and copy its JSX. Icons inherit the surrounding color. Give a standalone icon a label and name an icon-only button on the button itself.",
+    "zh": "选择 Lucide 图标并复制 JSX。图标沿用文字颜色。独立传达含义的图标可设置 label，图标按钮则由按钮提供无障碍名称。"
+  },
+  {
     "name": "Surface",
     "group": "Foundations",
     "description": "Group related content on a shared surface. The corner profile follows the nearest motion provider.",
@@ -538,8 +554,8 @@
   {
     "name": "MorphicTimeline",
     "group": "Morphic Data",
-    "description": "Read timestamped events and expand details in place. Add an event to see existing items retain their identity.",
-    "zh": "按时间阅读事件并原位展开详情。添加事件时，现有事件保持自身状态。"
+    "description": "Expand a detail, then add an event. The timeline unfolds upward and keeps the existing detail open.",
+    "zh": "先展开一条详情，再添加动态。新事件会沿时间轴向上展开，已打开的详情保持原样。"
   },
   {
     "name": "ButtonLoading",
@@ -630,8 +646,8 @@
     "name": "Badge",
     "group": "Feedback",
     "example": {"en": "Status and count", "zh": "状态与计数"},
-    "description": "Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped.",
-    "zh": "用标签和标记显示状态或数量。BadgeAnchor 可把计数放在控件角上；视觉数值达到上限后，辅助技术仍可读取实际数量。"
+    "description": "Switch states to see the icon, text and badge change together. Counts roll by digit. Screen readers get the full count even when it exceeds the display limit.",
+    "zh": "切换状态，查看图标、文字和徽标宽度如何一起变化。计数按位滚动，超过显示上限时读屏器仍可读到实际数量。"
   },
   {
     "name": "BadgeAnchor",
@@ -658,16 +674,16 @@
   },
   {
     "name": "Toast",
-    "group": "Feedback",
+    "family": "SourceToast",
     "component": "ToastViewport",
-    "example": {"en":"Controlled","zh":"受控通知"},
+    "exampleKey": "viewport",
+    "example": {"en": "Viewport", "zh": "页面通知"},
     "description": "Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal.",
-    "zh": "向本地列表示例添加一项，显示可撤销的受控通知。限时通知在悬停或聚焦时暂停；事件和关闭均由宿主决定。",
-    "title": "Toast"
+    "zh": "向本地列表添加一项，在页面边缘显示可撤销的通知。悬停或聚焦时暂停计时，关闭由宿主决定。"
   },
   {
     "name": "ToastStore",
-    "family": "Toast",
+    "family": "SourceToast",
     "component": "ToastViewport",
     "exampleKey": "store",
     "example": {"en": "Shared queue", "zh": "共享队列"},
@@ -713,8 +729,8 @@
     "name": "MorphicChart",
     "group": "Morphic Data",
     "example": {"en": "Trend", "zh": "趋势"},
-    "description": "Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value.",
-    "zh": "用指针或方向键查看同一尺度上的趋势。缺失的数据会断开连线，数据表保留全部数值。"
+    "description": "Compare completed and planned work across the week. Inspect a day by pointer, touch or arrow keys. Open the table for exact values.",
+    "zh": "比较一周内完成的任务和计划任务。用指针、触摸或方向键查看每一天，展开数据表读取准确数值。"
   },
   {
     "name": "ChartBars",
@@ -731,8 +747,8 @@
     "component": "MorphicChart",
     "exampleKey": "sparkline",
     "example": {"en": "Metric", "zh": "指标"},
-    "description": "Compose a compact trend with a Surface and RollingNumber. The same inspection and data table remain available.",
-    "zh": "使用 Surface 和 RollingNumber 组合紧凑趋势，仍可查看每个数据点和数据表。"
+    "description": "Read the weekly total alongside a compact trend. Open the data table to see the cumulative count for each day.",
+    "zh": "对照紧凑趋势查看本周累计完成数，打开数据表查看每天的累计值。"
   },
   {
     "name": "SectionHeader",
@@ -762,7 +778,16 @@
   {
     "name": "ContentTransition",
     "group": "Motion",
+    "example": {"en": "View", "zh": "视图"},
     "description": "Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft.",
     "zh": "已显示的视图切换后显示轻微的方向提示。切换标签再返回，草稿仍会保留。"
+  },
+  {
+    "name": "TextTransition",
+    "family": "ContentTransition",
+    "exampleKey": "text",
+    "example": {"en": "Text", "zh": "文字"},
+    "description": "Change a short label. Its container follows the new dimensions while the words roll vertically, soften in motion and settle into focus.",
+    "zh": "切换短文本，观察容器如何随文字伸缩。新旧文字纵向交接，移动中轻微模糊，停下时恢复清晰。"
   }
 ]

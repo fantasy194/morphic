@@ -62,6 +62,37 @@ test('the first example unfolds from a capsule, reverses and shares month positi
   expect(Math.abs((await trigger.boundingBox())!.y - start.y)).toBeLessThan(1);
 });
 
+test('a keyboard commit before the first spring frame completely closes the popup and permits reopening', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await fixture(page, 'single');
+  const trigger = pill(page);
+  await trigger.focus();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.keyboard.press('Enter');
+  // The focus manager moves into the grid on the first frame (spring dt = 0).
+  await page.clock.runFor(16);
+  const dialog = page.getByRole('dialog');
+  await expect(day(page, '2024-02-29')).toBeFocused();
+  await expect(dialog).toHaveCSS('--mp-cal-unfold', '0');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect(trigger).toBeFocused();
+  await expect(dialog).toBeHidden();
+  expect(await fieldData(page)).toEqual([['days', '2024-02-28']]);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(16);
+  await expect(day(page, '2024-02-28')).toBeFocused();
+  await page.clock.runFor(900);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(900);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(calls(page)).toHaveText('["2024-02-28"]');
+});
+
 test('the grid roves through leap day, weeks, months and years, with focus returned on Escape', async ({
   page,
 }) => {
@@ -188,6 +219,7 @@ test('multiple dates keep the next pointer target still near the popup collision
   await pill(page).click();
   const popup = page.locator('.mp-cal-popup');
   await expect(popup).toBeVisible();
+  await expect.poll(() => popup.evaluate((el) => el.style.getPropertyValue('--mp-cal-unfold'))).toBe('1');
   await popup.evaluate(async (el) => {
     await document.fonts.ready;
     await Promise.all(el.getAnimations().map((animation) => animation.finished));

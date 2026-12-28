@@ -4,6 +4,10 @@ const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLay
 
 const tokens = [
   '--mp-font',
+  '--mp-heading-font',
+  '--mp-control-font',
+  '--mp-number-font',
+  '--mp-code-font',
   '--mp-bg',
   '--mp-panel',
   '--mp-floating',
@@ -14,6 +18,8 @@ const tokens = [
   '--mp-muted',
   '--mp-accent',
   '--mp-accent-ink',
+  '--mp-primary',
+  '--mp-primary-ink',
   '--mp-soft',
   '--mp-focus',
   '--mp-danger',
@@ -63,6 +69,10 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
       for (const name of tokens) {
         const value = computed.getPropertyValue(name).trim();
         if (value) style[name] = value;
+        // A local reset must follow the popup, too. Otherwise the portal
+        // destination can leak a document-level brand or type role into it.
+        else if (name === '--mp-primary' || name === '--mp-primary-ink' || name.endsWith('-font'))
+          style[name] = 'initial';
       }
       const previous = current.current;
       if (

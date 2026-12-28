@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { cornerStyle } from './corners.js';
 import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
+import { Icon } from './icon.js';
 import { fillet } from './core/index.js';
 import { useImpulse, type Impulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
@@ -367,15 +368,7 @@ function SelectionDock({
     >
       {layout && <DockPaint layout={layout} progress={fraction} impulse={impulse} />}
       <div ref={countRef} className="mp-data-dock__count" style={{ opacity: visible }}>
-        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true" focusable="false">
-          <path
-            d="M3.2 8.1 6.5 11.1 12.8 4.8"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Icon name="check" size={15} />
         <span role="status" aria-live="polite" dir="ltr">
           {language === 'zh' ? '已选择 ' : ''}
           <RollingNumber
@@ -417,9 +410,7 @@ function SelectionDock({
           tabIndex={active ? undefined : -1}
           onClick={onClear}
         >
-          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true" focusable="false">
-            <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          </svg>
+          <Icon name="x" size={15} />
         </button>
       </div>
     </div>

@@ -26,6 +26,40 @@ export function chartValue(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+/** Choose evenly spaced decimal ticks without subtracting extreme raw values. */
+function chartTickScale(lower: number, upper: number, scale: number) {
+  const span = upper - lower;
+  const rough = span / 4;
+  const logScale = Math.log10(scale);
+  const power = Math.floor(Math.log10(rough) + logScale);
+  const magnitude = 10 ** (power - logScale);
+  const fraction = rough / magnitude;
+  const factor = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10;
+  const step = magnitude * factor;
+  const first = Math.floor(lower / step + 1e-10);
+  const last = Math.ceil(upper / step - 1e-10);
+  if (
+    !Number.isFinite(step) ||
+    step <= 0 ||
+    !Number.isSafeInteger(first) ||
+    !Number.isSafeInteger(last) ||
+    last <= first ||
+    last - first > 10
+  ) {
+    return { lower, upper, positions: [lower, lower + span / 2, upper], precision: 17 };
+  }
+  const positions = Array.from({ length: last - first + 1 }, (_, index) => {
+    const value = (first + index) * step;
+    return Math.abs(value) <= step * 1e-10 ? 0 : value;
+  });
+  return {
+    lower: positions[0],
+    upper: positions[positions.length - 1],
+    positions,
+    precision: Math.min(17, Math.max(12, Math.ceil(-Math.log10(step)) + 3)),
+  };
+}
+
 export function chartLayout(
   points: readonly ChartDatum[],
   series: readonly ChartSeriesDatum[],
@@ -95,12 +129,31 @@ export function chartLayout(
       upper += pad;
     }
   }
+  const tickScale = chartTickScale(lower, upper, scale);
+  lower = tickScale.lower;
+  upper = tickScale.upper;
   const x = (index: number) => chartPlot.left + ((index + 0.5) / Math.max(1, points.length)) * width;
   const yScaled = (value: number) => chartPlot.bottom - ((value - lower) / (upper - lower)) * height;
   const y = (value: number) => yScaled(value / scale);
   const step = width / Math.max(1, points.length);
   const lowerTick = lower * scale;
   const upperTick = upper * scale;
+  const seenTicks = new Set<string>();
+  const ticks = tickScale.positions.flatMap((position) => {
+    const raw = position * scale;
+    const overflow = raw === Infinity ? 1 : raw === -Infinity ? -1 : 0;
+    const value = overflow ? finiteTick(raw) : Number(raw.toPrecision(tickScale.precision));
+    const key = `${overflow}:${value}`;
+    if (seenTicks.has(key)) return [];
+    // Rounded labels must sit at the position of the value they display. This
+    // matters for subnormal numbers, where several candidates round together.
+    const tickY = yScaled(overflow ? position : value / scale);
+    if (tickY < chartPlot.top - 0.01 || tickY > chartPlot.bottom + 0.01) return [];
+    seenTicks.add(key);
+    return [
+      { value, overflow, y: Math.max(chartPlot.top, Math.min(chartPlot.bottom, tickY)), zero: value === 0 },
+    ];
+  });
   return {
     min,
     max,
@@ -108,6 +161,7 @@ export function chartLayout(
     tickMax: finiteTick(upperTick),
     tickMinOverflow: lowerTick === -Infinity,
     tickMaxOverflow: upperTick === Infinity,
+    ticks,
     empty,
     x,
     y,

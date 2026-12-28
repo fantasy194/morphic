@@ -4,7 +4,7 @@
   width: 100%;
   min-width: 0;
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
 }
 
 .mp-magnetic-stepper:has(.mp-magnetic-stepper__input[aria-invalid='true']:focus) {
@@ -100,7 +100,7 @@
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
-  stroke-width: 1.8;
+  stroke-width: 2.7;
 }
 
 .mp-magnetic-stepper[data-mp-reduced='true'] .mp-magnetic-stepper__button::before {
@@ -131,6 +131,7 @@
   caret-color: var(--mp-focus);
   font: inherit;
   font-size: 1rem;
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }

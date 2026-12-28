@@ -7,7 +7,7 @@
   width: 100%;
   min-width: 0;
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
 }
 
 .mp-liquid-tokens__field {
@@ -21,8 +21,7 @@
 }
 
 @supports (corner-shape: superellipse(1)) {
-  .mp-liquid-tokens__field,
-  .mp-liquid-tokens__options {
+  .mp-liquid-tokens__field {
     border-radius: 16px;
     corner-shape: superellipse(var(--mp-corner-k));
   }
@@ -190,7 +189,7 @@
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
-  stroke-width: 1.7;
+  stroke-width: 2.55;
 }
 
 .mp-liquid-tokens[data-mp-reduced='true'] .mp-liquid-token button::before {
@@ -249,9 +248,20 @@
 .mp-liquid-tokens__options li {
   min-height: 36px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--mp-corner-scale, 0.6667));
   font-size: 0.875rem;
   cursor: pointer;
+}
+
+@supports (corner-shape: superellipse(1)) {
+  .mp-liquid-tokens__options {
+    border-radius: 16px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-liquid-tokens__options li {
+    border-radius: 8px;
+    corner-shape: inherit;
+  }
 }
 
 .mp-liquid-tokens__options li[aria-selected='true'] {

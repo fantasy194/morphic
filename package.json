@@ -1,6 +1,6 @@
 {
   "name": "@fantasy194/morphic",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Flat, fluid React components with shared elements, staggered springs and rolling numbers.",
   "license": "MIT",
@@ -67,15 +67,16 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0"
+    "@base-ui/react": "^1.9.0",
+    "lucide-react": "^1.91.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
     "@playwright/test": "^1.66.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "lucide-react": "^1.91.0",
     "prettier": "3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

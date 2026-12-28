@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { usePageActivity } from './activity.js';
 import { Button } from './controls.js';
+import { Icon } from './icon.js';
+import { TextTransition } from './text-transition.js';
 import { Tooltip } from './tooltip.js';
 
 /** Text can be replaced independently for other languages or product terminology. */
@@ -142,6 +144,7 @@ export function RefreshControl({
   const lastTime = lastDate && <time dateTime={lastDate.toISOString()}>{formattedLast}</time>;
   const failed = Boolean(error);
   const status = pending ? text.refreshing : failed ? `${text.failed}: ${error}` : null;
+  const statusLabel = status ?? (lastTime ? text.lastUpdated : text.notUpdated);
   const remaining = clock?.deadline === deadline ? duration(deadline - clock.now) : null;
   const schedule =
     !effectiveActive || paused
@@ -160,14 +163,8 @@ export function RefreshControl({
           aria-atomic="true"
           data-error={failed && !pending ? '' : undefined}
         >
-          {status ||
-            (lastTime ? (
-              <>
-                {text.lastUpdated} {lastTime}
-              </>
-            ) : (
-              text.notUpdated
-            ))}
+          <TextTransition>{statusLabel}</TextTransition>
+          {!status && lastTime && <> {lastTime}</>}
         </span>
         {status && lastTime && (
           <span className="mp-refresh__detail">
@@ -189,22 +186,7 @@ export function RefreshControl({
           disabled={disabled || !effectiveActive}
           onClick={onRefresh}
         >
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M20 7v5h-5" />
-            <path d="M4 17v-5h5" />
-            <path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" />
-          </svg>
+          <Icon name="refresh-cw" size={18} />
         </Button>
       </Tooltip>
     </div>

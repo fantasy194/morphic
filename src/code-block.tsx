@@ -3,7 +3,9 @@
 import * as React from 'react';
 import { Button } from './controls.js';
 import { cornerStyle } from './corners.js';
+import { Icon } from './icon.js';
 import { useMotion } from './motion.js';
+import { TextTransition } from './text-transition.js';
 
 export interface CopyButtonProps {
   /** The exact string to place on the clipboard. */
@@ -11,45 +13,6 @@ export interface CopyButtonProps {
   children?: React.ReactNode;
   className?: string;
   language?: 'en' | 'zh';
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect x="8" y="8" width="12" height="12" rx="2" />
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="m5 12 4 4L19 6" />
-    </svg>
-  );
 }
 
 /** Copy a string and report whether clipboard access succeeded. */
@@ -98,6 +61,20 @@ export function CopyButton({ text, children, className, language = 'en' }: CopyB
   }
 
   const zh = language === 'zh';
+  const label =
+    status === 'copying'
+      ? zh
+        ? '正在复制…'
+        : 'Copying…'
+      : status === 'copied'
+        ? zh
+          ? '已复制'
+          : 'Copied'
+        : status === 'error'
+          ? zh
+            ? '请选择代码复制'
+            : 'Select code to copy'
+          : (children ?? (zh ? '复制' : 'Copy'));
   return (
     <Button
       variant="ghost"
@@ -106,20 +83,8 @@ export function CopyButton({ text, children, className, language = 'en' }: CopyB
       className={['mp-copy-button', className].filter(Boolean).join(' ')}
       aria-live="polite"
     >
-      {status === 'copied' ? <CheckIcon /> : <CopyIcon />}
-      {status === 'copying'
-        ? zh
-          ? '正在复制…'
-          : 'Copying…'
-        : status === 'copied'
-          ? zh
-            ? '已复制'
-            : 'Copied'
-          : status === 'error'
-            ? zh
-              ? '请选择代码复制'
-              : 'Select code to copy'
-            : (children ?? (zh ? '复制' : 'Copy'))}
+      <Icon name={status === 'copied' ? 'check' : 'copy'} size={16} />
+      {typeof label === 'string' ? <TextTransition>{label}</TextTransition> : label}
     </Button>
   );
 }

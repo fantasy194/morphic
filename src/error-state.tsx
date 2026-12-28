@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from './controls.js';
 import { cornerStyle } from './corners.js';
+import { Icon } from './icon.js';
 import { useMotion } from './motion.js';
+import { TextTransition } from './text-transition.js';
 
 export interface ErrorStateProps {
   /** Omit for a localized default. Pass null to omit the heading. */
@@ -73,10 +75,7 @@ export function ErrorState({
       style={cornerStyle(superellipse)}
     >
       <span className="mp-error-state__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v6m0 3.5v.1" />
-        </svg>
+        <Icon name="circle-alert" size={20} strokeWidth={1.8} />
       </span>
       <div className="mp-error-state__copy" role="alert">
         {heading != null && <div className="mp-error-state__title">{heading}</div>}
@@ -90,7 +89,7 @@ export function ErrorState({
           aria-busy={busy || undefined}
           onClick={requestRetry}
         >
-          {busy ? working : action}
+          <TextTransition>{busy ? working : action}</TextTransition>
         </Button>
       )}
       <span className="mp-error-state__status" role="status">

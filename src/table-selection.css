@@ -163,7 +163,7 @@
   justify-content: center;
   max-width: 100%;
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   font-size: 0.8rem;
   line-height: 1.2;
 }

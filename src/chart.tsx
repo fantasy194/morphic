@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,6 +12,9 @@ import {
   type PointerEvent,
 } from 'react';
 import { useSpring } from './motion.js';
+import { Icon } from './icon.js';
+import { Slider } from './slider.js';
+import { chartAxisTicks } from './chart-axis.js';
 import {
   chartIndexAtPosition,
   chartLayout,
@@ -66,7 +70,7 @@ export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'on
   stacked?: boolean;
   unit?: string;
   locale?: string | string[];
-  /** Format the number only; the chart appends `unit` to every value. */
+  /** The chart appends `unit` if set. Omit it to format a complete value with a pluralized unit. */
   formatValue?: (value: number) => string;
   messages?: Partial<MorphicChartMessages>;
   /** Show inclusive range controls. The selection is informational and does not filter the data. */
@@ -102,7 +106,13 @@ const defaultMessages: MorphicChartMessages = {
   rangePreview: 'Range preview',
 };
 
-const seriesColors = ['var(--mp-motion)', 'var(--mp-muted)', 'var(--mp-accent)', 'var(--mp-text)'];
+const seriesColors = [
+  'var(--mp-chart-series-1)',
+  'var(--mp-chart-series-2)',
+  'var(--mp-chart-series-3)',
+  'var(--mp-chart-series-4)',
+];
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /**
  * Inspect equally spaced observations with a pointer, touch or arrow keys.
@@ -128,9 +138,12 @@ export function MorphicChart({
   defaultSelectedPointId,
   onPointSelect,
   className,
+  style,
   ...props
 }: MorphicChartProps) {
   const text = { ...defaultMessages, ...messages };
+  const seriesColor = (item: MorphicChartSeries, index: number) =>
+    item.color ?? (series.length === 1 ? 'var(--mp-accent)' : seriesColors[index % seriesColors.length]);
   const formatter = useMemo(() => new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 }), [locale]);
   const valueText = (value: number | null | undefined) => {
     const number = chartValue(value);
@@ -142,6 +155,33 @@ export function MorphicChart({
     () => chartLayout(points, series, variant === 'bar', stacked),
     [points, series, variant, stacked],
   );
+  const tickLabels = useMemo(() => {
+    const prefix = (overflow: number) => (overflow > 0 ? '≥ ' : overflow < 0 ? '≤ ' : '');
+    const suffix = unit ? ` ${unit}` : '';
+    const full = layout.ticks.map(
+      (tick) =>
+        `${prefix(tick.overflow)}${formatValue ? formatValue(tick.value) : formatter.format(tick.value)}${suffix}`,
+    );
+    if (formatValue)
+      return layout.ticks.map((tick, index) => ({ ...tick, label: full[index], full: full[index] }));
+    const magnitudes = layout.ticks.map((tick) => Math.abs(tick.value)).filter((value) => value > 0);
+    const max = Math.max(0, ...magnitudes);
+    const min = Math.min(Infinity, ...magnitudes);
+    const notation = max >= 1e15 || min < 0.001 ? 'scientific' : max >= 10000 ? 'compact' : undefined;
+    if (!notation)
+      return layout.ticks.map((tick, index) => ({ ...tick, label: full[index], full: full[index] }));
+    let axisFormatter = new Intl.NumberFormat(locale, { notation, maximumSignificantDigits: 6 });
+    let compact = layout.ticks.map(
+      (tick) => `${prefix(tick.overflow)}${axisFormatter.format(tick.value)}${suffix}`,
+    );
+    if (new Set(compact).size !== compact.length) {
+      axisFormatter = new Intl.NumberFormat(locale, { notation: 'scientific', maximumSignificantDigits: 17 });
+      compact = layout.ticks.map(
+        (tick) => `${prefix(tick.overflow)}${axisFormatter.format(tick.value)}${suffix}`,
+      );
+    }
+    return layout.ticks.map((tick, index) => ({ ...tick, label: compact[index], full: full[index] }));
+  }, [layout.ticks, locale, formatter, formatValue, unit]);
   const segments = useMemo(
     () => series.map((item) => chartSegments(points, item.id, layout.x, layout.y)),
     [points, series, layout],
@@ -154,6 +194,12 @@ export function MorphicChart({
     defaultSelectedPointId ?? null,
   );
   const hintId = useId();
+  const axisRef = useRef<HTMLDivElement>(null);
+  const [axisMeasurement, setAxisMeasurement] = useState<{
+    edge: number;
+    indices: number[];
+    maxWidths: number[];
+  } | null>(null);
   const drag = useRef<{
     pointerId: number;
     previousId: string | undefined;
@@ -208,7 +254,7 @@ export function MorphicChart({
     [canSelectPoint ? hintId : '', dragRangeEnabled && !layout.empty ? rangeHintId : '']
       .filter(Boolean)
       .join(' ') || undefined;
-  const axisIndices =
+  const fallbackAxisIndices =
     points.length > 2
       ? [0, Math.floor((points.length - 1) / 2), points.length - 1]
       : points.length === 2
@@ -216,6 +262,66 @@ export function MorphicChart({
         : points.length === 1
           ? [0]
           : [];
+  const axisIndices = (axisMeasurement?.indices ?? fallbackAxisIndices).filter(
+    (index) => index < points.length,
+  );
+  useClientLayoutEffect(() => {
+    const axis = axisRef.current;
+    if (!axis || !points.length || variant === 'sparkline') return;
+    const context = document.createElement('canvas').getContext('2d');
+    let disposed = false;
+    const update = () => {
+      if (disposed) return;
+      const computed = getComputedStyle(axis);
+      if (context)
+        context.font = `${computed.fontStyle} ${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
+      const fontSize = Number.parseFloat(computed.fontSize) || 11;
+      const spacing = Number.parseFloat(computed.letterSpacing) || 0;
+      const widths = points.map((point) => {
+        const label = point.label.replace(/\s+/g, ' ');
+        return (
+          (context?.measureText(label).width ?? Array.from(label).length * fontSize * 0.75) +
+          Math.max(0, Array.from(label).length - 1) * spacing
+        );
+      });
+      const edge = Math.min(36, Math.max(14, Math.ceil(Math.max(widths[0], widths[widths.length - 1]) / 2)));
+      const currentEdge = Number.parseFloat(computed.getPropertyValue('--mp-chart-edge')) || 14;
+      const plotWidth = Math.max(0, axis.getBoundingClientRect().width + 2 * (currentEdge - edge));
+      if (!plotWidth) return;
+      const result = chartAxisTicks(
+        points.map((_, index) => layout.x(index) / 1000),
+        widths,
+        plotWidth,
+        edge,
+      );
+      setAxisMeasurement((previous) => {
+        if (
+          previous &&
+          previous.edge === edge &&
+          previous.indices.length === result.indices.length &&
+          previous.indices.every(
+            (index, i) =>
+              index === result.indices[i] &&
+              Math.abs(previous.maxWidths[index] - result.maxWidths[index]) < 0.5,
+          )
+        )
+          return previous;
+        return { edge, ...result };
+      });
+    };
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(axis);
+    if (!observer) window.addEventListener('resize', update);
+    document.fonts?.addEventListener('loadingdone', update);
+    void document.fonts?.ready.then(update);
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      if (!observer) window.removeEventListener('resize', update);
+      document.fonts?.removeEventListener('loadingdone', update);
+    };
+  }, [points, variant, layout]);
   const valuesDescription = active
     ? `${active.label}, ${series.map((item) => `${item.label}: ${valueText(active.values[item.id])}`).join(', ')}${selectedPointIndex === activeIndex ? `, ${text.selected}` : ''}`
     : text.empty;
@@ -245,6 +351,7 @@ export function MorphicChart({
     <section
       {...props}
       aria-label={label}
+      style={{ ...style, '--mp-chart-edge': `${axisMeasurement?.edge ?? 14}px` } as CSSProperties}
       className={['mp-chart', `mp-chart--${variant}`, className].filter(Boolean).join(' ')}
     >
       {series.length > 1 && (
@@ -254,7 +361,7 @@ export function MorphicChart({
               key={item.id}
               style={
                 {
-                  '--mp-chart-series': item.color ?? seriesColors[index % seriesColors.length],
+                  '--mp-chart-series': seriesColor(item, index),
                 } as CSSProperties
               }
             >
@@ -282,14 +389,17 @@ export function MorphicChart({
           <div className="mp-chart-area">
             {variant !== 'sparkline' && (
               <div className="mp-chart-scale" aria-hidden="true">
-                <span>
-                  {layout.tickMaxOverflow ? '≥ ' : ''}
-                  {valueText(layout.tickMax)}
-                </span>
-                <span>
-                  {layout.tickMinOverflow ? '≤ ' : ''}
-                  {valueText(layout.tickMin)}
-                </span>
+                {[...tickLabels].reverse().map((tick) => (
+                  <span
+                    className="mp-chart-scale-tick"
+                    key={`${tick.overflow}:${tick.value}`}
+                    data-chart-tick={`${tick.overflow}:${tick.value}`}
+                    style={{ top: `${tick.y / 1.8}%` }}
+                    title={tick.full}
+                  >
+                    {tick.label}
+                  </span>
+                ))}
               </div>
             )}
             <div
@@ -544,31 +654,19 @@ export function MorphicChart({
                     rx="16"
                   />
                 )}
-                <line
-                  className="mp-chart-grid"
-                  x1={chartPlot.left}
-                  x2={chartPlot.right}
-                  y1={chartPlot.top}
-                  y2={chartPlot.top}
-                />
-                <line
-                  className="mp-chart-grid"
-                  x1={chartPlot.left}
-                  x2={chartPlot.right}
-                  y1={chartPlot.bottom}
-                  y2={chartPlot.bottom}
-                />
-                {layout.min <= 0 && layout.max >= 0 && (
+                {layout.ticks.map((tick) => (
                   <line
-                    className="mp-chart-zero"
+                    key={`${tick.overflow}:${tick.value}`}
+                    className={tick.zero ? 'mp-chart-zero' : 'mp-chart-grid'}
+                    data-chart-tick={`${tick.overflow}:${tick.value}`}
                     x1={chartPlot.left}
                     x2={chartPlot.right}
-                    y1={layout.zero}
-                    y2={layout.zero}
+                    y1={tick.y}
+                    y2={tick.y}
                   />
-                )}
+                ))}
                 {series.map((item, seriesIndex) => {
-                  const color = item.color ?? seriesColors[seriesIndex % seriesColors.length];
+                  const color = seriesColor(item, seriesIndex);
                   if (variant === 'bar') {
                     const barWidth = Math.min(
                       60,
@@ -611,7 +709,6 @@ export function MorphicChart({
                                 stacked ? undefined : Math.min(8, visibleWidth / 2, Math.abs(fromY - toY) / 2)
                               }
                               clipPath={stacked ? `url(#${stackClipId(index)})` : undefined}
-                              opacity={seriesIndex % 2 ? 0.65 : 1}
                             />
                           );
                         })}
@@ -654,7 +751,7 @@ export function MorphicChart({
                         style={{
                           left: `${segment[0].x / 10}%`,
                           top: `${segment[0].y / 1.8}%`,
-                          color: item.color ?? seriesColors[index % seriesColors.length],
+                          color: seriesColor(item, index),
                         }}
                       />
                     ) : null,
@@ -681,31 +778,39 @@ export function MorphicChart({
                     style={{
                       left: `${markerX / 10}%`,
                       top: `${markerY / 1.8}%`,
-                      color: item.color ?? seriesColors[index % seriesColors.length],
+                      color: seriesColor(item, index),
                     }}
                   />
                 );
               })}
             </div>
+            {variant !== 'sparkline' && (
+              <div ref={axisRef} className="mp-chart-axis" aria-hidden="true">
+                {axisIndices.map((index) => {
+                  const position = layout.x(index) / 10;
+                  const edge = 2 * Math.min(position, 100 - position);
+                  const placement = {
+                    left: `${position}%`,
+                    transform: 'translateX(-50%)',
+                    maxWidth:
+                      axisMeasurement?.maxWidths[index] !== undefined
+                        ? `${axisMeasurement.maxWidths[index]}px`
+                        : `min(100%, calc(${edge}% + var(--mp-chart-edge) + var(--mp-chart-edge)))`,
+                  };
+                  return (
+                    <span
+                      key={points[index].id}
+                      data-chart-index={index}
+                      title={points[index].label}
+                      style={placement}
+                    >
+                      {points[index].label}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
-          {variant !== 'sparkline' && (
-            <div className="mp-chart-axis" aria-hidden="true">
-              {axisIndices.map((index) => {
-                const position = layout.x(index) / 10;
-                const placement =
-                  position < 10
-                    ? { left: 0 }
-                    : position > 90
-                      ? { right: 0 }
-                      : { left: `${position}%`, transform: 'translateX(-50%)' };
-                return (
-                  <span key={points[index].id} style={placement}>
-                    {points[index].label}
-                  </span>
-                );
-              })}
-            </div>
-          )}
         </>
       )}
       {showRange && (
@@ -715,32 +820,24 @@ export function MorphicChart({
               {text.dragRangeHint}
             </p>
           )}
-          <label>
-            <span>
-              {text.rangeStart}: <strong>{points[selected.start].label}</strong>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={selected.end}
-              value={selected.start}
-              aria-valuetext={points[selected.start].label}
-              onChange={(event) => changeRange(Number(event.currentTarget.value), selected.end)}
-            />
-          </label>
-          <label>
-            <span>
-              {text.rangeEnd}: <strong>{points[selected.end].label}</strong>
-            </span>
-            <input
-              type="range"
-              min={selected.start}
-              max={points.length - 1}
-              value={selected.end}
-              aria-valuetext={points[selected.end].label}
-              onChange={(event) => changeRange(selected.start, Number(event.currentTarget.value))}
-            />
-          </label>
+          <Slider
+            label={text.rangeStart}
+            min={0}
+            max={selected.end}
+            value={selected.start}
+            formatValue={(index) => points[index].label}
+            aria-valuetext={points[selected.start].label}
+            onValueChange={(start) => changeRange(start, selected.end)}
+          />
+          <Slider
+            label={text.rangeEnd}
+            min={selected.start}
+            max={points.length - 1}
+            value={selected.end}
+            formatValue={(index) => points[index].label}
+            aria-valuetext={points[selected.end].label}
+            onValueChange={(end) => changeRange(selected.start, end)}
+          />
           {preview && (
             <p className="mp-chart-range-preview-label" aria-hidden="true">
               {text.rangePreview}: {points[preview.start].label} – {points[preview.end].label}
@@ -757,7 +854,10 @@ export function MorphicChart({
         </div>
       )}
       <details className="mp-chart-table">
-        <summary>{text.table}</summary>
+        <summary>
+          <Icon name="chevron-right" size={16} />
+          {text.table}
+        </summary>
         <div className="mp-chart-table-scroll">
           <table>
             <caption>{label}</caption>

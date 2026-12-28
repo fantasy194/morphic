@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { FusionPair } from './fusion.js';
+import { Icon } from './icon.js';
 import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
@@ -197,18 +198,16 @@ export function GooeyDraggable({
             radius={radius * 0.9}
             fill="var(--mp-text)"
           />
-          <g stroke="var(--mp-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            {selected && !preview ? (
-              <path opacity={targetIconOpacity} d={`M${targetVisualX - 5} ${targetVisualY}l4 4 8-9`} />
-            ) : (
-              <path
-                opacity={targetIconOpacity}
-                d={`M${targetVisualX - 6} ${targetVisualY}h12M${targetVisualX} ${targetVisualY - 6}v12`}
-              />
-            )}
-            <g transform={`translate(${x} ${y})`}>
-              <path d="M-7 -6h14v12h-14zM-3 -6v-3h6v3" />
-            </g>
+          <g color="var(--mp-bg)">
+            <Icon
+              name={selected && !preview ? 'check' : 'plus'}
+              size={20}
+              x={targetVisualX - 10}
+              y={targetVisualY - 10}
+              strokeWidth={2.2}
+              opacity={targetIconOpacity}
+            />
+            <Icon name="file-text" size={18} x={x - 9} y={y - 9} />
           </g>
         </svg>
         <button
@@ -390,14 +389,14 @@ export function LiquidTransition({
         {steps.map(
           (_, i) =>
             isComplete(i) && (
-              <path
+              <Icon
                 key={i}
-                d={`M${at(i) - 5} 24l4 4 6-8`}
-                fill="none"
-                stroke="var(--mp-accent-ink)"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                name="check"
+                size={16}
+                x={at(i) - 8}
+                y={16}
+                color="var(--mp-accent-ink)"
+                strokeWidth={2.5}
               />
             ),
         )}

@@ -1,5 +1,14 @@
 # Maintainer handoff
 
+## v0.9.0
+
+- Rapidly reverse Calendar between the year dots and day numerals, page across months and reopen all six pill examples. The inline example stays visible. Keep the fixed hit targets and data graphics.
+- Compare `#/components/SourceToast` and `#/components/SourceToast/single`. Add several reminders. Undoing a reminder changes the local list. Dismissing a notification leaves the reminder intact. The old Toast and ToastViewport links select examples in the same family.
+- In Chinese and English, compare `#/components/Badge`, `#/components/ContentTransition/text` and `#/components/Icon`. Change a status mid-flight, check reduced motion and inspect the accessible name. Only the current phrase should be announced.
+- Prepend and remove a timeline event with details open. Resize the chart to phone width and verify that marks, tick centers and keyboard inspection still agree. The data table includes observations without visible tick labels.
+- Keep Lucide imports in `src/icon.tsx`. Use the icon set for functional symbols while preserving custom SVG motion, narrative graphics, the mark and chart geometry. The website serves fonts locally, with no font dependency in the package stylesheet. Follow the build and release procedure below.
+- Compare Aqua and Cyan in both modes. The solid Button, liquid surface and palette swatch share bright material and dark ink. Small labels and thin marks use a deeper shade in light mode. Check nested palettes in open portals after changing either mode or color.
+
 ## v0.8.0
 
 - Start at `#/components/Calendar`. The single-date example unfolds from the selected day. Try the month heading, reverse the change, then test the other six examples. `#/components/Calendar/quick` opens a preset menu with a custom date-time range and second precision. The popup, inline view and expanding pill share a value model. Keep dates local and supply a clock for deterministic server output.

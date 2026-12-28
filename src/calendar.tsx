@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { Button } from './controls.js';
+import { Icon } from './icon.js';
+import { TextTransition } from './text-transition.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
@@ -223,34 +225,6 @@ function hint(issue: Issue, rules: Rules, zh: boolean) {
     case 'end':
       return zh ? '请选择结束日期' : 'Choose an end date.';
   }
-}
-
-function SymbolIcon({ time }: { time: boolean }) {
-  return (
-    <svg
-      width="17"
-      height="17"
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {time ? (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </>
-      ) : (
-        <>
-          <rect x="3" y="5" width="18" height="16" rx="4" />
-          <path d="M7 3v4m10-4v4M3 10h18M8 14h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2" />
-        </>
-      )}
-    </svg>
-  );
 }
 
 interface EditorProps {
@@ -510,18 +484,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
             toggleCustom(false);
           }}
         >
-          <svg
-            className="mp-cal-back"
-            aria-hidden="true"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            viewBox="0 0 16 16"
-          >
-            <path d="m6 3 5 5-5 5" />
-          </svg>
+          <Icon name="chevron-left" size={16} className="mp-cal-back" />
           {t('Quick select', '快捷选择')}
         </Button>
       )}
@@ -560,19 +523,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
                 title={issue ? hint(issue, rules, zh) : undefined}
               >
                 {item.label}
-                {shortcutsOnly && picked && (
-                  <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                  >
-                    <path d="m2 8 4 4 8-8" />
-                  </svg>
-                )}
+                {shortcutsOnly && picked && <Icon name="check" size={16} />}
               </button>
             );
           })}
@@ -585,18 +536,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
               onClick={() => toggleCustom(true)}
             >
               {range ? t('Custom range', '自定义范围') : t('Custom', '自定义')}
-              <svg
-                aria-hidden="true"
-                className="mp-cal-next"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                viewBox="0 0 16 16"
-              >
-                <path d="m6 3 5 5-5 5" />
-              </svg>
+              <Icon name="chevron-right" size={16} className="mp-cal-next" />
             </button>
           )}
         </div>
@@ -652,17 +592,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
                     day: 'numeric',
                     year: d.slice(0, 4) !== cursor.slice(0, 4) ? 'numeric' : undefined,
                   })}
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3l6 6m0-6L3 9" />
-                  </svg>
+                  <Icon name="x" size={12} />
                 </button>
               ))}
             </div>
@@ -719,10 +649,14 @@ function CalendarExpansion({
   open = true,
   children,
   id,
+  onProgress,
+  onFolded,
 }: {
   open?: boolean;
   children: React.ReactNode;
   id?: string;
+  onProgress?: (value: number) => void;
+  onFolded?: () => void;
 }) {
   const { stiffness, damping } = useMotion();
   const p = useSpring(open ? 1 : 0, {
@@ -732,12 +666,26 @@ function CalendarExpansion({
   });
   const progress = Math.max(0, Math.min(1, p));
   const show = open || progress > 0.001;
-  const { ref: body, viewport, revealFocus } = useIntrinsicHeight(show);
+  // An unfolding popup is positioned at full size. If its shortcuts turn
+  // into a taller editor during that time, the first measured height must
+  // be the editor's, or the old menu can clip Apply between press and release.
+  const natural = !id && open && progress < 1;
+  const { ref: body, viewport, revealFocus } = useIntrinsicHeight(show && !natural);
   const rise = 1 - Math.pow(1 - Math.min(1, progress / 0.78), 2);
   const reveal = Math.min(1, Math.max(0, (progress - 0.71) / 0.27));
   useLayout(() => {
     if (body.current) body.current.inert = !open;
   }, [open]);
+  useLayout(() => {
+    onProgress?.(progress);
+  }, [open, progress, onProgress]);
+  const folded = !open && progress === 0;
+  // Before the first spring step a keyboard commit can go straight from
+  // open at zero to closed at zero. Let the parent Popover commit its own
+  // close and attach its actions ref before completing that close.
+  React.useEffect(() => {
+    if (folded) onFolded?.();
+  }, [folded, onFolded]);
   return (
     <div
       className={id ? 'mp-cal-expansion' : 'mp-cal-window'}
@@ -750,7 +698,15 @@ function CalendarExpansion({
       }}
       style={
         {
-          height: show ? 'calc(var(--mp-intrinsic-height) * ' + rise + ')' : 0,
+          // Keep the measured height through exit to avoid resizing the
+          // positioner during its own observer delivery.
+          height: show
+            ? id
+              ? 'calc(var(--mp-intrinsic-height) * ' + rise + ')'
+              : natural
+                ? 'auto'
+                : 'var(--mp-intrinsic-height, auto)'
+            : 0,
           '--mp-cal-reveal': reveal,
         } as React.CSSProperties
       }
@@ -792,6 +748,8 @@ export function Calendar(props: CalendarProps) {
   const root = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
+  const popupActions = React.useRef<Popover.Root.Actions>(null);
+  const popupHadFocus = React.useRef(false);
   const id = React.useId();
   const zh = locale.startsWith('zh');
   const { superellipse, reducedMotion } = useMotion();
@@ -818,12 +776,33 @@ export function Calendar(props: CalendarProps) {
   const hasValue = !issue && current.length > 0;
   const signal = invalid && !hasValue && (required || !!issue) && !disabled;
   const previousOpen = React.useRef(active);
+  const previousPopoverOpen = React.useRef(active);
 
-  function changeOpen(next: boolean) {
+  function acceptOpen(next: boolean) {
     if (inline || next === active || (disabled && next)) return;
     if (open === undefined) setLocalOpen(next);
     onOpenChange?.(next);
   }
+
+  function changeOpen(next: boolean) {
+    // Route internal closes through Base UI so that its focus and dismissal
+    // lifecycle can remain in the closing phase until the spring settles.
+    if (!next && !inline && !expand && active && popupActions.current) {
+      popupActions.current.close();
+      return;
+    }
+    acceptOpen(next);
+  }
+
+  const paintPopupProgress = React.useCallback((progress: number) => {
+    const node = popup.current;
+    if (!node) return;
+    node.style.setProperty('--mp-cal-unfold', String(progress));
+    const source = trigger.current?.getBoundingClientRect();
+    if (source?.width) node.style.setProperty('--mp-cal-source-width', source.width + 'px');
+    if (source?.height) node.style.setProperty('--mp-cal-source-height', source.height + 'px');
+  }, []);
+  const finishPopup = React.useCallback(() => popupActions.current?.unmount(), []);
 
   function commit(values: string[], endIsNow?: boolean) {
     if (disabled || (!values.length && required)) return;
@@ -859,6 +838,13 @@ export function Calendar(props: CalendarProps) {
   useLayout(() => {
     if (hasValue) setInvalid(false);
   }, [hasValue]);
+  useLayout(() => {
+    if (!inline && !expand && !active && previousPopoverOpen.current && popupHadFocus.current) {
+      trigger.current?.focus({ preventScroll: true });
+      popupHadFocus.current = false;
+    }
+    previousPopoverOpen.current = active;
+  }, [active, inline, expand]);
   useLayout(() => {
     if (!expand) return;
     const node = root.current;
@@ -928,10 +914,10 @@ export function Calendar(props: CalendarProps) {
       aria-controls={expand ? id : undefined}
       onClick={expand ? () => changeOpen(!active) : undefined}
       disabled={disabled}
-      variant={expand ? 'primary' : 'secondary'}
+      variant="primary"
     >
-      <SymbolIcon time={type === 'time'} />
-      <span>{text}</span>
+      <Icon name={type === 'time' ? 'clock-3' : 'calendar-days'} size={17} />
+      <TextTransition>{text}</TextTransition>
     </Button>
   );
   const editor = (
@@ -970,15 +956,22 @@ export function Calendar(props: CalendarProps) {
           </CalendarExpansion>
         </>
       ) : (
-        <Popover.Root open={active} onOpenChange={changeOpen}>
+        <Popover.Root
+          open={active}
+          actionsRef={popupActions}
+          onOpenChange={(next, details) => {
+            if (!next && !reducedMotion) details.preventUnmountOnClose();
+            acceptOpen(next);
+          }}
+        >
           <Popover.Trigger render={action} />
-          <Popover.Portal>
+          <Popover.Portal keepMounted>
             <Popover.Positioner
               className="mp-overlay-positioner mp-cal-positioner"
               positionMethod="fixed"
               sticky
               align="center"
-              sideOffset={8}
+              sideOffset={4}
               collisionPadding={8}
             >
               <Popover.Popup
@@ -992,8 +985,18 @@ export function Calendar(props: CalendarProps) {
                 data-mp-theme={portal.theme}
                 data-mp-feedback-reduced={reducedMotion ? '' : undefined}
                 style={{ ...cornerStyle(superellipse), ...portal.style }}
+                onFocusCapture={() => {
+                  popupHadFocus.current = true;
+                }}
+                onBlurCapture={(event) => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                    popupHadFocus.current = false;
+                  }
+                }}
               >
-                <CalendarExpansion key={session.index}>{editor}</CalendarExpansion>
+                <CalendarExpansion open={active} onProgress={paintPopupProgress} onFolded={finishPopup}>
+                  {editor}
+                </CalendarExpansion>
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>

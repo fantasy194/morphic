@@ -52,7 +52,7 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 
 ## Calendar
 
-One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The first example at `#/components/Calendar` uses `expand` to unfold a date pill in place. Use the default `popover` to keep a toolbar in place, or `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
+One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The [calendar examples](https://fantasy194.github.io/morphic/#/components/Calendar) share `presentation="expand"`. Date, range, multiple, date-time, time and quick selection unfold from a pill in place. The [activity filter](https://fantasy194.github.io/morphic/#/components/data) uses the default `popover` to keep its toolbar in place. Use `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
 
 ```tsx
 import { Calendar } from '@fantasy194/morphic';

@@ -111,6 +111,39 @@ function Fixture() {
           dragRange
         />
       </div>
+      <div data-testid="long-labels">
+        <MorphicChart
+          label="Long date labels"
+          points={Array.from({ length: 7 }, (_, index) => ({
+            id: String(index),
+            label: `2026-12-${22 + index}`,
+            values: { tasks: index + 1 },
+          }))}
+          series={series}
+          unit="tasks"
+        />
+      </div>
+      <div data-testid="large-values">
+        <MorphicChart
+          label="Large values"
+          points={[
+            { id: 'a', label: 'Start', values: { tasks: 1200000 } },
+            { id: 'b', label: 'End', values: { tasks: 2600000 } },
+          ]}
+          series={series}
+          unit="tasks"
+        />
+      </div>
+      <div data-testid="small-values">
+        <MorphicChart
+          label="Small values"
+          points={[
+            { id: 'a', label: 'Start', values: { tasks: 0.0000123 } },
+            { id: 'b', label: 'End', values: { tasks: 0.0000456 } },
+          ]}
+          series={series}
+        />
+      </div>
       <button onClick={() => setLiveStackedData([])}>Remove live data</button>
       <button onClick={() => setLiveStackedData(stackedData)}>Restore live data</button>
     </main>

@@ -71,12 +71,19 @@ try {
     document.body.append(parent, reference);
     const paint = (node) => {
       node.style.cssText =
-        'background:var(--mp-bg);color:var(--mp-text);border-color:var(--mp-accent);outline-color:var(--mp-floating)';
+        'background:var(--mp-bg);color:var(--mp-text);border-color:var(--mp-accent);outline-color:var(--mp-floating);border-left-color:var(--mp-primary,var(--mp-accent));border-right-color:var(--mp-primary-ink,var(--mp-accent-ink))';
       const style = getComputedStyle(node);
-      return [style.backgroundColor, style.color, style.borderTopColor, style.outlineColor];
+      return [
+        style.backgroundColor,
+        style.color,
+        style.borderTopColor,
+        style.outlineColor,
+        style.borderLeftColor,
+        style.borderRightColor,
+      ];
     };
     const results = [];
-    for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+    for (const palette of ['violet', 'blue', 'teal', 'aqua', 'cyan', 'amber', 'rose', 'slate']) {
       parent.dataset.mpPalette = reference.dataset.mpPalette = palette;
       for (const theme of ['light', 'dark']) {
         parent.dataset.mpTheme = theme === 'dark' ? 'light' : 'dark';
@@ -90,7 +97,7 @@ try {
   });
   for (const { palette, theme, local, direct } of palettes)
     assert.deepEqual(local, direct, 'Nested ' + palette + ' ' + theme + ' has different colors');
-  assert.equal(new Set(palettes.map(({ local }) => local[0])).size, 12, 'Distinct palette backgrounds');
+  assert.equal(new Set(palettes.map(({ local }) => local[0])).size, 16, 'Distinct palette backgrounds');
   await lab.press('End');
   await page.waitForFunction(() => {
     const grips = document.querySelectorAll('.mp-fusion-field__contact');
@@ -197,6 +204,8 @@ try {
   assert.equal(await page.locator('.mix-count .mp-rolling-sr').textContent(), '183,604');
   await page.getByRole('link', { name: 'Docs', exact: true }).click();
   await page.getByRole('heading', { name: 'Get started' }).waitFor();
+  await page.getByRole('heading', { name: 'Type and icons' }).waitFor();
+  assert.match(await page.locator('.guide').textContent(), /export default function Level/);
   assert.equal(
     await page.getByLabel('Terminal code', { exact: true }).textContent(),
     `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#${tag}`,

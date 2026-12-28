@@ -29,6 +29,7 @@
 
 .mp-section-header__title {
   margin: 0;
+  font-family: var(--mp-heading-font, inherit);
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.25;

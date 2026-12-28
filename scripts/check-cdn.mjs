@@ -99,6 +99,44 @@ for (const engine of engines) {
     assert.deepEqual(await reviewDates(), []);
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     assert.deepEqual(await reviewDates(), ['2024-02-27', '2024-02-29']);
+    // Check the additional component exports and nested palettes as a CDN
+    // consumer would, without resolving any files from the local package.
+    await page.evaluate(async () => {
+      const { createElement: h } = await import('react');
+      const { createRoot } = await import('react-dom/client');
+      const { Button, Icon, TextTransition, SourceToast } = await import('@fantasy194/morphic');
+      const scope = document.createElement('div');
+      scope.id = 'component-check';
+      scope.dataset.mpPalette = 'aqua';
+      scope.dataset.mpTheme = 'light';
+      document.body.append(scope);
+      createRoot(scope).render(
+        h(
+          'section',
+          null,
+          h(Button, null, h(Icon, { name: 'bell' }), h(TextTransition, null, 'Reminders')),
+          h(SourceToast, {
+            items: [
+              { id: '1', title: 'First' },
+              { id: '2', title: 'Second' },
+            ],
+            onDismiss: () => {},
+          }),
+        ),
+      );
+    });
+    const scope = page.locator('#component-check');
+    const button = scope.getByRole('button', { name: 'Reminders', exact: true });
+    await button.locator('.mp-icon').waitFor();
+    await scope.locator('.mp-source-stack-row[data-ready]').nth(1).waitFor();
+    assert.equal(await scope.locator('.mp-source-stack-row').count(), 2);
+    const fill = () =>
+      button.locator('.mp-button__surface').evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.equal(await fill(), 'rgb(0, 224, 225)');
+    await scope.evaluate((el) => (el.dataset.mpPalette = 'cyan'));
+    assert.equal(await fill(), 'rgb(19, 169, 189)');
+    await scope.evaluate((el) => (el.dataset.mpTheme = 'dark'));
+    assert.equal(await fill(), 'rgb(66, 186, 202)');
     for (const [url, expected] of files) {
       const response = responses.get(url);
       assert.ok(response?.ok(), 'Missing ' + url);

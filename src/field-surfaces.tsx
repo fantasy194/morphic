@@ -7,6 +7,7 @@ import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { FilletPaint } from './joint-paint.js';
 import { FocusContour } from './field-focus.js';
+import { Icon } from './icon.js';
 import { FieldLabel } from './field-label.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
@@ -112,51 +113,20 @@ export interface AdaptiveValidationProps extends LiquidFieldProps {
 }
 
 function Cross() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  );
+  return <Icon name="x" size={19} />;
 }
 
 function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="10.8" cy="10.8" r="6.1" />
-      <path d="m15.4 15.4 4.1 4.1" />
-    </svg>
-  );
+  return <Icon name="search" size={19} />;
 }
 
 function FiltersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 6h16M4 12h16M4 18h16" />
-      <circle cx="9" cy="6" r="2" />
-      <circle cx="15" cy="12" r="2" />
-      <circle cx="10" cy="18" r="2" />
-    </svg>
-  );
+  return <Icon name="sliders-horizontal" size={19} />;
 }
 
 function StatusIcon({ status }: { status: ValidationStatus }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      {status === 'valid' ? (
-        <path d="m5 12 4 4L19 6" />
-      ) : status === 'invalid' ? (
-        <>
-          <path d="M12 7v6" />
-          <path d="M12 17h.01" />
-          <circle cx="12" cy="12" r="9" />
-        </>
-      ) : (
-        <>
-          <circle cx="12" cy="12" r="8" />
-          <path d="M12 7v5l3 2" />
-        </>
-      )}
-    </svg>
+    <Icon name={status === 'valid' ? 'check' : status === 'invalid' ? 'circle-alert' : 'clock'} size={19} />
   );
 }
 
@@ -539,7 +509,7 @@ function FilterAction({
     defaultOpen,
     onOpenChange,
   } = config;
-  const { reducedMotion } = useMotion();
+  const { reducedMotion, superellipse } = useMotion();
   const trigger = React.useRef<HTMLButtonElement>(null);
   const [rightToLeft, setRightToLeft] = React.useState(dir === 'rtl');
   useLayout(() => {
@@ -603,7 +573,7 @@ function FilterAction({
             <Popover.Popup
               className="mp-popover-popup mp-fluid-search__popup"
               data-mp-theme={portalSettings.theme}
-              style={portalSettings.style}
+              style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
               data-mp-reduced-motion={reducedMotion || undefined}
               data-mp-feedback-reduced={reducedMotion ? '' : undefined}
               data-mp-focus-visible={(active && visibleFocus) || undefined}

@@ -143,7 +143,11 @@ function Example() {
     }
   }
   return (
-    <MotionProvider reducedMotion={params.has('still')} superellipse={4}>
+    <MotionProvider
+      reducedMotion={params.has('still')}
+      stiffness={params.has('slow') ? 20 : undefined}
+      superellipse={4}
+    >
       <main
         data-mp-palette="blue"
         dir={params.has('rtl') ? 'rtl' : 'ltr'}

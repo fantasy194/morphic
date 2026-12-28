@@ -1,6 +1,12 @@
 /* Palette and mode inherit independently. Component-level role overrides stay local. */
 :root {
-  --mp-font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* The host supplies the faces. A Git or CDN install never downloads a font. */
+  --mp-font:
+    Manrope, 'Manrope Variable', 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  --mp-code-font:
+    ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', 'Noto Sans Mono CJK SC',
+    'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace;
   --mp-radius: 14px;
   /* Visible material, independent of the hit target and press intensity. */
   --mp-focus-size: 4px;
@@ -52,6 +58,15 @@
     --mp-focus: light-dark(var(--mp-focus-pair));
     --mp-motion: light-dark(var(--mp-motion-pair));
     --mp-motion-ink: light-dark(var(--mp-motion-ink-pair));
+    /* Each palette starts with the local accent. A bright brand can use
+       separate ink and fill for a large primary action. */
+    --mp-primary: initial;
+    --mp-primary-ink: initial;
+  }
+  [data-mp-palette='aqua'],
+  [data-mp-palette='cyan'] {
+    --mp-primary: var(--mp-motion);
+    --mp-primary-ink: var(--mp-motion-ink);
   }
 }
 
@@ -107,6 +122,42 @@
   --mp-focus-pair: #00665f, #83e2d1;
   --mp-motion-pair: #008379, #55cabb;
   --mp-motion-ink-pair: #ffffff, #07302d;
+}
+
+/* Aqua 5 and Cyan 6 carry the brand hues. Deeper steps keep small
+   foregrounds readable over the light control and selection colors. */
+[data-mp-palette='aqua'] {
+  --mp-bg-pair: #f4fcfc, #00131c;
+  --mp-panel-pair: #ffffff, #08262c;
+  --mp-floating-pair: #ffffff, #28494e;
+  --mp-surface-pair: #e6f7f7, #103339;
+  --mp-track-pair: #bfdfdf, #2d5d62;
+  --mp-line-pair: #d1e7e7, #25474c;
+  --mp-text-pair: #00131c, #efffff;
+  --mp-muted-pair: #436266, #a6c4c6;
+  --mp-accent-pair: #005760, #00e0e1;
+  --mp-accent-ink-pair: #ffffff, #00131c;
+  --mp-soft-pair: #cfffff, #003f4a;
+  --mp-focus-pair: #003f4a, #91ffff;
+  --mp-motion-pair: #00e0e1, #00e0e1;
+  --mp-motion-ink-pair: #00131c, #00131c;
+}
+
+[data-mp-palette='cyan'] {
+  --mp-bg-pair: #f3fafb, #091b24;
+  --mp-panel-pair: #ffffff, #122833;
+  --mp-floating-pair: #ffffff, #304951;
+  --mp-surface-pair: #e7f6f8, #193440;
+  --mp-track-pair: #c2dfe7, #355969;
+  --mp-line-pair: #d1e6eb, #2d4753;
+  --mp-text-pair: #092733, #f3fafb;
+  --mp-muted-pair: #465f6b, #adc2cb;
+  --mp-accent-pair: #0d7886, #61c5d3;
+  --mp-accent-ink-pair: #ffffff, #00131c;
+  --mp-soft-pair: #dbf5f8, #113f4e;
+  --mp-focus-pair: #08474f, #92d7e1;
+  --mp-motion-pair: #13a9bd, #42baca;
+  --mp-motion-ink-pair: #00131c, #00131c;
 }
 
 [data-mp-palette='amber'] {

@@ -1,3 +1,4 @@
+import { Icon } from '../../src/icon';
 import * as React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -25,11 +26,7 @@ function Checks() {
   const [count, setCount] = React.useState(0);
   const [magnetic, setMagnetic] = React.useState(true);
   const [disabled, setDisabled] = React.useState(false);
-  const icon = (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z" fill="currentColor" />
-    </svg>
-  );
+  const icon = <Icon name="sparkle" size={18} fill="currentColor" />;
   return (
     <main>
       <h1>Button motion</h1>

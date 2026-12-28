@@ -1,14 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Table2,
-  TextCursorInput,
-} from 'lucide-react';
-import {
+  Icon,
   Button,
   CodeBlock,
   Link,
@@ -37,11 +29,16 @@ import browserExample from '../docs/cdn.html?raw';
 
 const slowable = new Set([
   'ContentTransition',
+  'TextTransition',
+  'Badge',
+  'BadgeAnchor',
+  'MorphicTimeline',
   'SplitPane',
   'Calendar',
   'CalendarRange',
   'CalendarMultiple',
   'CalendarDateTime',
+  'CalendarTime',
   'CalendarQuick',
   'CalendarInline',
   'Button',
@@ -74,6 +71,7 @@ const slowable = new Set([
   'LiquidTransition',
   'SegmentedControl',
   'SourceToast',
+  'SourceToastSingle',
   'FusionPair',
   'FusionField',
   'SharedElement',
@@ -108,7 +106,7 @@ function useCollections() {
       value: 'inputs',
       label: 'Morphic Input',
       href: route('inputs'),
-      Icon: TextCursorInput,
+      collectionIcon: 'text-cursor-input' as const,
       description: t(
         'Compare six ways to enter, validate and move text.',
         '对比六种输入、校验与文本转移方式。',
@@ -118,7 +116,7 @@ function useCollections() {
       value: 'data',
       label: 'Morphic Data',
       href: route('data'),
-      Icon: Table2,
+      collectionIcon: 'table-2' as const,
       description: t('Filter, group and edit a table of project tasks.', '在项目任务表中筛选、分组和编辑。'),
     },
   ];
@@ -204,16 +202,16 @@ function IndexGroups({
                   value: component.name,
                   href: route(example.name),
                   label: (
-                    <>
-                      {component.label}
+                    <span className="index-entry">
+                      <span lang="en">{component.label}</span>
                       {matched ? (
                         <span className="example-note">{t(matched.en, matched.zh)}</span>
                       ) : !value && count > 1 ? (
-                        <span className="example-note" aria-hidden="true">
+                        <span className="example-note example-count" aria-hidden="true">
                           {t(`${count} examples`, `${count} 个示例`)}
                         </span>
                       ) : null}
-                    </>
+                    </span>
                   ),
                 };
               })}
@@ -236,15 +234,15 @@ function Directory() {
       </header>
       {families.length > 0 && (
         <section className="collections" aria-label={t('Collections', '组件系列')}>
-          {families.map(({ value, label, href, Icon, description }) => (
+          {families.map(({ value, label, href, collectionIcon, description }) => (
             <Link key={value} variant="plain" href={href}>
               <Surface>
-                <Icon size={24} aria-hidden />
+                <Icon name={collectionIcon} size={24} />
                 <div>
-                  <h2>{label}</h2>
+                  <h2 lang="en">{label}</h2>
                   <p>{description}</p>
                 </div>
-                <ArrowRight size={20} aria-hidden />
+                <Icon name="arrow-right" size={20} aria-hidden />
               </Surface>
             </Link>
           ))}
@@ -329,7 +327,7 @@ export function Components({ current }: { current: Entry }) {
           items={[all, ...collections, ...components.map(({ name, label }) => ({ value: name, label }))]}
         />
         <header>
-          <h1>{component.label}</h1>
+          <h1 lang="en">{component.label}</h1>
           {component.examples.length > 1 && (
             <div className="example-strip">
               <RadioGroup
@@ -359,7 +357,7 @@ export function Components({ current }: { current: Entry }) {
             aria-label={t('Reset example', '重置示例')}
             onClick={() => setReplay((n) => n + 1)}
           >
-            <RotateCcw size={14} />
+            <Icon name="rotate-ccw" size={14} />
             <span>{t('Reset example', '重置示例')}</span>
           </Button>
         </div>
@@ -373,7 +371,7 @@ export function Components({ current }: { current: Entry }) {
             variant="plain"
             className="family-link"
             href="#/components/data"
-            endIcon={<ArrowRight size={16} />}
+            endIcon={<Icon name="arrow-right" size={16} />}
           >
             {t('Open the project task table', '打开项目任务表')}
           </Link>
@@ -383,7 +381,7 @@ export function Components({ current }: { current: Entry }) {
             variant="plain"
             className="family-link"
             href="#/components/inputs"
-            endIcon={<ArrowRight size={16} />}
+            endIcon={<Icon name="arrow-right" size={16} />}
           >
             {t('Compare all six input patterns', '对比六种输入交互')}
           </Link>
@@ -417,7 +415,7 @@ export function Components({ current }: { current: Entry }) {
           <Link
             variant="plain"
             href={`./docs/components/${component.id}.md`}
-            endIcon={<ArrowUpRight size={15} />}
+            endIcon={<Icon name="arrow-up-right" size={15} />}
             target="_blank"
             rel="noreferrer"
           >
@@ -428,10 +426,14 @@ export function Components({ current }: { current: Entry }) {
           {mode === 'example' ? <ExampleCode file={file} /> : <ApiCode name={apiName} />}
         </Suspense>
         <div className="next-prev">
-          <Link variant="plain" href={route(previous.name)} startIcon={<ChevronLeft size={15} />}>
+          <Link
+            variant="plain"
+            href={route(previous.name)}
+            startIcon={<Icon name="chevron-left" size={15} />}
+          >
             {previous.label}
           </Link>
-          <Link variant="plain" href={route(next.name)} endIcon={<ChevronRight size={15} />}>
+          <Link variant="plain" href={route(next.name)} endIcon={<Icon name="chevron-right" size={15} />}>
             {next.label}
           </Link>
         </div>
@@ -440,7 +442,7 @@ export function Components({ current }: { current: Entry }) {
   );
 }
 
-const demo = quickstart.split('```tsx')[1].split('```')[0].trim();
+const demo = quickstart.split('## A controlled slider')[1].split('```tsx')[1].split('```')[0].trim();
 const preset = quickstart.split('```html')[1].split('```')[0].trim();
 const theme = quickstart.split('```css')[1].split('```')[0].trim();
 
@@ -502,7 +504,7 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
               <Link
                 variant="plain"
                 href="./cdn.html"
-                endIcon={<ArrowUpRight size={15} />}
+                endIcon={<Icon name="arrow-up-right" size={15} />}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -529,7 +531,7 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
           variant="plain"
           className="jump"
           href={route('LiquidSlider')}
-          endIcon={<ArrowRight size={16} />}
+          endIcon={<Icon name="arrow-right" size={16} />}
         >
           {t('Try Slider with a magnetic stop', '体验滑块的终点吸附')}
         </Link>
@@ -538,8 +540,8 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
         <h2>{t('Make it yours', '自定义主题')}</h2>
         <p>
           {t(
-            'Pick a color theme in the header and copy its attributes to your html element. Change data-mp-theme for light or dark mode and data-mp-palette for the color family.',
-            '在顶栏选择配色主题，复制属性到 html 元素。用 data-mp-theme 切换明暗，用 data-mp-palette 选择色系。',
+            'Choose one of eight palettes in the header, including Aqua and Cyan. Copy the attributes to your html element. Set data-mp-theme for brightness and data-mp-palette for color.',
+            '顶栏提供八套配色，包括水青（Aqua）和青蓝（Cyan）。将选中的主题属性复制到 html 元素，用 data-mp-theme 切换明暗，用 data-mp-palette 选择色系。',
           )}
         </p>
         <CodeBlock language={locale} label="HTML" code={preset} />
@@ -550,6 +552,35 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
           )}
         </p>
         <CodeBlock language={locale} label="CSS" code={theme} />
+      </section>
+      <section>
+        <h2>{t('Type and icons', '字体与图标')}</h2>
+        <p>
+          {t(
+            'The site pairs Manrope for English and numbers with Noto Sans SC for Chinese. The library uses local fonts. To match the site, serve these two variable families in your app.',
+            '本站用 Manrope 排英文与数字，简体中文使用 Noto Sans SC。组件库默认使用本机字体，需要与本站一致时可在应用中加载这两套可变字体。',
+          )}
+        </p>
+        <p>
+          {t(
+            'Set --mp-font for body text. Headings, controls, figures and code can each use a separate family through --mp-heading-font, --mp-control-font, --mp-number-font and --mp-code-font.',
+            '正文使用 --mp-font。标题、控件、数字和代码可分别通过 --mp-heading-font、--mp-control-font、--mp-number-font 和 --mp-code-font 设置字体。',
+          )}
+        </p>
+        <p>
+          {t(
+            'Icon uses Lucide symbols. Label an icon button on the button itself. Give an independent status icon a label when it conveys the only description.',
+            'Icon 使用 Lucide 图标。图标按钮的名称写在按钮上。图标单独传达状态时，给图标设置 label。',
+          )}
+        </p>
+        <Link
+          variant="plain"
+          className="jump"
+          href={route('Icon')}
+          endIcon={<Icon name="arrow-right" size={16} />}
+        >
+          {t('Browse icons', '浏览图标')}
+        </Link>
       </section>
       <section>
         <h2>{t('Tune the corners and joins', '调整轮廓与连接')}</h2>
@@ -571,7 +602,12 @@ export function Form() {
   );
 }`}
         />
-        <Link variant="plain" className="jump" href="#/playground" endIcon={<ArrowRight size={16} />}>
+        <Link
+          variant="plain"
+          className="jump"
+          href="#/playground"
+          endIcon={<Icon name="arrow-right" size={16} />}
+        >
           {t('Try the superellipse slider', '试试超椭圆滑块')}
         </Link>
       </section>
@@ -596,13 +632,17 @@ export function Form() {
           <Link variant="plain" href="#/components/data">
             {t('Project task table', '项目任务表')}
           </Link>
-          <Link variant="plain" href="./docs/motion.md" endIcon={<ArrowUpRight size={15} />}>
+          <Link variant="plain" href="./docs/motion.md" endIcon={<Icon name="arrow-up-right" size={15} />}>
             {t('Motion API and geometry', '动效 API 与几何计算')}
           </Link>
-          <Link variant="plain" href="./docs/design-language.md" endIcon={<ArrowUpRight size={15} />}>
+          <Link
+            variant="plain"
+            href="./docs/design-language.md"
+            endIcon={<Icon name="arrow-up-right" size={15} />}
+          >
             {t('Design principles', '设计原则')}
           </Link>
-          <Link variant="plain" href="#/showcase" endIcon={<ArrowRight size={15} />}>
+          <Link variant="plain" href="#/showcase" endIcon={<Icon name="arrow-right" size={15} />}>
             {t('Playlist example', '歌单组合示例')}
           </Link>
         </div>
@@ -618,11 +658,11 @@ export function Form() {
         <div className="docs-links">
           <Link variant="plain" href="./llms.txt">
             llms.txt
-            <ArrowUpRight size={15} />
+            <Icon name="arrow-up-right" size={15} />
           </Link>
           <Link variant="plain" href="./llms-full.txt">
             llms-full.txt
-            <ArrowUpRight size={15} />
+            <Icon name="arrow-up-right" size={15} />
           </Link>
         </div>
       </section>

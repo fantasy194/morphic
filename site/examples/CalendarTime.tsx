@@ -4,6 +4,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
     <Calendar
+      presentation="expand"
       type="time"
       mode="range"
       locale={locale}

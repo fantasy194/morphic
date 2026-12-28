@@ -1,7 +1,7 @@
 .mp-select-field,
 .mp-select-popup {
   --mp-select-fill: var(--mp-soft);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   color: var(--mp-text);
   min-width: 0;
 }
@@ -181,7 +181,7 @@
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
-  max-height: min(320px, var(--available-height, 320px));
+  max-height: min(320px, var(--mp-stable-available-height, 320px));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
@@ -206,7 +206,7 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  max-height: min(400px, var(--available-height, 400px));
+  max-height: min(400px, var(--mp-stable-available-height, 400px));
   overflow: hidden;
   border-radius: 24px;
   --mp-sheet-top: 0px;
@@ -237,7 +237,7 @@
   color: var(--mp-text);
   background: var(--mp-panel);
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--mp-corner-scale, 1));
   font: inherit;
   font-size: 14px;
 }
@@ -260,7 +260,7 @@
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--mp-corner-scale, 1));
   font: inherit;
   cursor: pointer;
 }
@@ -326,6 +326,16 @@
   transition: transform var(--mp-feedback-time, 200ms) var(--mp-feedback-ease, ease-out);
 }
 @supports (corner-shape: superellipse(1)) {
+  .mp-select-search input {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-select-status button,
+  .mp-select-more,
+  .mp-select-actions button {
+    border-radius: 10px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
   .mp-select-trigger {
     border-radius: 24px;
     corner-start-start-shape: superellipse(var(--mp-corner-k));

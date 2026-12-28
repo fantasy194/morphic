@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SharedElement, SharedLayout, Button } from '@fantasy194/morphic';
+import { SharedElement, SharedLayout, Button, Icon } from '@fantasy194/morphic';
 
 const prints = [
   { name: 'Tide', paper: '#c7b8ff', ink: '#4930ac', motif: 'M-4 18 Q24 -8 50 18 T104 18' },
@@ -63,6 +63,7 @@ export default function Example() {
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '32px 1fr',
+                    gridTemplateRows: '32px',
                     alignItems: 'center',
                     gap: 10,
                     textAlign: 'start',
@@ -70,15 +71,7 @@ export default function Example() {
                   }}
                 >
                   {selected ? (
-                    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                      <path
-                        d="M8 16l5 5 11-11"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <Icon name="check" size={24} style={{ justifySelf: 'center' }} />
                   ) : (
                     <Print artwork={print} />
                   )}

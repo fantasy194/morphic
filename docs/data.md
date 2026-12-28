@@ -38,11 +38,11 @@ For a native table, spread `getRowActivationProps(() => openRecord(row.id))` on 
 
 ## Charts and events
 
-`MorphicChart` draws equally spaced observations in the supplied order. Choose a line, `variant="bar"` or a compact `variant="sparkline"`. `stacked` accumulates positive and negative bar segments separately. Keep missing values distinct from zero. Supply a common unit and a plain label for each series. A table exposes the underlying observations. Group uneven source times into comparable buckets in the application.
+`MorphicChart` draws equally spaced observations in the supplied order. Choose a line, `variant="bar"` or a compact `variant="sparkline"`. `stacked` accumulates positive and negative bar segments separately. Keep missing values distinct from zero. Supply a common unit and a plain label for each series. A table exposes the underlying observations. Group uneven source times into comparable buckets in the application. Ticks share the positions used for the marks and pointer inspection. The axis measures its labels and hides intermediate ticks when space is tight. Every observation remains reachable with the keyboard and in the table. A missing line value leaves a gap.
 
 Inspect a point with the pointer or arrow keys. `onPointSelect(point, index)` requests selection on deliberate activation. `selectedPointId` keeps the accepted point with its owner. `selectableRange` offers separate start and end controls. `dragRange` also enables horizontal selection over the plot and keeps both sliders available for keyboard input. Dragging previews the interval. Releasing the pointer requests a change through `onRangeChange`. Set `range` to the accepted pair of point IDs. Filtering other views is an application decision.
 
-`MorphicTimeline` keeps timestamps aligned and preserves the supplied event order. Each event has a stable ID, time and title. Include `dateTime` for a machine-readable timestamp and `details` for in-place expansion. `expandedIds` can be controlled. Always provide status text when tone conveys meaning. Vertical spacing follows content height.
+`MorphicTimeline` keeps timestamps aligned and preserves the supplied event order. Each event has a stable ID, time and title. Include `dateTime` for a machine-readable timestamp and `details` for in-place expansion. `expandedIds` can be controlled. Always provide status text when tone conveys meaning. Vertical spacing follows content height. Prepending a new ID unfolds the event upward from the next node. The rail and content move together. Removing it reverses the motion while the existing events keep their open details and focus. Use a bottom-aligned parent to keep the older events visually anchored.
 
 ## Reusable parts
 

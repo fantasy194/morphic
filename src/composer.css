@@ -2,7 +2,7 @@
   width: 100%;
   min-width: 0;
   color: var(--mp-text, #201e2c);
-  font-family: var(--mp-font, system-ui, sans-serif);
+  font-family: var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
 }
 
 .mp-composer__control {

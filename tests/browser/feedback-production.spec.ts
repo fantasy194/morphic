@@ -14,7 +14,8 @@ test.afterEach(async ({ page }) => expect(await page.pageErrors()).toEqual([]));
 test('status and count stay legible and placeholders have one loading announcement', async ({ page }) => {
   await visit(page);
   await expect(page.getByText('Ready')).toBeVisible();
-  await expect(page.getByTestId('count').locator('.mp-badge__count')).toHaveText('99+');
+  await expect(page.getByTestId('count').locator('.mp-badge__count')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.getByTestId('count').locator('.mp-rolling-sr')).toHaveText('99+');
   await expect(page.getByTestId('count').locator('.mp-badge__sr')).toHaveText('125');
   await expect(page.getByTestId('zero').locator('.mp-badge__sr')).toHaveText('0');
   const anchor = page.locator('.mp-badge-anchor');

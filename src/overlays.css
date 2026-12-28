@@ -310,6 +310,7 @@
 }
 
 .mp-overlay-title {
+  font-family: var(--mp-heading-font, inherit);
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;

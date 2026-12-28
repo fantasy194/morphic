@@ -6,7 +6,7 @@
 
 [在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
-**Morphic v0.8.0** 将 96 个示例归入 48 个组件入口。在[日历](https://fantasy194.github.io/morphic/#/components/Calendar)中点击日期胶囊，即可试用日期范围、跨月多选、时间段和快捷选择。在[项目动态](https://fantasy194.github.io/morphic/#/components/data)中应用日期范围，再点选图表上的数据点查看对应事件。
+**Morphic v0.9.0** 将 99 个示例归入 48 个组件入口。在[日历](https://fantasy194.github.io/morphic/#/components/Calendar)中点击日期胶囊，即可试用日期范围、跨月多选、时间段和快捷选择。在[项目动态](https://fantasy194.github.io/morphic/#/components/data)中应用日期范围，再点选图表上的数据点查看对应事件。
 
 构建工作区时，可以把[日期和时间选择](docs/inputs.md#calendar)、可搜索的 `Select` 与[服务端分页表格](docs/data.md#server-owned-pages)组合起来。`SectionHeader`、`SplitPane` 和 `ScrollArea` 负责页头、分栏和滚动，`MorphicChart` 与 `MorphicTimeline` 用于查看趋势和事件。
 
@@ -43,7 +43,7 @@
 
 [对照三种转场](assets/shared-motion.gif)。分段选择和标签页的外框与选中块沿同一条超椭圆曲线收边，停稳后默认留出 4px 的间隙。共享元素跨容器移动时保留图案本身的轮廓。
 
-在[消息示例](https://fantasy194.github.io/morphic/#/components/SourceToast)里连续点按 **Add reminder**。第一条从铃铛展开，后续提醒沿胶囊传递一阵波动，文字与关闭按钮留在原位。[观看连续四次提醒](assets/source-toast.gif) · [观看九个组件的交互](assets/relationships.gif)
+在[单条消息示例](https://fantasy194.github.io/morphic/#/components/SourceToast/single)里连续点按 **添加提醒**。第一条从铃铛展开，后续提醒沿胶囊传递一阵波动，文字与关闭按钮留在原位。[观看连续四次提醒](assets/source-toast.gif) · [观看九个组件的交互](assets/relationships.gif)
 
 ## 调整轮廓与连接
 
@@ -63,14 +63,14 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ### 通过 jsDelivr 在浏览器中使用
 
-[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js)。
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js)。
 
 ### 在 React 项目中通过 Git 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -100,7 +100,7 @@ export default function Level() {
 }
 ```
 
-`onValueChange` 适合预览，`onValueCommitted` 用于松开或键盘确认后提交。需要表示保存成功时，请等待业务结果。在 `html` 上设置 `data-mp-palette="teal"` 和 `data-mp-theme="dark"`，页面和浮层就会使用青绿深色主题。[六套配色](docs/getting-started.md#theme)均支持浅色和深色。点击实验室右上角的调色板即可预览并复制主题属性。系统开启减少动效后，组件会即时响应。
+`onValueChange` 适合预览，`onValueCommitted` 用于松开或键盘确认后提交。需要表示保存成功时，请等待业务结果。在 `html` 上设置 `data-mp-palette="teal"` 和 `data-mp-theme="dark"`，页面和浮层就会使用青绿深色主题。[八套配色](docs/getting-started.md#theme)包含 Aqua（水青）和 Cyan（青蓝），均支持浅色和深色。点击实验室右上角的调色板即可预览并复制主题属性。系统开启减少动效后，组件会即时响应。
 
 ## 组件
 
@@ -118,8 +118,8 @@ export default function Level() {
 | 打开浮层 | `Menu` 可加 `contextual`、`MorphingPopover`、`Dialog`、`Tooltip`、`SourceToast` |
 | 展示状态和请求进度 | `Badge`、`Skeleton`、`RefreshControl`、`ErrorState`、`ToastViewport` |
 | 操作结构化数据 | `MorphicTable`、`MorphicSortButton`、`MorphicCell`、`MorphicProgress`、`MorphicPagination`、`MorphicChart`、`MorphicTimeline` |
-| 展示内容 | `Surface`、`Avatar`、`CodeBlock` |
-| 表达运动关系 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` 与可交互的 `FusionField` |
+| 展示内容 | `Surface`、`Icon`、`Avatar`、`CodeBlock` |
+| 表达运动关系 | `SharedElement` 与 `SharedLayout`、`Stagger`、`TextTransition`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` 与可交互的 `FusionField` |
 
 原有导入方式和链接仍可使用。[组件设计指南](docs/design-language.md#component-boundaries) 说明了如何按语义选择组件。
 
@@ -144,7 +144,7 @@ npm run dev
 
 ## 致谢
 
-Morphic 的设计参考了 [Liquid Glass UI](https://liquidglass.onemorethink.dev/)、[Motion](https://motion.dev/)、[NumberFlow](https://number-flow.barvian.me/) 和 [shadcn/ui](https://ui.shadcn.com/)。React 组件基于 [Base UI](https://base-ui.com/) 构建。
+Morphic 的设计参考了 [Liquid Glass UI](https://liquidglass.onemorethink.dev/)、[Motion](https://motion.dev/)、[NumberFlow](https://number-flow.barvian.me/) 和 [shadcn/ui](https://ui.shadcn.com/)。React 组件基于 [Base UI](https://base-ui.com/) 构建，图标采用 [Lucide](https://lucide.dev/)。网站搭配使用 [Manrope](https://fonts.google.com/specimen/Manrope) 和 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)。
 
 ## 许可
 

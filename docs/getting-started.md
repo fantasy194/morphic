@@ -12,19 +12,45 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
+
+## Fonts and icons
+
+Morphic uses local font families by default. To match the playground, serve Manrope for Latin and figures and Noto Sans SC for Chinese from your application. With Fontsource, install `@fontsource-variable/manrope` and `@fontsource-variable/noto-sans-sc`, then load the faces once.
+
+```ts
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/noto-sans-sc';
+import '@fantasy194/morphic/styles.css';
+```
+
+The component stylesheet loads no font files. Override `--mp-font` on your application root for a different default. [Typography and icons](https://fantasy194.github.io/morphic/docs/design-language.md#typography-and-icons) lists the heading, control, numeric and code roles.
+
+Choose a symbol in the [icon reference](https://fantasy194.github.io/morphic/#/components/Icon). The button carries the accessible name in the first example. The second image carries its own name.
+
+```tsx
+import { Button, Icon } from '@fantasy194/morphic';
+
+export function Refresh({ refresh }: { refresh: () => void }) {
+  return <Button iconLabel="Refresh" onClick={refresh}><Icon name="refresh-cw" /></Button>;
+}
+
+export function Ready() {
+  return <Icon name="circle-check" label="Ready" />;
+}
+```
 
 ## A controlled slider
 
@@ -55,7 +81,9 @@ Import the CSS once at the application entry point. The provider is optional. Om
 
 ## Theme
 
-Choose one of six built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+Choose one of eight built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `aqua`, `cyan`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+
+For the bright Aqua and Cyan presets, solid primary buttons, large moving bodies and swatches use Aqua 5 (`#00E0E1`) and Cyan 6 (`#13A9BD`) in light mode. The button text uses Power Black (`#00131C`). Links and fine chart marks use deeper shades for contrast on white. Text and selection backgrounds follow the mode.
 
 ```html
 <html data-mp-theme="dark" data-mp-palette="teal">
@@ -76,7 +104,7 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 }
 ```
 
-Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Use `--mp-primary` and `--mp-primary-ink` to give solid primary buttons a distinct fill and text color. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
@@ -103,7 +131,7 @@ Open with Enter, move with the arrows, confirm with Enter or cancel with Escape.
 
 ## Fields and tables
 
-Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAction={{ label: 'Add task', icon: '+', onClick: addTask }}` to offer a separate action. Try the [combined example](https://fantasy194.github.io/morphic/#/components/Input/endAction). The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
+Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAction={{ label: 'Add task', icon: <Icon name="plus" />, onClick: addTask }}` to offer a separate action. Try the [combined example](https://fantasy194.github.io/morphic/#/components/Input/endAction). The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
 
 [Project tasks](https://fantasy194.github.io/morphic/#/components/data) combines grouping, selection, inline editing and progress. Copy the [table recipe](https://fantasy194.github.io/morphic/docs/data.md) into your project and replace the example data and action callbacks with your own.
 
@@ -150,18 +178,29 @@ For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `in
 
 Use `LoadingIndicator` for a task of unknown duration. The compact ring fits a row or an inline action. Set `variant="liquid"` for a larger region. Both pause in an inactive workspace. Give a standalone status a localized `label`. Use `label={null}` when the same event is already announced. `Button loading` and `Switch loading` use the compact presentation internally.
 
-`ToastViewport` accepts a list of messages and calls `onDismiss`. If several modules produce notifications, create one store per workspace, pass it to those modules and render one viewport. Call `store.push({ title: 'Saved', tone: 'success' })` only after the save succeeds. Use `store.dismiss(id)` for one notification or `store.dismiss()` to clear the workspace. Timers belong to the mounted viewport. A duration of zero keeps an item until it is dismissed or displaced by a newer one.
+Use [Source Toast](https://fantasy194.github.io/morphic/#/components/SourceToast) when messages share a visible origin. Pass `items` to keep a stack, or `title` for a single updating message. A stack accepts a host-owned list or the optional `createToastStore` queue. Use one renderer per list. `ToastViewport` accepts the same list for notifications without an on-page source.
 
 ```tsx
 import { useState } from 'react';
-import { createToastStore, ToastViewport, useToastItems } from '@fantasy194/morphic';
+import { createToastStore, SourceToast, useToastItems } from '@fantasy194/morphic';
 
 function Notifications() {
   const [store] = useState(() => createToastStore({ limit: 4, duration: 6000 }));
   const items = useToastItems(store);
-  return <ToastViewport items={items} onDismiss={store.dismiss} />;
+  return (
+    <SourceToast
+      items={items}
+      onSourcePress={() => store.push({ title: 'Preview reminder' })}
+      sourceLabel="Add reminder"
+      onDismiss={store.dismiss}
+      onDismissAll={() => store.dismiss()}
+      maxVisible={3}
+    />
+  );
 }
 ```
+
+Use a stable ID for each message. Visible notifications pause on focus and hover. Messages waiting for space do not expire in the queue. `duration: 0` keeps a message until it is dismissed or displaced by the store limit. Push a success notification only after the operation completes.
 
 ## Choosing a pattern
 

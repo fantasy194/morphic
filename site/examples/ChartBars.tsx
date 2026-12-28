@@ -6,9 +6,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const labels = zh
     ? ['周一', '周二', '周三', '周四', '周五', '周六']
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const created = [6, 3, 2, 0, null, 4];
-  const reopened = [2, 1, null, 0, null, 1];
-  const completed = [-3, -2, -4, 0, null, -1];
+  const created = [6, 3, 2, 0, 1, 4];
+  const reopened = [2, 1, 1, 0, 0, 1];
+  const completed = [-3, -2, -4, 0, -1, -1];
   const [range, setRange] = useState<MorphicChartRange>({ start: 'day-1', end: 'day-4' });
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   return (
@@ -27,7 +27,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           { id: 'reopened', label: zh ? '重新打开' : 'Reopened' },
           { id: 'completed', label: zh ? '完成（移出待办）' : 'Completed (removed)' },
         ]}
-        unit={zh ? '项' : 'tasks'}
+        unit={zh ? '项' : undefined}
+        formatValue={zh ? undefined : (n) => `${n} ${Math.abs(n) === 1 ? 'task' : 'tasks'}`}
+        locale={zh ? 'zh-CN' : 'en-US'}
         selectableRange
         dragRange
         range={range}

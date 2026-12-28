@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { fillet } from './core/index.js';
 import { FilletPaint } from './joint-paint.js';
-import { useMotion, useSpringEffect } from './motion.js';
+import { useMotion, useSpring, useSpringEffect } from './motion.js';
 
 const step = 44;
 const r = 18;
@@ -78,7 +78,7 @@ export function CapsuleDrops({ cells, yearly }: { cells: string[]; yearly: boole
   const progress = React.useContext(UnfoldProgress);
   const { fusionBlur, reducedMotion } = useMotion();
   const id = 'mp-cal-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  if (reducedMotion || progress === null || progress <= 0 || progress >= 0.97) return null;
+  if (reducedMotion || progress === null || progress <= 0 || progress >= 0.7) return null;
   const p = progress;
   const blur = Math.min(fusionBlur, 5) * 0.64;
   const positions = yearly ? cells.slice(0, 12) : cells;
@@ -87,7 +87,7 @@ export function CapsuleDrops({ cells, yearly }: { cells: string[]; yearly: boole
       className="mp-cal-flight mp-cal-drops"
       aria-hidden="true"
       viewBox="0 0 308 292"
-      style={{ opacity: clamp((0.97 - p) / 0.26) }}
+      style={{ opacity: clamp((0.7 - p) / 0.15) }}
     >
       {blur > 0 && (
         <defs>
@@ -115,27 +115,65 @@ export function CapsuleDrops({ cells, yearly }: { cells: string[]; yearly: boole
   );
 }
 
-export type Flight = 'toYear' | 'toMonth' | 'previous' | 'next';
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+
+/** Translate only the incoming numerals; their buttons and hit areas stay put. */
+export function CalendarSlide({
+  direction,
+  stage,
+}: {
+  direction: -1 | 1;
+  stage: React.RefObject<HTMLDivElement | null>;
+}) {
+  const { stiffness, damping, reducedMotion } = useMotion();
+  useLayout(() => {
+    const node = stage.current;
+    return () => {
+      node?.style.removeProperty('--mp-cal-slide');
+      node?.style.removeProperty('--mp-cal-slide-alpha');
+    };
+  }, [stage]);
+  useSpringEffect(
+    0,
+    (value) => {
+      const node = stage.current;
+      if (!node) return;
+      node.style.setProperty('--mp-cal-slide', value * 8 + 'px');
+      node.style.setProperty('--mp-cal-slide-alpha', String(1 - Math.min(1, Math.abs(value)) * 0.25));
+    },
+    { from: direction, stiffness: stiffness * 1.2, damping: Math.max(1, damping), immediate: reducedMotion },
+  );
+  return null;
+}
 
 /** A transient copy of the material, never a copy of the labels or controls.
  * Coordinates are shared with the day grid and the twelve month previews. */
 export function CalendarFlight({
-  flight,
+  yearly,
   cells,
   month,
   stage,
 }: {
-  flight: Flight;
+  yearly: boolean;
   cells: string[];
   month: number;
   stage: React.RefObject<HTMLDivElement | null>;
 }) {
-  const { reducedMotion, stiffness } = useMotion();
-  const paint = React.useRef<SVGGElement>(null);
-  const [finished, setFinished] = React.useState(false);
-  const slide = flight === 'previous' || flight === 'next';
-  const backward = flight === 'toYear';
+  const { reducedMotion, stiffness, damping } = useMotion();
+  // One spring belongs to the view, not to each click. Changing the target
+  // halfway through a zoom reverses its current position and velocity.
+  const target = yearly ? 0 : 1;
+  const value = useSpring(target, {
+    stiffness: stiffness * 0.64,
+    damping: Math.max(1, damping),
+    precision: 0.002,
+  });
+  const p = clamp(value);
+  const [completion, setCompletion] = React.useState({ target, done: true });
+  const reached = reducedMotion || (target === 1 ? value >= 1 : value <= 0);
+  if (completion.target !== target) setCompletion({ target, done: reached });
+  else if (!completion.done && reached) setCompletion({ target, done: true });
+  const moving = completion.target === target ? !completion.done && !reached : !reached;
   const dots = React.useMemo(
     () =>
       cells.flatMap((day, i) => {
@@ -145,61 +183,35 @@ export function CalendarFlight({
         // The miniatures use the same 4 × 3 partition and 7 × 6 dot matrix.
         const mx = ((month % 4) + 0.5) * 77 + ((i % 7) - 3) * 8;
         const my = Math.floor(month / 4) * (292 / 3) + 37 + Math.floor(i / 7) * 8;
-        return [{ day, x, y, mx, my, lag: (i % 7) * 0.015 }];
+        return [{ day, x, y, mx, my }];
       }),
     [cells, month],
   );
 
+  // Retire the travelling material before the destination labels appear.
+  // This also makes the boundary deterministic when the direction reverses.
+  const reveal = yearly ? clamp((0.25 - p) / 0.25) : clamp((p - 0.75) / 0.25);
+  const opacity = yearly ? clamp((p - 0.25) / 0.2) : clamp((0.75 - p) / 0.2);
   useLayout(() => {
     const node = stage.current;
+    if (!node) return;
+    node.toggleAttribute('data-zooming', moving && reveal < 0.8);
+    if (moving) node.style.setProperty('--mp-cal-arrive', String(reveal));
+    else node.style.removeProperty('--mp-cal-arrive');
     return () => {
-      node?.style.removeProperty('--mp-cal-arrive');
+      node.style.removeProperty('--mp-cal-arrive');
+      node.removeAttribute('data-zooming');
     };
-  }, [stage]);
+  }, [moving, reveal, stage]);
 
-  useSpringEffect(
-    1,
-    (value) => {
-      if (finished) return;
-      const layer = paint.current;
-      const node = stage.current;
-      if (!node) return;
-      const p = clamp(value);
-      if (p >= 1 || reducedMotion) {
-        node.style.removeProperty('--mp-cal-arrive');
-        setFinished(true);
-        return;
-      }
-      node.style.setProperty('--mp-cal-arrive', String(clamp((p - 0.18) / 0.72)));
-      if (!layer) return;
-      const amount = clamp((1 - p) * 3.6);
-      layer.style.opacity = String(amount * 0.65);
-      for (let i = 0; i < dots.length; i++) {
-        const ellipse = layer.children[i];
-        const { x, y, mx, my, lag } = dots[i];
-        const t = clamp((p - lag) / (1 - lag)),
-          arc = Math.sin(t * Math.PI);
-        const f = backward ? 1 - t : t;
-        const cx = slide ? x + (flight === 'previous' ? -1 : 1) * 22 * (1 - t) : mx + (x - mx) * f;
-        const cy = slide ? y : my + (y - my) * f;
-        const size = slide ? 3 : 2 + 4 * arc;
-        ellipse.setAttribute('cx', String(cx));
-        ellipse.setAttribute('cy', String(cy));
-        ellipse.setAttribute('rx', String(size));
-        ellipse.setAttribute('ry', String(size));
-      }
-    },
-    { from: 0, immediate: reducedMotion, stiffness: stiffness * (slide ? 1.4 : 0.64), precision: 0.01 },
-  );
-
-  if (finished || reducedMotion) return null;
+  if (!moving) return null;
   return (
-    <svg className="mp-cal-flight" aria-hidden="true" viewBox="0 0 308 292">
-      <g ref={paint}>
-        {dots.map(({ day }) => (
-          <ellipse key={day} />
-        ))}
-      </g>
+    <svg className="mp-cal-flight mp-cal-zoom" aria-hidden="true" viewBox="0 0 308 292" style={{ opacity }}>
+      {dots.map(({ day, x, y, mx, my }) => {
+        const arc = Math.sin(p * Math.PI);
+        const size = 2 + 4 * arc;
+        return <ellipse key={day} cx={mx + (x - mx) * p} cy={my + (y - my) * p} rx={size} ry={size} />;
+      })}
     </svg>
   );
 }

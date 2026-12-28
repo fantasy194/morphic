@@ -2,7 +2,7 @@ import { MorphicChart, RollingNumber, Surface } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
-  const values = [3, 5, 4, 7, 6, 9, 12];
+  const values = [1, 3, 4, 7, 9, 10, 12];
   return (
     <Surface style={{ width: 'min(100%, 340px)', padding: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
@@ -20,8 +20,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           label: zh ? `第 ${index + 1} 天` : `Day ${index + 1}`,
           values: { completed: value },
         }))}
-        series={[{ id: 'completed', label: zh ? '已完成' : 'Completed' }]}
-        unit={zh ? '项' : 'tasks'}
+        series={[{ id: 'completed', label: zh ? '累计完成' : 'Completed so far' }]}
+        unit={zh ? '项' : undefined}
+        formatValue={zh ? undefined : (n) => `${n} ${n === 1 ? 'task' : 'tasks'}`}
+        locale={zh ? 'zh-CN' : 'en-US'}
         messages={
           zh
             ? {

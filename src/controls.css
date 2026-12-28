@@ -1,10 +1,15 @@
+.mp-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .mp-button,
 .mp-switch,
 .mp-checkbox,
 .mp-radio,
 .mp-input,
 .mp-accordion {
-  font-family: var(--mp-font, system-ui, sans-serif);
+  font-family: var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
 }
 
 .mp-button {
@@ -62,6 +67,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+.mp-button[data-mp-resizing] .mp-button__content:not(:has(.mp-text-transition)) {
   opacity: var(--mp-button-label-opacity, 1);
 }
 .mp-button[data-mp-resizing][data-mp-single-line] .mp-button__content {
@@ -127,7 +134,7 @@
 }
 
 .mp-button--primary {
-  color: var(--mp-accent-ink, #19132e);
+  color: var(--mp-primary-ink, var(--mp-accent-ink, #19132e));
 }
 .mp-button--secondary,
 .mp-button--ghost {
@@ -135,8 +142,8 @@
 }
 
 .mp-button--primary .mp-button__surface {
-  color: var(--mp-accent-ink, #19132e);
-  background: var(--mp-accent, #b99eff);
+  color: inherit;
+  background: var(--mp-primary, var(--mp-accent, #b99eff));
 }
 
 .mp-button--secondary .mp-button__surface {

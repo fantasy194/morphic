@@ -7,6 +7,7 @@ import { cornerStyle } from './corners.js';
 import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
+import { Icon } from './icon.js';
 import { usePortalSettings } from './portal-settings.js';
 import { useIntrinsicHeight } from './height-spring.js';
 import { useSheetWidth } from './sheet-width.js';
@@ -22,14 +23,6 @@ export interface LiquidMenuProps extends Omit<MenuProps, 'contextual' | 'context
 /** A compact quick-action menu. */
 export function LiquidMenu(props: LiquidMenuProps) {
   return <MorphicMenu {...props} />;
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  );
 }
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -336,7 +329,7 @@ export function MorphingPopover({
               <div className="mp-overlay-heading">
                 <Popover.Title className="mp-overlay-title">{title}</Popover.Title>
                 <Popover.Close className="mp-overlay-close" aria-label={closeLabel}>
-                  <CloseIcon />
+                  <Icon name="x" size={20} />
                 </Popover.Close>
               </div>
               <OverlayBody className="mp-popover-content">{children}</OverlayBody>
@@ -462,7 +455,7 @@ export function Dialog({
               <BaseDialog.Title className="mp-overlay-title">{title}</BaseDialog.Title>
               {showCloseButton && (
                 <BaseDialog.Close className="mp-overlay-close" aria-label={closeLabel}>
-                  <CloseIcon />
+                  <Icon name="x" size={20} />
                 </BaseDialog.Close>
               )}
             </div>

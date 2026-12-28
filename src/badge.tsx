@@ -3,6 +3,10 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cornerStyle } from './corners.js';
 import { useMotion } from './motion.js';
+import { RollingNumber } from './rolling-number.js';
+import { TextTransition } from './text-transition.js';
+
+const countFormat: Intl.NumberFormatOptions = { useGrouping: false };
 
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 
@@ -17,7 +21,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   maxCount?: number;
 }
 
-/** A static status or count. Interaction belongs to a separate button or link. */
+/** A status or count. Interaction belongs to a separate button or link. */
 export function Badge({
   tone = 'neutral',
   dot = false,
@@ -32,7 +36,7 @@ export function Badge({
   const { superellipse } = useMotion();
   const actual = count !== undefined && Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : undefined;
   const max = Number.isFinite(maxCount) && maxCount >= 0 ? Math.trunc(maxCount) : 99;
-  const display = actual !== undefined && actual > max ? `${max}+` : actual;
+  const capped = actual !== undefined && actual > max;
   return (
     <span
       {...props}
@@ -45,11 +49,15 @@ export function Badge({
           {icon}
         </span>
       )}
-      {children != null && <span className="mp-badge__label">{children}</span>}
+      {typeof children === 'string' ? (
+        <TextTransition className="mp-badge__label">{children}</TextTransition>
+      ) : children != null ? (
+        <span className="mp-badge__label">{children}</span>
+      ) : null}
       {actual !== undefined && (
         <>
           <span className="mp-badge__count" aria-hidden="true">
-            {display}
+            <RollingNumber value={capped ? max : actual} format={countFormat} suffix={capped ? '+' : ''} />
           </span>
           <span className="mp-badge__sr">
             {children != null ? ' ' : ''}

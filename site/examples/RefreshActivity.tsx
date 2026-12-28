@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityProvider, Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+import {
+  ActivityProvider,
+  Button,
+  RefreshControl,
+  TextTransition,
+  usePageActivity,
+} from '@fantasy194/morphic';
 
 function ActivityPanel({ zh }: { zh: boolean }) {
   const active = usePageActivity();
@@ -31,13 +37,15 @@ function ActivityPanel({ zh }: { zh: boolean }) {
         <div>
           <strong>{zh ? '任务面板' : 'Task panel'}</strong>
           <p role="status" style={{ margin: '5px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
-            {active
-              ? zh
-                ? '工作区运行中'
-                : 'Workspace work is active'
-              : zh
-                ? '工作区已暂停'
-                : 'Workspace work is paused'}
+            <TextTransition>
+              {active
+                ? zh
+                  ? '工作区运行中'
+                  : 'Workspace work is active'
+                : zh
+                  ? '工作区已暂停'
+                  : 'Workspace work is paused'}
+            </TextTransition>
           </p>
         </div>
         <RefreshControl
@@ -72,16 +80,20 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Button variant="secondary" size="compact" onClick={() => setWorkspaceActive((value) => !value)}>
-          {workspaceActive
-            ? zh
-              ? '将工作区放到后台'
-              : 'Background workspace'
-            : zh
-              ? '返回工作区'
-              : 'Return to workspace'}
+          <TextTransition>
+            {workspaceActive
+              ? zh
+                ? '将工作区放到后台'
+                : 'Background workspace'
+              : zh
+                ? '返回工作区'
+                : 'Return to workspace'}
+          </TextTransition>
         </Button>
         <Button variant="secondary" size="compact" onClick={() => setPanelActive((value) => !value)}>
-          {panelActive ? (zh ? '暂停面板' : 'Deactivate panel') : zh ? '启用面板' : 'Activate panel'}
+          <TextTransition>
+            {panelActive ? (zh ? '暂停面板' : 'Deactivate panel') : zh ? '启用面板' : 'Activate panel'}
+          </TextTransition>
         </Button>
       </div>
       <ActivityProvider active={workspaceActive}>

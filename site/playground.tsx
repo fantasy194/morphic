@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  CodeXml,
-  Droplets,
-  Eye,
-  EyeOff,
-  MoveHorizontal,
-  Play,
-  RotateCcw,
-  Shapes,
-} from 'lucide-react';
-import {
+  Icon,
   Checkbox,
   Dialog,
   FusionField,
@@ -38,7 +28,7 @@ import ChatComposer from './examples/ChatComposer';
 import GooeyDraggable from './examples/GooeyDraggable';
 import FilterChips from './examples/FilterChips';
 import LiquidMenu from './examples/LiquidMenu';
-import SourceToast from './examples/SourceToast';
+import SourceToast from './examples/SourceToastSingle';
 import MetaballLoader from './examples/MetaballLoader';
 import InputExample from './examples/Input';
 import ButtonExample from './examples/Button';
@@ -223,7 +213,7 @@ export default function Example() {
           <Dialog
             trigger={
               <>
-                <CodeXml size={17} />
+                <Icon name="code-xml" size={17} />
                 {t('View code', '查看代码')}
               </>
             }
@@ -260,7 +250,7 @@ export default function Example() {
                   value: 'geometry',
                   label: (
                     <>
-                      <Shapes size={15} />
+                      <Icon name="shapes" size={15} />
                       {t('Geometry', '几何')}
                     </>
                   ),
@@ -269,7 +259,7 @@ export default function Example() {
                   value: 'filter',
                   label: (
                     <>
-                      <Droplets size={15} />
+                      <Icon name="droplets" size={15} />
                       {t('Filter', '滤镜')}
                     </>
                   ),
@@ -284,10 +274,10 @@ export default function Example() {
                 aria-pressed={fields}
                 onClick={() => setFields(!fields)}
               >
-                {fields ? <Eye size={18} /> : <EyeOff size={18} />}
+                {fields ? <Icon name="eye" size={18} /> : <Icon name="eye-off" size={18} />}
               </Button>
               <Button size="compact" variant="secondary" className="replay" onClick={animate}>
-                <Play size={15} fill="currentColor" />
+                <Icon name="play" size={15} fill="currentColor" />
                 {reducedMotion ? t('Step', '切换') : t('Replay', '重播')}
               </Button>
             </div>
@@ -304,7 +294,7 @@ export default function Example() {
             {({ neck }) => (
               <div className="stage-footer">
                 <span>
-                  <MoveHorizontal size={17} />
+                  <Icon name="move-horizontal" size={17} />
                   {t('Drag to separate', '拖动分离')}
                 </span>
                 <span className="lab-status">
@@ -344,7 +334,7 @@ export default function Example() {
               }}
             />
             <Button size="compact" variant="ghost" className="reset" onClick={reset}>
-              <RotateCcw size={14} />
+              <Icon name="rotate-ccw" size={14} />
               {t('Reset', '重置')}
             </Button>
           </div>
@@ -425,7 +415,7 @@ export function Playground(props: LabProps) {
       <section className="highlights" aria-labelledby="featured">
         <div className="section-heading">
           <h2 id="featured">{t('Components', '组件体验')}</h2>
-          <Link variant="plain" href="#/components" endIcon={<ArrowRight size={16} />}>
+          <Link variant="plain" href="#/components" endIcon={<Icon name="arrow-right" size={16} />}>
             {t(`All ${components.length} components`, `查看全部 ${components.length} 个组件`)}
           </Link>
         </div>
@@ -433,7 +423,7 @@ export function Playground(props: LabProps) {
           {Object.entries(featured).map(([name, Example]) => (
             <Surface as="article" radius={16} key={name}>
               <h3>
-                <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
+                <Link variant="plain" href={route(name)} endIcon={<Icon name="code-xml" size={17} />}>
                   {componentTitle(name)}
                 </Link>
               </h3>

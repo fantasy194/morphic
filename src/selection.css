@@ -13,7 +13,7 @@
   gap: 2px;
   background: var(--mp-surface);
   color: var(--mp-muted);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   clip-path: var(--mp-selection-clip, inset(0 round calc(24px * var(--mp-corner-scale, 0.6667))));
   vertical-align: middle;
 }
@@ -112,7 +112,7 @@
 .mp-tabs {
   min-width: 0;
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
 }
 .mp-tab-list {
   width: 100%;
@@ -150,6 +150,11 @@
   min-width: 0;
   padding-block: 8px;
   flex: 0 0 auto;
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
+}
+.mp-tabs--vertical .mp-tab::before {
+  border-radius: inherit;
+  clip-path: none;
 }
 .mp-tabs--vertical .mp-selection-label {
   justify-content: flex-start;
@@ -193,6 +198,18 @@
   }
   .mp-tab {
     border-radius: 27px / 50%;
+  }
+  .mp-tabs--vertical .mp-tab-list {
+    border-radius: 16px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-tabs--vertical .mp-tab,
+  .mp-tabs-vertical-material {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-tabs--vertical .mp-tab::before {
+    corner-shape: inherit;
   }
   .mp-segment-fill {
     corner-shape: inherit;

@@ -25,6 +25,7 @@
 }
 .mp-refresh__detail {
   color: var(--mp-muted);
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
 }
 .mp-refresh .mp-icon-button {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, MorphicTimeline, type MorphicTimelineEvent } from '@fantasy194/morphic';
+import { Button, MorphicTimeline, TextTransition, type MorphicTimelineEvent } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -12,7 +12,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             time: '10:45',
             dateTime: '2026-12-12T10:45:00',
             title: zh ? '补充说明已添加' : 'Note added',
-            description: zh ? '新的事件插入到列表中。' : 'A new event was inserted.',
+            description: zh ? '团队补充了最新的审核说明。' : 'The team added the latest review notes.',
           },
         ]
       : []),
@@ -23,7 +23,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       title: zh ? '审核完成' : 'Review complete',
       status: zh ? '已完成' : 'Complete',
       tone: 'success',
-      details: zh ? '所有检查均已确认。' : 'All checks have been confirmed.',
+      details: zh
+        ? '内容与格式检查均已确认，可以继续下一步。'
+        : 'Content and formatting checks are confirmed. The next step can begin.',
     },
     {
       id: 'start',
@@ -34,10 +36,18 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ width: '100%', maxWidth: 480, display: 'grid', gap: 18 }}>
-      <MorphicTimeline label={zh ? '活动时间线' : 'Activity timeline'} events={events} />
+    <div style={{ width: '100%', maxWidth: 440, display: 'grid', gap: 18 }}>
+      <div style={{ minHeight: 220, display: 'flex', alignItems: 'flex-end' }}>
+        <MorphicTimeline
+          label={zh ? '活动时间线' : 'Activity timeline'}
+          events={events}
+          style={{ width: '100%' }}
+        />
+      </div>
       <Button variant="secondary" onClick={() => setShowUpdate((value) => !value)}>
-        {zh ? '切换新事件' : 'Toggle new event'}
+        <TextTransition>
+          {showUpdate ? (zh ? '撤回动态' : 'Remove update') : zh ? '添加动态' : 'Add update'}
+        </TextTransition>
       </Button>
     </div>
   );

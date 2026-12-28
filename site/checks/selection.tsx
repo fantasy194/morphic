@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RadioGroup, SegmentedControl, GooeyTabs, MotionProvider } from '@fantasy194/morphic';
+import { RadioGroup, SegmentedControl, GooeyTabs, MotionProvider, Icon } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 
@@ -98,15 +98,7 @@ function Fields() {
                 value: 'a',
                 label: (
                   <>
-                    <svg
-                      data-testid="selection-icon"
-                      aria-hidden="true"
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                    >
-                      <circle cx="6" cy="6" r="4" fill="currentColor" />
-                    </svg>
+                    <Icon name="map-pin" size={12} data-testid="selection-icon" />
                     Near
                   </>
                 ),

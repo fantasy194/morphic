@@ -7,6 +7,7 @@ import { useHeightSpring } from './height-spring.js';
 import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { Select } from './select.js';
+import { Icon } from './icon.js';
 
 export interface TableColumnControl {
   id: string;
@@ -60,30 +61,17 @@ function closestScrollable(element: HTMLElement | null): HTMLElement | null {
 }
 
 function DragGrip() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <circle cx="5.5" cy="3.5" r="1" />
-      <circle cx="10.5" cy="3.5" r="1" />
-      <circle cx="5.5" cy="8" r="1" />
-      <circle cx="10.5" cy="8" r="1" />
-      <circle cx="5.5" cy="12.5" r="1" />
-      <circle cx="10.5" cy="12.5" r="1" />
-    </svg>
-  );
+  return <Icon name="grip-vertical" size={16} />;
 }
 
 function Arrow({ direction }: { direction: 'left' | 'right' | 'up' | 'down' }) {
-  const path = {
-    left: 'M10 3.5 5.5 8l4.5 4.5',
-    right: 'M6 3.5 10.5 8 6 12.5',
-    up: 'm3.5 10 4.5-4.5 4.5 4.5',
-    down: 'm3.5 6 4.5 4.5L12.5 6',
-  }[direction];
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <path d={path} />
-    </svg>
-  );
+  const names = {
+    left: 'chevron-left',
+    right: 'chevron-right',
+    up: 'chevron-up',
+    down: 'chevron-down',
+  } as const;
+  return <Icon name={names[direction]} size={16} />;
 }
 
 function ColumnChevron({ open }: { open: boolean }) {

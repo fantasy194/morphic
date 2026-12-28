@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Input, type ValidationStatus } from '../../src/field-surfaces';
+import { Icon } from '../../src/icon';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
@@ -111,7 +112,7 @@ function Checks() {
             message="A supplied result"
             endAction={{
               label: 'Add search to favorites',
-              icon: '★',
+              icon: <Icon name="bookmark" />,
               disabled: actionDisabled,
               onClick: () => setActions((count) => count + 1),
             }}

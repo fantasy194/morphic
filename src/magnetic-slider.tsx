@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { DirectionProvider, useDirection } from '@base-ui/react/direction-provider';
+import { Icon } from './icon.js';
 import { FusionPair } from './fusion.js';
 import { useMotion, useSpring } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
@@ -458,25 +459,14 @@ export function MagneticSliderView({ options, range }: { options: SliderProps; r
             radius={radius * 0.8}
             fill="var(--mp-text)"
           />
-          {maxIcon == null && (
-            <path
-              d={`M${paintX(visualTargetX)} 34c-3.5-5.5-8-5.5-8 0s4.5 5.5 8 0 8-5.5 8 0-4.5 5.5-8 0Z`}
-              fill="none"
-              stroke="var(--mp-bg)"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-          )}
         </svg>
-        {maxIcon != null && (
-          <span
-            className="mp-liquid-slider-stop-icon"
-            style={{ left: paintX(visualTargetX) }}
-            aria-hidden="true"
-          >
-            {maxIcon}
-          </span>
-        )}
+        <span
+          className="mp-liquid-slider-stop-icon"
+          style={{ left: paintX(visualTargetX), opacity: maxIcon == null && disabled ? 0.5 : undefined }}
+          aria-hidden="true"
+        >
+          {maxIcon == null ? <Icon name="infinity" size={18} strokeWidth={2.25} /> : maxIcon}
+        </span>
         <BaseSlider.Control className="mp-liquid-slider-control">
           <BaseSlider.Track className="mp-liquid-slider-track">
             <BaseSlider.Thumb

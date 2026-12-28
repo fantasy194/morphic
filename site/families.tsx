@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
-import { ArrowRight, ChevronLeft, CodeXml, RotateCcw } from 'lucide-react';
 import {
+  Icon,
   Accordion,
   Button,
   CodeBlock,
@@ -109,7 +109,7 @@ export default function Families({
         variant="plain"
         href="#/components"
         className="family-link collection-back"
-        startIcon={<ChevronLeft size={16} />}
+        startIcon={<Icon name="chevron-left" size={16} />}
       >
         {t('Components', '组件')}
       </Link>
@@ -140,7 +140,7 @@ export default function Families({
               onCheckedChange={setReduce}
             />
             <Button variant="ghost" size="compact" className="reset" onClick={() => setVersion((n) => n + 1)}>
-              <RotateCcw size={15} />
+              <Icon name="rotate-ccw" size={15} />
               {data ? t('Reset tasks', '重置任务') : t('Reset examples', '重置示例')}
             </Button>
           </div>
@@ -153,7 +153,11 @@ export default function Families({
               className="section-heading"
               title={t('Project tasks', '项目任务')}
               actions={
-                <Link variant="plain" href={route('MorphicTable')} endIcon={<ArrowRight size={16} />}>
+                <Link
+                  variant="plain"
+                  href={route('MorphicTable')}
+                  endIcon={<Icon name="arrow-right" size={16} />}
+                >
                   {t('Table API', '表格 API')}
                 </Link>
               }
@@ -189,7 +193,7 @@ export default function Families({
           {patterns.map(({ name, Example, en, zh, api }) => (
             <Surface as="article" radius={16} key={name}>
               <h2>
-                <Link variant="plain" href={route(name)} endIcon={<CodeXml size={17} />}>
+                <Link variant="plain" href={route(name)} endIcon={<Icon name="code-xml" size={17} />}>
                   {t(en, zh)}
                 </Link>
               </h2>
@@ -204,7 +208,7 @@ export default function Families({
           variant="plain"
           className="family-link"
           href={route(data ? 'MorphicChart' : 'Calendar')}
-          endIcon={<ArrowRight size={16} />}
+          endIcon={<Icon name="arrow-right" size={16} />}
         >
           {data ? t('Explore charts', '查看图表') : t('Choose dates and times', '选择日期和时间')}
         </Link>
@@ -213,7 +217,7 @@ export default function Families({
             variant="plain"
             className="family-link"
             href={route('MorphicTimeline')}
-            endIcon={<ArrowRight size={16} />}
+            endIcon={<Icon name="arrow-right" size={16} />}
           >
             {t('Explore the timeline', '查看时间线')}
           </Link>
@@ -223,7 +227,7 @@ export default function Families({
             variant="plain"
             className="family-link"
             href={route('Input')}
-            endIcon={<ArrowRight size={16} />}
+            endIcon={<Icon name="arrow-right" size={16} />}
           >
             {t('All Input examples', '查看 Input 的所有示例')}
           </Link>
@@ -232,7 +236,7 @@ export default function Families({
           variant="plain"
           className="family-link"
           href={data ? './docs/data.md' : './docs/inputs.md'}
-          endIcon={<ArrowRight size={16} />}
+          endIcon={<Icon name="arrow-right" size={16} />}
         >
           {data ? t('Morphic Data guide', 'Morphic Data 指南') : t('Input design guide', '输入设计指南')}
         </Link>
@@ -240,7 +244,7 @@ export default function Families({
           variant="plain"
           className="family-link"
           href={data ? '#/components/inputs' : '#/components/data'}
-          endIcon={<ArrowRight size={16} />}
+          endIcon={<Icon name="arrow-right" size={16} />}
         >
           {data
             ? t('Try the input controls', '体验输入组件')

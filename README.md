@@ -6,7 +6,7 @@
 
 [Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
-**Morphic v0.8.0** groups 96 examples under 48 component entries. Open the [calendar](https://fantasy194.github.io/morphic/#/components/Calendar) to unfold the date pill, pick a range, select several dates or try a time preset. In [Project activity](https://fantasy194.github.io/morphic/#/components/data), apply a date range and select a chart point to see its events.
+**Morphic v0.9.0** groups 99 examples under 48 component entries. Open the [calendar](https://fantasy194.github.io/morphic/#/components/Calendar) to unfold the date pill, pick a range, select several dates or try a time preset. In [Project activity](https://fantasy194.github.io/morphic/#/components/data), apply a date range and select a chart point to see its events.
 
 For a working screen, combine [date and time fields](docs/inputs.md#calendar) with a searchable `Select` and a [paged table](docs/data.md#server-owned-pages). `SectionHeader`, `SplitPane` and `ScrollArea` take care of the surrounding layout. `MorphicChart` and `MorphicTimeline` expose the same data as observations and ordered events.
 
@@ -43,7 +43,7 @@ Try [Select](https://fantasy194.github.io/morphic/#/components/Select) with Slow
 
 [Compare the three transitions](assets/shared-motion.gif). Segments and tabs share a superellipse contour. Their highlights follow the track with a 4px inset at rest. The artwork keeps its own shape as it changes containers.
 
-Press **Add reminder** again while a [toast](https://fantasy194.github.io/morphic/#/components/SourceToast) is open. The capsule flexes as the update arrives. The close button and text stay in place. [Watch four arrivals](assets/source-toast.gif) or [see nine controls in motion](assets/relationships.gif).
+Press **Add reminder** again while a [single toast](https://fantasy194.github.io/morphic/#/components/SourceToast/single) is open. The capsule flexes as the update arrives. The close button and text stay in place. [Watch four arrivals](assets/source-toast.gif) or [see nine controls in motion](assets/relationships.gif).
 
 ## Tune the shape
 
@@ -63,14 +63,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js) works on its own.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
 ```
 
 ```tsx
@@ -97,7 +97,7 @@ export default function Level() {
 }
 ```
 
-Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommitted` to act on release or keyboard confirmation. Set `data-mp-palette="teal"` and `data-mp-theme="dark"` on `html` to theme the page and popup portals. The [six palettes](docs/getting-started.md#theme) each support both light and dark mode. Use the palette icon in the playground to preview and copy the current attributes. The OS reduced-motion preference takes precedence over a provider.
+Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommitted` to act on release or keyboard confirmation. Set `data-mp-palette="teal"` and `data-mp-theme="dark"` on `html` to theme the page and popup portals. The [eight palettes](docs/getting-started.md#theme) include Aqua and Cyan, each in light and dark mode. Use the palette icon in the playground to preview and copy the current attributes. The OS reduced-motion preference takes precedence over a provider.
 
 ## Components
 
@@ -115,8 +115,8 @@ Start with the action or value. For example, a form can add clearing, a second a
 | Show a temporary surface | `Menu` with optional `contextual`, `MorphingPopover`, `Dialog`, `Tooltip`, `SourceToast` |
 | Explain a state or request | `Badge`, `Skeleton`, `RefreshControl`, `ErrorState`, `ToastViewport` |
 | Work with structured data | `MorphicTable`, `MorphicSortButton`, `MorphicCell`, `MorphicProgress`, `MorphicPagination`, `MorphicChart`, `MorphicTimeline` |
-| Present content | `Surface`, `Avatar`, `CodeBlock` |
-| Animate relationships | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` and interactive `FusionField` |
+| Present content | `Surface`, `Icon`, `Avatar`, `CodeBlock` |
+| Animate relationships | `SharedElement` with `SharedLayout`, `Stagger`, `TextTransition`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` and interactive `FusionField` |
 
 Earlier imports and links still work. The [component guide](docs/design-language.md#component-boundaries) explains how to choose a control and how the examples relate.
 
@@ -153,8 +153,8 @@ Read the [getting started guide](docs/getting-started.md), [design language](doc
 
 ## Acknowledgements
 
-Morphic draws design inspiration from [Liquid Glass UI](https://liquidglass.onemorethink.dev/), [Motion](https://motion.dev/), [NumberFlow](https://number-flow.barvian.me/) and [shadcn/ui](https://ui.shadcn.com/). Its React components build on [Base UI](https://base-ui.com/).
+Morphic draws design inspiration from [Liquid Glass UI](https://liquidglass.onemorethink.dev/), [Motion](https://motion.dev/), [NumberFlow](https://number-flow.barvian.me/) and [shadcn/ui](https://ui.shadcn.com/). Its React components build on [Base UI](https://base-ui.com/) and use [Lucide](https://lucide.dev/) icons. The site pairs [Manrope](https://fonts.google.com/specimen/Manrope) with [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC).
 
 ## License
 
-[MIT](LICENSE) © 2026 fantasy194 and Morphic contributors. Commercial use and modification are permitted under the license. See [third-party notices](THIRD_PARTY_NOTICES.md) for the libraries and font used in the site.
+[MIT](LICENSE) © 2026 fantasy194 and Morphic contributors. Commercial use and modification are permitted under the license. See [third-party notices](THIRD_PARTY_NOTICES.md) for the libraries and fonts used in the site.

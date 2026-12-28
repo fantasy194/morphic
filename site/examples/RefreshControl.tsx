@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+import { Button, RefreshControl, TextTransition, usePageActivity } from '@fantasy194/morphic';
 
 type Task = { id: number; en: string; zh: string };
 const initialTasks: Task[] = [
@@ -143,13 +143,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setPaused((value) => !value);
           }}
         >
-          {paused
-            ? zh
-              ? '开启自动刷新'
-              : 'Resume auto refresh'
-            : zh
-              ? '暂停自动刷新'
-              : 'Pause auto refresh'}
+          <TextTransition>
+            {paused
+              ? zh
+                ? '开启自动刷新'
+                : 'Resume auto refresh'
+              : zh
+                ? '暂停自动刷新'
+                : 'Pause auto refresh'}
+          </TextTransition>
         </Button>
         <Button
           variant="secondary"
@@ -159,13 +161,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setFailNext(failRef.current);
           }}
         >
-          {failNext
-            ? zh
-              ? '取消模拟失败'
-              : 'Cancel simulated failure'
-            : zh
-              ? '模拟下次失败'
-              : 'Simulate next failure'}
+          <TextTransition>
+            {failNext
+              ? zh
+                ? '取消模拟失败'
+                : 'Cancel simulated failure'
+              : zh
+                ? '模拟下次失败'
+                : 'Simulate next failure'}
+          </TextTransition>
         </Button>
       </div>
       <p style={{ margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}>

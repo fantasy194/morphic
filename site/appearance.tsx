@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Check, Moon, Palette, Sun } from 'lucide-react';
-import { Button, CopyButton, MorphingPopover, RadioGroup, useMotion } from '@fantasy194/morphic';
+import { Icon, Button, CopyButton, MorphingPopover, RadioGroup, useMotion } from '@fantasy194/morphic';
 import { useLocale, useText } from './commons';
 import { preference, save } from './preferences';
 import './appearance.css';
@@ -10,6 +9,8 @@ const palettes = [
   ['violet', 'Violet', '紫罗兰'],
   ['blue', 'Blue', '海蓝'],
   ['teal', 'Teal', '青绿'],
+  ['aqua', 'Aqua', '水青'],
+  ['cyan', 'Cyan', '青蓝'],
   ['amber', 'Amber', '琥珀'],
   ['rose', 'Rose', '玫瑰'],
   ['slate', 'Slate', '石板灰'],
@@ -125,11 +126,7 @@ export function Appearance() {
       <MorphingPopover
         align="center"
         triggerLabel={label}
-        trigger={
-          <Palette size={19} aria-hidden="true">
-            <title>{label}</title>
-          </Palette>
-        }
+        trigger={<Icon name="palette" size={19} />}
         title={label}
         closeLabel={t('Close theme settings', '关闭配色设置')}
       >
@@ -158,7 +155,7 @@ export function Appearance() {
                 onClick={(event) => change({ palette: id }, event.currentTarget)}
               >
                 <span className="appearance-swatch" data-mp-palette={id} aria-hidden="true">
-                  {id === theme.palette && <Check size={13} />}
+                  {id === theme.palette && <Icon name="check" size={13} />}
                 </span>
                 {t(en, zh)}
               </Button>
@@ -180,7 +177,7 @@ export function Appearance() {
           )
         }
       >
-        {dark ? <Sun size={19} /> : <Moon size={18} />}
+        {dark ? <Icon name="sun" size={19} /> : <Icon name="moon" size={18} />}
       </Button>
     </>
   );

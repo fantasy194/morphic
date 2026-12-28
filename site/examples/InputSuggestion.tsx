@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Input, Switch } from '@fantasy194/morphic';
+import { Button, Icon, Input, Switch } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -77,16 +77,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 : 'Generate suggestion',
           disabled: phase === 'working',
           onClick: suggest,
-          icon: (
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-              <path
-                d="M12 3 14 9l6 3-6 2-2 6-2-6-6-2 6-3 2-6Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
-          ),
+          icon: <Icon name="sparkles" size={18} />,
         }}
       />
       <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>

@@ -17,7 +17,7 @@
   width: 100%;
   min-width: 0;
   color: var(--mp-text);
-  font-family: var(--mp-font, inherit);
+  font-family: var(--mp-control-font, var(--mp-font, inherit));
 }
 
 .mp-liquid-slider-heading {
@@ -39,6 +39,7 @@
   color: var(--mp-accent);
   font-size: 0.875rem;
   font-weight: 650;
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
 }
 

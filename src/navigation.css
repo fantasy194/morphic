@@ -87,7 +87,7 @@
 .mp-navigation {
   display: flex;
   min-width: 0;
-  font-family: var(--mp-font, system-ui, sans-serif);
+  font-family: var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
 }
 
 .mp-navigation--horizontal {

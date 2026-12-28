@@ -5,7 +5,7 @@ import { createSpring } from './core/index.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
-interface ButtonSizeOptions {
+interface IntrinsicSizeOptions {
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
@@ -24,13 +24,14 @@ interface Size {
 }
 
 /**
- * Give an intrinsically sized button continuous bounds when content changes.
- * CSS chooses the first size. The springs release it back to CSS at rest.
+ * One owner per label. A Button measures its whole surface, including any icon
+ * and padding. Standalone TextTransition measures its own intrinsic bounds.
+ * CSS chooses the first size and resumes ownership when the springs settle.
  */
-export function useButtonSize(
-  buttonRef: React.RefObject<HTMLButtonElement | null>,
-  contentRef: React.RefObject<HTMLSpanElement | null>,
-  options: ButtonSizeOptions,
+export function useIntrinsicSize(
+  rootRef: React.RefObject<HTMLElement | null>,
+  options: IntrinsicSizeOptions,
+  buttonContent?: React.RefObject<HTMLSpanElement | null>,
 ): void {
   const optionsRef = React.useRef(options);
   const measureRef = React.useRef<(() => void) | undefined>(undefined);
@@ -41,14 +42,18 @@ export function useButtonSize(
   });
 
   useLayout(() => {
-    const button = buttonRef.current;
-    const content = contentRef.current;
-    if (!button || !content) return;
+    const root = rootRef.current;
+    const content = buttonContent?.current;
+    if (!root) return;
+    if (!buttonContent && root.closest('.mp-button__content')) {
+      root.setAttribute('data-mp-size-owner', 'button');
+      return () => root.removeAttribute('data-mp-size-owner');
+    }
 
     // Computed sizes are in layout coordinates even beneath a scaled ancestor.
     const readSize = (): Size => {
-      const style = getComputedStyle(button);
-      const contentStyle = getComputedStyle(content);
+      const style = getComputedStyle(root);
+      const contentStyle = content ? getComputedStyle(content) : style;
       const number = (part: string) => Number.parseFloat(part) || 0;
       const horizontalExtra =
         style.boxSizing === 'border-box'
@@ -96,43 +101,45 @@ export function useButtonSize(
     const restore = () => {
       // A caller can supply a size during the transition. In that case React
       // has replaced our value and it must remain untouched.
-      if (animatedWidth !== undefined && button.style.width === animatedWidth) {
-        if (originalWidth) button.style.setProperty('width', originalWidth, originalWidthPriority);
-        else button.style.removeProperty('width');
+      if (animatedWidth !== undefined && root.style.width === animatedWidth) {
+        if (originalWidth) root.style.setProperty('width', originalWidth, originalWidthPriority);
+        else root.style.removeProperty('width');
       }
-      if (animatedHeight !== undefined && button.style.height === animatedHeight) {
-        if (originalHeight) button.style.setProperty('height', originalHeight, originalHeightPriority);
-        else button.style.removeProperty('height');
+      if (animatedHeight !== undefined && root.style.height === animatedHeight) {
+        if (originalHeight) root.style.setProperty('height', originalHeight, originalHeightPriority);
+        else root.style.removeProperty('height');
       }
       animatedWidth = undefined;
       animatedHeight = undefined;
-      button.style.removeProperty('--mp-button-label-opacity');
-      button.removeAttribute('data-mp-resizing');
-      button.removeAttribute('data-mp-single-line');
+      if (content) root.style.removeProperty('--mp-button-label-opacity');
+      root.removeAttribute('data-mp-resizing');
+      root.removeAttribute('data-mp-single-line');
     };
 
     const paint = () => {
       if (!active) return;
       if (animateWidth) {
-        button.style.width = `${Math.max(0, widthSpring.value - target.horizontalExtra)}px`;
-        animatedWidth = button.style.width;
+        root.style.width = `${Math.max(0, widthSpring.value - target.horizontalExtra)}px`;
+        animatedWidth = root.style.width;
       }
       if (animateHeight) {
-        button.style.height = `${Math.max(0, heightSpring.value - target.verticalExtra)}px`;
-        animatedHeight = button.style.height;
+        root.style.height = `${Math.max(0, heightSpring.value - target.verticalExtra)}px`;
+        animatedHeight = root.style.height;
       }
-      // Reveal the new label as the material makes room. The text stays sharp,
-      // and remains the native button's accessible name throughout.
-      const progress = (value: number, from: number, to: number) =>
-        to > from ? Math.max(0, Math.min(1, (value - from) / (to - from))) : 1;
-      const available = Math.min(
-        progress(widthSpring.value, start.width, target.width),
-        progress(heightSpring.value, start.height, target.height),
-      );
-      button.style.setProperty(
-        '--mp-button-label-opacity',
-        String(Math.max(0, Math.min(1, (available - 0.35) / 0.6))),
-      );
+      if (content) {
+        // Reveal the new label as the material makes room. The text stays sharp,
+        // and remains the native button's accessible name throughout.
+        const progress = (value: number, from: number, to: number) =>
+          to > from ? Math.max(0, Math.min(1, (value - from) / (to - from))) : 1;
+        const available = Math.min(
+          progress(widthSpring.value, start.width, target.width),
+          progress(heightSpring.value, start.height, target.height),
+        );
+        root.style.setProperty(
+          '--mp-button-label-opacity',
+          String(Math.max(0, Math.min(1, (available - 0.35) / 0.6))),
+        );
+      }
       if (widthSpring.value === widthSpring.target && heightSpring.value === heightSpring.target) {
         active = false;
         previous = target;
@@ -156,37 +163,41 @@ export function useButtonSize(
       const fixedWidth = fixed(settings.style?.width) || settings.style?.inlineSize != null;
       const fixedHeight = fixed(settings.style?.height) || settings.style?.blockSize != null;
       const savedWidth =
-        animatedWidth !== undefined && button.style.width === animatedWidth ? animatedWidth : undefined;
+        animatedWidth !== undefined && root.style.width === animatedWidth ? animatedWidth : undefined;
       const savedHeight =
-        animatedHeight !== undefined && button.style.height === animatedHeight ? animatedHeight : undefined;
+        animatedHeight !== undefined && root.style.height === animatedHeight ? animatedHeight : undefined;
       if (active && animatedWidth !== undefined && savedWidth === undefined) {
-        originalWidth = button.style.getPropertyValue('width');
-        originalWidthPriority = button.style.getPropertyPriority('width');
+        originalWidth = root.style.getPropertyValue('width');
+        originalWidthPriority = root.style.getPropertyPriority('width');
         animatedWidth = undefined;
       }
       if (active && animatedHeight !== undefined && savedHeight === undefined) {
-        originalHeight = button.style.getPropertyValue('height');
-        originalHeightPriority = button.style.getPropertyPriority('height');
+        originalHeight = root.style.getPropertyValue('height');
+        originalHeightPriority = root.style.getPropertyPriority('height');
         animatedHeight = undefined;
       }
-      const wasResizing = button.hasAttribute('data-mp-resizing');
+      const wasResizing = root.hasAttribute('data-mp-resizing');
       // CSS measures wrapping, min/max constraints and flex/grid sizing without
       // the animated values or the temporary clipping around the contents.
       if (savedWidth !== undefined) {
-        if (originalWidth) button.style.setProperty('width', originalWidth, originalWidthPriority);
-        else button.style.removeProperty('width');
+        if (originalWidth) root.style.setProperty('width', originalWidth, originalWidthPriority);
+        else root.style.removeProperty('width');
       }
       if (savedHeight !== undefined) {
-        if (originalHeight) button.style.setProperty('height', originalHeight, originalHeightPriority);
-        else button.style.removeProperty('height');
+        if (originalHeight) root.style.setProperty('height', originalHeight, originalHeightPriority);
+        else root.style.removeProperty('height');
       }
-      if (wasResizing) button.removeAttribute('data-mp-resizing');
+      if (wasResizing) root.removeAttribute('data-mp-resizing');
       const natural = readSize();
-      if (wasResizing) button.setAttribute('data-mp-resizing', '');
-      if (savedWidth !== undefined) button.style.width = savedWidth;
-      if (savedHeight !== undefined) button.style.height = savedHeight;
+      if (wasResizing) root.setAttribute('data-mp-resizing', '');
+      if (savedWidth !== undefined) root.style.width = savedWidth;
+      if (savedHeight !== undefined) root.style.height = savedHeight;
 
-      if (settings.disabled || settings.reducedMotion || natural.width <= 0 || natural.height <= 0) {
+      if (
+        settings.disabled ||
+        settings.reducedMotion ||
+        (content && (natural.width <= 0 || natural.height <= 0))
+      ) {
         active = false;
         restore();
         previous = target = natural;
@@ -194,7 +205,7 @@ export function useButtonSize(
         heightSpring.set(natural.height, { immediate: true });
         return;
       }
-      if (previous.width <= 0 || previous.height <= 0) {
+      if (content && (previous.width <= 0 || previous.height <= 0)) {
         previous = target = natural;
         widthSpring.set(natural.width, { immediate: true });
         heightSpring.set(natural.height, { immediate: true });
@@ -223,10 +234,10 @@ export function useButtonSize(
       widthSpring.configure(configuration);
       heightSpring.configure(configuration);
       if (!active) {
-        originalWidth = button.style.getPropertyValue('width');
-        originalHeight = button.style.getPropertyValue('height');
-        originalWidthPriority = button.style.getPropertyPriority('width');
-        originalHeightPriority = button.style.getPropertyPriority('height');
+        originalWidth = root.style.getPropertyValue('width');
+        originalHeight = root.style.getPropertyValue('height');
+        originalWidthPriority = root.style.getPropertyPriority('width');
+        originalHeightPriority = root.style.getPropertyPriority('height');
         widthSpring.set(previous.width, { immediate: true });
         heightSpring.set(previous.height, { immediate: true });
       }
@@ -256,17 +267,18 @@ export function useButtonSize(
       if (animateHeight) heightSpring.set(target.height);
       else heightSpring.set(target.height, { immediate: true });
       active = true;
-      button.setAttribute('data-mp-resizing', '');
-      if (target.singleLine) button.setAttribute('data-mp-single-line', '');
-      else button.removeAttribute('data-mp-single-line');
+      root.setAttribute('data-mp-resizing', '');
+      if (target.singleLine) root.setAttribute('data-mp-single-line', '');
+      else root.removeAttribute('data-mp-single-line');
       paint();
     };
     measureRef.current = measure;
 
     // A child can update text without rerendering Button. MutationObserver
     // catches that case without a polling loop.
-    const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(measure);
-    mutations?.observe(content, { childList: true, characterData: true, subtree: true });
+    const mutations =
+      !content || typeof MutationObserver === 'undefined' ? null : new MutationObserver(measure);
+    if (content) mutations?.observe(content, { childList: true, characterData: true, subtree: true });
     // External layout changes establish a fresh baseline rather than animating.
     const resize =
       typeof ResizeObserver === 'undefined'
@@ -274,7 +286,7 @@ export function useButtonSize(
         : new ResizeObserver(() => {
             if (!active) previous = readSize();
           });
-    resize?.observe(button);
+    resize?.observe(root);
 
     return () => {
       measureRef.current = undefined;
@@ -286,7 +298,7 @@ export function useButtonSize(
       heightSpring.destroy();
       restore();
     };
-  }, [buttonRef, contentRef]);
+  }, [rootRef, buttonContent]);
 
   useLayout(() => {
     measureRef.current?.();

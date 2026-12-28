@@ -9,6 +9,7 @@ import { useMotion, useSpringEffect } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
 import { Menu as MorphicMenu } from './menu.js';
 import { Select } from './select.js';
+import { Icon } from './icon.js';
 
 type Language = 'en' | 'zh';
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -166,21 +167,12 @@ export const MorphicSortButton = React.forwardRef<HTMLButtonElement, MorphicSort
         }}
       >
         <span>{children}</span>
-        <svg
-          width="13"
-          height="14"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {direction !== 'desc' && <path d="M4 6.5 8 2.5l4 4" />}
-          {direction !== 'asc' && <path d="m4 9.5 4 4 4-4" />}
-        </svg>
+        <Icon
+          name={
+            direction === 'asc' ? 'chevron-up' : direction === 'desc' ? 'chevron-down' : 'chevrons-up-down'
+          }
+          size={14}
+        />
       </button>
     );
   },
@@ -209,11 +201,7 @@ function pageWindow(page: number, count: number): (number | 'gap-start' | 'gap-e
 }
 
 function PageChevron({ next }: { next?: boolean }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d={next ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8 10 12.5'} />
-    </svg>
-  );
+  return <Icon name={next ? 'chevron-right' : 'chevron-left'} size={16} />;
 }
 
 /** A compact page selector. Only the accepted page owns the moving highlight. */
@@ -283,7 +271,7 @@ export function MorphicPagination({
                 </button>
               ) : (
                 <span key={item} aria-hidden="true" className="mp-data-page-gap">
-                  …
+                  <Icon name="ellipsis" size={14} />
                 </span>
               ),
             )}

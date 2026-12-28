@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Icon } from './icon.js';
 import { cornerStyle } from './corners.js';
 import { FocusContour } from './field-focus.js';
 import { JointPaint } from './joint-paint.js';
@@ -241,28 +242,15 @@ function surfaceGeometry(width: number, height: number, progress: number, radius
 }
 
 function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
+  return <Icon name="plus" size={20} />;
 }
 
 function VoiceIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="9" y="3.5" width="6" height="11" rx="3" />
-      <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" />
-    </svg>
-  );
+  return <Icon name="mic" size={20} />;
 }
 
 function SendIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
-    </svg>
-  );
+  return <Icon name="arrow-up" size={20} />;
 }
 
 /** A native editor and its sending material, shared by all composer configurations. */

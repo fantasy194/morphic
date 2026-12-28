@@ -1,6 +1,7 @@
 .mp-rolling-number {
   display: inline-block;
   position: relative;
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -83,11 +83,10 @@
 }
 .mp-toast__marker {
   flex: none;
-  inline-size: 8px;
-  block-size: 8px;
-  margin-block-start: 6px;
-  border-radius: 50%;
-  background: var(--mp-toast-signal);
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 1px;
+  color: var(--mp-toast-signal);
 }
 .mp-toast__body {
   flex: 1;
@@ -131,7 +130,7 @@
   margin: -4px -4px 0 0;
   padding: 5px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--mp-corner-scale, 0.667));
   background: transparent;
   color: var(--mp-muted);
 }
@@ -170,6 +169,10 @@
     border-radius: 17px;
     corner-shape: superellipse(var(--mp-corner-k, 1.585));
   }
+  .mp-toast__close {
+    border-radius: 7px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.585));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mp-toast {
@@ -181,7 +184,7 @@
     border: 1px solid CanvasText;
   }
   .mp-toast__marker {
-    background: CanvasText;
+    color: CanvasText;
   }
   .mp-toast__action:focus-visible,
   .mp-toast__close:focus-visible {

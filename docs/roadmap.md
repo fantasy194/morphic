@@ -2,6 +2,8 @@
 
 ## Current
 
+v0.9.0 adds Aqua and Cyan to the [theme picker](getting-started.md#theme) in light and dark modes. It unifies the calendar examples, adds stacked notifications to Source Toast and gives short status labels the same size animation as buttons. The directory includes a searchable icon reference. Charts adapt their ticks to the available space and timelines reveal new events from the rail.
+
 v0.8.0 adds a calendar, charts, timelines, accessible feedback, navigation and resizable panels. It extends the existing form and table APIs with searchable selection, asynchronous options and server-owned pages.
 
 v0.7.2 makes the first Shift+F10 and right-click available as soon as a contextual menu's target appears.
@@ -10,7 +12,7 @@ v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from 
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The component directory groups 96 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
+The component directory groups 99 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 

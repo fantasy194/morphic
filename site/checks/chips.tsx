@@ -1,3 +1,4 @@
+import { Icon } from '../../src/icon';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion';
@@ -97,20 +98,7 @@ function ChipChecks() {
               items={[
                 {
                   value: 'nearby',
-                  label: (
-                    <svg
-                      aria-hidden="true"
-                      width="15"
-                      height="15"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <circle cx="8" cy="8" r="5" />
-                      <circle cx="8" cy="8" r="1.5" />
-                    </svg>
-                  ),
+                  label: <Icon name="map-pin" size={15} />,
                   ariaLabel: 'Nearby',
                 },
               ]}

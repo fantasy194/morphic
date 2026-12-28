@@ -5,6 +5,7 @@ import { AdjacentBridge, shareRow, useAdjacentLayout } from './adjacent-material
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { FieldLabel } from './field-label.js';
+import { Icon } from './icon.js';
 import { useHeightSpring } from './height-spring.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -132,9 +133,7 @@ function Token({
             onBlur={() => setPressed(false)}
             onClick={onRemove}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d="m4 4 8 8M12 4l-8 8" />
-            </svg>
+            <Icon name="x" size={14} />
           </button>
         )}
       </span>

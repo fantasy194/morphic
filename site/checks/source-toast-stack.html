@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Source toast stack verification</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: var(--mp-bg);
+        color: var(--mp-text);
+      }
+      main {
+        padding: 20px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      button:not([class]) {
+        appearance: none;
+        color: var(--mp-text);
+        background: var(--mp-surface);
+        border: 1px solid var(--mp-line);
+        padding: 7px;
+      }
+      .stage {
+        width: min(360px, 100%);
+      }
+      .stage[data-edge] {
+        position: fixed;
+        right: 10px;
+        bottom: 10px;
+        width: min(360px, calc(100vw - 20px));
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./source-toast-stack.tsx"></script>
+  </body>
+</html>

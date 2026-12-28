@@ -21,6 +21,10 @@ const coreColorTokens = [
 ];
 const colorTokens = [
   ...coreColorTokens,
+  '--mp-primary',
+  '--mp-primary-ink',
+  '--mp-primary',
+  '--mp-primary-ink',
   '--mp-code-bg',
   '--mp-code-ink',
   '--mp-code-label',
@@ -55,6 +59,9 @@ async function expectSourceColors(source: Locator, popup: Locator) {
 test('an open popover follows every palette in both modes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/checks/overlays.html');
+  // A document-level brand must not bleed into a locally scoped neutral popup.
+  await page.locator('html').evaluate((element) => (element.dataset.mpPalette = 'aqua'));
+  await page.locator('html').evaluate((element) => (element.dataset.mpPalette = 'aqua'));
   const trigger = page.getByRole('button', { name: 'More filters', exact: true });
   await trigger.evaluate((element) => {
     element.setAttribute('data-test-palette-trigger', '');
@@ -69,14 +76,44 @@ test('an open popover follows every palette in both modes', async ({ page }) => 
   for (const theme of ['light', 'dark']) {
     await page.locator('main').evaluate((element, mode) => (element.dataset.mpTheme = mode), theme);
     await expect(popup).toHaveAttribute('data-mp-theme', theme);
-    for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+    for (const palette of ['violet', 'blue', 'teal', 'aqua', 'cyan', 'amber', 'rose', 'slate']) {
       await scope.evaluate((element, name) => ((element as HTMLElement).dataset.mpPalette = name), palette);
       const values = await expectSourceColors(source, popup);
       for (const name of coreColorTokens) expect(values.raw[name]).not.toBe('');
+      const branded = palette === 'aqua' || palette === 'cyan';
+      expect(values.rendered['--mp-primary']).toBe(
+        branded ? values.rendered['--mp-motion'] : 'rgba(0, 0, 0, 0)',
+      );
+      expect(values.rendered['--mp-primary-ink']).toBe(
+        branded ? values.rendered['--mp-motion-ink'] : 'rgba(0, 0, 0, 0)',
+      );
       accents.add(values.rendered['--mp-accent']);
     }
   }
-  expect(accents.size).toBe(12);
+  expect(accents.size).toBe(16);
+});
+
+test('an open popover follows the local type roles and their reset', async ({ page }) => {
+  await page.goto('/checks/overlays.html');
+  const trigger = page.getByRole('button', { name: 'More filters', exact: true });
+  const popup = page.locator('.mp-popover-popup');
+  const roles = ['--mp-font', '--mp-heading-font', '--mp-control-font', '--mp-number-font', '--mp-code-font'];
+  const faces = (node: Locator) =>
+    node.evaluate(
+      (element, names) => names.map((name) => getComputedStyle(element).getPropertyValue(name).trim()),
+      roles,
+    );
+  await page.locator('html').evaluate((root) => root.style.setProperty('--mp-control-font', 'DocumentUI'));
+  await trigger.click();
+  await expect(popup).toBeVisible();
+  await trigger.evaluate((button, names) => {
+    names.forEach((name, i) => button.closest('section')!.style.setProperty(name, `LocalFace${i}`));
+  }, roles);
+  await expect.poll(() => faces(popup)).toEqual(roles.map((_, i) => `LocalFace${i}`));
+  await trigger.evaluate((button, names) => {
+    names.forEach((name) => button.closest('section')!.style.setProperty(name, 'initial'));
+  }, roles);
+  await expect.poll(() => faces(popup)).toEqual(await faces(trigger));
 });
 
 test('public overlay types inherit nested palettes and manual colors while open', async ({ page }) => {
@@ -207,7 +244,7 @@ test('row menu text remains legible while an open menu changes palettes and mode
   await expect(menu).toBeVisible();
 
   for (const theme of ['light', 'dark']) {
-    for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+    for (const palette of ['violet', 'blue', 'teal', 'aqua', 'cyan', 'amber', 'rose', 'slate']) {
       await page.locator('html').evaluate(
         (html, values) => {
           html.dataset.mpTheme = values.theme;

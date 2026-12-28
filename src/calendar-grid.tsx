@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import { Button } from './controls.js';
+import { Icon } from './icon.js';
 import { SharedElement, SharedLayout } from './layout.js';
-import { CalendarFlight, CapsuleDrops, DateMaterial, type Flight } from './calendar-paint.js';
+import { CalendarFlight, CalendarSlide, CapsuleDrops, DateMaterial } from './calendar-paint.js';
 import {
   addDays,
   addMonths,
@@ -35,22 +36,9 @@ interface GridProps {
 }
 
 function Caret({ direction }: { direction: 'back' | 'next' | 'down' }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      aria-hidden="true"
-      className={'mp-cal-' + direction}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m9 6 6 6-6 6" />
-    </svg>
-  );
+  const name =
+    direction === 'back' ? 'chevron-left' : direction === 'next' ? 'chevron-right' : 'chevron-down';
+  return <Icon name={name} size={18} className={'mp-cal-' + direction} />;
 }
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -80,7 +68,7 @@ export function CalendarGrid({
   const [yearly, setYearly] = React.useState(false);
   const [hover, setHover] = React.useState<string>();
   const [keyboard, setKeyboard] = React.useState<string>();
-  const [flight, setFlight] = React.useState<{ type: Flight; id: number } | null>(null);
+  const [slide, setSlide] = React.useState<{ id: number; direction: -1 | 1 }>();
   const focusOnCommit = React.useRef(false);
   const month = monthStart(day);
   const [y, m] = month.split('-').map(Number);
@@ -127,11 +115,9 @@ export function CalendarGrid({
 
   function navigate(next: string, focus: boolean, annual = yearly) {
     next = clampDay(next, rules);
-    if (yearly !== annual || monthStart(next) !== month) {
-      const type: Flight =
-        yearly !== annual ? (annual ? 'toYear' : 'toMonth') : next < day ? 'previous' : 'next';
-      setFlight((prev) => ({ type, id: (prev?.id ?? 0) + 1 }));
-    }
+    if (yearly !== annual) setSlide(undefined);
+    else if (!annual && monthStart(next) !== month)
+      setSlide((previous) => ({ id: (previous?.id ?? 0) + 1, direction: next < day ? -1 : 1 }));
     setYearly(annual);
     setHover(undefined);
     setKeyboard(focus && !annual ? next : undefined);
@@ -224,9 +210,8 @@ export function CalendarGrid({
       </div>
       <div className="mp-cal-stage" ref={stage}>
         <CapsuleDrops cells={days} yearly={yearly} />
-        {flight && (
-          <CalendarFlight key={flight.id} flight={flight.type} cells={days} month={m - 1} stage={stage} />
-        )}
+        {slide && <CalendarSlide key={slide.id} stage={stage} direction={slide.direction} />}
+        <CalendarFlight yearly={yearly} cells={days} month={m - 1} stage={stage} />
         {yearly ? (
           <div className="mp-cal-year" role="grid" aria-labelledby={title} data-year={y}>
             {[0, 1, 2].map((row) => (

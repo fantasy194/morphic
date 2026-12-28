@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.8.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.9.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -20,19 +20,45 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.9.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
+
+## Fonts and icons
+
+Morphic uses local font families by default. To match the playground, serve Manrope for Latin and figures and Noto Sans SC for Chinese from your application. With Fontsource, install `@fontsource-variable/manrope` and `@fontsource-variable/noto-sans-sc`, then load the faces once.
+
+```ts
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/noto-sans-sc';
+import '@fantasy194/morphic/styles.css';
+```
+
+The component stylesheet loads no font files. Override `--mp-font` on your application root for a different default. [Typography and icons](https://fantasy194.github.io/morphic/docs/design-language.md#typography-and-icons) lists the heading, control, numeric and code roles.
+
+Choose a symbol in the [icon reference](https://fantasy194.github.io/morphic/#/components/Icon). The button carries the accessible name in the first example. The second image carries its own name.
+
+```tsx
+import { Button, Icon } from '@fantasy194/morphic';
+
+export function Refresh({ refresh }: { refresh: () => void }) {
+  return <Button iconLabel="Refresh" onClick={refresh}><Icon name="refresh-cw" /></Button>;
+}
+
+export function Ready() {
+  return <Icon name="circle-check" label="Ready" />;
+}
+```
 
 ## A controlled slider
 
@@ -63,7 +89,9 @@ Import the CSS once at the application entry point. The provider is optional. Om
 
 ## Theme
 
-Choose one of six built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+Choose one of eight built-in palettes with `data-mp-palette`. The names are `violet`, `blue`, `teal`, `aqua`, `cyan`, `amber`, `rose` and `slate`. Set `data-mp-theme` to `light` or `dark` independently. The default is light violet. Apply both to `html` for the whole page, or override either on a smaller region. Portaled controls follow the colors of their triggers.
+
+For the bright Aqua and Cyan presets, solid primary buttons, large moving bodies and swatches use Aqua 5 (`#00E0E1`) and Cyan 6 (`#13A9BD`) in light mode. The button text uses Power Black (`#00131C`). Links and fine chart marks use deeper shades for contrast on white. Text and selection backgrounds follow the mode.
 
 ```html
 <html data-mp-theme="dark" data-mp-palette="teal">
@@ -84,7 +112,7 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 }
 ```
 
-Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Use `--mp-primary` and `--mp-primary-ink` to give solid primary buttons a distinct fill and text color. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
@@ -111,7 +139,7 @@ Open with Enter, move with the arrows, confirm with Enter or cancel with Escape.
 
 ## Fields and tables
 
-Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAction={{ label: 'Add task', icon: '+', onClick: addTask }}` to offer a separate action. Try the [combined example](https://fantasy194.github.io/morphic/#/components/Input/endAction). The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
+Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAction={{ label: 'Add task', icon: <Icon name="plus" />, onClick: addTask }}` to offer a separate action. Try the [combined example](https://fantasy194.github.io/morphic/#/components/Input/endAction). The [input guide](https://fantasy194.github.io/morphic/docs/inputs.md) covers clear actions, search, tokens, stepping, validation and prompt insertion. Use `Select size="compact"` for a 36px picker in a dense toolbar. The default trigger is 48px tall.
 
 [Project tasks](https://fantasy194.github.io/morphic/#/components/data) combines grouping, selection, inline editing and progress. Copy the [table recipe](https://fantasy194.github.io/morphic/docs/data.md) into your project and replace the example data and action callbacks with your own.
 
@@ -158,18 +186,29 @@ For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `in
 
 Use `LoadingIndicator` for a task of unknown duration. The compact ring fits a row or an inline action. Set `variant="liquid"` for a larger region. Both pause in an inactive workspace. Give a standalone status a localized `label`. Use `label={null}` when the same event is already announced. `Button loading` and `Switch loading` use the compact presentation internally.
 
-`ToastViewport` accepts a list of messages and calls `onDismiss`. If several modules produce notifications, create one store per workspace, pass it to those modules and render one viewport. Call `store.push({ title: 'Saved', tone: 'success' })` only after the save succeeds. Use `store.dismiss(id)` for one notification or `store.dismiss()` to clear the workspace. Timers belong to the mounted viewport. A duration of zero keeps an item until it is dismissed or displaced by a newer one.
+Use [Source Toast](https://fantasy194.github.io/morphic/#/components/SourceToast) when messages share a visible origin. Pass `items` to keep a stack, or `title` for a single updating message. A stack accepts a host-owned list or the optional `createToastStore` queue. Use one renderer per list. `ToastViewport` accepts the same list for notifications without an on-page source.
 
 ```tsx
 import { useState } from 'react';
-import { createToastStore, ToastViewport, useToastItems } from '@fantasy194/morphic';
+import { createToastStore, SourceToast, useToastItems } from '@fantasy194/morphic';
 
 function Notifications() {
   const [store] = useState(() => createToastStore({ limit: 4, duration: 6000 }));
   const items = useToastItems(store);
-  return <ToastViewport items={items} onDismiss={store.dismiss} />;
+  return (
+    <SourceToast
+      items={items}
+      onSourcePress={() => store.push({ title: 'Preview reminder' })}
+      sourceLabel="Add reminder"
+      onDismiss={store.dismiss}
+      onDismissAll={() => store.dismiss()}
+      maxVisible={3}
+    />
+  );
 }
 ```
+
+Use a stable ID for each message. Visible notifications pause on focus and hover. Messages waiting for space do not expire in the queue. `duration: 0` keeps a message until it is dismissed or displaced by the store limit. Push a success notification only after the operation completes.
 
 ## Choosing a pattern
 
@@ -195,7 +234,7 @@ The original standalone HTML remains usable without installing any packages. The
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Audio settings · Morphic</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.css" />
     <style>
       body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
       main { width: min(25rem, 92%); margin: 16vh auto; }
@@ -209,7 +248,7 @@ The original standalone HTML remains usable without installing any packages. The
           "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
           "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
           "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
-          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js"
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.9.0/cdn/morphic.js"
         }
       }
     </script>
@@ -267,7 +306,7 @@ export function Settings() {
 | `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
-| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
+| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels and changing labels. |
 | `superellipse` | 3 | Lamé exponent from 2 to 5 for rectangular corners. Higher values keep the edges straight for longer. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
@@ -419,9 +458,26 @@ Segments and tabs use the same adjustable superellipse at both ends of the track
 
 `RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. A moving reel softens in proportion to its speed and clears on rest. Stationary digits, signs, separators and units stay sharp. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
 
+## Changing short labels
+
+Use `TextTransition` for a short, accepted status. The outgoing label rises while the incoming label rolls up from below. Each compresses and softens briefly. `direction="down"` reverses the travel. A rapid reversal reuses the in-flight label. The current text is available immediately to assistive technology. `reducedMotion` settles the label and its dimensions without travel.
+
+```tsx
+<Badge
+  tone={ready ? 'success' : 'warning'}
+  icon={<Icon name={ready ? 'circle-check' : 'circle-alert'} size={14} />}
+>
+  {ready ? 'Ready' : 'Needs review'}
+</Badge>
+```
+
+`Button` and `Badge` apply this to direct string labels. With mixed content, wrap just the changing phrase in `<TextTransition>{label}</TextTransition>`. The button owns the size of the entire surface. Other labels animate their intrinsic bounds. Fixed dimensions remain fixed. For numbers, use `RollingNumber`. For an interactive panel, use `ContentTransition` so its children keep their identity.
+
 ## Arrival and repeated events
 
 `SourceToast` grows from its persistent button and returns to it on dismissal. While it is open, changing the title, description or `notificationKey` sends a short wave across the capsule and restarts its dismissal timer. Give identical messages different keys to indicate separate events. A rerender with the same content and key leaves the timer alone. Hover, keyboard focus and a hidden page pause the timer.
+
+Use `items` for a stack of independent arrivals. The same source feeds each capsule, with a separate action, lifetime and dismissal per item. The newest notification is closest to the bell. `maxVisible` and available height bound the visible set. With `placement="auto"`, a source in document flow grows downward. A fixed, absolute or sticky source uses the side with more room. Queued notifications start their timers when they become visible. `onSourcePress` lets the bell trigger an action. Without it, pressing the bell focuses the newest visible notification.
 
 Set `ripple={false}` over dense content to retain the capsule response without the surrounding wave. The default wave is a local, pointer-transparent SVG. The component never samples the host page. For live counters that update every frame, use `RollingNumber` outside the notification. Reduced motion immediately shows the current message without either effect.
 
@@ -509,7 +565,7 @@ Before joining two surfaces, name the relationship the user should see. Keep tha
 
 An event briefly changes the shape of the material that receives it. Each part reacts at a slightly different time. The response ends when the material settles. Reserve continuous motion for an ongoing process such as loading.
 
-In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
+In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast/single), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. For independent messages, [stack reminders](https://fantasy194.github.io/morphic/#/components/SourceToast) so each keeps its own undo and dismiss actions. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
 
 The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
@@ -589,6 +645,7 @@ The same distinction applies to data views. A refresh can leave readable rows in
 | Inspect a section or complete a task | Expand content or move focus into the dialog without a confirmation pulse | `Accordion`, `Dialog` |
 | Read a collection | The first visible item leads the rest | `Stagger` |
 | Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
+| Change a short status | The incoming label rolls into focus as its container resizes | `TextTransition` |
 | Join two disks | Only the band between tangent points softens | `FusionPair` |
 | Move between pages | The active mark travels to the new link | `Navigation`, `Link` |
 | Inspect material | Drag two disks or tune a value on a native range | `FusionField`, `Slider` |
@@ -598,17 +655,33 @@ The same distinction applies to data views. A refresh can leave readable rows in
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
 | Compose a message | The send action separates when a draft appears | `Composer` |
 | Combine conditions | Only same-row neighbors share an edge | `FilterChips` |
-| Announce an event | The first message extends from its source. Further arrivals ripple through it | `SourceToast` |
+| Announce an event | The first message extends from its source. Updates ripple through it. Independent messages form a stack | `SourceToast` |
 | Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |
 | Show confirmed progress | A marker travels between named steps | `LiquidTransition` |
 
 In the playlist example, the cover answers “which playlist?”, the digits answer “how many plays?” and the track entrance sets the new reading order. All three use the same selected playlist. A second selection can interrupt the first transition.
 
+## Typography and icons
+
+Keep English words, dates and numbers in Manrope. In Chinese copy, Noto Sans SC supplies the Han characters alongside the same Latin face. Use the document language for pronunciation and local punctuation. Mark a component name as English in Chinese navigation.
+
+| Role | CSS variable | Examples |
+| --- | --- | --- |
+| Body | `--mp-font` | Descriptions, labels and feedback |
+| Heading | `--mp-heading-font` | Page, section and dialog titles |
+| Control | `--mp-control-font` | Buttons, form fields, date selectors and chips |
+| Numeric | `--mp-number-font` | Tabular dates, times, measurements and counts |
+| Code | `--mp-code-font` | Snippets and identifiers in code blocks |
+
+Heading, control and numeric roles inherit the local text face unless the host overrides them. Use tabular figures for changing values. Code uses a system monospace face and local CJK fallbacks. The playground loads its own fonts. Importing the component stylesheet makes no font requests.
+
+Use `Icon` for controls and state symbols. A check in a circle means a confirmed result, an alert in a circle marks an item awaiting review, and a refresh arrow requests new data. Decorative icons inherit the text color and stay out of the accessible name. Give the button its own name with `iconLabel`, or give a meaningful standalone image a `label`. An icon library covers symbols. Preserve paths that encode data, geometry, brand identity or motion.
+
 ## Shape and legibility
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus marks, icons and interactive targets outside that filter.
 
-Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
+Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. A rolling digit or a changing short label may soften briefly on its own layer. Keep stationary text, editable content and the caret sharp. Expose the accepted value immediately, with outgoing layers hidden from assistive technology.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
 
@@ -680,7 +753,7 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 
 ## Calendar
 
-One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The first example at `#/components/Calendar` uses `expand` to unfold a date pill in place. Use the default `popover` to keep a toolbar in place, or `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
+One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The [calendar examples](https://fantasy194.github.io/morphic/#/components/Calendar) share `presentation="expand"`. Date, range, multiple, date-time, time and quick selection unfold from a pill in place. The [activity filter](https://fantasy194.github.io/morphic/#/components/data) uses the default `popover` to keep its toolbar in place. Use `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
 
 ```tsx
 import { Calendar } from '@fantasy194/morphic';
@@ -826,11 +899,11 @@ For a native table, spread `getRowActivationProps(() => openRecord(row.id))` on 
 
 ## Charts and events
 
-`MorphicChart` draws equally spaced observations in the supplied order. Choose a line, `variant="bar"` or a compact `variant="sparkline"`. `stacked` accumulates positive and negative bar segments separately. Keep missing values distinct from zero. Supply a common unit and a plain label for each series. A table exposes the underlying observations. Group uneven source times into comparable buckets in the application.
+`MorphicChart` draws equally spaced observations in the supplied order. Choose a line, `variant="bar"` or a compact `variant="sparkline"`. `stacked` accumulates positive and negative bar segments separately. Keep missing values distinct from zero. Supply a common unit and a plain label for each series. A table exposes the underlying observations. Group uneven source times into comparable buckets in the application. Ticks share the positions used for the marks and pointer inspection. The axis measures its labels and hides intermediate ticks when space is tight. Every observation remains reachable with the keyboard and in the table. A missing line value leaves a gap.
 
 Inspect a point with the pointer or arrow keys. `onPointSelect(point, index)` requests selection on deliberate activation. `selectedPointId` keeps the accepted point with its owner. `selectableRange` offers separate start and end controls. `dragRange` also enables horizontal selection over the plot and keeps both sliders available for keyboard input. Dragging previews the interval. Releasing the pointer requests a change through `onRangeChange`. Set `range` to the accepted pair of point IDs. Filtering other views is an application decision.
 
-`MorphicTimeline` keeps timestamps aligned and preserves the supplied event order. Each event has a stable ID, time and title. Include `dateTime` for a machine-readable timestamp and `details` for in-place expansion. `expandedIds` can be controlled. Always provide status text when tone conveys meaning. Vertical spacing follows content height.
+`MorphicTimeline` keeps timestamps aligned and preserves the supplied event order. Each event has a stable ID, time and title. Include `dateTime` for a machine-readable timestamp and `details` for in-place expansion. `expandedIds` can be controlled. Always provide status text when tone conveys meaning. Vertical spacing follows content height. Prepending a new ID unfolds the event upward from the next node. The rail and content move together. Removing it reverses the motion while the existing events keep their open details and focus. Use a bottom-aligned parent to keep the older events visually anchored.
 
 ## Reusable parts
 
@@ -865,6 +938,8 @@ import { useMemo, useState } from 'react';
 import {
   MorphicProgress,
   MorphicTable,
+  Icon,
+  TextTransition,
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
@@ -883,6 +958,7 @@ const teams = {
   QA: ['QA', '测试'],
 };
 const priorities = { high: ['High', '高'], medium: ['Medium', '中'], low: ['Low', '低'] };
+const priorityIcons = { high: 'signal-high', medium: 'signal-medium', low: 'signal-low' } as const;
 type State = keyof typeof statuses;
 type Task = {
   id: string;
@@ -985,7 +1061,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         choices: choices(statuses),
         render: (row) => (
           <span className="task-state" data-state={row.status}>
-            {statuses[row.status][loc]}
+            <TextTransition>{statuses[row.status][loc]}</TextTransition>
           </span>
         ),
       },
@@ -1000,19 +1076,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         compare: (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority),
         render: (row) => (
           <span className="task-priority">
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              {[2, 6, 10].map((x, i) => (
-                <rect
-                  key={x}
-                  x={x}
-                  y={9 - i * 3}
-                  width="2.5"
-                  height={4 + i * 3}
-                  rx="1"
-                  fill={i < { high: 3, medium: 2, low: 1 }[row.priority] ? 'currentColor' : 'var(--mp-track)'}
-                />
-              ))}
-            </svg>
+            <Icon name={priorityIcons[row.priority]} size={14} />
             {priorities[row.priority][loc]}
           </span>
         ),
@@ -1718,7 +1782,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { Button, RollingNumber } from '@fantasy194/morphic';
+import { Button, Icon, RollingNumber } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
@@ -1730,9 +1794,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         iconLabel={zh ? '减去 125' : 'Subtract 125'}
         onClick={() => setCount((n) => n - 125)}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-          <path d="M2 8h12" stroke="currentColor" strokeWidth="2" />
-        </svg>
+        <Icon name="minus" size={18} />
       </Button>
       <output style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 700 }}>
         <RollingNumber value={count} stagger={32} />
@@ -1742,9 +1804,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         iconLabel={zh ? '加上 125' : 'Add 125'}
         onClick={() => setCount((n) => n + 125)}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-          <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="2" />
-        </svg>
+        <Icon name="plus" size={18} />
       </Button>
     </div>
   );
@@ -1857,7 +1917,7 @@ export default function Example() {
 Move focus with up and down, then activate a panel with Enter or Space.
 
 ```tsx
-import { GooeyTabs } from '@fantasy194/morphic';
+import { GooeyTabs, Icon } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -1870,19 +1930,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         {
           value: 'summary',
           label: zh ? '摘要' : 'Summary',
-          icon: <span>◫</span>,
+          icon: <Icon name="file-text" />,
           content: zh ? '查看内容摘要。' : 'Review the summary.',
         },
         {
           value: 'history',
           label: zh ? '历史' : 'History',
-          icon: <span>◷</span>,
+          icon: <Icon name="clock-3" />,
           content: zh ? '查看最近的更新。' : 'Review recent updates.',
         },
         {
           value: 'settings',
           label: zh ? '设置' : 'Settings',
-          icon: <span>⚙</span>,
+          icon: <Icon name="settings" />,
           content: zh ? '管理显示方式。' : 'Manage the display.',
         },
       ]}
@@ -1942,7 +2002,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { SharedElement, SharedLayout, Button } from '@fantasy194/morphic';
+import { SharedElement, SharedLayout, Button, Icon } from '@fantasy194/morphic';
 
 const prints = [
   { name: 'Tide', paper: '#c7b8ff', ink: '#4930ac', motif: 'M-4 18 Q24 -8 50 18 T104 18' },
@@ -2006,6 +2066,7 @@ export default function Example() {
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '32px 1fr',
+                    gridTemplateRows: '32px',
                     alignItems: 'center',
                     gap: 10,
                     textAlign: 'start',
@@ -2013,15 +2074,7 @@ export default function Example() {
                   }}
                 >
                   {selected ? (
-                    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                      <path
-                        d="M8 16l5 5 11-11"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <Icon name="check" size={24} style={{ justifySelf: 'center' }} />
                   ) : (
                     <Print artwork={print} />
                   )}
@@ -2161,15 +2214,13 @@ With magnetic enabled, the label and icon move with the surface. The button keep
 
 ```tsx
 import { useState } from 'react';
-import { Button, RollingNumber } from '@fantasy194/morphic';
+import { Button, Icon, RollingNumber } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [stars, setStars] = useState(24);
   return (
     <Button magnetic onClick={() => setStars((n) => n + 1)}>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-        <path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z" fill="currentColor" />
-      </svg>
+      <Icon name="sparkle" size={18} fill="currentColor" />
       {locale === 'zh' ? '点赞' : 'Star'} <RollingNumber value={stars} />
     </Button>
   );
@@ -2182,7 +2233,7 @@ Set iconLabel to name an icon-only button. It keeps its circular shape when the 
 
 ```tsx
 import { useState } from 'react';
-import { Button } from '@fantasy194/morphic';
+import { Button, Icon, TextTransition } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [saved, setSaved] = useState(false);
@@ -2195,15 +2246,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         aria-pressed={saved}
         onClick={() => setSaved(!saved)}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4V4.75Z"
-            fill={saved ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Icon name="bookmark" size={20} fill={saved ? 'currentColor' : 'none'} />
       </Button>
       <Button
         size="compact"
@@ -2211,20 +2254,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         disabled={!saved}
         onClick={() => setSaved(false)}
       >
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          aria-hidden="true"
-        >
-          <path d="M5 5l14 14M19 5 5 19" strokeLinecap="round" />
-        </svg>
+        <Icon name="x" size={17} />
       </Button>
       <span aria-live="polite" style={{ fontSize: 13, color: 'var(--mp-muted)' }}>
-        {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
+        <TextTransition>
+          {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
+        </TextTransition>
       </span>
     </div>
   );
@@ -2816,7 +2851,7 @@ Attach a button with endAction. Toggle it and clearable independently while edit
 
 ```tsx
 import { useRef, useState } from 'react';
-import { Input, Switch } from '@fantasy194/morphic';
+import { Icon, Input, Switch } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
@@ -2856,11 +2891,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 label: zh ? '添加任务' : 'Add task',
                 disabled: !task.trim(),
                 onClick: addTask,
-                icon: (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none">
-                    <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                ),
+                icon: <Icon name="plus" size={18} />,
               }
             : undefined
         }
@@ -3019,7 +3050,7 @@ Use endAction for a locally simulated suggestion. Review the proposal and see ho
 
 ```tsx
 import { useEffect, useRef, useState } from 'react';
-import { Button, Input, Switch } from '@fantasy194/morphic';
+import { Button, Icon, Input, Switch } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -3097,16 +3128,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 : 'Generate suggestion',
           disabled: phase === 'working',
           onClick: suggest,
-          icon: (
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-              <path
-                d="M12 3 14 9l6 3-6 2-2 6-2-6-6-2 6-3 2-6Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
-          ),
+          icon: <Icon name="sparkles" size={18} />,
         }}
       />
       <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
@@ -3426,6 +3448,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
     <Calendar
+      presentation="expand"
       mode="range"
       label={zh ? '统计区间' : 'Reporting period'}
       locale={locale}
@@ -3451,6 +3474,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
     <Calendar
+      presentation="expand"
       mode="multiple"
       label={zh ? '评审日期' : 'Review dates'}
       locale={locale}
@@ -3476,6 +3500,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [period, setPeriod] = useState<CalendarRange | null>(null);
   return (
     <Calendar
+      presentation="expand"
       type="datetime"
       mode="range"
       label={zh ? '活动时段' : 'Activity window'}
@@ -3502,6 +3527,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
     <Calendar
+      presentation="expand"
       type="time"
       mode="range"
       locale={locale}
@@ -3530,10 +3556,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
     <Calendar
+      presentation="expand"
       type="datetime"
       mode="range"
       precision="second"
-      size="compact"
       locale={locale}
       label={zh ? '记录时段' : 'Log window'}
       quickSelect
@@ -3948,22 +3974,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 ### Single
 
 ```tsx
-import { Select } from '@fantasy194/morphic';
-
-function Device({ path }: { path: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={path} />
-    </svg>
-  );
-}
+import { Icon, Select } from '@fantasy194/morphic';
 
 export default function Example() {
   return (
@@ -3975,25 +3986,23 @@ export default function Example() {
         {
           value: 'studio',
           label: 'Studio speakers',
-          icon: <Device path="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q5 6 0 12" />,
+          icon: <Icon name="volume-2" size={19} />,
         },
         {
           value: 'headphones',
           label: 'Headphones',
-          icon: (
-            <Device path="M3 16v-4a9 9 0 0 1 18 0v4 M3 14h5v7H6a3 3 0 0 1-3-3z M21 14h-5v7h2a3 3 0 0 0 3-3z" />
-          ),
+          icon: <Icon name="headphones" size={19} />,
         },
         {
           value: 'tv',
           label: 'Living room',
-          icon: <Device path="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2 M8 21h8" />,
+          icon: <Icon name="monitor" size={19} />,
         },
         {
           value: 'phone',
           label: 'Phone',
           disabled: true,
-          icon: <Device path="M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2 M11 18h2" />,
+          icon: <Icon name="smartphone" size={19} />,
         },
       ]}
     />
@@ -4459,47 +4468,37 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { Menu } from '@fantasy194/morphic';
+import { Icon, Menu, TextTransition } from '@fantasy194/morphic';
 
 const actions = [
-  { value: 'Note', zh: '笔记', path: 'M5 3h14v12l-6 6H5z M13 21v-6h6 M9 8h6 M9 11h3' },
-  { value: 'Image', zh: '图片', path: 'M4 4h16v16H4z M4 16l5-5 4 4 2-2 5 5 M15 8h1' },
-  { value: 'Link', zh: '链接', path: 'M9 15l6-6 M8 10l-3 3a4 4 0 0 0 6 6l3-3 M10 8l3-3a4 4 0 0 1 6 6l-3 3' },
-];
+  { value: 'Note', zh: '笔记', icon: 'file-text' },
+  { value: 'Image', zh: '图片', icon: 'image' },
+  { value: 'Link', zh: '链接', icon: 'link' },
+] as const;
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [selected, setSelected] = useState('');
+  const selectedLabel = selected
+    ? zh
+      ? (actions.find((item) => item.value === selected)?.zh ?? selected)
+      : selected
+    : zh
+      ? '添加项目'
+      : 'Add an item';
   return (
     <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
       <Menu
         label={zh ? '快捷操作' : 'Quick actions'}
         onSelect={setSelected}
-        items={actions.map(({ value, zh: chinese, path }) => ({
+        items={actions.map(({ value, zh: chinese, icon }) => ({
           value,
           label: zh ? chinese : value,
-          icon: (
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
-              <path
-                d={path}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            </svg>
-          ),
+          icon: <Icon name={icon} size={20} strokeWidth={1.8} />,
         }))}
       />
       <output>
-        {selected
-          ? zh
-            ? actions.find((item) => item.value === selected)?.zh
-            : selected
-          : zh
-            ? '添加项目'
-            : 'Add an item'}
+        <TextTransition>{selectedLabel}</TextTransition>
       </output>
     </div>
   );
@@ -4667,28 +4666,138 @@ export declare function MorphicContextMenu({ label, actions, onAction, className
 
 # SourceToast
 
-Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
+Press the bell to add reminders. Each notification unfolds from the same source. Dismiss one, undo an addition or clear all notifications.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Stack
+
+```tsx
+import { useRef, useState } from 'react';
+import { SourceToast, createToastStore, useToastItems } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [store] = useState(() => createToastStore({ limit: 8 }));
+  const items = useToastItems(store);
+  const [reminders, setReminders] = useState<Array<{ id: number; title: string }>>([]);
+  const next = useRef(0);
+  const add = () => {
+    const id = ++next.current;
+    const suggestions = zh
+      ? ['检查设计笔记', '准备会议议程', '给植物浇水', '整理明日计划']
+      : ['Review design notes', 'Prepare agenda', 'Water the plants', 'Plan tomorrow'];
+    const title = suggestions[(id - 1) % suggestions.length];
+    setReminders((current) => [...current, { id, title }]);
+    store.push({
+      title,
+      description: zh ? '已加入提醒清单' : 'Added to reminders',
+      action: {
+        label: zh ? '撤销' : 'Undo',
+        dismissOnAction: true,
+        onClick: () => setReminders((current) => current.filter((entry) => entry.id !== id)),
+      },
+    });
+  };
+  return (
+    <div
+      style={{
+        display: 'grid',
+        alignContent: 'start',
+        justifyItems: 'end',
+        gap: 12,
+        width: '100%',
+        maxWidth: 300,
+        minHeight: 220,
+        boxSizing: 'border-box',
+        paddingBlockStart: 48,
+        marginInlineEnd: 'clamp(0px, calc(50vw - 200px), 80px)',
+      }}
+    >
+      <SourceToast
+        items={items}
+        onDismiss={store.dismiss}
+        onDismissAll={() => store.dismiss()}
+        onSourcePress={add}
+        sourceLabel={zh ? '添加提醒' : 'Add reminder'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
+        dismissAllLabel={zh ? '清除通知' : 'Clear notifications'}
+        countLabel={(count: number) =>
+          zh ? `${count} 条通知` : `${count} notification${count === 1 ? '' : 's'}`
+        }
+        pendingLabel={(count: number) =>
+          zh ? `还有 ${count} 条通知等待显示` : `${count} more notification${count === 1 ? '' : 's'} waiting`
+        }
+        label={zh ? '提醒通知' : 'Reminder notifications'}
+        maxVisible={3}
+      />
+      {items.length > 0 && (
+        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+          {zh
+            ? '点击铃铛添加提醒，可单独关闭或清除全部通知。'
+            : 'Select the bell to add reminders. Dismiss one or clear the notifications.'}
+        </span>
+      )}
+      {reminders.length > 0 && (
+        <div style={{ width: '100%', color: 'var(--mp-text)', fontSize: 12 }}>
+          <strong>{zh ? '提醒清单' : 'Reminders'}</strong>
+          <ul
+            style={{
+              maxHeight: 100,
+              overflowY: 'auto',
+              margin: '6px 0 0',
+              paddingInlineStart: 18,
+              color: 'var(--mp-muted)',
+            }}
+          >
+            {reminders.map((reminder) => (
+              <li key={reminder.id}>{reminder.title}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+### Single
+
+Add a reminder, then add another while the capsule is open. A wave moves from the bell through the message and its timer restarts. Hover or focus to pause.
 
 ```tsx
 import { useState } from 'react';
 import { Button, SourceToast } from '@fantasy194/morphic';
 
-export default function Example() {
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
   const [reminders, setReminders] = useState(0);
   const [open, setOpen] = useState(false);
   return (
     <div style={{ display: 'grid', justifyItems: 'end', gap: 12, width: '100%', maxWidth: 360 }}>
       <SourceToast
-        title={reminders ? 'Reminder added' : 'Sample notification'}
+        title={
+          reminders
+            ? zh
+              ? '已添加本地提醒'
+              : 'Local reminder added'
+            : zh
+              ? '示例通知'
+              : 'Sample notification'
+        }
         description={
           reminders
-            ? `${reminders} reminder${reminders === 1 ? '' : 's'} in this session`
-            : 'An example message'
+            ? zh
+              ? `本次示例添加了 ${reminders} 个提醒`
+              : `${reminders} reminder${reminders === 1 ? '' : 's'} in this example`
+            : zh
+              ? '一条示例消息'
+              : 'An example message'
         }
+        sourceLabel={zh ? '显示通知' : 'Show notification'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
         open={open}
         onOpenChange={setOpen}
         duration={5000}
@@ -4701,8 +4810,101 @@ export default function Example() {
           setOpen(true);
         }}
       >
-        Add reminder
+        {zh ? '添加提醒' : 'Add reminder'}
       </Button>
+    </div>
+  );
+}
+```
+
+### Viewport
+
+Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, ToastViewport, type ToastItem } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const [saved, setSaved] = useState(0);
+  const nextId = useRef(0);
+  const add = () => {
+    const id = String(++nextId.current);
+    setSaved((value) => value + 1);
+    setItems((value) => [
+      ...value,
+      {
+        id,
+        title: zh ? '已加入本地列表' : 'Added to the local list',
+        description: zh ? '这是当前示例中的本地状态。' : 'This change belongs to the example.',
+        tone: 'success',
+        duration: 6000,
+        action: {
+          label: zh ? '撤销' : 'Undo',
+          onClick: () => setSaved((count) => Math.max(0, count - 1)),
+          dismissOnAction: true,
+        },
+      },
+    ]);
+  };
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
+      <p style={{ margin: 0 }}>{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
+      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
+      <ToastViewport
+        items={items}
+        label={zh ? '通知' : 'Notifications'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
+        onDismiss={(id) => setItems((value) => value.filter((item) => item.id !== id))}
+      />
+    </div>
+  );
+}
+```
+
+### Shared queue
+
+Send notifications from different modules through a shared store. Each workspace owns its queue, visible limit and dismissal policy.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, createToastStore, ToastViewport, useToastItems, type ToastStore } from '@fantasy194/morphic';
+
+// Plain application code can publish to the same store outside a component.
+function announceAdded(store: ToastStore, undo: () => void, zh: boolean) {
+  store.push({
+    title: zh ? '已加入本地列表' : 'Added to the local list',
+    description: zh ? '此操作只修改当前示例中的列表。' : 'This change affects only the example list.',
+    tone: 'success',
+    action: { label: zh ? '撤销' : 'Undo', onClick: undo, dismissOnAction: true },
+  });
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [store] = useState(() => createToastStore({ limit: 3, duration: 6000 }));
+  const items = useToastItems(store);
+  const [entries, setEntries] = useState<number[]>([]);
+  const next = useRef(0);
+  const add = () => {
+    const id = ++next.current;
+    setEntries((current) => [...current, id]);
+    announceAdded(store, () => setEntries((current) => current.filter((entry) => entry !== id)), zh);
+  };
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
+      <p style={{ margin: 0 }}>
+        {zh ? `本地列表：${entries.length} 项` : `Local list: ${entries.length} items`}
+      </p>
+      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
+      <ToastViewport
+        items={items}
+        onDismiss={store.dismiss}
+        label={zh ? '通知' : 'Notifications'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
+      />
     </div>
   );
 }
@@ -4713,6 +4915,8 @@ export default function Example() {
 Declarations below are generated from the library build.
 
 ```ts
+import type { ToastDismissReason, ToastItem } from '@fantasy194/morphic';
+
 export type SourceToastChangeReason = 'trigger' | 'escape' | 'timeout';
 
 export interface SourceToastProps {
@@ -4735,11 +4939,107 @@ export interface SourceToastProps {
     className?: string;
 }
 
+export interface SourceToastStackProps {
+    /** Confirmed notifications, in arrival order. Items outside the visible area wait in the queue. */
+    items: readonly ToastItem[];
+    onDismiss: (id: string, reason: ToastDismissReason) => void;
+    /** Handle a batch atomically. Without this, onDismiss is called for each item. */
+    onDismissAll?: (ids: readonly string[]) => void;
+    /** Optional source action; provide a matching sourceLabel. Without it the bell focuses the latest visible item. */
+    onSourcePress?: () => void;
+    sourceLabel?: string;
+    dismissLabel?: string;
+    dismissAllLabel?: string;
+    label?: string;
+    /** Localized accessible count and queue description for the source. */
+    countLabel?: (count: number) => string;
+    pendingLabel?: (count: number) => string;
+    /** Maximum simultaneously visible items; defaults to four. */
+    maxVisible?: number;
+    /** Auto uses document flow, or the available viewport side for a positioned source. */
+    placement?: 'auto' | 'above' | 'below';
+    ripple?: boolean;
+    className?: string;
+}
+
 /**
  * An inline notification that expands from a persistent source button and
  * returns to it on dismissal. The host supplies confirmed notification text.
  */
-export declare function SourceToast({ title, description, sourceLabel, dismissLabel, open, defaultOpen, onOpenChange, duration, notificationKey, ripple, className, }: SourceToastProps): import("react").JSX.Element;
+export declare function SourceToast(props: SourceToastProps | SourceToastStackProps): import("react").JSX.Element;
+```
+
+```ts
+export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger';
+
+export type ToastDismissReason = 'close' | 'escape' | 'timeout' | 'action';
+
+export interface ToastItem {
+    /** Stable and unique while the notification is in the stack. Give a new event a new ID. */
+    id: string;
+    title: string;
+    description?: string;
+    tone?: ToastTone;
+    /** Zero or an omitted duration keeps the notification until dismissed. A changed duration restarts its timer. */
+    duration?: number;
+    /** Use assertive only for messages that cannot wait. */
+    priority?: 'polite' | 'assertive';
+    dismissLabel?: string;
+    action?: {
+        label: string;
+        onClick: () => void;
+        /** Request dismissal after the action is invoked. The host still owns removal. */
+        dismissOnAction?: boolean;
+    };
+}
+
+export type ToastInput = Omit<ToastItem, 'id'>;
+
+export interface ToastStoreOptions {
+    /** Maximum visible items. Must be a positive safe integer; defaults to 4. */
+    limit?: number;
+    /** Default duration in milliseconds. Zero keeps notifications open. */
+    duration?: number;
+}
+
+export interface ToastStore {
+    /**
+     * Publish an event the caller has already determined occurred. The title
+     * must not be blank. Dismissing actions run at most once per item; keep
+     * dismissOnAction false for retries or async work and dismiss after confirmation.
+     */
+    push: (item: ToastInput) => string;
+    /** Remove one item, or all items when no ID is supplied. Missing IDs are a no-op. */
+    dismiss: (id?: string) => void;
+    subscribe: (listener: () => void) => () => void;
+    getSnapshot: () => readonly ToastItem[];
+}
+
+/**
+ * Create an isolated notification store. Render its items in one controlled
+ * ToastViewport and forward onDismiss to dismiss. No timers run in the store.
+ * On overflow the oldest item is removed. Give each request its own store.
+ * Durations are finite and non-negative; timers run only while a viewport is mounted.
+ */
+export declare function createToastStore({ limit, duration }?: ToastStoreOptions): ToastStore;
+
+/** Subscribe to one store. Transient notifications start empty during SSR. */
+export declare function useToastItems(store: ToastStore): readonly ToastItem[];
+
+export interface ToastViewportProps {
+    items: readonly ToastItem[];
+    onDismiss: (id: string, reason: ToastDismissReason) => void;
+    label?: string;
+    dismissLabel?: string;
+    placement?: 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start';
+    /** By default the stack is portaled to document.body. Null disables the portal. */
+    container?: HTMLElement | null;
+    dir?: 'ltr' | 'rtl';
+    className?: string;
+}
+
+/** A controlled notification stack. Add messages only after the host knows what happened. */
+export declare function ToastViewport({ items, onDismiss, label, dismissLabel, placement, container, dir, className, }: ToastViewportProps): import("react").JSX.Element;
 ```
 
 ---
@@ -6542,6 +6842,147 @@ export declare function MorphicPagination({ page, pageCount, onPageChange, langu
 
 ---
 
+# Icon
+
+Choose a Lucide icon and copy its JSX. Icons inherit the surrounding color. Give a standalone icon a label and name an icon-only button on the button itself.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useState } from 'react';
+import { Button, CopyButton, Icon, Input, iconNames, type IconName } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<IconName>('circle-check');
+  const search = query.trim().toLowerCase().replace(/\s+/g, '-');
+  const matches = iconNames.filter((name) => name.includes(search));
+  const tabStop = matches.includes(selected) ? selected : matches[0];
+  const markup = `<Icon name="${selected}" size={18} />`;
+
+  return (
+    <div style={{ display: 'grid', width: '100%', gap: 16, minWidth: 0 }}>
+      <Input
+        type="search"
+        label={zh ? '按英文名查找图标' : 'Search icons by name'}
+        hideLabel
+        placeholder={zh ? '按英文名查找图标' : 'Search icons by name'}
+        value={query}
+        onValueChange={setQuery}
+        clearable
+        clearLabel={zh ? '清空搜索' : 'Clear search'}
+      />
+      <div
+        role={matches.length ? 'radiogroup' : 'group'}
+        aria-label={zh ? '选择图标' : 'Choose an icon'}
+        onKeyDown={(event) => {
+          if (!matches.length || event.altKey || event.ctrlKey || event.metaKey) return;
+          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=radio]'));
+          const index = buttons.indexOf(event.target as HTMLButtonElement);
+          if (index < 0) return;
+          const columns = buttons.filter((button) => button.offsetTop === buttons[0].offsetTop).length;
+          const offsets: Record<string, number> = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+            ArrowUp: -columns,
+            ArrowDown: columns,
+            Home: -index,
+            End: matches.length - 1 - index,
+          };
+          if (!(event.key in offsets)) return;
+          event.preventDefault();
+          const next = (index + offsets[event.key] + matches.length) % matches.length;
+          setSelected(matches[next]);
+          buttons[next].focus();
+        }}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
+          gap: 4,
+          justifyItems: 'center',
+          maxHeight: 236,
+          overflowY: 'auto',
+          scrollbarWidth: 'thin',
+        }}
+      >
+        {matches.map((name) => (
+          <Button
+            key={name}
+            iconLabel={name}
+            title={name}
+            role="radio"
+            aria-checked={selected === name}
+            tabIndex={name === tabStop ? 0 : -1}
+            variant={selected === name ? 'secondary' : 'ghost'}
+            onClick={() => setSelected(name)}
+          >
+            <Icon name={name} size={20} />
+          </Button>
+        ))}
+      </div>
+      {!matches.length && <p role="status">{zh ? '没有匹配的图标。' : 'No matching icons.'}</p>}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+          borderTop: '1px solid var(--mp-line)',
+          paddingTop: 12,
+        }}
+      >
+        <Icon name={selected} size={24} />
+        <code
+          style={{
+            fontFamily: 'var(--mp-code-font, monospace)',
+            fontSize: 13,
+            flex: '1 1 200px',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {markup}
+        </code>
+        <CopyButton text={markup} language={zh ? 'zh' : 'en'} />
+      </div>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+import { type LucideIcon } from 'lucide-react';
+
+declare const glyphs: Record<"copy" | "play" | "search" | "link" | "image" | "x" | "activity" | "arrow-right" | "arrow-up" | "arrow-up-right" | "bell" | "bookmark" | "calendar-days" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-alert" | "circle-check" | "circle-x" | "clock" | "clock-3" | "code-xml" | "droplets" | "ellipsis" | "eye" | "eye-off" | "file-text" | "grip-vertical" | "headphones" | "house" | "infinity" | "languages" | "map-pin" | "mic" | "minus" | "monitor" | "moon" | "move-horizontal" | "palette" | "pencil" | "plus" | "refresh-cw" | "rotate-ccw" | "settings" | "shapes" | "signal-high" | "signal-low" | "signal-medium" | "sliders-horizontal" | "smartphone" | "sparkle" | "sparkles" | "sun" | "table-2" | "text-cursor-input" | "triangle-alert" | "volume-2", LucideIcon>;
+
+/** Lucide names included with Morphic. */
+export type IconName = keyof typeof glyphs;
+
+/** Names supported by Icon, in alphabetical order. */
+export declare const iconNames: readonly IconName[];
+
+export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, 'name' | 'ref' | 'children'> {
+    name: IconName;
+    /** Width and height in CSS pixels or a length such as "1em". Defaults to 18. */
+    size?: number | string;
+    /** Supply only when the image carries meaning on its own. Name an icon button on the button. */
+    label?: string;
+}
+
+/** A decorative icon by default. Give it a label to expose a standalone image. */
+export declare const Icon: React.ForwardRefExoticComponent<IconProps & React.RefAttributes<SVGSVGElement>>;
+```
+
+---
+
 # Surface
 
 Group related content on a shared surface. The corner profile follows the nearest motion provider.
@@ -6717,45 +7158,31 @@ Add icons and collapse the labels while each destination keeps its accessible na
 
 ```tsx
 import { useState } from 'react';
-import { Button, Navigation } from '@fantasy194/morphic';
-
-function Icon({ kind }: { kind: 'home' | 'activity' | 'settings' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {kind === 'home' ? (
-        <>
-          <path d="M3 11 12 4l9 7" />
-          <path d="M5 10v10h14V10M10 20v-6h4v6" />
-        </>
-      ) : kind === 'activity' ? (
-        <path d="M3 12h4l3-6 4 12 3-6h4" />
-      ) : (
-        <>
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" />
-        </>
-      )}
-    </svg>
-  );
-}
+import { Button, Icon, Navigation, TextTransition } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [compact, setCompact] = useState(false);
   const [value, setValue] = useState('overview');
   const items = [
-    { value: 'overview', label: zh ? '概览' : 'Overview', icon: <Icon kind="home" />, href: '#overview' },
-    { value: 'activity', label: zh ? '动态' : 'Activity', icon: <Icon kind="activity" />, href: '#activity' },
-    { value: 'settings', label: zh ? '设置' : 'Settings', icon: <Icon kind="settings" />, href: '#settings' },
+    {
+      value: 'overview',
+      label: zh ? '概览' : 'Overview',
+      icon: <Icon name="house" size={18} />,
+      href: '#overview',
+    },
+    {
+      value: 'activity',
+      label: zh ? '动态' : 'Activity',
+      icon: <Icon name="activity" size={18} />,
+      href: '#activity',
+    },
+    {
+      value: 'settings',
+      label: zh ? '设置' : 'Settings',
+      icon: <Icon name="settings" size={18} />,
+      href: '#settings',
+    },
   ];
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 18, width: '100%' }}>
@@ -6771,7 +7198,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         }}
       />
       <Button variant="secondary" onClick={() => setCompact(!compact)} style={{ marginTop: 8 }}>
-        {compact ? (zh ? '展开导航' : 'Expand navigation') : zh ? '收起导航' : 'Collapse navigation'}
+        <TextTransition>
+          {compact ? (zh ? '展开导航' : 'Expand navigation') : zh ? '收起导航' : 'Collapse navigation'}
+        </TextTransition>
       </Button>
     </div>
   );
@@ -7071,7 +7500,7 @@ export declare function CodeBlock({ code, label, language, syntax, wrap, lineNum
 
 # MorphicTimeline
 
-Read timestamped events and expand details in place. Add an event to see existing items retain their identity.
+Expand a detail, then add an event. The timeline unfolds upward and keeps the existing detail open.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -7079,7 +7508,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { Button, MorphicTimeline, type MorphicTimelineEvent } from '@fantasy194/morphic';
+import { Button, MorphicTimeline, TextTransition, type MorphicTimelineEvent } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -7092,7 +7521,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             time: '10:45',
             dateTime: '2026-12-12T10:45:00',
             title: zh ? '补充说明已添加' : 'Note added',
-            description: zh ? '新的事件插入到列表中。' : 'A new event was inserted.',
+            description: zh ? '团队补充了最新的审核说明。' : 'The team added the latest review notes.',
           },
         ]
       : []),
@@ -7103,7 +7532,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       title: zh ? '审核完成' : 'Review complete',
       status: zh ? '已完成' : 'Complete',
       tone: 'success',
-      details: zh ? '所有检查均已确认。' : 'All checks have been confirmed.',
+      details: zh
+        ? '内容与格式检查均已确认，可以继续下一步。'
+        : 'Content and formatting checks are confirmed. The next step can begin.',
     },
     {
       id: 'start',
@@ -7114,10 +7545,18 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ width: '100%', maxWidth: 480, display: 'grid', gap: 18 }}>
-      <MorphicTimeline label={zh ? '活动时间线' : 'Activity timeline'} events={events} />
+    <div style={{ width: '100%', maxWidth: 440, display: 'grid', gap: 18 }}>
+      <div style={{ minHeight: 220, display: 'flex', alignItems: 'flex-end' }}>
+        <MorphicTimeline
+          label={zh ? '活动时间线' : 'Activity timeline'}
+          events={events}
+          style={{ width: '100%' }}
+        />
+      </div>
       <Button variant="secondary" onClick={() => setShowUpdate((value) => !value)}>
-        {zh ? '切换新事件' : 'Toggle new event'}
+        <TextTransition>
+          {showUpdate ? (zh ? '撤回动态' : 'Remove update') : zh ? '添加动态' : 'Add update'}
+        </TextTransition>
       </Button>
     </div>
   );
@@ -7155,7 +7594,7 @@ export interface MorphicTimelineProps extends Omit<React.ComponentPropsWithoutRe
     onExpandedChange?: (ids: string[]) => void;
 }
 
-/** A chronological event list. Timestamps align and optional details expand in place. */
+/** A chronological event list. Prepended events unfold from the existing timeline. */
 export declare function MorphicTimeline({ label, events, expandedIds, defaultExpandedIds, onExpandedChange, className, ...props }: MorphicTimelineProps): React.JSX.Element;
 ```
 
@@ -7172,11 +7611,14 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 ### Text
 
 ```tsx
-import { Button, Tooltip } from '@fantasy194/morphic';
+import { useState } from 'react';
+import { Button, Icon, Tooltip } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
-  const zh = locale === 'zh';
+  const zh = locale.startsWith('zh');
+  const [saved, setSaved] = useState(false);
   const title = zh ? '带有很长名称的收藏夹' : 'A collection with a very long name';
+  const hint = saved ? (zh ? '取消收藏' : 'Remove bookmark') : zh ? '收藏当前项目' : 'Bookmark this item';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
       <Tooltip content={title} overflowOnly>
@@ -7193,8 +7635,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           {title}
         </span>
       </Tooltip>
-      <Tooltip content={zh ? '收藏当前项目' : 'Bookmark this item'}>
-        <Button iconLabel={zh ? '收藏' : 'Bookmark'}>☆</Button>
+      <Tooltip content={hint}>
+        <Button iconLabel={zh ? '收藏' : 'Bookmark'} aria-pressed={saved} onClick={() => setSaved(!saved)}>
+          <Icon name="bookmark" size={20} fill={saved ? 'currentColor' : 'none'} />
+        </Button>
       </Tooltip>
     </div>
   );
@@ -7378,7 +7822,7 @@ export declare function Avatar({ name, src, label, secondary, trailing, size, fi
 
 # Badge
 
-Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped.
+Switch states to see the icon, text and badge change together. Counts roll by digit. Screen readers get the full count even when it exceeds the display limit.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -7388,7 +7832,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { Badge, Button } from '@fantasy194/morphic';
+import { Badge, Button, Icon } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -7397,8 +7841,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <div style={{ display: 'grid', justifyItems: 'start', gap: 18, color: 'var(--mp-text)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <Badge tone={ready ? 'success' : 'warning'} dot>
-          {ready ? (zh ? '已就绪' : 'Ready') : zh ? '待检查' : 'Needs review'}
+        <Badge
+          tone={ready ? 'success' : 'warning'}
+          icon={<Icon name={ready ? 'circle-check' : 'circle-alert'} size={14} />}
+        >
+          {ready ? (zh ? '已就绪' : 'Ready') : zh ? '等待检查' : 'Needs review'}
         </Badge>
         <Button variant="secondary" onClick={() => setReady((value) => !value)}>
           {zh ? '切换状态' : 'Change status'}
@@ -7469,7 +7916,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     maxCount?: number;
 }
 
-/** A static status or count. Interaction belongs to a separate button or link. */
+/** A status or count. Interaction belongs to a separate button or link. */
 export declare function Badge({ tone, dot, icon, count, maxCount, className, style, children, ...props }: BadgeProps): import("react").JSX.Element;
 ```
 
@@ -7601,184 +8048,6 @@ export declare function SkeletonGroup({ label, className, children, ...props }: 
 
 ---
 
-# ToastViewport
-
-Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal.
-
-See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
-
-## Examples
-
-### Controlled
-
-```tsx
-import { useRef, useState } from 'react';
-import { Button, ToastViewport, type ToastItem } from '@fantasy194/morphic';
-
-export default function Example({ locale = 'en' }: { locale?: string } = {}) {
-  const zh = locale.startsWith('zh');
-  const [items, setItems] = useState<ToastItem[]>([]);
-  const [saved, setSaved] = useState(0);
-  const nextId = useRef(0);
-  const add = () => {
-    const id = String(++nextId.current);
-    setSaved((value) => value + 1);
-    setItems((value) => [
-      ...value,
-      {
-        id,
-        title: zh ? '已加入本地列表' : 'Added to the local list',
-        description: zh ? '这是当前示例中的本地状态。' : 'This change belongs to the example.',
-        tone: 'success',
-        duration: 6000,
-        action: {
-          label: zh ? '撤销' : 'Undo',
-          onClick: () => setSaved((count) => Math.max(0, count - 1)),
-          dismissOnAction: true,
-        },
-      },
-    ]);
-  };
-  return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
-      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
-      <ToastViewport
-        items={items}
-        label={zh ? '通知' : 'Notifications'}
-        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
-        onDismiss={(id) => setItems((value) => value.filter((item) => item.id !== id))}
-      />
-    </div>
-  );
-}
-```
-
-### Shared queue
-
-Send notifications from different modules through a shared store. Each workspace owns its queue, visible limit and dismissal policy.
-
-```tsx
-import { useRef, useState } from 'react';
-import { Button, createToastStore, ToastViewport, useToastItems, type ToastStore } from '@fantasy194/morphic';
-
-// Plain application code can publish to the same store outside a component.
-function announceAdded(store: ToastStore, undo: () => void, zh: boolean) {
-  store.push({
-    title: zh ? '已加入本地列表' : 'Added to the local list',
-    description: zh ? '此操作只修改当前示例中的列表。' : 'This change affects only the example list.',
-    tone: 'success',
-    action: { label: zh ? '撤销' : 'Undo', onClick: undo, dismissOnAction: true },
-  });
-}
-
-export default function Example({ locale = 'en' }: { locale?: string } = {}) {
-  const zh = locale.startsWith('zh');
-  const [store] = useState(() => createToastStore({ limit: 3, duration: 6000 }));
-  const items = useToastItems(store);
-  const [entries, setEntries] = useState<number[]>([]);
-  const next = useRef(0);
-  const add = () => {
-    const id = ++next.current;
-    setEntries((current) => [...current, id]);
-    announceAdded(store, () => setEntries((current) => current.filter((entry) => entry !== id)), zh);
-  };
-  return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>
-        {zh ? `本地列表：${entries.length} 项` : `Local list: ${entries.length} items`}
-      </p>
-      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
-      <ToastViewport
-        items={items}
-        onDismiss={store.dismiss}
-        label={zh ? '通知' : 'Notifications'}
-        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
-      />
-    </div>
-  );
-}
-```
-
-## TypeScript API
-
-Declarations below are generated from the library build.
-
-```ts
-export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger';
-
-export type ToastDismissReason = 'close' | 'escape' | 'timeout' | 'action';
-
-export interface ToastItem {
-    /** Stable and unique while the notification is in the stack. Give a new event a new ID. */
-    id: string;
-    title: string;
-    description?: string;
-    tone?: ToastTone;
-    /** Zero or an omitted duration keeps the notification until dismissed. A changed duration restarts its timer. */
-    duration?: number;
-    /** Use assertive only for messages that cannot wait. */
-    priority?: 'polite' | 'assertive';
-    dismissLabel?: string;
-    action?: {
-        label: string;
-        onClick: () => void;
-        /** Request dismissal after the action is invoked. The host still owns removal. */
-        dismissOnAction?: boolean;
-    };
-}
-
-export type ToastInput = Omit<ToastItem, 'id'>;
-
-export interface ToastStoreOptions {
-    /** Maximum visible items. Must be a positive safe integer; defaults to 4. */
-    limit?: number;
-    /** Default duration in milliseconds. Zero keeps notifications open. */
-    duration?: number;
-}
-
-export interface ToastStore {
-    /**
-     * Publish an event the caller has already determined occurred. The title
-     * must not be blank. Dismissing actions run at most once per item; keep
-     * dismissOnAction false for retries or async work and dismiss after confirmation.
-     */
-    push: (item: ToastInput) => string;
-    /** Remove one item, or all items when no ID is supplied. Missing IDs are a no-op. */
-    dismiss: (id?: string) => void;
-    subscribe: (listener: () => void) => () => void;
-    getSnapshot: () => readonly ToastItem[];
-}
-
-/**
- * Create an isolated notification store. Render its items in one controlled
- * ToastViewport and forward onDismiss to dismiss. No timers run in the store.
- * On overflow the oldest item is removed. Give each request its own store.
- * Durations are finite and non-negative; timers run only while a viewport is mounted.
- */
-export declare function createToastStore({ limit, duration }?: ToastStoreOptions): ToastStore;
-
-/** Subscribe to one store. Transient notifications start empty during SSR. */
-export declare function useToastItems(store: ToastStore): readonly ToastItem[];
-
-export interface ToastViewportProps {
-    items: readonly ToastItem[];
-    onDismiss: (id: string, reason: ToastDismissReason) => void;
-    label?: string;
-    dismissLabel?: string;
-    placement?: 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start';
-    /** By default the stack is portaled to document.body. Null disables the portal. */
-    container?: HTMLElement | null;
-    dir?: 'ltr' | 'rtl';
-    className?: string;
-}
-
-/** A controlled notification stack. Add messages only after the host knows what happened. */
-export declare function ToastViewport({ items, onDismiss, label, dismissLabel, placement, container, dir, className, }: ToastViewportProps): import("react").JSX.Element;
-```
-
----
-
 # ErrorState
 
 Retry a failed request. The error stays visible until the application confirms recovery.
@@ -7896,7 +8165,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+import { Button, RefreshControl, TextTransition, usePageActivity } from '@fantasy194/morphic';
 
 type Task = { id: number; en: string; zh: string };
 const initialTasks: Task[] = [
@@ -8040,13 +8309,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setPaused((value) => !value);
           }}
         >
-          {paused
-            ? zh
-              ? '开启自动刷新'
-              : 'Resume auto refresh'
-            : zh
-              ? '暂停自动刷新'
-              : 'Pause auto refresh'}
+          <TextTransition>
+            {paused
+              ? zh
+                ? '开启自动刷新'
+                : 'Resume auto refresh'
+              : zh
+                ? '暂停自动刷新'
+                : 'Pause auto refresh'}
+          </TextTransition>
         </Button>
         <Button
           variant="secondary"
@@ -8056,13 +8327,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setFailNext(failRef.current);
           }}
         >
-          {failNext
-            ? zh
-              ? '取消模拟失败'
-              : 'Cancel simulated failure'
-            : zh
-              ? '模拟下次失败'
-              : 'Simulate next failure'}
+          <TextTransition>
+            {failNext
+              ? zh
+                ? '取消模拟失败'
+                : 'Cancel simulated failure'
+              : zh
+                ? '模拟下次失败'
+                : 'Simulate next failure'}
+          </TextTransition>
         </Button>
       </div>
       <p style={{ margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}>
@@ -8081,7 +8354,13 @@ Pause updates when a tab or its workspace becomes inactive. Restore them when bo
 
 ```tsx
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityProvider, Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+import {
+  ActivityProvider,
+  Button,
+  RefreshControl,
+  TextTransition,
+  usePageActivity,
+} from '@fantasy194/morphic';
 
 function ActivityPanel({ zh }: { zh: boolean }) {
   const active = usePageActivity();
@@ -8113,13 +8392,15 @@ function ActivityPanel({ zh }: { zh: boolean }) {
         <div>
           <strong>{zh ? '任务面板' : 'Task panel'}</strong>
           <p role="status" style={{ margin: '5px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
-            {active
-              ? zh
-                ? '工作区运行中'
-                : 'Workspace work is active'
-              : zh
-                ? '工作区已暂停'
-                : 'Workspace work is paused'}
+            <TextTransition>
+              {active
+                ? zh
+                  ? '工作区运行中'
+                  : 'Workspace work is active'
+                : zh
+                  ? '工作区已暂停'
+                  : 'Workspace work is paused'}
+            </TextTransition>
           </p>
         </div>
         <RefreshControl
@@ -8154,16 +8435,20 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Button variant="secondary" size="compact" onClick={() => setWorkspaceActive((value) => !value)}>
-          {workspaceActive
-            ? zh
-              ? '将工作区放到后台'
-              : 'Background workspace'
-            : zh
-              ? '返回工作区'
-              : 'Return to workspace'}
+          <TextTransition>
+            {workspaceActive
+              ? zh
+                ? '将工作区放到后台'
+                : 'Background workspace'
+              : zh
+                ? '返回工作区'
+                : 'Return to workspace'}
+          </TextTransition>
         </Button>
         <Button variant="secondary" size="compact" onClick={() => setPanelActive((value) => !value)}>
-          {panelActive ? (zh ? '暂停面板' : 'Deactivate panel') : zh ? '启用面板' : 'Activate panel'}
+          <TextTransition>
+            {panelActive ? (zh ? '暂停面板' : 'Deactivate panel') : zh ? '启用面板' : 'Activate panel'}
+          </TextTransition>
         </Button>
       </div>
       <ActivityProvider active={workspaceActive}>
@@ -8554,7 +8839,7 @@ export declare function SplitPane({ label, primary, secondary, secondaryOpen, or
 
 # MorphicChart
 
-Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value.
+Compare completed and planned work across the week. Inspect a day by pointer, touch or arrow keys. Open the table for exact values.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -8570,7 +8855,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const labels = zh
     ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const completed = [5, 8, 6, null, 11, 9, 13];
+  const completed = [5, 8, 6, 8, 11, 9, 13];
   const planned = [7, 7, 8, 8, 10, 10, 12];
   return (
     <div style={{ width: 'min(100%, 580px)' }}>
@@ -8586,6 +8871,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           { id: 'planned', label: zh ? '计划' : 'Planned' },
         ]}
         unit={zh ? '项' : 'tasks'}
+        locale={zh ? 'zh-CN' : 'en-US'}
         messages={
           zh
             ? {
@@ -8617,9 +8903,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const labels = zh
     ? ['周一', '周二', '周三', '周四', '周五', '周六']
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const created = [6, 3, 2, 0, null, 4];
-  const reopened = [2, 1, null, 0, null, 1];
-  const completed = [-3, -2, -4, 0, null, -1];
+  const created = [6, 3, 2, 0, 1, 4];
+  const reopened = [2, 1, 1, 0, 0, 1];
+  const completed = [-3, -2, -4, 0, -1, -1];
   const [range, setRange] = useState<MorphicChartRange>({ start: 'day-1', end: 'day-4' });
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   return (
@@ -8638,7 +8924,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           { id: 'reopened', label: zh ? '重新打开' : 'Reopened' },
           { id: 'completed', label: zh ? '完成（移出待办）' : 'Completed (removed)' },
         ]}
-        unit={zh ? '项' : 'tasks'}
+        unit={zh ? '项' : undefined}
+        formatValue={zh ? undefined : (n) => `${n} ${Math.abs(n) === 1 ? 'task' : 'tasks'}`}
+        locale={zh ? 'zh-CN' : 'en-US'}
         selectableRange
         dragRange
         range={range}
@@ -8671,14 +8959,14 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 
 ### Metric
 
-Compose a compact trend with a Surface and RollingNumber. The same inspection and data table remain available.
+Read the weekly total alongside a compact trend. Open the data table to see the cumulative count for each day.
 
 ```tsx
 import { MorphicChart, RollingNumber, Surface } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
-  const values = [3, 5, 4, 7, 6, 9, 12];
+  const values = [1, 3, 4, 7, 9, 10, 12];
   return (
     <Surface style={{ width: 'min(100%, 340px)', padding: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
@@ -8696,8 +8984,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           label: zh ? `第 ${index + 1} 天` : `Day ${index + 1}`,
           values: { completed: value },
         }))}
-        series={[{ id: 'completed', label: zh ? '已完成' : 'Completed' }]}
-        unit={zh ? '项' : 'tasks'}
+        series={[{ id: 'completed', label: zh ? '累计完成' : 'Completed so far' }]}
+        unit={zh ? '项' : undefined}
+        formatValue={zh ? undefined : (n) => `${n} ${n === 1 ? 'task' : 'tasks'}`}
+        locale={zh ? 'zh-CN' : 'en-US'}
         messages={
           zh
             ? {
@@ -8769,7 +9059,7 @@ export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'on
     stacked?: boolean;
     unit?: string;
     locale?: string | string[];
-    /** Format the number only; the chart appends `unit` to every value. */
+    /** The chart appends `unit` if set. Omit it to format a complete value with a pluralized unit. */
     formatValue?: (value: number) => string;
     messages?: Partial<MorphicChartMessages>;
     /** Show inclusive range controls. The selection is informational and does not filter the data. */
@@ -8793,7 +9083,7 @@ export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'on
  * Inspect equally spaced observations with a pointer, touch or arrow keys.
  * The table exposes every label and value, including missing observations.
  */
-export declare function MorphicChart({ label, points, series, variant, stacked, unit, locale, formatValue, messages, selectableRange, dragRange, range, defaultRange, onRangeChange, selectable, selectedPointId, defaultSelectedPointId, onPointSelect, className, ...props }: MorphicChartProps): import("react").JSX.Element;
+export declare function MorphicChart({ label, points, series, variant, stacked, unit, locale, formatValue, messages, selectableRange, dragRange, range, defaultRange, onRangeChange, selectable, selectedPointId, defaultSelectedPointId, onPointSelect, className, style, ...props }: MorphicChartProps): import("react").JSX.Element;
 ```
 
 ---
@@ -8896,7 +9186,9 @@ Show a subtle directional cue when the displayed view changes. Switch tabs and r
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### View
 
 ```tsx
 import { useState } from 'react';
@@ -8959,6 +9251,41 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Text
+
+Change a short label. Its container follows the new dimensions while the words roll vertically, soften in motion and settle into focus.
+
+```tsx
+import { useState } from 'react';
+import { Button, Surface, TextTransition } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const labels = zh ? ['草稿', '等待审核', '已发布'] : ['Draft', 'Ready for review', 'Published'];
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<'up' | 'down'>('up');
+  const move = (step: number) => {
+    setDirection(step > 0 ? 'up' : 'down');
+    setIndex((current) => (current + step + labels.length) % labels.length);
+  };
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+      <Surface tone="accent" radius={12} bordered={false} style={{ padding: '10px 14px' }}>
+        <TextTransition direction={direction}>{labels[index]}</TextTransition>
+      </Surface>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Button variant="secondary" onClick={() => move(-1)}>
+          {zh ? '上一状态' : 'Previous state'}
+        </Button>
+        <Button variant="secondary" onClick={() => move(1)}>
+          {zh ? '下一状态' : 'Next state'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -8975,6 +9302,20 @@ export interface ContentTransitionProps extends React.ComponentPropsWithoutRef<'
 
 /** A small directional cue for an accepted view change. Children remain mounted and stationary. */
 export declare const ContentTransition: React.ForwardRefExoticComponent<ContentTransitionProps & React.RefAttributes<HTMLDivElement>>;
+```
+
+```ts
+import * as React from 'react';
+
+export interface TextTransitionProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
+    /** The accepted text. Only this value is exposed to assistive technology. */
+    children: string;
+    /** Direction in which the outgoing text leaves. Defaults to up. */
+    direction?: 'up' | 'down';
+}
+
+/** Transition accepted text while preserving its latest accessible value. */
+export declare const TextTransition: React.ForwardRefExoticComponent<TextTransitionProps & React.RefAttributes<HTMLSpanElement>>;
 ```
 
 ---

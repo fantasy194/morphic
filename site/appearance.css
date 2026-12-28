@@ -7,9 +7,15 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
   color: var(--mp-accent);
   background: transparent;
+}
+@supports (corner-shape: superellipse(1)) {
+  .tools .mp-popover-trigger {
+    border-radius: 12px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
 }
 .tools .mp-popover-trigger[aria-expanded='true'] {
   background: var(--mp-surface);
@@ -60,8 +66,10 @@
   width: 19px;
   height: 19px;
   border-radius: 50%;
-  background: var(--mp-accent);
-  color: var(--mp-accent-ink);
+  background: var(--mp-motion);
+  outline: 1px solid var(--mp-accent);
+  outline-offset: -1px;
+  color: var(--mp-motion-ink);
 }
 .appearance-swatch .lucide {
   stroke-width: 3;

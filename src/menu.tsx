@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Icon } from './icon.js';
 import { flushSync } from 'react-dom';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { fillet } from './core/index.js';
@@ -97,14 +98,12 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 function PlusIcon({ progress }: { progress: number }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
+    <Icon
+      name="plus"
+      size={20}
       className="mp-plus-icon"
       style={{ transform: `rotate(${45 * progress}deg)` }}
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
+    />
   );
 }
 
@@ -433,9 +432,10 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
                 </g>
                 <g
                   className="mp-radial-source-icon"
+                  style={{ color: 'var(--mp-accent-ink)' }}
                   transform={`translate(${origin.x} ${origin.y}) rotate(${45 * Math.max(0, Math.min(p0, 1))})`}
                 >
-                  <path d="M0 -7v14M-7 0H7" />
+                  <Icon name="plus" x={-12} y={-12} size={24} strokeWidth={1.8} />
                 </g>
               </svg>
               {points.map((point, index) => {
@@ -1011,11 +1011,7 @@ function ContextMenuView({
           window.addEventListener('blur', releaseKey);
         }}
       >
-        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <circle cx="4" cy="10" r="1.4" />
-          <circle cx="10" cy="10" r="1.4" />
-          <circle cx="16" cy="10" r="1.4" />
-        </svg>
+        <Icon name="ellipsis" size={20} />
       </BaseMenu.Trigger>
       <BaseMenu.Portal role="region" aria-label={label}>
         <ContextPopup

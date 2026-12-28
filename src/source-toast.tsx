@@ -1,11 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
-import { fillet } from './core/index.js';
-import { Ripple, useImpulse } from './impulse.js';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type RefObject,
+} from 'react';
+import { fillet, onFrame } from './core/index.js';
+import { Icon } from './icon.js';
+import { Ripple, useImpulse, type Impulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
+import { ToastAnnouncements, useToastCountdown } from './toast-shared.js';
+import type { ToastDismissReason, ToastItem } from './toast.js';
 
 export type SourceToastChangeReason = 'trigger' | 'escape' | 'timeout';
 
@@ -29,25 +42,32 @@ export interface SourceToastProps {
   className?: string;
 }
 
+export interface SourceToastStackProps {
+  /** Confirmed notifications, in arrival order. Items outside the visible area wait in the queue. */
+  items: readonly ToastItem[];
+  onDismiss: (id: string, reason: ToastDismissReason) => void;
+  /** Handle a batch atomically. Without this, onDismiss is called for each item. */
+  onDismissAll?: (ids: readonly string[]) => void;
+  /** Optional source action; provide a matching sourceLabel. Without it the bell focuses the latest visible item. */
+  onSourcePress?: () => void;
+  sourceLabel?: string;
+  dismissLabel?: string;
+  dismissAllLabel?: string;
+  label?: string;
+  /** Localized accessible count and queue description for the source. */
+  countLabel?: (count: number) => string;
+  pendingLabel?: (count: number) => string;
+  /** Maximum simultaneously visible items; defaults to four. */
+  maxVisible?: number;
+  /** Auto uses document flow, or the available viewport side for a positioned source. */
+  placement?: 'auto' | 'above' | 'below';
+  ripple?: boolean;
+  className?: string;
+}
+
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const openToastStack: symbol[] = [];
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path d="M18 8.9a6 6 0 0 0-12 0c0 4.5-1.5 5-2 6.6h16c-.5-1.6-2-2.1-2-6.6ZM10 18.3a2.2 2.2 0 0 0 4 0" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path d="m7 7 10 10M17 7 7 17" />
-    </svg>
-  );
-}
 
 /**
  * Form the two flexible sides of the capsule. Each sample is delayed from
@@ -94,98 +114,8 @@ function waveBand(
   return `M${format(top[0].x)} ${format(top[0].y)} ${curve(top)} L${format(bottom[0].x)} ${format(bottom[0].y)} ${curve(bottom)} Z`;
 }
 
-/**
- * An inline notification that expands from a persistent source button and
- * returns to it on dismissal. The host supplies confirmed notification text.
- */
-export function SourceToast({
-  title,
-  description,
-  sourceLabel = 'Show notification',
-  dismissLabel = 'Dismiss notification',
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  duration = 0,
-  notificationKey,
-  ripple = true,
-  className,
-}: SourceToastProps) {
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const isOpen = open ?? internalOpen;
-  const { fusionBlur, radius: materialRadius, reducedMotion } = useMotion();
-  const value = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
-  const progress = clamp(value);
-  const revision = JSON.stringify([notificationKey, title, description]);
-  const pulse = useImpulse(isOpen, revision);
+function useSourceWidth(root: RefObject<HTMLDivElement | null>) {
   const [width, setWidth] = useState(320);
-  const root = useRef<HTMLDivElement>(null);
-  const callback = useRef(onOpenChange);
-  callback.current = onOpenChange;
-  const openRef = useRef(isOpen);
-  openRef.current = isOpen;
-  const remaining = useRef(0);
-  const expired = useRef(false);
-  const timeout = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const timeoutRef = useRef(timeout);
-  timeoutRef.current = timeout;
-  const timer = useRef<number | null>(null);
-  const started = useRef(0);
-  const paused = useRef({ hovered: false, focused: false, hidden: false });
-  const uniqueId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const contentId = `mp-source-toast-content-${uniqueId}`;
-
-  const requestChange = useCallback(
-    (next: boolean, reason: SourceToastChangeReason) => {
-      if (next === openRef.current) return;
-      if (open === undefined) {
-        openRef.current = next;
-        setInternalOpen(next);
-      }
-      callback.current?.(next, reason);
-    },
-    [open],
-  );
-  const requestRef = useRef(requestChange);
-  requestRef.current = requestChange;
-
-  const pauseTimer = useCallback(() => {
-    if (timer.current === null) return;
-    window.clearTimeout(timer.current);
-    timer.current = null;
-    if (!expired.current) {
-      remaining.current = Math.max(0, remaining.current - (performance.now() - started.current));
-    }
-  }, []);
-  const resumeTimer = useCallback(() => {
-    if (
-      !openRef.current ||
-      timeoutRef.current === 0 ||
-      paused.current.hovered ||
-      paused.current.focused ||
-      paused.current.hidden ||
-      expired.current ||
-      timer.current !== null
-    )
-      return;
-    started.current = performance.now();
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      remaining.current = 0;
-      expired.current = true;
-      requestRef.current(false, 'timeout');
-    }, remaining.current);
-  }, []);
-  const setPause = useCallback(
-    (reason: keyof typeof paused.current, next: boolean) => {
-      if (paused.current[reason] === next) return;
-      paused.current[reason] = next;
-      if (next) pauseTimer();
-      else resumeTimer();
-    },
-    [pauseTimer, resumeTimer],
-  );
-
   useClientLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
@@ -201,19 +131,19 @@ export function SourceToast({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [root]);
+  return width;
+}
 
-  useEffect(() => {
-    const update = () => setPause('hidden', document.visibilityState === 'hidden');
-    update();
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, [setPause]);
-
+function useSourceEscape(active: boolean, onEscape: () => void) {
+  const current = useRef(onEscape);
+  useClientLayoutEffect(() => {
+    current.current = onEscape;
+  });
   // An externally opened notification does not take focus. Escape dismisses
   // the latest notification when another control has not already handled it.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!active) return;
     const token = Symbol('source-toast');
     openToastStack.push(token);
     const handleEscape = (event: KeyboardEvent) => {
@@ -227,7 +157,7 @@ export function SourceToast({
       )
         return;
       event.preventDefault();
-      requestRef.current(false, 'escape');
+      current.current();
     };
     document.addEventListener('keydown', handleEscape);
     return () => {
@@ -235,25 +165,33 @@ export function SourceToast({
       const index = openToastStack.indexOf(token);
       if (index !== -1) openToastStack.splice(index, 1);
     };
-  }, [isOpen]);
+  }, [active]);
+}
 
-  // A new event restarts the budget. Pausing retains the remaining time.
-  useEffect(() => {
-    remaining.current = timeout;
-    expired.current = false;
-    resumeTimer();
-    return pauseTimer;
-  }, [isOpen, timeout, revision, pauseTimer, resumeTimer]);
+// The closed circle begins 32 + 22px from the end. Keep the hit area and
+// text anchored to the live container even before ResizeObserver runs.
+const capsuleEdge = (progress: number) => `max(0px, calc((100% - 54px) * ${1 - progress}))`;
 
+/** The original horizontal unfurl is shared by the single message and every stack row.
+ * A moving row also draws the exact vertical join until it separates from the bell. */
+function SourceCapsule({
+  width,
+  progress,
+  pulse,
+  interactive,
+  y = 0,
+}: {
+  width: number;
+  progress: number;
+  pulse: Impulse;
+  interactive: boolean;
+  y?: number;
+}) {
+  const { radius: materialRadius, fusionBlur } = useMotion();
   const sourceX = Math.max(32, width - 32);
   const travel = Math.max(0, width - 64) * progress;
   const leftX = sourceX - travel;
   const radius = 22 + progress * 10;
-  // The closed circle begins 32 + 22px from the end. Keep the hit area and
-  // text anchored to the live container even before ResizeObserver runs.
-  const leftEdge = `max(0px, calc((100% - 54px) * ${1 - progress}))`;
-  const titleOpacity = clamp((progress - 0.43) / 0.27);
-  const descriptionOpacity = clamp((progress - 0.61) / 0.27);
   // The depth of a circular segment decreases as the message unfurls.
   // Solve for the expanded circle radius from its chord and sagitta. This
   // keeps both joins tangent while the waist flattens into a full capsule.
@@ -268,6 +206,117 @@ export function SourceToast({
   const amount = tension * clamp(travel / (2 * radius));
   const waveStrength = 5.5 * clamp((progress - 0.7) / 0.2);
   const showWave = pulse.active && waveStrength > 0 && !bridge;
+  const sourceJointRadius = materialRadius * clamp((70 - Math.abs(y)) / 28);
+  const sourceJoint =
+    y && sourceJointRadius > 0 ? fillet(sourceX, 40 - y, 22, sourceX, 40, radius, sourceJointRadius) : null;
+  return (
+    <>
+      {sourceJoint && (
+        <svg
+          className="mp-source-stack-joint"
+          viewBox={`0 0 ${width} 80`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g fill="var(--mp-accent)">
+            <FilletPaint
+              bridge={sourceJoint}
+              first={{ x: sourceX, y: 40 - y }}
+              second={{ x: sourceX, y: 40 }}
+              blur={fusionBlur}
+            />
+          </g>
+        </svg>
+      )}
+      <svg className="mp-source-toast-art" viewBox={`0 0 ${width} 80`} aria-hidden="true" focusable="false">
+        <g fill="var(--mp-accent)">
+          {bridge ? (
+            <FilletPaint
+              bridge={bridge}
+              first={{ x: leftX, y: 40 }}
+              second={{ x: sourceX, y: 40 }}
+              blur={amount * fusionBlur}
+              release={tension}
+            />
+          ) : showWave ? (
+            <path data-mp-wave="" d={waveBand(leftX, sourceX, radius, waveStrength, pulse.sample)} />
+          ) : (
+            <rect x={leftX} y={40 - radius} width={travel} height={2 * radius} />
+          )}
+          <circle className="mp-source-toast-origin" cx={sourceX} cy="40" r={radius} />
+          <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
+        </g>
+      </svg>
+      <span
+        className="mp-source-toast-hover-area"
+        aria-hidden="true"
+        style={{
+          left: capsuleEdge(progress),
+          top: 40 - radius,
+          right: 32 - radius,
+          height: radius * 2,
+          pointerEvents: interactive ? 'auto' : 'none',
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * An inline notification that expands from a persistent source button and
+ * returns to it on dismissal. The host supplies confirmed notification text.
+ */
+export function SourceToast(props: SourceToastProps | SourceToastStackProps) {
+  return 'items' in props ? <SourceToastStack {...props} /> : <SingleSourceToast {...props} />;
+}
+
+function SingleSourceToast({
+  title,
+  description,
+  sourceLabel = 'Show notification',
+  dismissLabel = 'Dismiss notification',
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  duration = 0,
+  notificationKey,
+  ripple = true,
+  className,
+}: SourceToastProps) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isOpen = open ?? internalOpen;
+  const { reducedMotion } = useMotion();
+  const value = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
+  const progress = clamp(value);
+  const revision = JSON.stringify([notificationKey, title, description]);
+  const pulse = useImpulse(isOpen, revision);
+  const root = useRef<HTMLDivElement>(null);
+  const width = useSourceWidth(root);
+  const callback = useRef(onOpenChange);
+  callback.current = onOpenChange;
+  const openRef = useRef(isOpen);
+  openRef.current = isOpen;
+  const uniqueId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const contentId = `mp-source-toast-content-${uniqueId}`;
+
+  const requestChange = useCallback(
+    (next: boolean, reason: SourceToastChangeReason) => {
+      if (next === openRef.current) return;
+      if (open === undefined) {
+        openRef.current = next;
+        setInternalOpen(next);
+      }
+      callback.current?.(next, reason);
+    },
+    [open],
+  );
+  // A new notification restarts its own time budget. A pause preserves the remainder.
+  const setPause = useToastCountdown({ id: revision, duration }, isOpen, () =>
+    requestChange(false, 'timeout'),
+  );
+  useSourceEscape(isOpen, () => requestChange(false, 'escape'));
+  const titleOpacity = clamp((progress - 0.43) / 0.27);
+  const descriptionOpacity = clamp((progress - 0.61) / 0.27);
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPause('focused', false);
@@ -293,40 +342,11 @@ export function SourceToast({
       }}
     >
       {ripple && pulse.active && <Ripple pulse={pulse} />}
-      <span
-        className="mp-source-toast-hover-area"
-        aria-hidden="true"
-        style={{
-          left: leftEdge,
-          top: 40 - radius,
-          right: 32 - radius,
-          height: radius * 2,
-          pointerEvents: isOpen ? 'auto' : 'none',
-        }}
-      />
-      <svg className="mp-source-toast-art" viewBox={`0 0 ${width} 80`} aria-hidden="true" focusable="false">
-        <g fill="var(--mp-accent)">
-          {bridge ? (
-            <FilletPaint
-              bridge={bridge}
-              first={{ x: leftX, y: 40 }}
-              second={{ x: sourceX, y: 40 }}
-              blur={amount * fusionBlur}
-              release={tension}
-            />
-          ) : showWave ? (
-            <path data-mp-wave="" d={waveBand(leftX, sourceX, radius, waveStrength, pulse.sample)} />
-          ) : (
-            <rect x={leftX} y={40 - radius} width={travel} height={2 * radius} />
-          )}
-          <circle className="mp-source-toast-origin" cx={sourceX} cy="40" r={radius} />
-          <circle className="mp-source-toast-leading" cx={leftX} cy="40" r={radius} />
-        </g>
-      </svg>
+      <SourceCapsule width={width} progress={progress} pulse={pulse} interactive={isOpen} />
       <div
         className="mp-source-toast-content"
         aria-hidden="true"
-        style={{ left: `calc(${leftEdge} + 15px)`, right: 62 }}
+        style={{ left: `calc(${capsuleEdge(progress)} + 15px)`, right: 62 }}
       >
         <span className="mp-source-toast-title" style={{ opacity: titleOpacity }}>
           {title}
@@ -345,7 +365,7 @@ export function SourceToast({
         aria-controls={contentId}
         onClick={() => requestChange(!isOpen, 'trigger')}
       >
-        {isOpen ? <CloseIcon /> : <BellIcon />}
+        {isOpen ? <Icon name="x" size={20} /> : <Icon name="bell" size={20} />}
       </button>
       <span id={contentId} className="mp-source-toast-sr" role="status" aria-live="polite" aria-atomic="true">
         {isOpen && (
@@ -355,6 +375,468 @@ export function SourceToast({
           </span>
         )}
       </span>
+    </div>
+  );
+}
+
+const stackStep = 72;
+const stackBase = 80;
+type StackDirection = 'above' | 'below';
+type StackRow = { item: ToastItem; present: boolean; index: number };
+
+function useStackSpace(
+  root: RefObject<HTMLDivElement | null>,
+  count: number,
+  maxVisible: number,
+  placement: NonNullable<SourceToastStackProps['placement']>,
+) {
+  const [layout, setLayout] = useState<{ direction: StackDirection; capacity: number; anchored: boolean }>({
+    direction: placement === 'above' ? 'above' : 'below',
+    capacity: maxVisible,
+    anchored: false,
+  });
+  useClientLayoutEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    let stopFrame: (() => void) | null = null;
+    const measure = () => {
+      const bounds = element.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      let anchored = false;
+      for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+        const position = getComputedStyle(ancestor).position;
+        if (position === 'fixed' || position === 'absolute' || position === 'sticky') {
+          anchored = true;
+          break;
+        }
+      }
+      const above = Math.max(0, bounds.top - viewportTop - 12);
+      const below = Math.max(0, viewportBottom - bounds.top - stackBase - 12);
+      const desired = stackStep * Math.min(count, maxVisible);
+      const direction: StackDirection =
+        placement !== 'auto'
+          ? placement
+          : !anchored || below >= desired || below >= above
+            ? 'below'
+            : 'above';
+      // Inline stacks extend the document instead of covering content above
+      // the bell. A positioned stack must fit the actual visible side.
+      const available =
+        anchored || direction === 'above'
+          ? direction === 'below'
+            ? below
+            : above
+          : Math.max(0, viewportBottom - viewportTop - stackBase - 24);
+      const capacity = Math.min(maxVisible, Math.max(1, Math.floor(available / stackStep)));
+      setLayout((previous) =>
+        previous.direction === direction && previous.capacity === capacity && previous.anchored === anchored
+          ? previous
+          : { direction, capacity, anchored },
+      );
+    };
+    const schedule = () => {
+      if (stopFrame) return;
+      if (typeof window.requestAnimationFrame !== 'function') {
+        measure();
+        return;
+      }
+      stopFrame = onFrame(() => {
+        const unsubscribe = stopFrame;
+        stopFrame = null;
+        unsubscribe?.();
+        measure();
+      });
+    };
+    measure();
+    if (!count) return;
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    window.visualViewport?.addEventListener('resize', schedule);
+    window.visualViewport?.addEventListener('scroll', schedule);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    observer?.observe(element);
+    return () => {
+      stopFrame?.();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      window.visualViewport?.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('scroll', schedule);
+      observer?.disconnect();
+    };
+  }, [root, count, maxVisible, placement]);
+  return layout;
+}
+
+function StackToastRow({
+  row,
+  direction,
+  width,
+  pulse,
+  onDismiss,
+  onExited,
+  source,
+  subscribeSourcePause,
+  dismissLabel,
+}: {
+  row: StackRow;
+  direction: StackDirection;
+  width: number;
+  pulse: Impulse;
+  onDismiss: SourceToastStackProps['onDismiss'];
+  onExited: (id: string) => void;
+  source: RefObject<HTMLButtonElement | null>;
+  subscribeSourcePause: (listener: (paused: boolean) => void) => () => void;
+  dismissLabel: string;
+}) {
+  const { item, present, index } = row;
+  const root = useRef<HTMLLIElement>(null);
+  const [focused, setFocused] = useState(false);
+  const value = useSpring(present ? 1 : 0, { from: 0, immediate: focused && present });
+  const targetY = (direction === 'below' ? 1 : -1) * (index + 1) * stackStep;
+  const y = useSpring(present ? targetY : 0, { from: 0, precision: 0.05, immediate: focused && present });
+  const progress = clamp(value);
+  const setPause = useToastCountdown(item, present, onDismiss);
+  useClientLayoutEffect(
+    () => subscribeSourcePause((paused) => setPause('source', paused)),
+    [setPause, subscribeSourcePause],
+  );
+  useClientLayoutEffect(() => {
+    if (!present && root.current?.contains(document.activeElement)) source.current?.focus();
+  }, [present, source]);
+  useEffect(() => {
+    if (!present && Math.abs(value) < 0.001 && Math.abs(y) < 0.1) onExited(item.id);
+  }, [present, value, y, item.id, onExited]);
+
+  const contentOpacity = clamp((progress - 0.43) / 0.27);
+  const handleBlur = (event: FocusEvent<HTMLLIElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setFocused(false);
+      setPause('focused', false);
+    }
+  };
+  return (
+    <li
+      ref={root}
+      className="mp-source-stack-row"
+      data-state={present ? 'open' : 'closing'}
+      data-toast-id={item.id}
+      data-ready={present && progress > 0.45 ? '' : undefined}
+      aria-hidden={present ? undefined : 'true'}
+      style={{ transform: `translateY(${y}px)` }}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') setPause('hovered', true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'touch') setPause('hovered', false);
+      }}
+      onFocus={() => {
+        setFocused(true);
+        setPause('focused', true);
+      }}
+      onBlur={handleBlur}
+      onKeyDown={(event) => {
+        if (present && event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          event.stopPropagation();
+          onDismiss(item.id, 'escape');
+        }
+      }}
+    >
+      <SourceCapsule
+        width={width}
+        progress={progress}
+        pulse={pulse}
+        y={y}
+        interactive={present && progress > 0.45}
+      />
+      <div
+        className="mp-source-stack-content"
+        style={{ left: `calc(${capsuleEdge(progress)} + 18px)`, right: 56, opacity: contentOpacity }}
+      >
+        {item.tone === 'success' && <Icon name="check" size={16} />}
+        {item.tone === 'warning' && <Icon name="triangle-alert" size={16} />}
+        {item.tone === 'danger' && <Icon name="circle-x" size={16} />}
+        <div className="mp-source-stack-copy">
+          <span className="mp-source-toast-title">{item.title}</span>
+          {item.description && <span className="mp-source-toast-description">{item.description}</span>}
+        </div>
+        {item.action && (
+          <button
+            type="button"
+            className="mp-source-stack-action"
+            tabIndex={present ? undefined : -1}
+            onClick={() => {
+              if (!present) return;
+              item.action?.onClick();
+              if (item.action?.dismissOnAction) onDismiss(item.id, 'action');
+            }}
+          >
+            {item.action.label}
+          </button>
+        )}
+      </div>
+      <button
+        type="button"
+        className="mp-source-toast-button mp-source-stack-close"
+        aria-label={item.dismissLabel ?? `${dismissLabel}: ${item.title}`}
+        tabIndex={present ? undefined : -1}
+        style={{ opacity: contentOpacity, pointerEvents: present && progress > 0.45 ? 'auto' : 'none' }}
+        onClick={() => {
+          if (present) onDismiss(item.id, 'close');
+        }}
+      >
+        <Icon name="x" size={20} />
+      </button>
+    </li>
+  );
+}
+
+function SourceToastStack({
+  items,
+  onDismiss,
+  onDismissAll,
+  onSourcePress,
+  sourceLabel = 'Focus notifications',
+  dismissLabel = 'Dismiss notification',
+  dismissAllLabel = 'Clear all',
+  label = 'Notifications',
+  countLabel = (count) => `${count} notification${count === 1 ? '' : 's'}`,
+  pendingLabel = (count) => `${count} more notification${count === 1 ? '' : 's'} waiting`,
+  maxVisible = 4,
+  placement = 'auto',
+  ripple = true,
+  className,
+}: SourceToastStackProps) {
+  const limit = Number.isSafeInteger(maxVisible) && maxVisible > 0 ? maxVisible : 4;
+  const root = useRef<HTMLDivElement>(null);
+  const source = useRef<HTMLButtonElement>(null);
+  const clear = useRef<HTMLButtonElement>(null);
+  const { reducedMotion } = useMotion();
+  const { direction, capacity, anchored } = useStackSpace(root, items.length, limit, placement);
+  const visibleItems = useMemo(() => items.slice(0, capacity), [items, capacity]);
+  const [rows, setRows] = useState<StackRow[]>(() =>
+    visibleItems.map((item, index) => ({ item, index, present: true })),
+  );
+  const width = useSourceWidth(root);
+  const sourcePause = useRef({ hovered: false, focused: false });
+  const sourceListeners = useRef(new Set<(paused: boolean) => void>());
+  const [arrival, setArrival] = useState(0);
+  const previousIds = useRef(new Set(items.map((item) => item.id)));
+  const listId = `mp-source-stack-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const pendingId = `${listId}-pending`;
+  const countId = `${listId}-count`;
+  const pending = Math.max(0, items.length - visibleItems.length);
+  const pulse = useImpulse(items.length > 0, arrival);
+  const setSourcePause = useCallback((reason: 'hovered' | 'focused', value: boolean) => {
+    if (sourcePause.current[reason] === value) return;
+    const before = sourcePause.current.hovered || sourcePause.current.focused;
+    sourcePause.current[reason] = value;
+    const after = sourcePause.current.hovered || sourcePause.current.focused;
+    if (before !== after) for (const listener of [...sourceListeners.current]) listener(after);
+  }, []);
+  const subscribeSourcePause = useCallback((listener: (paused: boolean) => void) => {
+    sourceListeners.current.add(listener);
+    listener(sourcePause.current.hovered || sourcePause.current.focused);
+    return () => {
+      sourceListeners.current.delete(listener);
+    };
+  }, []);
+
+  useClientLayoutEffect(() => {
+    const nextIds = new Set(items.map((item) => item.id));
+    if (items.some((item) => !previousIds.current.has(item.id))) setArrival((value) => value + 1);
+    previousIds.current = nextIds;
+  }, [items]);
+  useClientLayoutEffect(() => {
+    setRows((previous) => {
+      const ids = new Set(visibleItems.map((item) => item.id));
+      const old = new Map(previous.map((row) => [row.item.id, row]));
+      // New arrivals stay nearest the source, pushing older capsules away.
+      // This lets both travel together instead of passing through one another.
+      const order = direction === 'below' ? [...visibleItems].reverse() : visibleItems;
+      const next = order.map((item, position) => ({
+        item,
+        index: direction === 'below' ? position : visibleItems.length - 1 - position,
+        present: true,
+      }));
+      // Keep a full visible batch returning to the source, while bounding
+      // retained paint when many updates arrive before earlier exits settle.
+      const outgoing = previous.filter((row) => !ids.has(row.item.id)).slice(-capacity);
+      for (const row of outgoing) next.push({ ...row, present: false });
+      if (
+        next.length === previous.length &&
+        next.every((row, index) => {
+          const before = previous[index];
+          return before.item === row.item && before.index === row.index && before.present === row.present;
+        })
+      )
+        return previous;
+      // Preserve the existing key across a remove-and-reinsert before exit settles.
+      return next.map((row) =>
+        old.get(row.item.id)?.present === row.present &&
+        old.get(row.item.id)?.index === row.index &&
+        old.get(row.item.id)?.item === row.item
+          ? old.get(row.item.id)!
+          : row,
+      );
+    });
+  }, [visibleItems, capacity, direction]);
+  const removeExited = useCallback((id: string) => {
+    setRows((current) =>
+      current.some((row) => row.item.id === id && !row.present)
+        ? current.filter((row) => row.item.id !== id || row.present)
+        : current,
+    );
+  }, []);
+
+  const hasItems = items.length > 0;
+  useClientLayoutEffect(() => {
+    const button = clear.current;
+    if (!hasItems || !button) return;
+    return () => {
+      if (document.activeElement !== button) return;
+      queueMicrotask(() => {
+        if (!button.isConnected && source.current?.isConnected && document.activeElement === document.body)
+          source.current.focus();
+      });
+    };
+  }, [hasItems]);
+  useSourceEscape(hasItems, () => {
+    const latest = visibleItems.at(-1);
+    if (latest) onDismiss(latest.id, 'escape');
+  });
+
+  // The surrounding layout follows the same spring as the moving capsules,
+  // so content below is not displaced in a single jump on arrival or exit.
+  const targetHeight =
+    direction === 'below' && !anchored ? stackBase + visibleItems.length * stackStep : stackBase;
+  const animatedHeight = useSpring(targetHeight, { from: stackBase, precision: 0.05 });
+  const height = Math.max(stackBase, animatedHeight);
+  return (
+    <div
+      ref={root}
+      className={['mp-source-toast-stack', className].filter(Boolean).join(' ')}
+      data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+      data-placement={direction}
+      data-visible-count={visibleItems.length}
+      data-pending-count={pending}
+      style={{ height }}
+      onKeyDown={(event) => {
+        if (
+          event.defaultPrevented ||
+          event.key !== 'Escape' ||
+          !hasItems ||
+          (event.target !== source.current && event.target !== clear.current)
+        )
+          return;
+        const latest = visibleItems.at(-1);
+        if (!latest) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onDismiss(latest.id, 'escape');
+      }}
+    >
+      {ripple && pulse.active && <Ripple pulse={pulse} />}
+      <ToastAnnouncements items={visibleItems} className="mp-source-toast-sr" />
+      <ol id={listId} className="mp-source-stack-list" aria-label={label}>
+        {rows.map((row) => (
+          <StackToastRow
+            key={row.item.id}
+            row={row}
+            direction={direction}
+            width={width}
+            pulse={pulse}
+            onDismiss={onDismiss}
+            onExited={removeExited}
+            source={source}
+            subscribeSourcePause={subscribeSourcePause}
+            dismissLabel={dismissLabel}
+          />
+        ))}
+      </ol>
+      <svg className="mp-source-stack-source-paint" viewBox="0 0 64 80" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="40" r="22" fill="var(--mp-accent)" />
+      </svg>
+      {hasItems && (
+        <button
+          ref={clear}
+          type="button"
+          className="mp-source-stack-clear"
+          onClick={(event) => {
+            const button = event.currentTarget;
+            const wasFocused = document.activeElement === button;
+            if (onDismissAll) onDismissAll(items.map((item) => item.id));
+            else for (const item of items) onDismiss(item.id, 'close');
+            if (wasFocused)
+              queueMicrotask(() => {
+                if (
+                  !button.isConnected &&
+                  source.current?.isConnected &&
+                  document.activeElement === document.body
+                )
+                  source.current.focus();
+              });
+          }}
+        >
+          {dismissAllLabel}
+        </button>
+      )}
+      <button
+        ref={source}
+        type="button"
+        className={[
+          'mp-source-toast-button',
+          'mp-source-stack-source',
+          !hasItems && onSourcePress && 'mp-source-stack-source--labeled',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label={sourceLabel}
+        aria-disabled={hasItems || onSourcePress ? undefined : 'true'}
+        aria-expanded={hasItems}
+        aria-controls={listId}
+        aria-describedby={hasItems ? `${countId}${pending ? ` ${pendingId}` : ''}` : undefined}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== 'touch') setSourcePause('hovered', true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch') setSourcePause('hovered', false);
+        }}
+        onFocus={() => setSourcePause('focused', true)}
+        onBlur={() => setSourcePause('focused', false)}
+        onClick={() => {
+          if (onSourcePress) {
+            onSourcePress();
+            return;
+          }
+          if (!hasItems) return;
+          const rows = root.current?.querySelectorAll<HTMLLIElement>(
+            '.mp-source-stack-row[data-state="open"]',
+          );
+          const nearest = rows && (direction === 'below' ? rows[0] : rows[rows.length - 1]);
+          nearest?.querySelector<HTMLButtonElement>('.mp-source-stack-close')?.focus();
+        }}
+      >
+        {!hasItems && onSourcePress && <span className="mp-source-stack-source-label">{sourceLabel}</span>}
+        <Icon name="bell" size={20} />
+      </button>
+      {hasItems && (
+        <span className="mp-source-stack-count" aria-hidden="true">
+          {items.length > 99 ? '99+' : items.length}
+        </span>
+      )}
+      {hasItems && (
+        <span id={countId} className="mp-source-toast-sr">
+          {countLabel(items.length)}
+        </span>
+      )}
+      {pending > 0 && (
+        <span id={pendingId} className="mp-source-toast-sr">
+          {pendingLabel(pending)}
+        </span>
+      )}
     </div>
   );
 }

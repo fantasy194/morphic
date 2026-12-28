@@ -113,7 +113,7 @@ test('linked and canceled resets, and read-only table controls, keep their value
 
 test('the compact and native outlines stay visible in every built-in palette', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+  for (const palette of ['violet', 'blue', 'teal', 'aqua', 'cyan', 'amber', 'rose', 'slate']) {
     for (const theme of ['light', 'dark']) {
       await page.locator('html').evaluate(
         (node, [p, t]) => {

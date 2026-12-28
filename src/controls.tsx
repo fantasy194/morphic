@@ -11,8 +11,10 @@ import { useSurfaceTravel } from './use-surface-travel.js';
 import { useFormReset } from './form-state.js';
 import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
 import { cornerStyle } from './corners.js';
-import { useButtonSize } from './button-size.js';
+import { useIntrinsicSize } from './intrinsic-size.js';
 import { LoadingIndicator } from './loading.js';
+import { Icon } from './icon.js';
+import { TextTransition } from './text-transition.js';
 
 const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
@@ -127,15 +129,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   const round =
     typeof style?.borderRadius === 'string' && /^50%(?:\s+50%){0,3}$/.test(style.borderRadius.trim());
 
-  useButtonSize(elementRef, contentRef, {
-    children,
-    className,
-    disabled: inactive,
-    reducedMotion,
-    stiffness,
-    damping,
-    style,
-  });
+  useIntrinsicSize(
+    elementRef,
+    {
+      children,
+      className,
+      disabled: inactive,
+      reducedMotion,
+      stiffness,
+      damping,
+      style,
+    },
+    contentRef,
+  );
 
   React.useEffect(() => {
     if (inactive || reducedMotion || !magnetic) {
@@ -240,7 +246,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         className="mp-button__content"
         style={magnetic || x !== 0 || y !== 0 ? { transform: translation } : undefined}
       >
-        {children}
+        {typeof children === 'string' && !quiet && iconLabel == null ? (
+          <TextTransition>{children}</TextTransition>
+        ) : (
+          children
+        )}
       </span>
       {loading && (
         <span className="mp-button__loading">
@@ -473,23 +483,12 @@ export interface AccordionProps {
 function AccordionChevron({ open }: { open: boolean }) {
   const angle = useSpring(open ? 180 : 0, { precision: 0.1 });
   return (
-    <svg
-      aria-hidden="true"
+    <Icon
+      name="chevron-down"
       className="mp-accordion__chevron"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      fill="none"
+      size={16}
       style={{ transform: `rotate(${angle}deg)` }}
-    >
-      <path
-        d="m3.5 6 4.5 4 4.5-4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    />
   );
 }
 

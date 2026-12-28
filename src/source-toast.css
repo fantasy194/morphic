@@ -136,3 +136,222 @@
     outline-color: Highlight;
   }
 }
+
+/* A stack keeps one fixed source. Each capsule's paint travels from that
+   source; its own text and controls remain outside the liquid geometry. */
+.mp-source-toast-stack {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 430px;
+  min-width: 0;
+  color: var(--mp-accent-ink);
+  font-family: var(--mp-font, system-ui, sans-serif);
+  pointer-events: none;
+}
+.mp-source-toast-stack > .mp-ripple {
+  position: absolute;
+  inset: -70px 0 auto;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mp-source-stack-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.mp-source-stack-row {
+  position: absolute;
+  inset: 0 0 auto;
+  container-type: inline-size;
+  height: 80px;
+  pointer-events: none;
+}
+.mp-source-stack-joint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 80px;
+  overflow: visible;
+  pointer-events: none;
+}
+.mp-source-stack-row[data-state='open'] {
+  z-index: 1;
+}
+.mp-source-stack-row[data-state='closing'] {
+  z-index: 0;
+  pointer-events: none;
+}
+.mp-source-stack-source-paint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64px;
+  height: 80px;
+  pointer-events: none;
+}
+.mp-source-stack-source {
+  z-index: 2;
+}
+.mp-source-stack-source[aria-disabled='true'] {
+  cursor: default;
+}
+.mp-source-stack-source--labeled {
+  display: flex;
+  width: auto;
+  max-width: 100%;
+  padding: 0 12px 0 0;
+  gap: 20px;
+  border-radius: 0;
+}
+.mp-source-stack-source-label {
+  overflow: hidden;
+  color: var(--mp-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mp-source-stack-clear {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  right: 64px;
+  box-sizing: border-box;
+  max-width: calc(100% - 76px);
+  min-height: 32px;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--mp-muted);
+  cursor: pointer;
+  font: 600 12px/1.2 var(--mp-font, system-ui, sans-serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+.mp-source-stack-clear:hover {
+  color: var(--mp-text);
+}
+.mp-source-stack-clear:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .mp-source-stack-source--labeled:hover {
+    background: transparent;
+  }
+}
+.mp-source-stack-count {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 2px;
+  min-width: 18px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  background: var(--mp-text);
+  color: var(--mp-panel);
+  outline: 2px solid var(--mp-panel);
+  font-family: var(--mp-number-font, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.mp-source-stack-content {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  line-height: 1.25;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.mp-source-stack-content > svg {
+  flex: none;
+}
+.mp-source-stack-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 3px;
+}
+.mp-source-stack-copy > span {
+  display: block;
+  max-width: 100%;
+}
+.mp-source-stack-copy .mp-source-toast-description {
+  opacity: 1;
+}
+@container (max-width: 270px) {
+  .mp-source-stack-copy .mp-source-toast-title {
+    font-size: 13px;
+  }
+  .mp-source-stack-content {
+    gap: 4px;
+  }
+}
+.mp-source-stack-action {
+  flex: none;
+  min-height: 32px;
+  min-width: 24px;
+  max-width: 40%;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 700 12px/1.25 var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: none;
+}
+.mp-source-stack-row[data-ready] .mp-source-stack-action {
+  pointer-events: auto;
+}
+.mp-source-stack-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .mp-source-toast-stack > .mp-ripple {
+    display: none;
+  }
+  .mp-source-stack-source-paint circle {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .mp-source-stack-joint g {
+    fill: Canvas;
+    stroke: CanvasText;
+    filter: none;
+  }
+  .mp-source-stack-content {
+    color: CanvasText;
+  }
+  .mp-source-stack-action:focus-visible {
+    outline-color: Highlight;
+  }
+  .mp-source-stack-count {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+}

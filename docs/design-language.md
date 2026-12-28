@@ -29,7 +29,7 @@ Before joining two surfaces, name the relationship the user should see. Keep tha
 
 An event briefly changes the shape of the material that receives it. Each part reacts at a slightly different time. The response ends when the material settles. Reserve continuous motion for an ongoing process such as loading.
 
-In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
+In the [notification example](https://fantasy194.github.io/morphic/#/components/SourceToast/single), press Add reminder twice. The first message unfolds from its bell. The next message sends a small crest from the source through the open capsule. Nearby dots draw in and release. The label and close button stay still, even when several arrivals overlap. For independent messages, [stack reminders](https://fantasy194.github.io/morphic/#/components/SourceToast) so each keeps its own undo and dismiss actions. A drop target gives a smaller version of that response when it accepts an item. A canceled drag produces no confirmation pulse.
 
 The same timing can serve different tasks. A selection expands before it moves so you can track its identity. A slider contracts after its disks become one so you can see that it reached its limit. The stronger the evidence for an arrival, the more the receiving surface can respond.
 
@@ -109,6 +109,7 @@ The same distinction applies to data views. A refresh can leave readable rows in
 | Inspect a section or complete a task | Expand content or move focus into the dialog without a confirmation pulse | `Accordion`, `Dialog` |
 | Read a collection | The first visible item leads the rest | `Stagger` |
 | Compare quantities | Moving reels soften briefly. Separators stay sharp | `RollingNumber` |
+| Change a short status | The incoming label rolls into focus as its container resizes | `TextTransition` |
 | Join two disks | Only the band between tangent points softens | `FusionPair` |
 | Move between pages | The active mark travels to the new link | `Navigation`, `Link` |
 | Inspect material | Drag two disks or tune a value on a native range | `FusionField`, `Slider` |
@@ -118,17 +119,33 @@ The same distinction applies to data views. A refresh can leave readable rows in
 | Choose from a list | A sheet grows from the field and returns on dismissal | `Select` |
 | Compose a message | The send action separates when a draft appears | `Composer` |
 | Combine conditions | Only same-row neighbors share an edge | `FilterChips` |
-| Announce an event | The first message extends from its source. Further arrivals ripple through it | `SourceToast` |
+| Announce an event | The first message extends from its source. Updates ripple through it. Independent messages form a stack | `SourceToast` |
 | Indicate ongoing work | Several shapes converge inside one mask | `MetaballLoader` |
 | Show confirmed progress | A marker travels between named steps | `LiquidTransition` |
 
 In the playlist example, the cover answers “which playlist?”, the digits answer “how many plays?” and the track entrance sets the new reading order. All three use the same selected playlist. A second selection can interrupt the first transition.
 
+## Typography and icons
+
+Keep English words, dates and numbers in Manrope. In Chinese copy, Noto Sans SC supplies the Han characters alongside the same Latin face. Use the document language for pronunciation and local punctuation. Mark a component name as English in Chinese navigation.
+
+| Role | CSS variable | Examples |
+| --- | --- | --- |
+| Body | `--mp-font` | Descriptions, labels and feedback |
+| Heading | `--mp-heading-font` | Page, section and dialog titles |
+| Control | `--mp-control-font` | Buttons, form fields, date selectors and chips |
+| Numeric | `--mp-number-font` | Tabular dates, times, measurements and counts |
+| Code | `--mp-code-font` | Snippets and identifiers in code blocks |
+
+Heading, control and numeric roles inherit the local text face unless the host overrides them. Use tabular figures for changing values. Code uses a system monospace face and local CJK fallbacks. The playground loads its own fonts. Importing the component stylesheet makes no font requests.
+
+Use `Icon` for controls and state symbols. A check in a circle means a confirmed result, an alert in a circle marks an item awaiting review, and a refresh arrow requests new data. Decorative icons inherit the text color and stay out of the accessible name. Give the button its own name with `iconLabel`, or give a meaningful standalone image a `label`. An icon library covers symbols. Preserve paths that encode data, geometry, brand identity or motion.
+
 ## Shape and legibility
 
 Two unequal disks use a circular fillet tangent to both disks. Its neck closes at the geometric threshold. Multi-shape effects can use a bounded SVG filter. Keep text, focus marks, icons and interactive targets outside that filter.
 
-Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. The only text that softens is a moving number reel, using its own speed-dependent blur. The accessible value, punctuation and stationary digits remain unaffected.
+Soften the connecting arc across its full length, as in Filter Chips. The circular shoulders remain solid. A thinning bridge gains a little softness before separation. Use `fusionBlur` on `MotionProvider` for the whole composition, or on `FusionPair` for one pair of disks. Keep the convex shoulders clear. A rolling digit or a changing short label may soften briefly on its own layer. Keep stationary text, editable content and the caret sharp. Expose the accepted value immediately, with outgoing layers hidden from assistive technology.
 
 The mark uses a fourth-order superellipse. Only the neck between the disks is softened. Components use flat surfaces, clear text, one accent and visible focus. Keep previews distinguishable from committed values in both themes.
 

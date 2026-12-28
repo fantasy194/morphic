@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import {
   MorphicProgress,
   MorphicTable,
+  Icon,
+  TextTransition,
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
@@ -20,6 +22,7 @@ const teams = {
   QA: ['QA', '测试'],
 };
 const priorities = { high: ['High', '高'], medium: ['Medium', '中'], low: ['Low', '低'] };
+const priorityIcons = { high: 'signal-high', medium: 'signal-medium', low: 'signal-low' } as const;
 type State = keyof typeof statuses;
 type Task = {
   id: string;
@@ -122,7 +125,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         choices: choices(statuses),
         render: (row) => (
           <span className="task-state" data-state={row.status}>
-            {statuses[row.status][loc]}
+            <TextTransition>{statuses[row.status][loc]}</TextTransition>
           </span>
         ),
       },
@@ -137,19 +140,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         compare: (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority),
         render: (row) => (
           <span className="task-priority">
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              {[2, 6, 10].map((x, i) => (
-                <rect
-                  key={x}
-                  x={x}
-                  y={9 - i * 3}
-                  width="2.5"
-                  height={4 + i * 3}
-                  rx="1"
-                  fill={i < { high: 3, medium: 2, low: 1 }[row.priority] ? 'currentColor' : 'var(--mp-track)'}
-                />
-              ))}
-            </svg>
+            <Icon name={priorityIcons[row.priority]} size={14} />
             {priorities[row.priority][loc]}
           </span>
         ),

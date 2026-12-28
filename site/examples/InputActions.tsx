@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Input, Switch } from '@fantasy194/morphic';
+import { Icon, Input, Switch } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
@@ -39,11 +39,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 label: zh ? '添加任务' : 'Add task',
                 disabled: !task.trim(),
                 onClick: addTask,
-                icon: (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none">
-                    <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                ),
+                icon: <Icon name="plus" size={18} />,
               }
             : undefined
         }

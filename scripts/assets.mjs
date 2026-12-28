@@ -7,7 +7,12 @@ await mkdir(target, { recursive: true });
 await mkdir(new URL('../site/generated/', import.meta.url), { recursive: true });
 await mkdir(new URL('assets/', source), { recursive: true });
 const read = (file) =>
-  readFile(new URL(file, source), 'utf8').then((content) => content.replace(/\r\n/g, '\n').trim());
+  readFile(new URL(file, source), 'utf8').then((content) =>
+    content
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+$/gm, '')
+      .trim(),
+  );
 const save = (file, contents) => writeFile(new URL(file, source), contents + '\n');
 
 // Sample |x/a|^4 + |y/a|^4 = 1 at equal angles around the center.
@@ -58,6 +63,7 @@ const packages = [
   'reselect',
   'lucide-react',
   '@fontsource-variable/manrope',
+  '@fontsource-variable/noto-sans-sc',
 ];
 const notices = new Map();
 for (const name of packages) {
@@ -67,7 +73,7 @@ for (const name of packages) {
   notices.set(text, names);
 }
 const header =
-  '# Third-party notices\n\nMorphic is licensed under MIT. The browser module bundles Base UI and its supporting libraries. It imports React and React DOM from the host. The interactive site also bundles React, Lucide icons and Manrope. Their original terms follow.';
+  '# Third-party notices\n\nMorphic is licensed under MIT. The browser module bundles Base UI, its supporting libraries and Lucide icons. It imports React and React DOM from the host. The interactive site also bundles React, Manrope and Noto Sans SC. Their original terms follow.';
 await save(
   'THIRD_PARTY_NOTICES.md',
   [

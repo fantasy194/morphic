@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Icon } from './icon.js';
 import { fillet } from './core/index.js';
 import { cornerStyle } from './corners.js';
 import { FocusContour } from './field-focus.js';
@@ -173,9 +174,7 @@ function StepperAction({
       onKeyUp={() => setPressed(false)}
       onBlur={() => setPressed(false)}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d={increase ? 'M3 8h10M8 3v10' : 'M3 8h10'} />
-      </svg>
+      <Icon name={increase ? 'plus' : 'minus'} size={18} />
     </button>
   );
 }

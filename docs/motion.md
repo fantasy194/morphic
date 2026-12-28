@@ -23,7 +23,7 @@ export function Settings() {
 | `damping` | 0.76 | Positive damping ratio. A value of 1 is critically damped. |
 | `attraction` | 0.65 | Strength from 0 to 1 for proximity and snapping. |
 | `radius` | 16 | Positive fillet radius in drawing units. Controls may scale it locally. |
-| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels. |
+| `fusionBlur` | 4 | Softness from 0 to 10 in local drawing units. Zero preserves the analytic arcs and disables motion blur on number reels and changing labels. |
 | `superellipse` | 3 | Lamé exponent from 2 to 5 for rectangular corners. Higher values keep the edges straight for longer. |
 | `reducedMotion` | System | Pass true to remove motion. A child cannot turn off a parent or OS reduction. |
 
@@ -175,9 +175,26 @@ Segments and tabs use the same adjustable superellipse at both ends of the track
 
 `RollingNumber` keeps digit identity by place value. Use `format` for Intl.NumberFormat options and `locale` for the locale. A moving reel softens in proportion to its speed and clears on rest. Stationary digits, signs, separators and units stay sharp. The accessible text updates immediately. Put the component in an output or live region only when announcements are useful.
 
+## Changing short labels
+
+Use `TextTransition` for a short, accepted status. The outgoing label rises while the incoming label rolls up from below. Each compresses and softens briefly. `direction="down"` reverses the travel. A rapid reversal reuses the in-flight label. The current text is available immediately to assistive technology. `reducedMotion` settles the label and its dimensions without travel.
+
+```tsx
+<Badge
+  tone={ready ? 'success' : 'warning'}
+  icon={<Icon name={ready ? 'circle-check' : 'circle-alert'} size={14} />}
+>
+  {ready ? 'Ready' : 'Needs review'}
+</Badge>
+```
+
+`Button` and `Badge` apply this to direct string labels. With mixed content, wrap just the changing phrase in `<TextTransition>{label}</TextTransition>`. The button owns the size of the entire surface. Other labels animate their intrinsic bounds. Fixed dimensions remain fixed. For numbers, use `RollingNumber`. For an interactive panel, use `ContentTransition` so its children keep their identity.
+
 ## Arrival and repeated events
 
 `SourceToast` grows from its persistent button and returns to it on dismissal. While it is open, changing the title, description or `notificationKey` sends a short wave across the capsule and restarts its dismissal timer. Give identical messages different keys to indicate separate events. A rerender with the same content and key leaves the timer alone. Hover, keyboard focus and a hidden page pause the timer.
+
+Use `items` for a stack of independent arrivals. The same source feeds each capsule, with a separate action, lifetime and dismissal per item. The newest notification is closest to the bell. `maxVisible` and available height bound the visible set. With `placement="auto"`, a source in document flow grows downward. A fixed, absolute or sticky source uses the side with more room. Queued notifications start their timers when they become visible. `onSourcePress` lets the bell trigger an action. Without it, pressing the bell focuses the newest visible notification.
 
 Set `ripple={false}` over dense content to retain the capsule response without the surrounding wave. The default wave is a local, pointer-transparent SVG. The component never samples the host page. For live counters that update every frame, use `RollingNumber` outside the notification. Reduced motion immediately shows the current message without either effect.
 

@@ -1,3 +1,4 @@
+import { Icon } from '../../src/icon';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Slider } from '../../src/slider';
@@ -125,11 +126,7 @@ function Checks() {
             defaultValue={9}
             magneticStop
             maxActionLabel="Set inherited range to its upper bound"
-            maxIcon={
-              <svg viewBox="0 0 24 24" data-testid="custom-max-icon">
-                <path d="M4 12h16M16 8l4 4-4 4" fill="none" stroke="currentColor" />
-              </svg>
-            }
+            maxIcon={<Icon name="arrow-right" data-testid="custom-max-icon" />}
           />
         </section>
       </main>

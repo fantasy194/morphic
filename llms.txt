@@ -4,7 +4,7 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.
+Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
 
 ## Guides
 
@@ -25,7 +25,7 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 - [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.
 - [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event. Examples include Progress, Navigable steps.
 - [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group. Examples include Geometry, Interactive.
-- [ContentTransition](https://fantasy194.github.io/morphic/docs/components/ContentTransition.md) — Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft.
+- [ContentTransition](https://fantasy194.github.io/morphic/docs/components/ContentTransition.md) — Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft. Examples include View, Text.
 
 ## Navigation
 
@@ -36,6 +36,7 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 ## Foundations
 
 - [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Icon, Copy, Loading.
+- [Icon](https://fantasy194.github.io/morphic/docs/components/Icon.md) — Choose a Lucide icon and copy its JSX. Icons inherit the surrounding color. Give a standalone icon a label and name an icon-only button on the button itself.
 - [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
 - [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
 - [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport. Examples include Source, JSON, XML viewer.
@@ -65,7 +66,7 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 ## Overlays
 
 - [Menu](https://fantasy194.github.io/morphic/docs/components/Menu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu. Examples include Quick actions, Context menu.
-- [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
+- [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press the bell to add reminders. Each notification unfolds from the same source. Dismiss one, undo an addition or clear all notifications. Examples include Stack, Single, Viewport, Shared queue.
 - [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger. Examples include Trigger, Controlled.
 - [Tooltip](https://fantasy194.github.io/morphic/docs/components/Tooltip.md) — Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels. Examples include Text, Follow cursor, Image preview.
@@ -73,9 +74,8 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 ## Feedback
 
 - [LoadingIndicator](https://fantasy194.github.io/morphic/docs/components/LoadingIndicator.md) — Use a compact ring for work without a known duration. Give it a status label, or pass a null label when the adjoining control already announces its busy state. Examples include Inline, Liquid.
-- [Badge](https://fantasy194.github.io/morphic/docs/components/Badge.md) — Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped. Examples include Status and count, Corner indicator.
+- [Badge](https://fantasy194.github.io/morphic/docs/components/Badge.md) — Switch states to see the icon, text and badge change together. Counts roll by digit. Screen readers get the full count even when it exceeds the display limit. Examples include Status and count, Corner indicator.
 - [Skeleton](https://fantasy194.github.io/morphic/docs/components/Skeleton.md) — Compose text, rectangle and circle placeholders while content is unavailable. SkeletonGroup announces one localized loading label. Examples include Shapes, Loading content.
-- [ToastViewport](https://fantasy194.github.io/morphic/docs/components/ToastViewport.md) — Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal. Examples include Controlled, Shared queue.
 - [ErrorState](https://fantasy194.github.io/morphic/docs/components/ErrorState.md) — Retry a failed request. The error stays visible until the application confirms recovery.
 - [RefreshControl](https://fantasy194.github.io/morphic/docs/components/RefreshControl.md) — Show a host-owned refresh request, its last confirmed success, retry and an optional countdown. Compose it with a semantic page header and actions. Examples include Refresh, Page activity.
 
@@ -86,5 +86,5 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 - [MorphicCell](https://fantasy194.github.io/morphic/docs/components/MorphicCell.md) — Double-click the value or use the edit button. Enter submits the draft. Escape discards it. A rejected change stays editable.
 - [MorphicProgress](https://fantasy194.github.io/morphic/docs/components/MorphicProgress.md) — Advance the task to see the fill follow the current value. Screen readers get the confirmed amount immediately.
 - [MorphicPagination](https://fantasy194.github.io/morphic/docs/components/MorphicPagination.md) — Change pages with the number buttons or arrows. One highlight follows the current page. Examples include Page, Page size.
-- [MorphicTimeline](https://fantasy194.github.io/morphic/docs/components/MorphicTimeline.md) — Read timestamped events and expand details in place. Add an event to see existing items retain their identity.
-- [MorphicChart](https://fantasy194.github.io/morphic/docs/components/MorphicChart.md) — Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value. Examples include Trend, Buckets and range, Metric.
+- [MorphicTimeline](https://fantasy194.github.io/morphic/docs/components/MorphicTimeline.md) — Expand a detail, then add an event. The timeline unfolds upward and keeps the existing detail open.
+- [MorphicChart](https://fantasy194.github.io/morphic/docs/components/MorphicChart.md) — Compare completed and planned work across the week. Inspect a day by pointer, touch or arrow keys. Open the table for exact values. Examples include Trend, Buckets and range, Metric.

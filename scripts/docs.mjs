@@ -7,6 +7,8 @@ const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const quote = String.fromCharCode(96);
 const fence = quote.repeat(3);
 const declarationFiles = [
+  'icon',
+  'text-transition',
   'controls',
   'layout',
   'liquid',
@@ -102,6 +104,7 @@ function componentDeclarations(name, modules) {
   if (matching.length !== 1) throw new Error('Cannot find one exported component declaration for ' + name);
   const module = matching[0];
   const queue = [name, name + 'Props'];
+  if (name === 'Icon') queue.push('iconNames');
   if (name === 'Calendar') queue.push('formatCalendarRange');
   if (name === 'ActivityProvider') queue.push('usePageActivity');
   if (name === 'MorphicSortButton') queue.push('getRowActivationProps');
@@ -145,7 +148,7 @@ function componentDeclarations(name, modules) {
     .map((node) =>
       node
         .getText(module.source)
-        .replace(/from ['"]\.\/(?:composer|menu)\.js['"]/g, "from '@fantasy194/morphic'"),
+        .replace(/from ['"]\.\/(?:composer|menu|toast)\.js['"]/g, "from '@fantasy194/morphic'"),
     );
   return [...imports, ...declarations].join('\n\n');
 }
@@ -350,7 +353,7 @@ export async function prepareDocs(root = projectRoot) {
       ].join('\n'),
     );
     // Keep links from older versions functional without repeating pages in either index.
-    for (const name of new Set([id, ...examples.map(({ name }) => name)])) {
+    for (const name of new Set([id, ...publicNames, ...examples.map(({ name }) => name)])) {
       const path = 'site/public/docs/components/' + name + '.md';
       if (outputs.has(path)) throw new Error('Duplicate component URL: ' + name);
       outputs.set(path, page);
@@ -377,7 +380,7 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
-    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside filters. Respect system reduced motion and wait for the application to confirm state changes.',
+    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the menu fill and --mp-elevation (0–1.5, default 1) for shadows on floating panels. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     '## Guides',
     '',

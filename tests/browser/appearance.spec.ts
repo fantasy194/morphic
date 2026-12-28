@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const names = ['Violet', 'Blue', 'Teal', 'Amber', 'Rose', 'Slate'];
+const names = ['Violet', 'Blue', 'Teal', 'Aqua', 'Cyan', 'Amber', 'Rose', 'Slate'];
 const picker = (page: Page) => page.getByRole('button', { name: 'Color theme', exact: true });
 const swatch = (page: Page, name: string) =>
   page.locator('.appearance-swatches').getByRole('button', { name, exact: true });
@@ -55,7 +55,7 @@ test('palette and mode are independent, persistent and keyboard accessible', asy
   await expect(html).toHaveAttribute('data-mp-palette', 'teal');
 });
 
-test('all twelve combinations keep action ink, focused token contrast and page material in sync', async ({
+test('all sixteen combinations keep action ink, focused token contrast and page material in sync', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -80,10 +80,20 @@ test('all twelve combinations keep action ink, focused token contrast and page m
       ]);
       expect(paint).not.toContain('rgba(0, 0, 0, 0)');
       seen.add(paint.join('/'));
-      await expect(swatch(page, name).locator('.appearance-swatch')).toHaveCSS('background-color', paint[3]);
+      const sample = swatch(page, name).locator('.appearance-swatch');
+      await expect(sample).toHaveCSS('outline-color', paint[3]);
+      const material = await page.locator('.stage').evaluate((stage) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--mp-motion)';
+        stage.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      });
+      await expect(sample).toHaveCSS('background-color', material);
     }
   }
-  expect(seen.size).toBe(12);
+  expect(seen.size).toBe(names.length * 2);
   await page.goto('/#/components/inputs');
   await page.locator('.mp-liquid-tokens__input').focus();
   const ratios = await page.locator('.mp-liquid-tokens').evaluate((group, names) => {

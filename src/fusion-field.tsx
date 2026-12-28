@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { fillet, threshold } from './core/index.js';
 import { FusionPair } from './fusion.js';
+import { Icon } from './icon.js';
 import { useMotion, useSpring } from './motion.js';
 
 export interface FusionFieldReading {
@@ -50,13 +51,11 @@ function Grab({ x }: { x: number }) {
   return (
     <g
       transform={`translate(${x}, 79)`}
-      fill="var(--mp-fusion-mark, var(--mp-motion-ink, var(--mp-accent-ink)))"
+      color="var(--mp-fusion-mark, var(--mp-motion-ink, var(--mp-accent-ink)))"
       aria-hidden="true"
     >
-      <circle className="mp-fusion-field__contact" r={13} />
-      {[-1, 1].map((col) =>
-        [-1, 0, 1].map((row) => <circle key={col + ':' + row} cx={col * 2.55} cy={row * 5} r={1.22} />),
-      )}
+      <circle className="mp-fusion-field__contact" r={13} fill="currentColor" />
+      <Icon name="grip-vertical" size={20} x={-10} y={-10} strokeWidth={2.5} />
     </g>
   );
 }

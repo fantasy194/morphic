@@ -1,6 +1,5 @@
 import { useContext, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { CodeBlock, Link, RadioGroup } from '@fantasy194/morphic';
+import { Icon, CodeBlock, Link, RadioGroup } from '@fantasy194/morphic';
 import { language, useText } from './commons';
 import Mixes from './recipes/Mixes';
 import source from './recipes/Mixes.tsx?raw';
@@ -40,7 +39,7 @@ export default function Showcase() {
           href="./docs/composition.md"
           target="_blank"
           rel="noreferrer"
-          endIcon={<ArrowUpRight size={15} />}
+          endIcon={<Icon name="arrow-up-right" size={15} />}
         >
           Markdown
         </Link>

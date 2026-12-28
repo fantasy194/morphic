@@ -9,6 +9,7 @@ const base = process.env.MORPHIC_CHART_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_CHART_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
 const { MorphicChart } = await import(new URL('chart.js', base));
+const { chartAxisTicks } = await import(new URL('chart-axis.js', base));
 const { chartIndexAtPosition, chartLayout, chartRangeIndices, chartSegments } = await import(
   new URL('chart-model.js', base)
 );
@@ -110,6 +111,57 @@ test('empty, constant and extreme finite domains produce finite coordinates', ()
       assert.ok(Number.isFinite(layout.tickMax));
       assert.ok(values.every((value) => Number.isFinite(layout.y(value))));
     }
+  }
+});
+
+test('numeric ticks are regularly spaced and placed at their displayed values', () => {
+  const observations = (values) =>
+    values.map((value, index) => ({
+      id: String(index),
+      label: String(index),
+      values: { work: value },
+    }));
+  const common = chartLayout(observations([5, 13]), series, false);
+  assert.deepEqual(
+    common.ticks.map((tick) => tick.value),
+    [4, 6, 8, 10, 12, 14],
+  );
+  for (const values of [
+    [5, 13],
+    [-2, 7],
+    [0, 0],
+    [0.001, 0.009],
+    [Number.MIN_VALUE, 1e-323],
+    [-1e308, 1e308],
+    [1e308, 1.0000000000000002e308],
+  ]) {
+    for (const bars of [false, true]) {
+      const layout = chartLayout(observations(values), series, bars);
+      assert.ok(layout.ticks.length > 0);
+      for (const tick of layout.ticks) {
+        assert.ok(Number.isFinite(tick.y));
+        if (!tick.overflow) assert.ok(Math.abs(layout.y(tick.value) - tick.y) < 1e-7);
+      }
+      assert.ok(values.every((value) => layout.y(value) >= 7.999 && layout.y(value) <= 172.001));
+    }
+  }
+});
+
+test('horizontal labels show every point when they fit and reduce density without moving centers', () => {
+  const centers = Array.from({ length: 7 }, (_, index) => (8 + ((index + 0.5) / 7) * 984) / 1000);
+  const labels = Array(7).fill(22);
+  assert.deepEqual(chartAxisTicks(centers, labels, 490, 14).indices, [0, 1, 2, 3, 4, 5, 6]);
+  const narrow = chartAxisTicks(centers, labels, 150, 14);
+  assert.deepEqual(narrow.indices, [0, 2, 4, 6]);
+  const long = chartAxisTicks(centers, Array(7).fill(90), 150, 36);
+  assert.equal(long.indices[0], 0);
+  assert.equal(long.indices.at(-1), 6);
+  for (let i = 1; i < long.indices.length; i++) {
+    const previous = long.indices[i - 1],
+      next = long.indices[i];
+    const previousWidth = Math.min(92, long.maxWidths[previous]);
+    const nextWidth = Math.min(92, long.maxWidths[next]);
+    assert.ok((centers[next] - centers[previous]) * 150 >= (previousWidth + nextWidth) / 2 + 8 - 0.01);
   }
 });
 

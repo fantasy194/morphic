@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -13,8 +12,10 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cornerStyle } from './corners.js';
+import { Icon } from './icon.js';
 import { useMotion } from './motion.js';
 import { usePortalSettings } from './portal-settings.js';
+import { ToastAnnouncements, useToastCountdown } from './toast-shared.js';
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger';
 export type ToastDismissReason = 'close' | 'escape' | 'timeout' | 'action';
@@ -159,7 +160,6 @@ export interface ToastViewportProps {
   className?: string;
 }
 
-type PauseReason = 'hovered' | 'focused' | 'hidden';
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function ToastCard({
@@ -174,68 +174,7 @@ function ToastCard({
   previousFocus: RefObject<HTMLElement | null>;
 }) {
   const root = useRef<HTMLLIElement>(null);
-  const duration = Number.isFinite(item.duration) && item.duration! > 0 ? item.duration! : 0;
-  const timer = useRef<number | null>(null);
-  const remaining = useRef(0);
-  const started = useRef(0);
-  const expired = useRef(false);
-  const paused = useRef<Record<PauseReason, boolean>>({ hovered: false, focused: false, hidden: false });
-  const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
-  const idRef = useRef(item.id);
-  idRef.current = item.id;
-
-  const pause = useCallback(() => {
-    if (timer.current === null) return;
-    window.clearTimeout(timer.current);
-    timer.current = null;
-    remaining.current = Math.max(0, remaining.current - (performance.now() - started.current));
-  }, []);
-
-  const resume = useCallback(() => {
-    if (!duration || expired.current || timer.current !== null || Object.values(paused.current).some(Boolean))
-      return;
-    started.current = performance.now();
-    // Browsers cap one timeout at a signed 32-bit millisecond value. Long
-    // durations are continued in another interval instead of expiring early.
-    timer.current = window.setTimeout(
-      () => {
-        timer.current = null;
-        remaining.current = Math.max(0, remaining.current - (performance.now() - started.current));
-        if (remaining.current > 0) {
-          resume();
-        } else {
-          expired.current = true;
-          onDismissRef.current(idRef.current, 'timeout');
-        }
-      },
-      Math.min(remaining.current, 2_147_483_647),
-    );
-  }, [duration]);
-
-  const setPause = useCallback(
-    (reason: PauseReason, next: boolean) => {
-      if (paused.current[reason] === next) return;
-      paused.current[reason] = next;
-      if (next) pause();
-      else resume();
-    },
-    [pause, resume],
-  );
-
-  useEffect(() => {
-    const update = () => setPause('hidden', document.visibilityState === 'hidden');
-    update();
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, [setPause]);
-
-  useEffect(() => {
-    remaining.current = duration;
-    expired.current = false;
-    resume();
-    return pause;
-  }, [item.id, duration, pause, resume]);
+  const setPause = useToastCountdown(item, true, onDismiss);
 
   useClientLayoutEffect(
     () => () => {
@@ -275,7 +214,17 @@ function ToastCard({
         onDismiss(item.id, 'escape');
       }}
     >
-      <span className="mp-toast__marker" aria-hidden="true" />
+      <span className="mp-toast__marker" aria-hidden="true">
+        {item.tone === 'success' ? (
+          <Icon name="circle-check" size={18} />
+        ) : item.tone === 'warning' ? (
+          <Icon name="triangle-alert" size={18} />
+        ) : item.tone === 'danger' ? (
+          <Icon name="circle-x" size={18} />
+        ) : (
+          <Icon name="bell" size={18} />
+        )}
+      </span>
       <div className="mp-toast__body">
         <div className="mp-toast__title">{item.title}</div>
         {item.description && <div className="mp-toast__description">{item.description}</div>}
@@ -298,15 +247,11 @@ function ToastCard({
         aria-label={item.dismissLabel ?? dismissLabel}
         onClick={() => onDismiss(item.id, 'close')}
       >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          <path d="m7 7 10 10M17 7 7 17" />
-        </svg>
+        <Icon name="x" size={16} />
       </button>
     </li>
   );
 }
-
-type Announcement = { text: string; sequence: number };
 
 function ToastContents({
   items,
@@ -329,34 +274,7 @@ function ToastContents({
   dir?: 'ltr' | 'rtl';
   reducedMotion: boolean;
 }) {
-  const previous = useRef(new Map<string, string>());
   const previousFocus = useRef<HTMLElement | null>(null);
-  const [announcements, setAnnouncements] = useState<{ polite: Announcement; assertive: Announcement }>({
-    polite: { text: '', sequence: 0 },
-    assertive: { text: '', sequence: 0 },
-  });
-
-  useEffect(() => {
-    const next = new Map<string, string>();
-    const changed: { polite: string[]; assertive: string[] } = { polite: [], assertive: [] };
-    for (const item of items) {
-      const priority = item.priority ?? 'polite';
-      const message = [item.title, item.description, item.action?.label].filter(Boolean).join('. ');
-      const revision = JSON.stringify([priority, message]);
-      next.set(item.id, revision);
-      if (previous.current.get(item.id) !== revision && message) changed[priority].push(message);
-    }
-    previous.current = next;
-    if (!changed.polite.length && !changed.assertive.length) return;
-    setAnnouncements((current) => ({
-      polite: changed.polite.length
-        ? { text: changed.polite.join('. '), sequence: current.polite.sequence + 1 }
-        : current.polite,
-      assertive: changed.assertive.length
-        ? { text: changed.assertive.join('. '), sequence: current.assertive.sequence + 1 }
-        : current.assertive,
-    }));
-  }, [items]);
 
   return (
     <div
@@ -372,12 +290,7 @@ function ToastContents({
         if (from instanceof HTMLElement && !event.currentTarget.contains(from)) previousFocus.current = from;
       }}
     >
-      <div className="mp-toast__sr" role="status" aria-atomic="true">
-        <span key={announcements.polite.sequence}>{announcements.polite.text}</span>
-      </div>
-      <div className="mp-toast__sr" role="alert" aria-atomic="true">
-        <span key={announcements.assertive.sequence}>{announcements.assertive.text}</span>
-      </div>
+      <ToastAnnouncements items={items} className="mp-toast__sr" />
       {items.length > 0 && (
         <section className="mp-toast-viewport__region" aria-label={label}>
           <ol className="mp-toast-viewport__list">

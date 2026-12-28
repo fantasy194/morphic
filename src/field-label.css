@@ -1,6 +1,6 @@
 :where(.mp-field-label) {
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;

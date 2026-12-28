@@ -1,14 +1,11 @@
+import { Icon } from '../../src/icon';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, IconButton, MagneticButton } from '../../src/controls';
 import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
 
-const icon = (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" aria-hidden="true">
-    <path d="M4 12h16M12 4v16" />
-  </svg>
-);
+const icon = <Icon name="plus" size={18} />;
 
 function Checks() {
   const [count, setCount] = React.useState(0);

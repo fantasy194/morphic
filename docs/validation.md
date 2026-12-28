@@ -1,5 +1,20 @@
 # Verification
 
+## v0.9.0
+
+The directory has 48 component entries and 99 examples. Run `npm test`, `npm run build`, `npm run test:package` and `npm run test:browser:all` before verifying the production site and browser distribution. The baseline stays directly runnable.
+
+| Area | Coverage |
+| --- | --- |
+| Calendar | `calendar-v09.spec.ts` samples year and month transitions in both directions and checks that Apply stays under the pointer when a shortcut opens a taller editor during the unfold. Day text and travelling dots must never paint over each other. `calendar.spec.ts` commits a day before the first spring step and checks that the popup closes, returns focus and reopens on the saved date. Open all seven examples, including the inline view. Check corner curvature, the visible month, keyboard focus and the value submitted after Apply. |
+| Source Toast | `source-toast-stack.spec.ts` checks origin geometry, reversal, queues, interaction, timers, focus and viewport changes. In the live example, add three reminders, undo one and clear the notifications. Two reminders should remain. The single capsule stays available at `#/components/SourceToast/single`. |
+| Text and symbols | `text-transition.spec.ts` checks rolling labels, interruption, container size, visibility to assistive technology and reduced motion. `visual-language.spec.ts` checks the icon picker, old example URLs, theme persistence and the gap between names and example counts. |
+| Themes and fonts | Compare both modes of the eight palettes. Verify the primary material, its ink, nested overrides and the return to local defaults in an open popup. Check both Manrope and Noto Sans SC on the Chinese site. The library stylesheet should make no font requests. |
+| Timeline and chart | Insert an event above an expanded row and check its state after removal. Compare tick centers to marks in English and Chinese after the fonts load. Check signed stacks, missing observations, keyboard range controls, dragging and the data table. Tests using Chromium's touch protocol are skipped in Firefox and WebKit. |
+| Release | Run `node scripts/check-site.mjs` against the preview. Run `npm run check:cdn -- --all` for local assets. After publishing the Git tag and Pages site, use `npm run check:cdn -- --live --all` to verify the public example, brand colors, public exports and all three file digests. |
+
+An automated accessibility scan of all 99 previews found no violations of the tested WCAG 2.0 and 2.1 A/AA rules in light Aqua at 1320px and dark Cyan at 360px. The seven open calendar examples also passed those checks across all 16 palette and mode combinations. Repeat keyboard and visual checks separately.
+
 ## v0.8.0
 
 The workbench contains 48 component entries and 96 examples. Verify the source checkout, the packaged library and the browser distribution independently.
@@ -71,7 +86,7 @@ To check static output, start `npm run preview`, then run `node scripts/check-si
 - Toggle radio presentation while an option has focus. Confirm focus, native form data, cancellation and reset. Check stepped ranges with a non-divisible maximum and verify that a refused update never commits.
 - Test six input patterns with controlled refusals, reset, composition, keyboard controls, focus return, interrupted transitions, content wrapping and slow motion. Confirm a new line retargets the height spring without scaling or filtering text.
 - Check that pointer feedback, keyboard focus and the accepted selection remain independent. Verify the two grip fills in both lab renderers, the continuous tint on editable surfaces, checks, row context, portal inheritance, system contrast, and reduced motion. Compare focus pixels at the neck of the Select and input surfaces to catch seams.
-- Compare all six palettes in light and dark modes. Check the header, liquid bodies, text contrast, links and portaled menus. Verify that fast changes leave the last selection in place, that the reveal originates at the action, and that motion reduction never delays a change.
+- Compare all eight palettes in light and dark modes. Check the header, liquid bodies, text contrast, links and portaled menus. Verify that fast changes leave the last selection in place, that the reveal originates at the action, and that motion reduction never delays a change.
 - Check `Input filters` and `Select` over contrasting surfaces. Compare the outer shadow with `--mp-elevation: 0` while the panel is open. The joint must stay seamless, foreground controls keep their original geometry and forced colors keep a visible system boundary.
 - Check search, facet counts, sorting, grouping, column movement, selection across pages and inline editing. Resolve and reject pending edits while a record is hidden, re-ordered or removed. Ensure selection keeps cell alignment and rounded boundaries free of dividing lines.
 - Verify that the directory includes both collections, legacy deep links resolve, and labels and examples remain usable in English and Chinese. Copying code should reproduce the displayed source.

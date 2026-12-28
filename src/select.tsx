@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { Icon } from './icon.js';
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { useMotion, useSpring } from './motion.js';
@@ -15,21 +16,63 @@ import { useSheetWidth } from './sheet-width.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
+// Floating UI updates --available-height while observing the positioner. If
+// that value immediately changes the positioner's own height, a side flip can
+// invalidate the same observer delivery. Apply the latest limit next frame.
+function useAvailableHeight(positioner: HTMLElement | null, open: boolean) {
+  const refresh = React.useRef<() => void>(() => {});
+  useLayout(() => {
+    if (!open || !positioner) return;
+    const view = positioner.ownerDocument.defaultView;
+    if (!view) return;
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = view.requestAnimationFrame(() => {
+        frame = 0;
+        if (!positioner.isConnected) return;
+        const height = view.getComputedStyle(positioner).getPropertyValue('--available-height').trim();
+        if (height && positioner.style.getPropertyValue('--mp-stable-available-height') !== height) {
+          positioner.style.setProperty('--mp-stable-available-height', height);
+        }
+      });
+    };
+    refresh.current = schedule;
+    const mutations =
+      typeof view.MutationObserver === 'undefined' ? null : new view.MutationObserver(schedule);
+    mutations?.observe(positioner, { attributes: true, attributeFilter: ['style', 'data-side'] });
+    const resize =
+      !mutations && typeof view.ResizeObserver !== 'undefined' ? new view.ResizeObserver(schedule) : null;
+    resize?.observe(positioner);
+    view.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      refresh.current = () => {};
+      mutations?.disconnect();
+      resize?.disconnect();
+      view.removeEventListener('resize', schedule);
+      view.cancelAnimationFrame(frame);
+    };
+  }, [positioner, open]);
+  // Keep the fallback up to date if neither observer is available and the
+  // host changes options without resizing the viewport.
+  useLayout(() => {
+    if (open) refresh.current();
+  });
+}
+
 function ChevronIcon({ progress }: { progress: number }) {
-  const side = 9.5 + 5 * progress;
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={`M7 ${side} L12 ${24 - side} L17 ${side}`} />
-    </svg>
+    <Icon
+      name="chevron-down"
+      size={22}
+      style={{ transform: `scaleY(${1 - 2 * progress})`, transformOrigin: 'center' }}
+    />
   );
 }
 
 function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m5 12 4 4L19 6" />
-    </svg>
-  );
+  return <Icon name="check" size={15} />;
 }
 
 export interface SelectItem {
@@ -206,6 +249,8 @@ export function Select(props: SelectProps | MultipleSelectProps) {
   const field = React.useRef<HTMLDivElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
+  const [positioner, setPositioner] = React.useState<HTMLDivElement | null>(null);
+  useAvailableHeight(positioner, open);
   const portalSettings = usePortalSettings(trigger, open);
   const { width: sheetWidth, prepare: prepareSheetWidth } = useSheetWidth(trigger, open);
   useLayout(() => {
@@ -499,9 +544,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               else commit(multiple ? [] : '');
             }}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Icon name="x" size={16} />
           </button>
         )}
         {multiple &&
@@ -519,6 +562,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
       </div>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
+          ref={setPositioner}
           positionMethod="fixed"
           className="mp-select-positioner"
           style={sheetWidth ? { width: sheetWidth } : undefined}

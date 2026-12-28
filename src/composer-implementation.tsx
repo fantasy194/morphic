@@ -3,6 +3,7 @@
 import { feedbackKeyboard } from './feedback.js';
 
 import * as React from 'react';
+import { Icon } from './icon.js';
 import type { ComposerProps, ComposerSuggestion } from './composer.js';
 import { ComposerCore } from './composer-core.js';
 import { cornerStyle } from './corners.js';
@@ -92,11 +93,7 @@ function lineJoint(cx: number, cy: number, disk: number, top: number, radius: nu
 }
 
 function SuggestionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-      <path d="M12 3c.7 4.9 3.1 7.3 8 9-4.9 1.7-7.3 4.1-8 9-.7-4.9-3.1-7.3-8-9 4.9-1.7 7.3-4.1 8-9Z" />
-    </svg>
-  );
+  return <Icon name="sparkles" size={15} />;
 }
 
 /**

@@ -42,6 +42,7 @@
   overflow-wrap: anywhere;
 }
 .mp-badge__count {
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
 }
 .mp-badge__dot {
@@ -54,8 +55,8 @@
 .mp-badge__icon {
   display: inline-flex;
   flex: none;
-  inline-size: 1em;
-  block-size: 1em;
+  inline-size: 1.166667em;
+  block-size: 1.166667em;
 }
 .mp-badge__icon > svg {
   inline-size: 100%;

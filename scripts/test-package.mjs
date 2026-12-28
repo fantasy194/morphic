@@ -63,8 +63,9 @@ try {
       '@types/react@' + major,
       '@types/react-dom@' + major,
     ]);
-    const demo = (await read('docs/getting-started.md')).split('```tsx')[1].split('```')[0].trim();
-    await save('demo.tsx', demo);
+    const demos = [...(await read('docs/getting-started.md')).matchAll(/^```tsx\r?\n([\s\S]*?)^```/gm)];
+    assert.ok(demos.length > 0, 'No TypeScript examples in the getting started guide');
+    for (const [i, [, demo]] of demos.entries()) await save('demo-' + i + '.tsx', demo.trim());
     await save(
       'tsconfig.json',
       JSON.stringify({
@@ -90,9 +91,9 @@ try {
         "import { fillet } from '@fantasy194/morphic/core';",
         "const css = readFileSync(new URL(import.meta.resolve('@fantasy194/morphic/styles.css')), 'utf8');",
         "assert.ok(css.includes('.mp-rolling-number') && !css.includes('@import'));",
-        "for (const selector of ['.mp-cal-panel','.mp-chart','.mp-timeline','.mp-split-pane','.mp-section-header','.mp-loading']) assert.ok(css.includes(selector), selector);",
-        "for (const token of ['--mp-feedback','--mp-elevation','--mp-floating','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
-        "for (const name of ['violet','blue','teal','amber','rose','slate']) assert.ok(css.includes(\"[data-mp-palette='\" + name + \"']\"), name);",
+        "for (const selector of ['.mp-icon','.mp-text-transition','.mp-cal-panel','.mp-chart','.mp-timeline','.mp-split-pane','.mp-section-header','.mp-loading']) assert.ok(css.includes(selector), selector);",
+        "for (const token of ['--mp-feedback','--mp-elevation','--mp-floating','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','--mp-primary','--mp-primary-ink','--mp-code-font','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
+        "for (const name of ['violet','blue','teal','aqua','cyan','amber','rose','slate']) assert.ok(css.includes(\"[data-mp-palette='\" + name + \"']\"), name);",
         'assert.ok(fillet(0,0,52,102,0,43,16)?.d);',
         ...catalog.map(
           ({ name }) =>

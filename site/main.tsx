@@ -1,9 +1,9 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Languages } from 'lucide-react';
-import { MotionProvider, Link, Navigation, Button, LoadingIndicator } from '@fantasy194/morphic';
+import { Icon, MotionProvider, Link, Navigation, Button, LoadingIndicator } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
+import '@fontsource-variable/noto-sans-sc/wght.css';
 import { language, repo, useText, version } from './commons';
 import { resolveExample, componentFor } from './component-index';
 import { Playground, type Material } from './playground';
@@ -144,14 +144,14 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               iconLabel={zh ? 'English' : '简体中文'}
               onClick={toggleLocale}
             >
-              <Languages size={19} />
+              <Icon name="languages" size={19} />
             </Button>
             <Appearance />
             <span className="divider" />
             <Link
               variant="plain"
               className="github"
-              endIcon={<ArrowUpRight size={15} />}
+              endIcon={<Icon name="arrow-up-right" size={15} />}
               aria-label="GitHub"
               href={repo}
               target="_blank"

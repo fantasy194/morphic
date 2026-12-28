@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const labels = zh
     ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const completed = [5, 8, 6, null, 11, 9, 13];
+  const completed = [5, 8, 6, 8, 11, 9, 13];
   const planned = [7, 7, 8, 8, 10, 10, 12];
   return (
     <div style={{ width: 'min(100%, 580px)' }}>
@@ -21,6 +21,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           { id: 'planned', label: zh ? '计划' : 'Planned' },
         ]}
         unit={zh ? '项' : 'tasks'}
+        locale={zh ? 'zh-CN' : 'en-US'}
         messages={
           zh
             ? {

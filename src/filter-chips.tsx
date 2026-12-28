@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react';
 import { AdjacentBridge, shareRow, useAdjacentLayout } from './adjacent-material.js';
+import { Icon } from './icon.js';
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
@@ -78,18 +79,7 @@ function AppliedChip({
         onClick={(event) => onRemove(item, event.currentTarget)}
       >
         <span>{item.label}</span>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="m4 4 8 8m0-8-8 8" />
-        </svg>
+        <Icon name="x" size={14} strokeWidth={2.5} />
       </button>
     </div>
   );
@@ -216,13 +206,11 @@ function ChipButton({
     >
       <span className="mp-filter-chip-mark" aria-hidden="true">
         {selected && (
-          <svg
-            viewBox="0 0 16 16"
-            focusable="false"
+          <Icon
+            name="check"
+            size={13}
             style={{ transform: `scale(${0.75 + progress * 0.25})`, opacity: 0.75 + progress * 0.25 }}
-          >
-            <path d="M3.2 8.3 6.5 11.4 12.8 4.6" />
-          </svg>
+          />
         )}
       </span>
       <span className="mp-filter-chip-label">{item.label}</span>

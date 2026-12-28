@@ -58,6 +58,7 @@
   color: var(--mp-muted);
   background: transparent;
   font: inherit;
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   touch-action: manipulation;
@@ -147,6 +148,8 @@
 }
 
 .mp-data-page-gap {
+  display: grid;
+  place-items: center;
   flex: 0 0 14px;
   width: 14px;
   color: var(--mp-muted);
@@ -162,6 +165,7 @@
   width: 100%;
   color: var(--mp-muted);
   font: 500 12px / 1.2 var(--mp-font);
+  font-family: var(--mp-number-font, inherit);
   font-variant-numeric: tabular-nums;
   --mp-data-progress-color: var(--mp-accent);
 }

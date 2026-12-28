@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useFormReset } from './form-state.js';
 import { useSpring } from './motion.js';
+import { Icon } from './icon.js';
 
 /** A checkbox can also describe the selection of part of a group. */
 export type CheckboxValue = boolean | 'mixed';
@@ -60,22 +61,11 @@ export function useCheckboxState(
 export function CheckboxGlyph({ selected, mixed }: { selected: boolean; mixed: boolean }) {
   const progress = useSpring(selected || mixed ? 1 : 0);
   return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
+    <Icon
+      name={mixed ? 'minus' : 'check'}
+      size={14}
+      strokeWidth={2.7}
       style={{ opacity: Math.max(0, Math.min(1, progress)), transform: `scale(${Math.max(0, progress)})` }}
-    >
-      <path
-        d={mixed ? 'M3.5 8h9' : 'M3.2 8.1 6.5 11.1 12.8 4.8'}
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    />
   );
 }

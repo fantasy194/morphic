@@ -6,7 +6,7 @@
   padding: 6px 8px;
   min-width: 0;
   color: var(--mp-text);
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   font-size: 0.8rem;
 }
 .mp-table-group-material {
@@ -120,11 +120,6 @@
   display: block;
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .mp-table-column-controls:dir(rtl) > .mp-table-column-move svg {
   transform: scaleX(-1);
@@ -170,7 +165,7 @@
   height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--mp-corner-scale, 0.6667));
   background: transparent;
   color: var(--mp-muted);
   cursor: grab;
@@ -181,6 +176,7 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: var(--mp-soft);
   opacity: 0;
   content: '';
@@ -209,7 +205,6 @@
 .mp-table-column-grip svg {
   width: 16px;
   height: 16px;
-  fill: currentColor;
   pointer-events: none;
 }
 .mp-table-column-head[data-mp-column-dragging] .mp-table-column-inner {
@@ -247,7 +242,7 @@
   place-items: center;
   height: 36px;
   color: var(--mp-text);
-  font: 650 0.8rem/1.2 var(--mp-font);
+  font: 650 0.8rem/1.2 var(--mp-control-font, var(--mp-font));
 }
 .mp-table-drag-surface {
   position: absolute;
@@ -277,6 +272,10 @@
   border: 0;
 }
 @supports (corner-shape: superellipse(1)) {
+  .mp-table-column-grip {
+    border-radius: 8px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
   .mp-table-group-material {
     border-radius: 15px;
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));

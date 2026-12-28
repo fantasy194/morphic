@@ -51,7 +51,7 @@ test('the playground puts keyboard focus on the moving grip dots and releases af
     expect(
       await handles
         .first()
-        .evaluate((n) => getComputedStyle(n).fill !== getComputedStyle(n.nextElementSibling!).fill),
+        .evaluate((n) => getComputedStyle(n).fill !== getComputedStyle(n.nextElementSibling!).stroke),
     ).toBe(true);
     const previous = await handles.last().boundingBox();
     await page.keyboard.press('End');
@@ -243,7 +243,9 @@ test('contrast mode keeps a system focus signal for the same targets', async ({ 
   const grip = field.locator('.mp-fusion-field__contact').first();
   await expect(grip).toHaveCSS('opacity', '1');
   expect(
-    await grip.evaluate((el) => getComputedStyle(el).fill !== getComputedStyle(el.nextElementSibling!).fill),
+    await grip.evaluate(
+      (el) => getComputedStyle(el).fill !== getComputedStyle(el.nextElementSibling!).stroke,
+    ),
   ).toBe(true);
   const computed = await page.evaluate(() => {
     const test = document.createElement('div');

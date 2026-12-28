@@ -3,7 +3,7 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  font-family: var(--mp-font);
+  font-family: var(--mp-control-font, var(--mp-font));
   color: var(--mp-text);
 }
 
