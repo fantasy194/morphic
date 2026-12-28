@@ -56,14 +56,27 @@ test('wrapping, line numbers and sizing are independent and retain original JSON
   expect(parseFloat(await code.evaluate((node) => getComputedStyle(node).lineHeight))).toBeCloseTo(25.2, 2);
   expect(await pre.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   const longLine = code.locator('.mp-code-line').nth(5);
-  const numberY = await longLine
-    .locator('[data-line="6"]')
-    .evaluate((node) => node.getBoundingClientRect().top);
-  const nameY = await longLine
-    .locator('.mp-code-name')
-    .first()
-    .evaluate((node) => node.getBoundingClientRect().top);
-  expect(Math.abs(numberY - nameY)).toBeLessThan(2);
+  const offsets = await longLine.evaluate((line) => {
+    const number = line.querySelector('[data-line="6"]')!;
+    const token = line.querySelector('.mp-code-name')!;
+    // The gutter box includes line leading, while an inline token's box depends on
+    // the platform font. An empty inline block's bottom edge marks its baseline.
+    const baseline = (node: Element) => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;overflow:hidden';
+      node.prepend(probe);
+      const y = probe.getBoundingClientRect().bottom;
+      probe.remove();
+      return y;
+    };
+    const offset = () => Math.abs(baseline(number) - baseline(token));
+    const normal = offset();
+    line.style.lineHeight = '2';
+    const spacious = offset();
+    line.style.removeProperty('line-height');
+    return [normal, spacious];
+  });
+  for (const offset of offsets) expect(offset).toBeLessThan(0.5);
   await page.getByRole('button', { name: 'Toggle wrap' }).click();
   expect(await pre.evaluate((node) => node.scrollWidth)).toBeGreaterThan(
     await pre.evaluate((node) => node.clientWidth),
