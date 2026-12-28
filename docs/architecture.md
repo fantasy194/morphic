@@ -63,6 +63,26 @@ The column controls share `useHeightSpring` with multiline fields. `src/menu-geo
 
 `src/elevation.css` shares a pair of shadows across floating panels. A CSS box shadow follows standard panels. SVG menu and choice surfaces use a drop shadow on the body alone. Draw the connector after the body to protect the junction. A menu opened from the row button shares its floating fill with the button and seam. A context click on the row skips that attachment. `usePortalSettings` carries local `--mp-floating` and `--mp-elevation` overrides into detached surfaces.
 
+### Calendar
+
+`src/calendar-model.ts` validates local dates and wall-clock values. UTC arithmetic on date labels avoids a day shift across daylight saving boundaries. The host decides how those labels map to instants. `src/calendar.tsx` holds the accepted selection separately from a panel session. A cancelled selection, a refused controlled change or a disabled date inside an interval cannot write new form values. Only a complete accepted value can contribute form entries.
+
+One editor handles the inline calendar, the expanding pill and the Base UI popover. `src/calendar-time.tsx` keeps incomplete clock segments editable. `src/calendar-grid.tsx` owns the roving date, keyboard preview, month and year views. `src/calendar-paint.tsx` draws the unfolding marks, the month-to-year transition and connections between adjacent dates. Paint is separate from the grid buttons and accessible labels. The visible grid and annual dots use the same week origin and date slots.
+
+### Workspaces and feedback
+
+`Select` and `MorphingPopover` use `src/sheet-width.ts` to match a floating panel to its trigger. Read the starting width on open. During resize, coalesce measurements and defer writes so that the positioner's observer finishes first. A transformed ancestor may change visual size without a layout resize. Measure through that transition, then stop sampling once the width settles. A positive popover gap uses a detached floating surface. With a zero gap, the panel keeps its join when it flips.
+
+`SectionHeader` composes a heading with context, navigation and actions. `ScrollArea` owns a native viewport, while `ScrollEdges` can observe a viewport supplied by the host. `SplitPane` keeps the accepted proportion separate from drag previews and the spring for closing a detail pane. `ContentTransition` indicates the accepted change of view while keeping children in place.
+
+`ActivityProvider` combines ancestor flags. `usePageActivity` subscribes to document visibility through one shared listener. Inactive retained tab panels and a closed secondary pane deactivate their children. `RefreshControl` and `LoadingIndicator` combine that signal with their explicit flags. Applications manage requests, timers, cancellation, caches and retry decisions. `ErrorState` locks a retry while its promise is pending and leaves recovery to the owner.
+
+`ToastViewport` renders host-owned messages. The optional `createToastStore` supplies a bounded queue for callers outside React. Each instance has its own subscriptions and retains a stable snapshot between changes. The viewport handles elapsed time, focus and announcements. Create a separate store per workspace or server request.
+
+Calendar, dialog and popover bodies observe the natural size of an inner element. `useIntrinsicHeight` writes the outer height on the shared animation frame. Keyboard focus can reveal newly inserted controls immediately. The content and hit targets stay at their native scale.
+
+`MorphicTable manual` consumes one supplied page and counts. Local view derivation stays available for complete data sets. `getRowActivationProps` shares pointer and keyboard rules with native tables. `src/chart-model.ts` lays out equally spaced series, including independent positive and negative stacks. `MorphicChart` keeps inspection and drag previews separate from the accepted point and range, and exposes a data table. `MorphicTimeline` retains event identity by ID. The project activity recipe joins the calendar, chart and timeline using local date keys.
+
 ## Building the site with the library
 
 The four main destinations are Playground, Components, Showcase and Docs. Input and Data are collections inside the [component directory](https://fantasy194.github.io/morphic/#/components). Existing `#/inputs` and `#/data` links also resolve there. The directory, sidebar and mobile picker use the same catalogue. Adding a family leaves the top-level navigation unchanged. `site/catalog.json` binds each runnable example to its component and optional example key. `site/component-index.ts` resolves new paths such as `#/components/Button/magnetic` and older paths such as `#/components/MagneticButton`. `scripts/docs.mjs` verifies that examples import the documented components, builds one page per family and emits the source declarations used by both the API view and Markdown. Old Markdown links resolve to the entire family.
@@ -70,6 +90,8 @@ The four main destinations are Playground, Components, Showcase and Docs. Input 
 The shell uses `Navigation`, `Link` and `Button iconLabel`. The `startIcon` and `endIcon` slots let a back link or a wide heading keep hover and pressure on its glyph. The directory uses `Input clearable`, `Select` and `Surface`. `FusionField` contains the two-disk interaction. `Slider` handles material parameters. `RadioGroup segmented` selects one renderer or one example. `CodeBlock` composes `CopyButton` and `Button`.
 
 `src/tokens.css` defines named palettes with paired `light-dark()` values. Mode sets `color-scheme`, so a child can override either attribute. `site/index.html` restores preferences before first paint. `site/appearance.tsx` composes `MorphingPopover`, `RadioGroup segmented`, `Button` and `CopyButton`. The palette picker uses the popover's centered alignment to leave room for both shoulders of the join. Other popovers keep end alignment by default. Portaled menus, selects and popovers use viewport positioning so a closing panel can’t stretch the page on resize. The site owns preference storage and the page reveal. A new choice replaces an in-flight transition. Motion reduction, forced colors and missing transition support select the final theme immediately.
+
+Each palette stores the two arguments of each role together, for example `--mp-panel-pair`. Resolving `light-dark(var(--mp-panel-pair))` at the point of use lets a nested theme change modes even after CSS minification. A literal pair can be precomputed on the outer container by the consumer's CSS build. The production check compares actual colors inside a nested theme with those of the same palette at the root.
 
 Keep site-only decisions such as routes, translated descriptions, task records, page spacing and the replay sequence in `site/`. Share controls through the package. The checks in `site/checks/` intentionally exercise low-level markup, unusual containers and refused updates.
 

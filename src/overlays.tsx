@@ -8,6 +8,8 @@ import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
+import { useIntrinsicHeight } from './height-spring.js';
+import { useSheetWidth } from './sheet-width.js';
 import { Menu as MorphicMenu, type MenuItem, type MenuProps } from './menu.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
@@ -46,12 +48,33 @@ function useControllableOpen(
   return [current, change] as const;
 }
 
+function OverlayBody({ className, children }: { className: string; children: React.ReactNode }) {
+  const { ref, viewport, revealFocus } = useIntrinsicHeight();
+  return (
+    <div className={className} ref={viewport} onFocusCapture={revealFocus}>
+      <div className="mp-overlay-layout" ref={ref}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export interface MorphingPopoverProps {
   trigger: React.ReactNode;
   /** Accessible name for an icon-only trigger. */
   triggerLabel?: string;
   /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
   align?: 'start' | 'center' | 'end';
+  /** Preferred side. The panel flips when the viewport runs out of space. */
+  side?: 'top' | 'bottom';
+  /** Gap in CSS pixels. Zero joins the panel to its trigger. A positive gap detaches it. */
+  gap?: number;
+  /** Preferred panel width in CSS pixels, the trigger's width, or the content's natural width. */
+  width?: number | 'trigger' | 'content';
+  /** Lower bound for compact content, capped by the available viewport. */
+  minWidth?: number;
+  /** A field or action to focus when the panel opens. */
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
   title: React.ReactNode;
   children: React.ReactNode;
   closeLabel?: string;
@@ -75,6 +98,11 @@ export function MorphingPopover({
   trigger,
   triggerLabel,
   align = 'end',
+  side = 'bottom',
+  gap = 0,
+  width,
+  minWidth,
+  initialFocusRef,
   title,
   children,
   closeLabel = 'Close popover',
@@ -87,6 +115,21 @@ export function MorphingPopover({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popupRef = React.useRef<HTMLDivElement>(null);
   const portalSettings = usePortalSettings(triggerRef, isOpen);
+  const { width: sheetWidth, prepare } = useSheetWidth(triggerRef, isOpen && width === 'trigger');
+  const offset = Number.isFinite(gap) ? Math.max(0, gap) : 0;
+  const viewportWidth = 'min(calc(100vw - 24px), var(--available-width, 100vw))';
+  const panelWidth =
+    width === 'content'
+      ? 'max-content'
+      : width === 'trigger'
+        ? sheetWidth
+        : width && width > 0 && Number.isFinite(width)
+          ? width
+          : undefined;
+  const minimum =
+    minWidth && minWidth > 0 && Number.isFinite(minWidth)
+      ? 'min(' + minWidth + 'px, ' + viewportWidth + ')'
+      : undefined;
   const [anchorBox, setAnchorBox] = React.useState<PopoverAnchorBox | null>(null);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   // If a keyboard user enters the popup during its opening, make the whole
@@ -168,20 +211,24 @@ export function MorphingPopover({
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
-  }, [isOpen, align]);
+  }, [isOpen, align, side, offset, panelWidth, minimum]);
 
   const surfaceStyle: React.CSSProperties = anchorBox
     ? {
         left: anchorBox.x * (1 - p),
-        top: anchorBox.y * (1 - p),
+        top:
+          anchorBox.side === 'top'
+            ? 'calc(' + (1 - p) * 100 + '% - ' + (1 - p) * (anchorBox.height - offset) + 'px)'
+            : (anchorBox.y - offset) * (1 - p),
         width: anchorBox.width + (anchorBox.popupWidth - anchorBox.width) * p,
-        height: anchorBox.height + (anchorBox.popupHeight - anchorBox.height) * p,
+        // Track the frame's actual height, even before ResizeObserver reports it.
+        height: p === 1 ? '100%' : 'calc(' + p * 100 + '% + ' + (1 - p) * anchorBox.height + 'px)',
       }
     : { visibility: reducedMotion || p >= 1 ? 'visible' : 'hidden' };
   const contentOpacity = Math.max(0, Math.min(1, (p - 0.9) / 0.1));
   const seams: string[] = [];
   let seamBand = '';
-  if (anchorBox && (anchorBox.side === 'top' || anchorBox.side === 'bottom')) {
+  if (!offset && anchorBox && (anchorBox.side === 'top' || anchorBox.side === 'bottom')) {
     const surfaceLeft = anchorBox.x * (1 - p);
     const surfaceWidth = anchorBox.width + (anchorBox.popupWidth - anchorBox.width) * p;
     const edge = anchorBox.side === 'bottom' ? 0 : anchorBox.popupHeight;
@@ -202,7 +249,13 @@ export function MorphingPopover({
     }
   }
   return (
-    <Popover.Root open={isOpen} onOpenChange={changeOpen}>
+    <Popover.Root
+      open={isOpen}
+      onOpenChange={(next) => {
+        if (next && width === 'trigger') prepare();
+        changeOpen(next);
+      }}
+    >
       <Popover.Trigger
         ref={triggerRef}
         className="mp-overlay-trigger mp-popover-trigger"
@@ -217,14 +270,24 @@ export function MorphingPopover({
         <Popover.Positioner
           positionMethod="fixed"
           className="mp-overlay-positioner"
-          sideOffset={0}
+          side={side}
+          sideOffset={offset}
           align={align}
           collisionPadding={8}
         >
           <Popover.Popup
             ref={popupRef}
             className="mp-popover-popup"
-            style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
+            dir={portalSettings.dir}
+            initialFocus={initialFocusRef}
+            data-detached={offset > 0 || undefined}
+            style={{
+              ...cornerStyle(superellipse),
+              ...portalSettings.style,
+              width: panelWidth,
+              minWidth: minimum,
+              maxWidth: viewportWidth,
+            }}
             data-mp-theme={portalSettings.theme}
             data-mp-reduced-motion={reducedMotion || undefined}
             data-mp-feedback-reduced={reducedMotion ? '' : undefined}
@@ -244,6 +307,7 @@ export function MorphingPopover({
               <svg
                 className="mp-popover-seam"
                 viewBox={`0 0 ${anchorBox.popupWidth} ${anchorBox.popupHeight}`}
+                preserveAspectRatio="none"
                 aria-hidden="true"
               >
                 {seams.length > 0 && (
@@ -275,7 +339,7 @@ export function MorphingPopover({
                   <CloseIcon />
                 </Popover.Close>
               </div>
-              <div className="mp-popover-content">{children}</div>
+              <OverlayBody className="mp-popover-content">{children}</OverlayBody>
             </div>
           </Popover.Popup>
         </Popover.Positioner>
@@ -285,7 +349,8 @@ export function MorphingPopover({
 }
 
 export interface DialogProps {
-  trigger: React.ReactNode;
+  /** Omit when the owner opens the dialog with controlled state. */
+  trigger?: React.ReactNode;
   /** Accessible name for an icon-only trigger. */
   triggerLabel?: string;
   title: React.ReactNode;
@@ -295,6 +360,16 @@ export interface DialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Show the built-in close action. Provide another way to close when false. */
+  showCloseButton?: boolean;
+  /** Whether an outside pointer press requests closure. Defaults to true. */
+  dismissOnOutsidePress?: boolean;
+  /** Whether Escape requests closure. Defaults to true. */
+  dismissOnEscape?: boolean;
+  /** Called after the close transition finishes, including a controlled close. */
+  onAfterClose?: () => void;
+  /** Explicit focus target after closing, useful when an external trigger opens the dialog. */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /** An accessible modal dialog with interruptible surface motion. */
@@ -308,33 +383,71 @@ export function Dialog({
   open,
   defaultOpen,
   onOpenChange,
+  showCloseButton = true,
+  dismissOnOutsidePress = true,
+  dismissOnEscape = true,
+  onAfterClose,
+  returnFocusRef,
 }: DialogProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
   const { reducedMotion, superellipse } = useMotion();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const portalSettings = usePortalSettings(triggerRef, isOpen);
+  const sourceRef = React.useRef<HTMLSpanElement>(null);
+  const portalSettings = usePortalSettings(trigger == null ? sourceRef : triggerRef, isOpen);
   const progress = useSpring(isOpen ? 1 : 0, { from: isOpen ? 1 : 0 });
   const p = Math.max(0, Math.min(progress, 1.12));
   return (
-    <BaseDialog.Root open={isOpen} onOpenChange={changeOpen}>
-      <BaseDialog.Trigger
-        ref={triggerRef}
-        className="mp-overlay-trigger"
-        data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-        {...feedbackKeyboard}
-        style={cornerStyle(superellipse)}
-        aria-label={triggerLabel}
-      >
-        {trigger}
-      </BaseDialog.Trigger>
+    <BaseDialog.Root
+      open={isOpen}
+      disablePointerDismissal={!dismissOnOutsidePress}
+      onOpenChange={(next, details) => {
+        if (!next && !dismissOnEscape && details.reason === 'escape-key') {
+          details.cancel();
+          return;
+        }
+        changeOpen(next);
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) onAfterClose?.();
+      }}
+    >
+      {trigger == null ? (
+        <span ref={sourceRef} hidden aria-hidden="true" />
+      ) : (
+        <BaseDialog.Trigger
+          ref={triggerRef}
+          className="mp-overlay-trigger"
+          data-mp-feedback-reduced={reducedMotion ? '' : undefined}
+          {...feedbackKeyboard}
+          style={cornerStyle(superellipse)}
+          aria-label={triggerLabel}
+        >
+          {trigger}
+        </BaseDialog.Trigger>
+      )}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop
           className="mp-dialog-backdrop"
           data-mp-reduced-motion={reducedMotion || undefined}
         />
-        <BaseDialog.Viewport className="mp-dialog-viewport">
+        <BaseDialog.Viewport
+          className="mp-dialog-viewport"
+          onPointerDown={(event) => {
+            if (dismissOnOutsidePress || event.target !== event.currentTarget || event.button !== 0) return;
+            const viewport = event.currentTarget;
+            const bounds = viewport.getBoundingClientRect();
+            // Keep focus in the modal when its backdrop cannot dismiss it,
+            // while allowing the viewport's scrollbar to be dragged.
+            const x = event.clientX - bounds.left - viewport.clientLeft;
+            const y = event.clientY - bounds.top - viewport.clientTop;
+            if (x >= 0 && x < viewport.clientWidth && y >= 0 && y < viewport.clientHeight) {
+              event.preventDefault();
+            }
+          }}
+        >
           <BaseDialog.Popup
             className="mp-dialog-popup"
+            finalFocus={returnFocusRef}
             style={{
               ...cornerStyle(superellipse),
               ...portalSettings.style,
@@ -347,14 +460,16 @@ export function Dialog({
           >
             <div className="mp-overlay-heading">
               <BaseDialog.Title className="mp-overlay-title">{title}</BaseDialog.Title>
-              <BaseDialog.Close className="mp-overlay-close" aria-label={closeLabel}>
-                <CloseIcon />
-              </BaseDialog.Close>
+              {showCloseButton && (
+                <BaseDialog.Close className="mp-overlay-close" aria-label={closeLabel}>
+                  <CloseIcon />
+                </BaseDialog.Close>
+              )}
             </div>
             {description && (
               <BaseDialog.Description className="mp-dialog-description">{description}</BaseDialog.Description>
             )}
-            <div className="mp-dialog-content">{children}</div>
+            <OverlayBody className="mp-dialog-content">{children}</OverlayBody>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>

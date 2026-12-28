@@ -10,6 +10,7 @@ const declarationFiles = [
   'controls',
   'layout',
   'liquid',
+  'loading',
   'motion',
   'overlays',
   'menu',
@@ -34,6 +35,22 @@ const declarationFiles = [
   'table-cell',
   'table-selection',
   'table-filter',
+  'avatar',
+  'badge',
+  'skeleton',
+  'toast',
+  'tooltip',
+  'scroll-area',
+  'split-pane',
+  'timeline',
+  'chart',
+  'refresh-control',
+  'calendar',
+  'section-header',
+  'content-transition',
+  'field-label',
+  'error-state',
+  'activity',
 ];
 const coreFiles = ['geometry', 'physics', 'scheduler', 'index'];
 
@@ -61,14 +78,17 @@ function declarationModule(filename, text) {
       continue;
     }
     for (const name of declarationNames(node)) {
-      declarations.set(name, node);
+      // One public name can have several TypeScript overloads. Keep each
+      // signature and its parameter types, but list the component only once.
+      if (!declarations.has(name)) declarations.set(name, []);
+      declarations.get(name).push(node);
       const exported = node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
       if (
         exported &&
         /^[A-Z]/.test(name) &&
         (ts.isFunctionDeclaration(node) || ts.isVariableStatement(node))
       ) {
-        components.push(name);
+        if (!components.includes(name)) components.push(name);
       }
     }
   }
@@ -82,18 +102,23 @@ function componentDeclarations(name, modules) {
   if (matching.length !== 1) throw new Error('Cannot find one exported component declaration for ' + name);
   const module = matching[0];
   const queue = [name, name + 'Props'];
+  if (name === 'Calendar') queue.push('formatCalendarRange');
+  if (name === 'ActivityProvider') queue.push('usePageActivity');
+  if (name === 'MorphicSortButton') queue.push('getRowActivationProps');
+  if (name === 'ToastViewport') queue.push('createToastStore', 'useToastItems');
   if (name === 'SharedElement') queue.push('SharedLayout');
   const selected = new Set();
   while (queue.length) {
     const candidate = queue.shift();
-    const node = module.declarations.get(candidate);
-    if (!node || selected.has(node)) continue;
-    selected.add(node);
-    const visit = (child) => {
-      if (ts.isIdentifier(child) && module.declarations.has(child.text)) queue.push(child.text);
-      ts.forEachChild(child, visit);
-    };
-    visit(node);
+    for (const node of module.declarations.get(candidate) ?? []) {
+      if (selected.has(node)) continue;
+      selected.add(node);
+      const visit = (child) => {
+        if (ts.isIdentifier(child) && module.declarations.has(child.text)) queue.push(child.text);
+        ts.forEachChild(child, visit);
+      };
+      visit(node);
+    }
   }
   const declarations = [...selected]
     .sort((left, right) => left.pos - right.pos)
@@ -237,6 +262,14 @@ export async function prepareDocs(root = projectRoot) {
       '## tasks.css',
       '',
       codeBlock('css', await read(root, 'site/recipes/tasks.css')),
+      '',
+      '## Activity.tsx',
+      '',
+      codeBlock('tsx', await read(root, 'site/recipes/Activity.tsx')),
+      '',
+      '## activity.css',
+      '',
+      codeBlock('css', await read(root, 'site/recipes/activity.css')),
     ].join('\n'),
   );
   outputs.set('site/public/docs/data.md', data);
@@ -357,7 +390,7 @@ export async function prepareDocs(root = projectRoot) {
     '- [Morphic Input](' + link('docs/inputs.md') + ') — six patterns with stable text and native editing.',
     '- [Morphic Data](' +
       link('docs/data.md') +
-      ') — table contracts and a project task example including styles.',
+      ') — table contracts, a project task table and a calendar with a linked chart and timeline.',
     '- [Playlist explorer](' +
       link('docs/composition.md') +
       ') — combine shared covers, rolling counts and staggered tracks.',

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Toast store verification</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      main { min-height: 100vh; padding: 24px; box-sizing: border-box; background: var(--mp-bg); color: var(--mp-text); }
+      button:not([class]) { appearance: none; color: var(--mp-text); background: var(--mp-surface); border: 1px solid var(--mp-line); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="ssr"><output data-testid="hydrated-count">0</output></div>
+    <script type="module" src="./toast-store.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+/* This out-of-flow paint slot is a sibling of the content. It creates no
+   containing block or stacking context for the caller's controls or popups. */
+.mp-content-transition__paint {
+  display: block;
+  position: absolute;
+  height: 0;
+  pointer-events: none;
+}
+.mp-content-transition__cue {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 36%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--mp-accent), transparent);
+  opacity: 0;
+  transform: translateX(var(--mp-content-x, 0%));
+  pointer-events: none;
+}
+.mp-content-transition__cue:dir(rtl) {
+  transform: translateX(calc(0% - var(--mp-content-x, 0%)));
+}
+@media (forced-colors: active) {
+  .mp-content-transition__cue {
+    background: Highlight;
+  }
+}

@@ -4,7 +4,11 @@
 
 **一套为 React 设计的扁平流体界面组件库。** 共享元素让用户看清对象移到了哪里，错峰动画表达阅读顺序，数字滚动显示哪些数位发生了变化。
 
-[在线实验室](https://fantasy194.github.io/morphic/) · [32 个组件与 46 个示例](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
+[在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
+
+**Morphic v0.8.0** 将 96 个示例归入 48 个组件入口。在[日历](https://fantasy194.github.io/morphic/#/components/Calendar)中点击日期胶囊，即可试用日期范围、跨月多选、时间段和快捷选择。在[项目动态](https://fantasy194.github.io/morphic/#/components/data)中应用日期范围，再点选图表上的数据点查看对应事件。
+
+构建工作区时，可以把[日期和时间选择](docs/inputs.md#calendar)、可搜索的 `Select` 与[服务端分页表格](docs/data.md#server-owned-pages)组合起来。`SectionHeader`、`SplitPane` 和 `ScrollArea` 负责页头、分栏和滚动，`MorphicChart` 与 `MorphicTimeline` 用于查看趋势和事件。
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -59,14 +63,14 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ### 通过 jsDelivr 在浏览器中使用
 
-[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/core.js)。
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js)。
 
 ### 在 React 项目中通过 Git 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.2
+npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -100,18 +104,21 @@ export default function Level() {
 
 ## 组件
 
-组件目录将 46 个可运行示例归入 32 个入口。先看要处理的值或操作。例如，一个 [Input](https://fantasy194.github.io/morphic/#/components/Input) 可以同时提供清空、尾部按钮和筛选面板。[分别开关清空与添加](https://fantasy194.github.io/morphic/#/components/Input/endAction)，输入的草稿会保留。
+先看要处理的值或操作。例如，一个 [Input](https://fantasy194.github.io/morphic/#/components/Input) 可以同时提供清空、尾部按钮和筛选面板。[分别开关清空与添加](https://fantasy194.github.io/morphic/#/components/Input/endAction)，输入的草稿会保留。
 
 | 要完成的操作 | 组件和可选能力 |
 | --- | --- |
 | 触发操作 | `Button` 随文案弹性调整尺寸，`magnetic` 开启磁吸，`iconLabel` 用于图标按钮。`CopyButton` 处理剪贴板结果。 |
-| 编辑一个值 | `Input` 可组合 `clearable`、`endAction`、`filters` 和 `status` |
+| 编辑一个值 | `Input` 可组合 `clearable`、`endAction`、`filters`、`status` 和建议列表。`FieldLabel` 可标记自定义字段 |
+| 选择日期或时间 | `Calendar` 支持单选、区间、多日期、秒级时间和快捷选择 |
 | 编辑消息、标签或数值 | `Composer` 可加 `suggestions`，`LiquidTokens` 编辑标签数组，`MagneticStepper` 调整数值 |
 | 选择与调整 | `Switch`、`Checkbox` 可紧凑显示、`RadioGroup` 可加 `segmented`、`Select`、`FilterChips` 可显示已生效条件、`Slider` 可加 `magneticStop` |
-| 导航与内容切换 | `Navigation`、`Link`、`GooeyTabs`、`Accordion` |
-| 打开浮层 | `Menu` 可加 `contextual`、`MorphingPopover`、`Dialog`、`SourceToast` |
-| 操作结构化数据 | `MorphicTable`、`MorphicCell`、`MorphicProgress`、`MorphicPagination` |
-| 展示内容 | `Surface`、`CodeBlock` |
+| 导航与内容切换 | `Navigation`、`Link`、`GooeyTabs`、`Accordion`、`ContentTransition` |
+| 组织工作区 | `SectionHeader`、`SplitPane`、`ScrollArea`、`ScrollEdges`、`ActivityProvider` |
+| 打开浮层 | `Menu` 可加 `contextual`、`MorphingPopover`、`Dialog`、`Tooltip`、`SourceToast` |
+| 展示状态和请求进度 | `Badge`、`Skeleton`、`RefreshControl`、`ErrorState`、`ToastViewport` |
+| 操作结构化数据 | `MorphicTable`、`MorphicSortButton`、`MorphicCell`、`MorphicProgress`、`MorphicPagination`、`MorphicChart`、`MorphicTimeline` |
+| 展示内容 | `Surface`、`Avatar`、`CodeBlock` |
 | 表达运动关系 | `SharedElement` 与 `SharedLayout`、`Stagger`、`RollingNumber`、`GooeyDraggable`、`LiquidTransition`、`MetaballLoader`、`FusionPair` 与可交互的 `FusionField` |
 
 原有导入方式和链接仍可使用。[组件设计指南](docs/design-language.md#component-boundaries) 说明了如何按语义选择组件。

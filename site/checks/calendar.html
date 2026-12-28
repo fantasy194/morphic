@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calendar verification</title>
+    <style>
+      body { margin:0; }
+      main { min-height:100vh; display:grid; justify-items:center; align-content:start; gap:18px; color:var(--mp-text); background:var(--mp-bg); padding:18px 8px; overflow-wrap:anywhere; }
+      form { display:grid; width:min(100%,400px); min-width:0; gap:12px; justify-items:center; grid-template-columns:minmax(0,1fr); }
+      button,input { font:inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./calendar.tsx"></script>
+  </body>
+</html>

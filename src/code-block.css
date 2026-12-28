@@ -65,10 +65,60 @@
 }
 
 .mp-code-block code {
-  font: 13.5px/1.7 var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
+  font-family: var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
+  font-size: var(--mp-code-font-size, 13.5px);
+  line-height: var(--mp-code-line-height, 1.7);
+}
+
+.mp-code-block pre[data-mp-code-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.mp-code-block code[data-mp-code-lines] {
+  display: block;
+}
+
+.mp-code-line {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  padding-inline-start: var(--mp-code-gutter);
+}
+
+.mp-code-line-number {
+  position: absolute;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: var(--mp-code-gutter);
+  padding-inline-end: 1ch;
+  color: var(--mp-code-line-number, #b3aec5);
+  text-align: end;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mp-code-line-number::before {
+  content: attr(data-line);
+}
+
+.mp-code-line--empty::before {
+  content: attr(data-line);
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--mp-code-gutter);
+  margin-inline-start: calc(0px - var(--mp-code-gutter));
+  padding-inline-end: 1ch;
+  color: var(--mp-code-line-number, #b3aec5);
+  text-align: end;
+  user-select: none;
 }
 
 .mp-code-block .mp-code-name {
+  color: #b7d6ff;
+}
+.mp-code-block .mp-code-property {
   color: #b7d6ff;
 }
 .mp-code-block .mp-code-string {
@@ -99,7 +149,7 @@
     padding: 14px;
   }
   .mp-code-block code {
-    font-size: 12px;
+    font-size: var(--mp-code-font-size, 12px);
   }
 }
 

@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.7.2. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.8.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -12,20 +12,24 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
+### Try a local build
+
+From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` to try the date pill, or `#/components/data` to explore a project table and a date-filtered timeline. To use a local build from another project, run `npm pack` in the library and install the resulting `.tgz` file in the consumer. Import `@fantasy194/morphic/styles.css` once.
+
 ### Browser with jsDelivr
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.2
+npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -67,20 +71,20 @@ Choose one of six built-in palettes with `data-mp-palette`. The names are `viole
 
 Use **Color theme** in the playground to compare presets and copy both attributes for the current appearance. The playground remembers the palette and can follow system brightness. The library leaves these choices to the host. Browsers without CSS `light-dark()` use the original violet pair.
 
-For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Override the roles you need. Each pair supplies a light value followed by a dark one.
+For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Set the pairs you want to change on that element. Put the light color first and the dark color second. Keeping them together lets a nested region switch modes even after CSS minification.
 
 ```css
 [data-mp-palette="custom"] {
-  --mp-accent: light-dark(#5a39c8, #c4afff);
-  --mp-accent-ink: light-dark(#ffffff, #241841);
-  --mp-soft: light-dark(#ede8ff, #3d3259);
-  --mp-focus: light-dark(#5533bf, #d3bfff);
-  --mp-motion: var(--mp-accent);
-  --mp-motion-ink: var(--mp-accent-ink);
+  --mp-accent-pair: #5a39c8, #c4afff;
+  --mp-accent-ink-pair: #ffffff, #241841;
+  --mp-soft-pair: #ede8ff, #3d3259;
+  --mp-focus-pair: #5533bf, #d3bfff;
+  --mp-motion-pair: var(--mp-accent-pair);
+  --mp-motion-ink-pair: var(--mp-accent-ink-pair);
 }
 ```
 
-Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
@@ -115,6 +119,58 @@ Change `--mp-feedback` on the document to tune visual pressure for all controls,
 
 Use Tab to move through a field and its actions. The active field takes on a tint while a check or selected background stays with the saved value. Set `--mp-focus-wash` on a container to tune the tint. Use `--mp-focus-size` and `--mp-focus-span` for compact controls with a focus mark. Forced colors use a system outline.
 
+## A date filter
+
+```tsx
+import { useState } from 'react';
+import { Calendar, type CalendarRange } from '@fantasy194/morphic';
+
+export function DateFilter() {
+  const [range, setRange] = useState<CalendarRange | null>(null);
+  return (
+    <Calendar
+      label="Report dates"
+      mode="range"
+      value={range}
+      onValueChange={setRange}
+      name={['from', 'to']}
+      maxDays={31}
+      disableFuture
+      quickSelect
+      clearable
+      confirm
+    />
+  );
+}
+```
+
+Use `type="datetime"` for local dates with clocks, or `type="time"` for a time on a single day. Use `mode="multiple"` for separate dates. Each mode shares the same bounds and validation with its shortcuts. See the [calendar guide](https://fantasy194.github.io/morphic/docs/inputs.md#calendar) for the exact value formats.
+
+## A retained workspace
+
+Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane secondaryOpen={false}` likewise retains a hidden detail panel. Both expose inactivity to children through `usePageActivity()`, which also tracks document visibility. Supply `ActivityProvider active={active}` for an application-owned region. Use the hook to guard a polling effect and return its cleanup function. `RefreshControl` respects the same signal. Its owner starts requests and supplies confirmed timestamps and failures.
+
+Use `ScrollArea` when the component owns the scroll container. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
+
+For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
+
+## Loading and notifications
+
+Use `LoadingIndicator` for a task of unknown duration. The compact ring fits a row or an inline action. Set `variant="liquid"` for a larger region. Both pause in an inactive workspace. Give a standalone status a localized `label`. Use `label={null}` when the same event is already announced. `Button loading` and `Switch loading` use the compact presentation internally.
+
+`ToastViewport` accepts a list of messages and calls `onDismiss`. If several modules produce notifications, create one store per workspace, pass it to those modules and render one viewport. Call `store.push({ title: 'Saved', tone: 'success' })` only after the save succeeds. Use `store.dismiss(id)` for one notification or `store.dismiss()` to clear the workspace. Timers belong to the mounted viewport. A duration of zero keeps an item until it is dismissed or displaced by a newer one.
+
+```tsx
+import { useState } from 'react';
+import { createToastStore, ToastViewport, useToastItems } from '@fantasy194/morphic';
+
+function Notifications() {
+  const [store] = useState(() => createToastStore({ limit: 4, duration: 6000 }));
+  const items = useToastItems(store);
+  return <ToastViewport items={items} onDismiss={store.dismiss} />;
+}
+```
+
 ## Choosing a pattern
 
 - Use `Composer` for multiline drafts. Add `suggestions` to insert a prompt. Return a promise from `onSend` and reject it on error to retain the draft. Supply your own attachment or voice handlers when available.
@@ -139,7 +195,7 @@ The original standalone HTML remains usable without installing any packages. The
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Audio settings · Morphic</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css" />
     <style>
       body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
       main { width: min(25rem, 92%); margin: 16vh auto; }
@@ -153,7 +209,7 @@ The original standalone HTML remains usable without installing any packages. The
           "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
           "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
           "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
-          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js"
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js"
         }
       }
     </script>
@@ -506,8 +562,18 @@ Start with the state someone changes and the operation that commits it. A presen
 | `FilterChips` selects conditions | `variant="applied"` displays conditions that can be removed | A tag editor can also create values. |
 | `Menu` offers commands | `contextual` anchors a command list to the relevant item | `MorphingPopover` can contain a form. `Dialog` takes modal focus. |
 | `FusionPair` paints two bodies | The interactive `FusionField` example controls their distance | Pointer capture and keyboard changes belong to the field. Pure rendering takes no focus. |
+| `Calendar` chooses dates or wall-clock times | `mode` describes the value. `presentation` describes its location. `quickSelect` proposes a value. | A highlighted day under the pointer never submits a form. The application resolves time zones and schedules. |
+| `Select` chooses options | `searchable` filters candidates. `multiple` and `selectionMode="apply"` stage a set. | Use `LiquidTokens` to parse new values from typed or pasted text. |
+| `MorphicChart` shows observations | A pointer or arrow key inspects a sample. Activation selects it. | A connected `MorphicTimeline` describes the accepted event set. Keep both views usable without the other. |
+| `RefreshControl` requests new data | Optional countdown and activity signals pause background updates. | The owner confirms completion, decides when to retry and supplies the latest successful timestamp. |
 
 The directory groups examples by these decisions. A new visual preset should start as a small example using existing props. Introduce a new public name when a caller must manage a distinct task.
+
+## Selection through time
+
+The date pill unfolds into a month. Turning the month into a year moves each day toward its corresponding dot. A range joins only adjacent cells on the same week row. Leave space between unrelated dates and keep the two endpoints recognizable. A preview can move as a pointer or keyboard focus changes. In a staged field only **Apply** replaces the accepted value. **Cancel** discards the draft, including a pending clear.
+
+The same distinction applies to data views. A refresh can leave readable rows in place. A transient error belongs to the affected region. A retained hidden panel can keep its draft while its background work is paused. Under reduced motion each view reaches its destination directly, with the same keyboard actions and final state.
 
 ## Patterns
 
@@ -612,6 +678,76 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 | `Input status={status}` | Adaptation | Pass `idle`, `validating`, `valid` or `invalid` with `statusLabel` and `message`. Match asynchronous results to the value that was checked. |
 | `Composer suggestions={prompts}` | Absorption | Move the suggestion to the editor and insert its text at the current selection. The host decides what happens on send. |
 
+## Calendar
+
+One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The first example at `#/components/Calendar` uses `expand` to unfold a date pill in place. Use the default `popover` to keep a toolbar in place, or `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+<Calendar label="Due date" presentation="expand" />
+<Calendar label="Review days" mode="multiple" maxSelections={5} name="days" />
+<Calendar
+  label="Activity window"
+  mode="range"
+  type="datetime"
+  name={['from', 'to']}
+  quickSelect
+  disableFuture
+  maxDays={31}
+  clearable
+/>
+```
+
+| Intent | Properties | Value |
+| --- | --- | --- |
+| One date | Defaults | `'2026-12-28'` or `null` |
+| An inclusive interval | `mode="range"` | `{ start, end }` or `null` |
+| Independent dates | `mode="multiple"` | A sorted array of unique local dates, empty when cleared |
+| One clock time or a same-day interval | `type="time"` with single or range mode | `HH:mm`, or two such values |
+| A date with its time, including across midnight | `type="datetime"` with single or range mode | `YYYY-MM-DDTHH:mm`, or two such values |
+
+Use `precision="second"` to include `:ss` in time values. Values represent wall time. The owner supplies any time zone conversion and resolves repeated hours at daylight saving changes. A date-only datetime bound includes the whole boundary day. `maxDays` counts calendar dates including both ends. `isDateDisabled(day)` also checks dates inside an interval. Set `disableFuture` for a local upper limit and provide a stable `now` for deterministic rendering. `weekStartsOn` defaults to Monday. `locale="zh-CN"` enables Chinese controls.
+
+The first range click creates a draft. Hover or move with the arrow keys to inspect a valid interval. Choose the second day in either order. A time interval on the same date must end at or after its start. Multiple dates and manual time edits use **Apply** by default. Set `confirm` for a staged date or range. Escape, Cancel and outside dismissal abandon the draft. A clear action in a staged editor also awaits confirmation.
+
+In multiple mode the count and selected dates share one row. Only this row scrolls as dates accumulate. This keeps the next day under the pointer, even if the popup opens above the field. Tab through the selected dates and press Enter to remove one. Focus moves to another date in the list or back to the grid when the list is empty.
+
+Paste a complete clock value in a time segment, for example `09:45` or `0945` at minute precision. An invalid clock leaves every segment unchanged. Arrow keys adjust values and move between segments. Enter in a segment focuses **Apply** when the draft is valid. A required date set must contain at least one day, including when selected by shortcut.
+
+`quickSelect` enables localized shortcuts. For datetime ranges, rolling windows include `endIsNow: true` with the sampled endpoint. Editing the clocks or choosing dates manually creates a fixed interval. `quickSelectLayout="menu"` opens directly to presets. A menu shortcut applies in one step unless `confirm` is set. **Custom range** opens the editor. An array of `{ label, value }` supplies application-specific choices. A value can be a pure function of the local clock. All shortcuts pass the same bounds, count and disabled-day checks as manual input.
+
+```tsx
+<Calendar
+  label="Review window"
+  type="time"
+  mode="range"
+  min="08:00"
+  max="18:00"
+  quickSelect={[{ label: 'Morning', value: { start: '09:00', end: '11:30' } }]}
+/>
+```
+
+Use `value` with `onValueChange` for controlled acceptance, or `defaultValue` for an initial value. The value on the trigger and in form data stays with the owner on rejection. A single `name` yields repeated entries for sets and ranges. A range can take two field names. Empty and disabled controls submit no values. `required` participates in native form validation. Use `form` to associate a field with a separate form.
+
+Arrow keys move by day or week. Home and End use the configured week boundary. Page Up and Page Down change month, with Shift for a year. Enter and Space choose the focused day. In the time editor, type digits, paste a complete time or use Up and Down on a segment. Press Escape to exit without applying.
+
+## Searchable choices and batches
+
+Use `Select searchable` to filter a known list. `allowCustomValue` permits creation and `clearable` permits clearing. Add `multiple` when the accepted value is a list. `selectionMode="apply"` keeps a private draft until confirmation and `maxValues` caps the selection. Provide `renderOption` or `renderValue` for richer labels. Keep each item's plain label available for search and assistive technology.
+
+`loadOptions({ query, cursor, signal })` returns a promise of `{ items, nextCursor? }`. Its pages supply the visible choices. Static `items` can supply labels for already selected values. Forward the abort signal, return a new cursor for each page, and change `loadKey` if the source or permissions change. The picker discards obsolete results and supports retry. Multiple choices submit repeated entries under one form name. See `#/components/Select/multiple`.
+
+Use `LiquidTokens` for an editable list instead. Configure `separators` and `parseToken` for pasted batches. Invalid or rejected input remains available to correct. `Input` and `LiquidTokens` accept `requiredIndicator` for visible requirement text. Keep the underlying validation rule on the field.
+
+Use `FieldLabel htmlFor="..."` with a native field's `id`. Give a compound control `aria-labelledby` pointing at `<FieldLabel id="...">`. The visible requirement marker and native or ARIA validation state have separate roles. A marker alone cannot prevent an empty submission.
+
+### Displaying an accepted interval
+
+Use `formatCalendarRange(range, locale)` for a compact `label` and the full `detail`. A saved relative interval uses its recorded end when matching a built-in shortcut. Opening a report later does not change that interval. Use `detail` as an accessible description when only the short label fits. Pass endpoints with the same precision.
+
+`#/components/data` shows a controlled calendar filtering a chart. Its timeline changes only after the new range is applied or a chart point is activated. The recipe groups observations by their calendar-day string.
+
 ## Editing focus
 
 Click into an empty field, then type. The editing surface takes on a light tint, including the joins between shapes. The label and caret follow the focus color. When a clear or send button separates, the tint follows the editable body as lines wrap. Keyboard focus on an action changes that action’s own material. In high contrast mode the focus contour follows the outer shape and skips internal seams.
@@ -662,7 +798,7 @@ Morphic Table is the first component of this family. Keep column alignment, text
 
 Define `MorphicColumn<Row>[]` and supply `rows` and `getRowId`. Each row and column needs a unique, nonempty string ID. Keep IDs stable across edits, filtering, sorting and pagination. Create fresh row objects and arrays when values change. Use `value(row)` for the scalar being sorted, searched, filtered, grouped or edited. Use `render(row)` for a visual cell. `compare(a,b)` overrides the default numeric or locale-aware comparison. `choices` maps stored values to display labels.
 
-The component uses a native `table`, column headers and separate row groups. It paginates supplied records in memory. It has no data fetching, spreadsheet cursor, virtualization or persistence layer. Wrap it in a container with space to shrink. Narrow views scroll horizontally within the table and show the quick filter as a picker.
+The component uses a native `table`, column headers and separate row groups. By default it paginates supplied records in memory. Fetching, persistence and business permissions belong to the application. Wrap it in a container with space to shrink. Narrow views scroll horizontally within the table and show the quick filter as a picker.
 
 ## Working with a view
 
@@ -678,11 +814,31 @@ The component uses a native `table`, column headers and separate row groups. It 
 - Give actions unique, nonempty IDs. Each ID identifies a single operation. Action `scope` is `row`, `selection` or `both`. An omitted scope enables both. Pass `disabled` for operations that do not apply and `destructive: true` to keep a dangerous action still. Open the menu with a row action button, right-click or Shift+F10 on the row. Business confirmation belongs to the owner.
 - Supply `loading`, `error` or `empty` for non-data states. Existing controls keep their position. Error and loading states hide row and batch actions. A filtered empty result offers a way to clear the active constraints.
 
+## Server-owned pages
+
+Supply `manual={{ total }}` with the rows for one accepted page. The application applies the requested query, filters, sort, grouping and page. Keep the displayed `view` and `rows` synchronized and guard against late responses in the owner. Optional `quickCounts`, `quickTotal` and `groupCounts` carry totals from the server. Without a full group count, `countScope` reports the page scope.
+
+Use `selectedIds` to preserve a selection across pages. Supply `selectedRows` for records outside the visible page when commands need them. A batch command waits until all selected IDs resolve. Retain unsaved edits outside the table if the server removes their rows from the supplied page. `pageSizes` offers a size menu. Pair `pageSize` with `onPageSizeChange` when the owner controls it. Changing page size requests page one.
+
+`density="compact"` reduces row spacing. `onRowActivate` gives a row its own action. Clicks on editors, checkboxes or menus keep their individual meaning. Try the table examples for loading, retry, refreshing existing rows and a custom footer.
+
+For a native table, spread `getRowActivationProps(() => openRecord(row.id))` on each actionable `tr`. Enter and Space activate the focused row. Selecting text, cancelling a pointer gesture or using a nested control leaves the row action alone. The helper keeps the table semantics. Pass a localized `description` or `language: 'zh'` as an option.
+
+## Charts and events
+
+`MorphicChart` draws equally spaced observations in the supplied order. Choose a line, `variant="bar"` or a compact `variant="sparkline"`. `stacked` accumulates positive and negative bar segments separately. Keep missing values distinct from zero. Supply a common unit and a plain label for each series. A table exposes the underlying observations. Group uneven source times into comparable buckets in the application.
+
+Inspect a point with the pointer or arrow keys. `onPointSelect(point, index)` requests selection on deliberate activation. `selectedPointId` keeps the accepted point with its owner. `selectableRange` offers separate start and end controls. `dragRange` also enables horizontal selection over the plot and keeps both sliders available for keyboard input. Dragging previews the interval. Releasing the pointer requests a change through `onRangeChange`. Set `range` to the accepted pair of point IDs. Filtering other views is an application decision.
+
+`MorphicTimeline` keeps timestamps aligned and preserves the supplied event order. Each event has a stable ID, time and title. Include `dateTime` for a machine-readable timestamp and `details` for in-place expansion. `expandedIds` can be controlled. Always provide status text when tone conveys meaning. Vertical spacing follows content height.
+
 ## Reusable parts
 
 | Export | Purpose |
 | --- | --- |
 | `MorphicTable` | Composes the data view, grouping, selection, editor and actions. |
+| `MorphicSortButton` | Request a sort from a custom header. Put `aria-sort` on the sorted `th` so the accepted direction is available to assistive technology. |
+| `ErrorState` | Keep a failed region visible through a retry. A resolved retry promise releases the button. The owner decides when to replace the error with content. |
 | `Input` | Combine `clearable` and `filters` to search and refine the result in one field. |
 | `RadioGroup segmented` | Choose one preset view. A compact `Select` presents the same value on narrow screens. |
 | `Checkbox size="compact"` | Toggle a condition or row with a label. A page can be partially selected with `checked="mixed"`. |
@@ -696,7 +852,11 @@ The table keeps a native `MorphicCheckbox` input for selection, sharing the same
 
 ## Project tasks example
 
-The example uses fictional tasks. Activity, status and edits live in the current example. Reset restores the initial records. The page uses the same public imports as an installed package. The [published guide](https://fantasy194.github.io/morphic/docs/data.md) includes both files.
+The example uses fictional tasks. Activity, status and edits live in the current example. Reset restores the initial records. The page uses the same public imports as an installed package. The generated guide includes the source and styles for both recipes.
+
+## Project activity example
+
+The activity section below the task table is an independent data set. A controlled `Calendar mode="range" confirm` selects from thirty local dates. Each point ID is its calendar date. Only applying a range filters the chart. A selected day inside the new range stays selected. Otherwise the timeline moves to the new end date. Use Home, End or the arrow keys to inspect a point, then Enter or Space to display its events. A zero count produces an empty timeline for that day. The calendar's **Cancel** action leaves the chart and event list intact.
 
 ## Tasks.tsx
 
@@ -1043,6 +1203,173 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+## Activity.tsx
+
+```tsx
+import { useState } from 'react';
+import {
+  Calendar,
+  MorphicChart,
+  MorphicTimeline,
+  SectionHeader,
+  Surface,
+  type CalendarRange,
+  type MorphicTimelineEvent,
+} from '@fantasy194/morphic';
+import './activity.css';
+
+// Each bucket is one local calendar day. Keep it stable across language changes.
+function sampleDays() {
+  const today = new Date();
+  return Array.from({ length: 30 }, (_, i) => {
+    const stamp = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + i - 29);
+    return new Date(stamp).toISOString().slice(0, 10);
+  });
+}
+
+export default function Activity({ locale = 'en' }: { locale?: string }) {
+  const zh = locale.startsWith('zh');
+  const [days] = useState(sampleDays);
+  const [range, setRange] = useState<CalendarRange>({ start: days[23], end: days[29] });
+  const [selected, setSelected] = useState(range.end);
+  const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const samples = [
+    ['09:15', 'Opened a review', '发起评审'],
+    ['10:40', 'Updated the prototype', '更新原型'],
+    ['13:20', 'Resolved a comment', '解决评论'],
+    ['15:05', 'Approved the change', '通过变更'],
+    ['16:30', 'Published release notes', '发布更新说明'],
+  ];
+  const counts = [2, 4, 3, 5, 1, 0, 3];
+  const points = days
+    .map((id, index) => ({
+      id,
+      label: date.format(new Date(id + 'T00:00:00Z')),
+      values: { events: counts[index % counts.length] },
+    }))
+    .filter(({ id }) => id >= range.start && id <= range.end);
+  const point = points.find(({ id }) => id === selected) ?? points[points.length - 1];
+  const events: MorphicTimelineEvent[] = samples.slice(0, point.values.events).map(([time, en, cn]) => ({
+    id: point.id + 'T' + time,
+    dateTime: point.id + 'T' + time,
+    time,
+    title: zh ? cn : en,
+  }));
+  return (
+    <section className="activity-example" aria-label={zh ? '项目动态' : 'Project activity'}>
+      <SectionHeader
+        title={zh ? '项目动态' : 'Project activity'}
+        description={
+          zh
+            ? '选择日期范围，再选择一天查看示例记录。'
+            : 'Choose a date range, then select a day to see its sample events.'
+        }
+        actions={
+          <Calendar
+            label={zh ? '动态日期范围' : 'Activity dates'}
+            mode="range"
+            size="compact"
+            locale={locale}
+            min={days[0]}
+            max={days[29]}
+            value={range}
+            quickSelect
+            confirm
+            required
+            onValueChange={(next) => {
+              if (!next) return;
+              setRange(next);
+              if (selected < next.start || selected > next.end) setSelected(next.end);
+            }}
+          />
+        }
+      />
+      <Surface className="activity-summary" radius={16}>
+        <MorphicChart
+          label={zh ? '每日动态' : 'Daily events'}
+          variant="bar"
+          locale={locale}
+          points={points}
+          series={[{ id: 'events', label: zh ? '记录数' : 'Events' }]}
+          selectedPointId={point.id}
+          onPointSelect={({ id }) => setSelected(id)}
+          messages={
+            zh
+              ? {
+                  table: '查看数据表',
+                  point: '日期',
+                  selected: '已选择',
+                  selectPoint: '选择日期',
+                  selectHint: '点击日期，或用方向键定位后按回车。',
+                }
+              : { selectHint: 'Click a day, or use the arrow keys and press Enter.' }
+          }
+        />
+        <div className="activity-events">
+          <SectionHeader title={<time dateTime={point.id}>{point.label}</time>} headingLevel={3} />
+          {events.length ? (
+            <MorphicTimeline label={zh ? '当日动态' : 'Events on this day'} events={events} />
+          ) : (
+            <p>{zh ? '当天没有动态。' : 'No activity on this day.'}</p>
+          )}
+        </div>
+      </Surface>
+    </section>
+  );
+}
+```
+
+## activity.css
+
+```css
+.activity-example {
+  container-type: inline-size;
+  margin-block: 36px 16px;
+}
+
+.activity-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+  padding: clamp(16px, 3cqi, 32px);
+}
+
+.activity-events {
+  border-inline-start: 1px solid var(--mp-line);
+  padding-inline-start: 24px;
+  min-width: 0;
+}
+
+.activity-events .mp-section-header {
+  margin-bottom: 16px;
+}
+
+.activity-events .mp-section-header__title {
+  font-size: 1rem;
+}
+
+.activity-events p {
+  color: var(--mp-muted);
+  font-size: 0.875rem;
+}
+
+@container (max-width: 680px) {
+  .activity-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .activity-events {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--mp-line);
+    padding-inline-start: 0;
+    padding-block-start: 16px;
+  }
+}
+```
+
 ---
 
 # Playlist explorer
@@ -1385,7 +1712,9 @@ Only changing digits roll. A hint of blur follows their speed and clears as they
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Number
 
 ```tsx
 import { useState } from 'react';
@@ -1416,6 +1745,51 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
           <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="2" />
         </svg>
+      </Button>
+    </div>
+  );
+}
+```
+
+### Currency
+
+Format a changing amount with Intl currency options. The accessible value updates immediately.
+
+```tsx
+import { useState } from 'react';
+import { Button, RollingNumber } from '@fantasy194/morphic';
+
+function Amount({ value, locale }: { value: number | null; locale: string }) {
+  const zh = locale.startsWith('zh');
+  if (value === null || !Number.isFinite(value)) {
+    return <span>{zh ? '暂无金额' : 'Amount unavailable'}</span>;
+  }
+  return (
+    <RollingNumber
+      value={value}
+      locale={zh ? 'zh-CN' : 'en-US'}
+      format={{ style: 'currency', currency: 'USD', currencyDisplay: 'code' }}
+    />
+  );
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [amount, setAmount] = useState(1280.5);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+      <div style={{ display: 'grid', gap: 4 }}>
+        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>{zh ? '示例预算' : 'Sample budget'}</span>
+        <output style={{ fontSize: 'clamp(24px, 4vw, 34px)', fontWeight: 700 }}>
+          <Amount value={amount} locale={locale} />
+        </output>
+        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+          {zh ? '待定预算：' : 'Pending budget: '}
+          <Amount value={null} locale={locale} />
+        </span>
+      </div>
+      <Button variant="secondary" size="compact" onClick={() => setAmount((value) => value + 25)}>
+        {zh ? '增加 25' : 'Add 25'}
       </Button>
     </div>
   );
@@ -1457,7 +1831,9 @@ Switch between related panels. The selected surface expands, travels to the new 
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Horizontal
 
 ```tsx
 import { GooeyTabs } from '@fantasy194/morphic';
@@ -1470,6 +1846,45 @@ export default function Example() {
         { value: 'all', label: 'All', content: '24 tracks' },
         { value: 'liked', label: 'Liked', content: '8 favorites' },
         { value: 'recent', label: 'Recent', content: '5 recently played' },
+      ]}
+    />
+  );
+}
+```
+
+### Vertical tabs
+
+Move focus with up and down, then activate a panel with Enter or Space.
+
+```tsx
+import { GooeyTabs } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <GooeyTabs
+      label={zh ? '内容视图' : 'Content views'}
+      orientation="vertical"
+      activateOnFocus={false}
+      items={[
+        {
+          value: 'summary',
+          label: zh ? '摘要' : 'Summary',
+          icon: <span>◫</span>,
+          content: zh ? '查看内容摘要。' : 'Review the summary.',
+        },
+        {
+          value: 'history',
+          label: zh ? '历史' : 'History',
+          icon: <span>◷</span>,
+          content: zh ? '查看最近的更新。' : 'Review recent updates.',
+        },
+        {
+          value: 'settings',
+          label: zh ? '设置' : 'Settings',
+          icon: <span>⚙</span>,
+          content: zh ? '管理显示方式。' : 'Manage the display.',
+        },
       ]}
     />
   );
@@ -1502,14 +1917,17 @@ interface SelectionProps {
 export interface GooeyTabsProps extends SelectionProps {
     items: readonly (Choice & {
         content: ReactNode;
+        icon?: ReactNode;
     })[];
-    /** Keep inactive panels in the DOM, for example to retain a form draft. */
+    /** Retain drafts in hidden panels. usePageActivity reports false in an inactive panel. */
     keepMounted?: boolean;
     activateOnFocus?: boolean;
+    /** Vertical tabs use up/down keys and keep the panel beside the list. */
+    orientation?: 'horizontal' | 'vertical';
 }
 
 /** Tabs for switching content. Use RadioGroup with segmented for changing a value. */
-export declare function GooeyTabs({ label, items, value, defaultValue, className, onValueChange, keepMounted, activateOnFocus, dir, }: GooeyTabsProps): import("react").JSX.Element;
+export declare function GooeyTabs({ label, items, value, defaultValue, className, onValueChange, keepMounted, activateOnFocus, orientation, dir, }: GooeyTabsProps): import("react").JSX.Element;
 ```
 
 ---
@@ -1831,6 +2249,40 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Loading
+
+Keep the action named while work is in progress. The result changes only when the operation completes.
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+      <Button
+        loading={loading}
+        onClick={() => {
+          setLoading(true);
+          timer.current = setTimeout(() => {
+            setSaved(true);
+            setLoading(false);
+          }, 1200);
+        }}
+      >
+        {zh ? '保存草稿' : 'Save draft'}
+      </Button>
+      <span role="status">{saved ? (zh ? '已保存' : 'Saved') : zh ? '尚未保存' : 'Not saved yet'}</span>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -1852,6 +2304,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     strength?: number;
     /** Accessible name for icon-only content. Enables the circular action surface. */
     iconLabel?: string;
+    /** Work is in progress. Prevents repeated activation without changing the accessible name. */
+    loading?: boolean;
 }
 
 /** A native button with spring feedback, optional attraction and icon-only presentation. */
@@ -1894,6 +2348,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     strength?: number;
     /** Accessible name for icon-only content. Enables the circular action surface. */
     iconLabel?: string;
+    /** Work is in progress. Prevents repeated activation without changing the accessible name. */
+    loading?: boolean;
 }
 
 export interface MagneticButtonProps extends Omit<ButtonProps, 'magnetic'> {
@@ -1920,6 +2376,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     strength?: number;
     /** Accessible name for icon-only content. Enables the circular action surface. */
     iconLabel?: string;
+    /** Work is in progress. Prevents repeated activation without changing the accessible name. */
+    loading?: boolean;
 }
 
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-label' | 'aria-labelledby' | 'iconLabel'> {
@@ -1940,13 +2398,46 @@ Change a setting immediately. The thumb swells as it moves and settles into its 
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Setting
 
 ```tsx
 import { Switch } from '@fantasy194/morphic';
 
 export default function Example() {
   return <Switch name="autoplay" label="Autoplay" defaultChecked />;
+}
+```
+
+### Pending change
+
+Keep the accepted switch value while a change is pending. Disable repeated changes until it completes.
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import { Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [checked, setChecked] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <Switch
+      label={zh ? '同步收藏' : 'Sync bookmarks'}
+      checked={checked}
+      loading={loading}
+      onCheckedChange={(next) => {
+        setLoading(true);
+        timer.current = setTimeout(() => {
+          setChecked(next);
+          setLoading(false);
+        }, 1200);
+      }}
+    />
+  );
 }
 ```
 
@@ -1965,6 +2456,8 @@ export interface SwitchProps extends Omit<SwitchRootProps, 'children' | 'classNa
     label?: React.ReactNode;
     className?: string;
     onCheckedChange?: (checked: boolean) => void;
+    /** Keep the accepted value visible and prevent changes while work is in progress. */
+    loading?: boolean;
 }
 
 /** An accessible switch with a springing thumb and a native form value. */
@@ -2520,6 +3013,138 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Async suggestion
+
+Use endAction for a locally simulated suggestion. Review the proposal and see how a host can decline it without replacing the draft.
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import { Button, Input, Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [name, setName] = useState('');
+  const [proposal, setProposal] = useState('');
+  const [phase, setPhase] = useState<'idle' | 'working' | 'error' | 'refused'>('idle');
+  const [accept, setAccept] = useState(true);
+  const [simulateError, setSimulateError] = useState(false);
+  const request = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      request.current += 1;
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  function change(next: string) {
+    request.current += 1;
+    setName(next);
+    setProposal('');
+    setPhase('idle');
+  }
+
+  function suggest() {
+    const id = ++request.current;
+    const source = name.trim();
+    const fail = simulateError;
+    setProposal('');
+    setPhase('working');
+    timer.current = setTimeout(() => {
+      if (id !== request.current) return;
+      if (fail) {
+        setPhase('error');
+        return;
+      }
+      setProposal(source ? `${source} Studio` : 'North Studio');
+      setPhase('idle');
+    }, 700);
+  }
+
+  function apply() {
+    if (!accept) {
+      setPhase('refused');
+      return;
+    }
+    change(proposal);
+  }
+
+  return (
+    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }} aria-busy={phase === 'working'}>
+      <Input
+        label={zh ? '项目名称' : 'Project name'}
+        name="project"
+        required
+        requiredIndicator={zh ? '必填' : 'Required'}
+        value={name}
+        onValueChange={change}
+        placeholder={zh ? '输入名称，或获取建议' : 'Enter a name or request a suggestion'}
+        hint={
+          zh
+            ? '建议在本地模拟生成；编辑内容不会被旧结果覆盖。'
+            : 'Suggestions are simulated locally. Editing prevents an older result from replacing your draft.'
+        }
+        endAction={{
+          label:
+            phase === 'working'
+              ? zh
+                ? '正在生成建议'
+                : 'Generating suggestion'
+              : zh
+                ? '生成建议'
+                : 'Generate suggestion',
+          disabled: phase === 'working',
+          onClick: suggest,
+          icon: (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path
+                d="M12 3 14 9l6 3-6 2-2 6-2-6-6-2 6-3 2-6Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ),
+        }}
+      />
+      <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
+        <Switch label={zh ? '接受建议' : 'Accept proposal'} checked={accept} onCheckedChange={setAccept} />
+        <Switch
+          label={zh ? '模拟失败' : 'Simulate failure'}
+          checked={simulateError}
+          onCheckedChange={setSimulateError}
+        />
+      </div>
+      <div
+        role="status"
+        aria-live="polite"
+        style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}
+      >
+        {phase === 'working' && (zh ? '正在生成建议…' : 'Generating a suggestion…')}
+        {phase === 'error' && (zh ? '未能生成建议，请重试。' : 'Could not generate a suggestion. Try again.')}
+        {phase === 'refused' &&
+          (zh
+            ? '宿主未接受建议，原内容已保留。'
+            : 'The host declined the proposal. Your draft is unchanged.')}
+        {proposal && (
+          <span>
+            {zh ? '建议：' : 'Suggestion: '}
+            {proposal}
+          </span>
+        )}
+      </div>
+      {proposal && (
+        <div>
+          <Button onClick={apply}>{zh ? '使用建议' : 'Use suggestion'}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -2554,6 +3179,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
     label?: React.ReactNode;
     /** Keep the label for assistive technology while hiding it visually. */
     hideLabel?: boolean;
+    /** Optional visible indicator when the native input is required. */
+    requiredIndicator?: React.ReactNode;
     hint?: React.ReactNode;
     error?: React.ReactNode;
     /** Reveal a clear action while the input has a value. */
@@ -2676,6 +3303,365 @@ export interface AdaptiveValidationProps extends LiquidFieldProps {
 
 /** @deprecated Use Input with `status` and `message`. */
 export declare const AdaptiveValidation: React.ForwardRefExoticComponent<AdaptiveValidationProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+---
+
+# FieldLabel
+
+Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useId } from 'react';
+import { FieldLabel } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const nameId = useId();
+  const groupId = useId();
+  return (
+    <div style={{ display: 'grid', gap: 16, width: 'min(100%, 420px)' }}>
+      <div style={{ display: 'grid', gap: 8 }}>
+        <FieldLabel htmlFor={nameId} required requiredIndicator={zh ? '必填' : 'Required'}>
+          {zh ? '项目名称' : 'Project name'}
+        </FieldLabel>
+        <input
+          id={nameId}
+          name="project"
+          required
+          style={{
+            boxSizing: 'border-box',
+            width: '100%',
+            minHeight: 44,
+            padding: '0 12px',
+            border: '1px solid var(--mp-line)',
+            borderRadius: 10,
+            background: 'var(--mp-surface)',
+            color: 'var(--mp-text)',
+            font: 'inherit',
+          }}
+        />
+      </div>
+      <div style={{ display: 'grid', gap: 8 }}>
+        <FieldLabel id={groupId}>{zh ? '项目功能' : 'Project features'}</FieldLabel>
+        <div role="group" aria-labelledby={groupId} style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+          <label>
+            <input type="checkbox" defaultChecked /> {zh ? '搜索' : 'Search'}
+          </label>
+          <label>
+            <input type="checkbox" /> {zh ? '笔记' : 'Notes'}
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+/** A label for a native control or an accessible name for a composite control. */
+export interface FieldLabelProps extends React.HTMLAttributes<HTMLElement> {
+    /** Associate a native control. Without this prop, use `id` with `aria-labelledby`. */
+    htmlFor?: string;
+    /** Display the indicator; the control must also expose its own required state. */
+    required?: boolean;
+    /** Optional noninteractive visual indicator, hidden from assistive technology. */
+    requiredIndicator?: React.ReactNode;
+}
+
+/** Keep a field's visible label and optional required indicator together. */
+export declare const FieldLabel: React.ForwardRefExoticComponent<FieldLabelProps & React.RefAttributes<HTMLElement>>;
+```
+
+---
+
+# Calendar
+
+Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Date
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+  return (
+    <Calendar
+      label={zh ? '截止日期' : 'Due date'}
+      locale={locale}
+      defaultValue={today}
+      presentation="expand"
+    />
+  );
+}
+```
+
+### Date range
+
+Choose two dates in either order or use a shortcut. Apply confirms a range of up to 31 days through today.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <Calendar
+      mode="range"
+      label={zh ? '统计区间' : 'Reporting period'}
+      locale={locale}
+      name={['from', 'to']}
+      maxDays={31}
+      quickSelect
+      disableFuture
+      confirm
+      clearable
+    />
+  );
+}
+```
+
+### Multiple
+
+Choose up to five dates across months. Remove a date from the list or select it again. Apply confirms the set.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <Calendar
+      mode="multiple"
+      label={zh ? '评审日期' : 'Review dates'}
+      locale={locale}
+      name="days"
+      maxSelections={5}
+      clearable
+      quickSelect
+    />
+  );
+}
+```
+
+### Date & time
+
+Set both endpoints to the minute. Shortcuts ending now use the local clock. You can edit either time before applying.
+
+```tsx
+import { useState } from 'react';
+import { Calendar, type CalendarRange } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [period, setPeriod] = useState<CalendarRange | null>(null);
+  return (
+    <Calendar
+      type="datetime"
+      mode="range"
+      label={zh ? '活动时段' : 'Activity window'}
+      locale={locale}
+      name={['start', 'end']}
+      value={period}
+      onValueChange={setPeriod}
+      quickSelect
+      disableFuture
+      clearable
+    />
+  );
+}
+```
+
+### Time range
+
+Type a start and end time or use a preset. Arrow keys adjust hours and minutes. This example accepts times between 08:00 and 18:00.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <Calendar
+      type="time"
+      mode="range"
+      locale={locale}
+      label={zh ? '专注时段' : 'Focus time'}
+      name="interval"
+      min="08:00"
+      max="18:00"
+      clearable
+      quickSelect={[
+        { label: zh ? '晨会' : 'Standup', value: { start: '09:00', end: '09:15' } },
+        { label: zh ? '下午' : 'Afternoon', value: { start: '13:00', end: '17:30' } },
+      ]}
+    />
+  );
+}
+```
+
+### Quick select
+
+Choose a recent interval in one step, or open Custom range to edit precise local times down to the second.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <Calendar
+      type="datetime"
+      mode="range"
+      precision="second"
+      size="compact"
+      locale={locale}
+      label={zh ? '记录时段' : 'Log window'}
+      quickSelect
+      quickSelectLayout="menu"
+      disableFuture
+      clearable
+      name={['from', 'to']}
+    />
+  );
+}
+```
+
+### Inline
+
+Choose a weekday on the calendar. Weekend dates are disabled for both manual selection and shortcuts.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <Calendar
+      presentation="inline"
+      locale={locale}
+      label={zh ? '工作日' : 'Working day'}
+      isDateDisabled={(day) => [0, 6].includes(new Date(day + 'T00:00:00Z').getUTCDay())}
+      quickSelect
+      clearable
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface CalendarRange {
+    start: string;
+    end: string;
+    /** A relative date-time preset ended at the clock reading supplied to this change. */
+    endIsNow?: boolean;
+}
+
+/** A compact label and the full endpoints for a previously accepted interval.
+ * Relative captions use its saved end as the clock, even when read days later. */
+export declare function formatCalendarRange(range: CalendarRange, locale?: string): {
+    label: string;
+    detail: string;
+};
+
+export interface CalendarPreset<T> {
+    label: string;
+    /** Resolved when the panel opens and again at activation. Keep this callback pure. */
+    value: T | ((now: Date) => T);
+}
+
+interface CalendarField<T> {
+    value?: T;
+    defaultValue?: T;
+    onValueChange?: (value: T) => void;
+    /** Use localized shortcuts or supply domain-specific choices. Bounds still apply. */
+    quickSelect?: boolean | readonly CalendarPreset<NonNullable<T>>[];
+}
+
+interface CalendarBaseProps {
+    /** Accessible name of this date or time field. */
+    label: string;
+    /** The compact popover anchors to its field. Expand unfolds in place. Inline keeps the editor visible. */
+    presentation?: 'popover' | 'expand' | 'inline';
+    placeholder?: string;
+    size?: 'default' | 'compact';
+    /** English and Chinese controls. Dates use the requested Gregorian locale. */
+    locale?: string;
+    /** 0 = Sunday. Defaults to 1 (Monday). */
+    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+    /** Optional seconds in both the display and the submitted wall-clock value. */
+    precision?: 'minute' | 'second';
+    /** In menu mode, a shortcut commits immediately unless confirm is true. */
+    quickSelectLayout?: 'inline' | 'menu';
+    /** Initial month as YYYY-MM when no date has been selected. */
+    defaultMonth?: string;
+    /** Inclusive bounds. A date-only bound on a datetime covers that entire day. */
+    min?: string;
+    max?: string;
+    /** Blocks future calendar days and future date-times, including shortcuts. */
+    disableFuture?: boolean;
+    /** Receives a local YYYY-MM-DD even for datetime. Applies to every day inside a range. */
+    isDateDisabled?: (date: string) => boolean;
+    /** Date-only choices can be staged. Manual time edits always require Apply. */
+    confirm?: boolean;
+    clearable?: boolean;
+    disabled?: boolean;
+    required?: boolean;
+    form?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Supply a stable local clock for tests and server rendering near a date boundary. */
+    now?: () => Date;
+    className?: string;
+}
+
+export type CalendarProps = CalendarBaseProps & ((CalendarField<string | null> & {
+    mode?: 'single';
+    type?: 'date' | 'datetime' | 'time';
+    name?: string;
+}) | (CalendarField<CalendarRange | null> & {
+    mode: 'range';
+    type?: 'date' | 'datetime' | 'time';
+    /** One repeated field or separate names for the ordered start and end. */
+    name?: string | readonly [string, string];
+    /** Inclusive count of calendar days. */
+    maxDays?: number;
+}) | (CalendarField<string[]> & {
+    mode: 'multiple';
+    type?: 'date';
+    name?: string;
+    maxSelections?: number;
+}));
+
+/** A local date, date range, date set or wall-clock interval. Values use
+ * YYYY-MM-DD, HH:mm or YYYY-MM-DDTHH:mm without an implicit UTC conversion. */
+export declare function Calendar(props: CalendarProps): React.JSX.Element;
 ```
 
 ---
@@ -2957,7 +3943,9 @@ A list unfolds from the arrow and folds back on selection or Escape. The moving 
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Single
 
 ```tsx
 import { Select } from '@fantasy194/morphic';
@@ -3013,6 +4001,114 @@ export default function Example() {
 }
 ```
 
+### Search and create
+
+Search choices, add a custom value or clear the field. The accepted value remains available to its owner.
+
+```tsx
+import { useState } from 'react';
+import { Select } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [value, setValue] = useState('');
+  return (
+    <Select
+      label={zh ? '工作地点' : 'Work location'}
+      placeholder={zh ? '选择或输入地点' : 'Choose or add a location'}
+      items={[
+        { value: 'studio', label: zh ? '工作室' : 'Studio' },
+        { value: 'home', label: zh ? '家中' : 'Home' },
+        { value: 'library', label: zh ? '图书馆' : 'Library' },
+      ]}
+      value={value}
+      onValueChange={setValue}
+      searchable
+      clearable
+      allowCustomValue
+      messages={
+        zh
+          ? {
+              search: '搜索或输入新地点',
+              clear: '清除选择',
+              empty: '没有匹配项',
+              create: (text) => `添加“${text}”`,
+            }
+          : undefined
+      }
+    />
+  );
+}
+```
+
+### Multiple and paged
+
+Search paged choices and apply up to three. Cancel or dismiss to discard the draft.
+
+```tsx
+import { useCallback, useState } from 'react';
+import { Select } from '@fantasy194/morphic';
+
+const topics = [
+  { value: 'design', en: 'Design', zh: '设计' },
+  { value: 'research', en: 'Research', zh: '研究' },
+  { value: 'writing', en: 'Writing', zh: '写作' },
+  { value: 'coding', en: 'Coding', zh: '编程' },
+  { value: 'testing', en: 'Testing', zh: '测试' },
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [values, setValues] = useState<string[]>(['design']);
+  const loadOptions = useCallback(
+    async ({ query, cursor }: { query: string; cursor?: string | number | boolean; signal: AbortSignal }) => {
+      const matching = topics
+        .map((topic) => ({ value: topic.value, label: zh ? topic.zh : topic.en }))
+        .filter((topic) => topic.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+      const start = typeof cursor === 'number' ? cursor : 0;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      return {
+        items: matching.slice(start, start + 3),
+        nextCursor: start + 3 < matching.length ? start + 3 : undefined,
+      };
+    },
+    [zh],
+  );
+  return (
+    <Select
+      label={zh ? '感兴趣的话题' : 'Topics of interest'}
+      placeholder={zh ? '选择话题' : 'Choose topics'}
+      items={topics.map((topic) => ({ value: topic.value, label: zh ? topic.zh : topic.en }))}
+      multiple
+      value={values}
+      onValueChange={setValues}
+      selectionMode="apply"
+      maxValues={3}
+      clearable
+      searchable
+      loadOptions={loadOptions}
+      loadKey={locale}
+      messages={
+        zh
+          ? {
+              search: '搜索话题',
+              clear: '清除选择',
+              empty: '没有匹配话题',
+              loading: '正在加载…',
+              loadMore: '加载更多',
+              retry: '重试',
+              pageError: '无法继续加载，请重试',
+              apply: '应用',
+              cancel: '取消',
+              limit: (maximum) => `最多选择 ${maximum} 项`,
+            }
+          : undefined
+      }
+    />
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -3026,14 +4122,38 @@ export interface SelectItem {
     /** Decorative only. The option label stays available for typeahead. */
     icon?: React.ReactNode;
     disabled?: boolean;
+    /** Additional local-search terms; not shown in the option label. */
+    searchTerms?: string[];
 }
 
-export interface SelectProps {
+export type SelectCursor = string | number | boolean;
+
+export type SelectOptionsLoader = (request: {
+    query: string;
+    cursor?: SelectCursor;
+    signal: AbortSignal;
+}) => Promise<{
+    items: SelectItem[];
+    nextCursor?: SelectCursor;
+}>;
+
+export interface SelectMessages {
+    search?: string;
+    clear?: string;
+    empty?: string;
+    loading?: string;
+    loadMore?: string;
+    retry?: string;
+    pageError?: string;
+    apply?: string;
+    cancel?: string;
+    create?: (value: string) => string;
+    limit?: (maximum: number) => string;
+}
+
+interface SelectCommonProps {
     label: string;
     items: SelectItem[];
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (value: string) => void;
     name?: string;
     form?: string;
     disabled?: boolean;
@@ -3041,10 +4161,45 @@ export interface SelectProps {
     className?: string;
     /** Compact keeps the same material and behavior in dense toolbars. */
     size?: 'default' | 'compact';
+    searchable?: boolean;
+    clearable?: boolean;
+    allowCustomValue?: boolean;
+    /** Supplying a loader makes its pages authoritative for the visible list. */
+    loadOptions?: SelectOptionsLoader;
+    /** Change this when the loader's surrounding data scope changes. */
+    loadKey?: string | number;
+    searchDebounceMs?: number;
+    loading?: boolean;
+    error?: string;
+    onRetry?: () => void;
+    renderOption?: (item: SelectItem) => React.ReactNode;
+    renderValue?: (item: SelectItem) => React.ReactNode;
+    messages?: SelectMessages;
 }
 
-/** A labelled, form-compatible single-choice select. */
-export declare function Select({ label, items, value, defaultValue, onValueChange, name, form, disabled, className, placeholder, size, }: SelectProps): React.JSX.Element;
+export interface SelectProps extends SelectCommonProps {
+    multiple?: false;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+}
+
+export interface MultipleSelectProps extends SelectCommonProps {
+    multiple: true;
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[]) => void;
+    /** In apply mode, dismissal discards the draft and Apply proposes it to the host. */
+    selectionMode?: 'instant' | 'apply';
+    maxValues?: number;
+}
+
+/** A labelled, form-compatible choice field, with optional search and multiple selection. */
+export declare function Select(props: MultipleSelectProps): React.JSX.Element;
+
+export declare function Select(props: SelectProps | MultipleSelectProps): React.JSX.Element;
+
+export declare function Select(props: SelectProps): React.JSX.Element;
 ```
 
 ---
@@ -3595,18 +4750,91 @@ Grow a non-modal surface from its trigger. Put filters or other contextual setti
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Connected
 
 ```tsx
 import { useState } from 'react';
 import { Checkbox, MorphingPopover } from '@fantasy194/morphic';
 
-export default function Example() {
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
   const [pinned, setPinned] = useState(true);
   return (
-    <MorphingPopover title="Filter tracks" trigger="More filters">
-      <Checkbox label="Favorites only" checked={pinned} onCheckedChange={setPinned} />
+    <MorphingPopover
+      title={zh ? '筛选曲目' : 'Filter tracks'}
+      trigger={zh ? '更多筛选' : 'More filters'}
+      closeLabel={zh ? '关闭' : 'Close popover'}
+    >
+      <Checkbox label={zh ? '仅收藏曲目' : 'Favorites only'} checked={pinned} onCheckedChange={setPinned} />
     </MorphingPopover>
+  );
+}
+```
+
+### Anchored editor
+
+Open a panel as wide as its trigger. The editor receives focus on open. Save to rename this view or press Escape to discard the draft.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, Input, MorphingPopover } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [name, setName] = useState(zh ? '本周计划' : 'This week');
+  const [draft, setDraft] = useState(name);
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const valid = !!draft.trim() && draft.trim().length <= 24;
+  return (
+    <div style={{ display: 'grid', width: 'min(100%, 300px)', overflowWrap: 'anywhere' }}>
+      <MorphingPopover
+        trigger={(zh ? '重命名 · ' : 'Rename · ') + name}
+        title={zh ? '重命名视图' : 'Rename view'}
+        closeLabel={zh ? '关闭' : 'Close'}
+        width="trigger"
+        minWidth={240}
+        side="top"
+        gap={8}
+        initialFocusRef={field}
+        open={open}
+        onOpenChange={(next) => {
+          if (next) setDraft(name);
+          setOpen(next);
+        }}
+      >
+        <form
+          style={{ display: 'grid', gap: 12 }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (valid) {
+              setName(draft.trim());
+              setOpen(false);
+            }
+          }}
+        >
+          <Input
+            ref={field}
+            label={zh ? '视图名称' : 'View name'}
+            value={draft}
+            maxLength={24}
+            onChange={(e) => setDraft(e.target.value)}
+            required
+            clearable
+          />
+          <div style={{ display: 'flex', justifyContent: 'end', gap: 8, flexWrap: 'wrap' }}>
+            <Button size="compact" variant="ghost" onClick={() => setOpen(false)}>
+              {zh ? '取消' : 'Cancel'}
+            </Button>
+            <Button size="compact" type="submit" disabled={!valid}>
+              {zh ? '保存' : 'Save'}
+            </Button>
+          </div>
+        </form>
+      </MorphingPopover>
+    </div>
   );
 }
 ```
@@ -3624,6 +4852,16 @@ export interface MorphingPopoverProps {
     triggerLabel?: string;
     /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
     align?: 'start' | 'center' | 'end';
+    /** Preferred side. The panel flips when the viewport runs out of space. */
+    side?: 'top' | 'bottom';
+    /** Gap in CSS pixels. Zero joins the panel to its trigger. A positive gap detaches it. */
+    gap?: number;
+    /** Preferred panel width in CSS pixels, the trigger's width, or the content's natural width. */
+    width?: number | 'trigger' | 'content';
+    /** Lower bound for compact content, capped by the available viewport. */
+    minWidth?: number;
+    /** A field or action to focus when the panel opens. */
+    initialFocusRef?: React.RefObject<HTMLElement | null>;
     title: React.ReactNode;
     children: React.ReactNode;
     closeLabel?: string;
@@ -3633,7 +4871,7 @@ export interface MorphingPopoverProps {
 }
 
 /** A non-modal surface that grows from its trigger. */
-export declare function MorphingPopover({ trigger, triggerLabel, align, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
+export declare function MorphingPopover({ trigger, triggerLabel, align, side, gap, width, minWidth, initialFocusRef, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
 ```
 
 ---
@@ -3644,7 +4882,9 @@ Open a labelled modal when a task needs dedicated focus. Keep confirmation in yo
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Trigger
 
 ```tsx
 import { useState } from 'react';
@@ -3690,6 +4930,50 @@ export default function Example() {
 }
 ```
 
+### Controlled
+
+Open a dialog from an external action and control dismissal and confirmation in its owner.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, Dialog } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const [open, setOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+      <Button ref={openerRef} onClick={() => setOpen(true)}>
+        {zh ? '查看偏好' : 'Review preferences'}
+      </Button>
+      <span role="status">
+        {confirmed ? (zh ? '已确认' : 'Confirmed') : zh ? '尚未确认' : 'Not confirmed'}
+      </span>
+      <Dialog
+        title={zh ? '确认偏好' : 'Confirm preferences'}
+        open={open}
+        onOpenChange={setOpen}
+        returnFocusRef={openerRef}
+        dismissOnOutsidePress={false}
+        closeLabel={zh ? '关闭对话框' : 'Close dialog'}
+      >
+        <p>{zh ? '确认后才应用当前偏好。' : 'Your preferences are applied only after confirmation.'}</p>
+        <Button
+          onClick={() => {
+            setConfirmed(true);
+            setOpen(false);
+          }}
+        >
+          {zh ? '确认' : 'Confirm'}
+        </Button>
+      </Dialog>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -3698,7 +4982,8 @@ Declarations below are generated from the library build.
 import * as React from 'react';
 
 export interface DialogProps {
-    trigger: React.ReactNode;
+    /** Omit when the owner opens the dialog with controlled state. */
+    trigger?: React.ReactNode;
     /** Accessible name for an icon-only trigger. */
     triggerLabel?: string;
     title: React.ReactNode;
@@ -3708,10 +4993,20 @@ export interface DialogProps {
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** Show the built-in close action. Provide another way to close when false. */
+    showCloseButton?: boolean;
+    /** Whether an outside pointer press requests closure. Defaults to true. */
+    dismissOnOutsidePress?: boolean;
+    /** Whether Escape requests closure. Defaults to true. */
+    dismissOnEscape?: boolean;
+    /** Called after the close transition finishes, including a controlled close. */
+    onAfterClose?: () => void;
+    /** Explicit focus target after closing, useful when an external trigger opens the dialog. */
+    returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /** An accessible modal dialog with interruptible surface motion. */
-export declare function Dialog({ trigger, triggerLabel, title, description, children, closeLabel, open, defaultOpen, onOpenChange, }: DialogProps): React.JSX.Element;
+export declare function Dialog({ trigger, triggerLabel, title, description, children, closeLabel, open, defaultOpen, onOpenChange, showCloseButton, dismissOnOutsidePress, dismissOnEscape, onAfterClose, returnFocusRef, }: DialogProps): React.JSX.Element;
 ```
 
 ---
@@ -3784,7 +5079,9 @@ Display a discrete, confirmed step. The example simulates one transition per cli
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Progress
 
 ```tsx
 import { useState } from 'react';
@@ -3804,6 +5101,44 @@ export default function Example() {
 }
 ```
 
+### Navigable steps
+
+Request a step and manage completion independently of the current position.
+
+```tsx
+import { useState } from 'react';
+import { Button, LiquidTransition } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [active, setActive] = useState(1);
+  const [completed, setCompleted] = useState<number[]>([0, 2]);
+  return (
+    <div style={{ width: '100%', display: 'grid', gap: 18 }}>
+      <LiquidTransition
+        label={zh ? '准备步骤' : 'Preparation steps'}
+        steps={zh ? ['信息', '审核', '素材', '发布'] : ['Details', 'Review', 'Assets', 'Publish']}
+        active={active}
+        completed={completed}
+        completedLabel={zh ? '已完成' : 'Completed'}
+        disabledSteps={[3]}
+        onStepSelect={setActive}
+      />
+      <Button
+        variant="secondary"
+        onClick={() =>
+          setCompleted((previous) =>
+            previous.includes(active) ? previous.filter((i) => i !== active) : [...previous, active],
+          )
+        }
+      >
+        {zh ? '切换当前步骤的完成状态' : 'Toggle completion of current step'}
+      </Button>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -3812,15 +5147,22 @@ Declarations below are generated from the library build.
 import * as React from 'react';
 
 export interface LiquidTransitionProps {
-    steps: string[];
+    steps: readonly string[];
     /** Index of the step confirmed by the application. */
     active: number;
     label?: string;
     className?: string;
+    /** Completed indices. When omitted, earlier steps keep the original sequential behavior. */
+    completed?: readonly number[];
+    /** Localized description announced with each completed step. */
+    completedLabel?: string;
+    /** Allow users to request a step. The host must update active after accepting it. */
+    onStepSelect?: (index: number, event: React.MouseEvent<HTMLButtonElement>) => void;
+    disabledSteps?: readonly number[];
 }
 
 /** Displays application-confirmed progress with a spring between steps. */
-export declare function LiquidTransition({ steps, active, label, className }: LiquidTransitionProps): React.JSX.Element | null;
+export declare function LiquidTransition({ steps, active, label, className, completed, completedLabel, onStepSelect, disabledSteps, }: LiquidTransitionProps): React.JSX.Element | null;
 ```
 
 ---
@@ -3958,25 +5300,56 @@ export declare const FusionField: import("react").ForwardRefExoticComponent<Fusi
 
 ---
 
-# MetaballLoader
+# LoadingIndicator
 
-Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
+Use a compact ring for work without a known duration. Give it a status label, or pass a null label when the adjoining control already announces its busy state.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Inline
 
 ```tsx
 import { useState } from 'react';
-import { Button, MetaballLoader } from '@fantasy194/morphic';
+import { Button, LoadingIndicator } from '@fantasy194/morphic';
 
-export default function Example() {
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [paused, setPaused] = useState(false);
+  const label = paused ? (zh ? '同步已暂停' : 'Sync paused') : zh ? '正在同步项目' : 'Syncing projects';
+  return (
+    <div
+      style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}
+    >
+      <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>
+        <LoadingIndicator size={18} label={label} paused={paused} />
+        <span aria-hidden="true">{label}</span>
+      </span>
+      <Button size="compact" variant="secondary" onClick={() => setPaused(!paused)}>
+        {paused ? (zh ? '继续' : 'Resume') : zh ? '暂停' : 'Pause'}
+      </Button>
+    </div>
+  );
+}
+```
+
+### Liquid
+
+Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
+
+```tsx
+import { useState } from 'react';
+import { Button, LoadingIndicator } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
   const [paused, setPaused] = useState(false);
   return (
     <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-      <MetaballLoader label="Processing" size={104} paused={paused} />
+      <LoadingIndicator variant="liquid" label={zh ? '正在处理' : 'Processing'} size={104} paused={paused} />
       <Button variant="secondary" onClick={() => setPaused(!paused)}>
-        {paused ? 'Resume' : 'Pause'}
+        {paused ? (zh ? '继续' : 'Resume') : zh ? '暂停' : 'Pause'}
       </Button>
     </div>
   );
@@ -3990,6 +5363,29 @@ Declarations below are generated from the library build.
 ```ts
 import * as React from 'react';
 
+export interface LoadingIndicatorProps {
+    /** Ring for compact controls, separating drops for larger loading areas. */
+    variant?: 'ring' | 'liquid';
+    /** The visible region owns progress. Pass null next to an existing status or busy label. */
+    label?: string | null;
+    /** Size in CSS pixels. Defaults to 16 for a ring or 100 for the liquid material. */
+    size?: number;
+    /** Freeze the current phase while work or its presentation is paused. */
+    paused?: boolean;
+    className?: string;
+}
+
+/** One indeterminate status, with the visible material independent of announcements. */
+export declare function LoadingIndicator({ variant, label, size, paused, className, }: LoadingIndicatorProps): React.JSX.Element;
+```
+
+### Earlier entry points
+
+Existing imports can continue to use these names. The examples above use the shared API.
+
+```ts
+import * as React from 'react';
+
 export interface MetaballLoaderProps {
     paused?: boolean;
     size?: number;
@@ -3997,8 +5393,8 @@ export interface MetaballLoaderProps {
     className?: string;
 }
 
-/** A bounded SVG-filtered loading indicator. Text stays outside the filter. */
-export declare function MetaballLoader({ paused, size, label, className, }: MetaballLoaderProps): React.JSX.Element;
+/** The liquid presentation of LoadingIndicator. */
+export declare function MetaballLoader(props: MetaballLoaderProps): React.JSX.Element;
 ```
 
 ---
@@ -4009,7 +5405,9 @@ Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag 
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Labels
 
 ```tsx
 import { useState } from 'react';
@@ -4041,6 +5439,48 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Batch entry
+
+Type separators or paste a list. A caller-supplied parser checks every item before the batch is proposed; invalid drafts stay editable.
+
+```tsx
+import { useState } from 'react';
+import { LiquidTokens } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [numbers, setNumbers] = useState<string[]>(['3', '8']);
+  return (
+    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+      <LiquidTokens
+        label={zh ? '编号' : 'Numbers'}
+        required
+        requiredIndicator={zh ? '必填' : 'Required'}
+        value={numbers}
+        onValueChange={setNumbers}
+        separators={[',', ';', ' ']}
+        parseToken={(text) => {
+          if (!/^\d+$/.test(text) || Number(text) > 99) {
+            return { error: zh ? '请输入 0 到 99 的整数。' : 'Enter whole numbers from 0 to 99.' };
+          }
+          return { value: String(Number(text)) };
+        }}
+        hint={
+          zh
+            ? '用逗号、空格或分号分隔，也可以粘贴多行。'
+            : 'Separate with commas, spaces or semicolons, or paste multiple lines.'
+        }
+        placeholder={zh ? '例如 12, 24' : 'e.g. 12, 24'}
+        removeLabel={(number) => (zh ? `移除 ${number}` : `Remove ${number}`)}
+      />
+      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}>
+        {zh ? `已接受：${numbers.join(', ') || '无'}` : `Accepted: ${numbers.join(', ') || 'none'}`}
+      </output>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -4060,7 +5500,17 @@ export interface LiquidTokensProps extends Omit<React.InputHTMLAttributes<HTMLIn
     options?: readonly string[];
     /** Allow a draft that is not among the suggestions. Defaults to true. */
     allowCustom?: boolean;
+    /** Single characters that commit a batch when typed or pasted. Newlines in pasted text use the first separator. */
+    separators?: readonly string[];
+    /** Parse each candidate before proposing the whole batch. An error preserves the complete draft. */
+    parseToken?: (draft: string) => {
+        value: string;
+    } | {
+        error: string;
+    };
     hint?: React.ReactNode;
+    /** Optional visible indicator when the collection is required. */
+    requiredIndicator?: React.ReactNode;
     /** Message used by native form validation when no tag has been added. */
     requiredMessage?: string;
     removeLabel?: (tag: string) => string;
@@ -4144,7 +5594,9 @@ Search, sort, group and select tasks. Drag a column grip or activate it for keyb
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Project tasks
 
 ```tsx
 import { useState } from 'react';
@@ -4214,6 +5666,258 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Loading and density
+
+Switch among loading, refreshing, error and empty states. Retry the error, change row density and activate a row without taking over its nested controls.
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicTable, type MorphicColumn } from '@fantasy194/morphic';
+
+type Item = { id: string; title: string; owner: string };
+const items: Item[] = [
+  { id: 'A-01', title: 'Sketch the welcome screen', owner: 'Mina' },
+  { id: 'A-02', title: 'Review the keyboard path', owner: 'Chen' },
+  { id: 'A-03', title: 'Write the release notes', owner: 'Ari' },
+];
+type State = 'ready' | 'busy' | 'loading' | 'error' | 'empty';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [state, setState] = useState<State>('ready');
+  const [compact, setCompact] = useState(false);
+  const [message, setMessage] = useState('');
+  const columns: MorphicColumn<Item>[] = [
+    { id: 'title', label: zh ? '任务' : 'Task', value: (item) => item.title, width: 230 },
+    { id: 'owner', label: zh ? '负责人' : 'Owner', value: (item) => item.owner, width: 130 },
+    {
+      id: 'note',
+      label: zh ? '操作' : 'Action',
+      value: () => '',
+      width: 140,
+      sortable: false,
+      render: (item) => (
+        <Button
+          size="compact"
+          variant="ghost"
+          onClick={() => setMessage((zh ? '备注：' : 'Note: ') + item.id)}
+        >
+          {zh ? '备注' : 'Add note'}
+        </Button>
+      ),
+    },
+  ];
+  const modes: [State, string, string][] = [
+    ['ready', 'Ready', '正常'],
+    ['busy', 'Refreshing', '刷新中'],
+    ['loading', 'Loading', '加载中'],
+    ['error', 'Error', '错误'],
+    ['empty', 'Empty', '空状态'],
+  ];
+  return (
+    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
+      <div
+        role="group"
+        aria-label={zh ? '模拟状态' : 'Simulated state'}
+        style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+      >
+        {modes.map(([value, en, cn]) => (
+          <Button
+            size="compact"
+            variant={state === value ? 'primary' : 'secondary'}
+            key={value}
+            aria-pressed={state === value}
+            onClick={() => setState(value)}
+          >
+            {zh ? cn : en}
+          </Button>
+        ))}
+        <Button
+          size="compact"
+          variant={compact ? 'primary' : 'secondary'}
+          aria-pressed={compact}
+          onClick={() => setCompact((value) => !value)}
+        >
+          {zh ? '紧凑行' : 'Compact rows'}
+        </Button>
+      </div>
+      <MorphicTable
+        label={zh ? '状态示例' : 'State example'}
+        language={zh ? 'zh' : 'en'}
+        rows={state === 'empty' ? [] : items}
+        columns={columns}
+        getRowId={(item) => item.id}
+        density={compact ? 'compact' : 'default'}
+        loading={state === 'loading'}
+        busy={state === 'busy'}
+        error={state === 'error' ? (zh ? '无法加载记录。' : 'Could not load the rows.') : undefined}
+        onRetry={() => setState('ready')}
+        empty={zh ? '还没有任务。' : 'There are no tasks yet.'}
+        footer={zh ? '示例数据' : 'Example data'}
+        defaultPageSize={2}
+        pageSizes={[2, 3, 5]}
+        onRowActivate={(item) => setMessage((zh ? '已操作：' : 'Activated: ') + item.id)}
+      />
+      <output aria-live="polite" aria-label={zh ? '最近操作' : 'Last action'}>
+        {message}
+      </output>
+    </div>
+  );
+}
+```
+
+### Manual data
+
+Simulate a host-owned response for search, sorting and pagination. Selected IDs survive page changes; provide cached rows to enable cross-page batch actions.
+
+```tsx
+import { useMemo, useState } from 'react';
+import { Button, MorphicTable, type MorphicColumn, type MorphicTableView } from '@fantasy194/morphic';
+
+type Item = { id: string; title: string; titleZh: string; status: 'ready' | 'review' };
+const source: Item[] = [
+  { id: 'P-01', title: 'Write the brief', titleZh: '编写需求', status: 'ready' },
+  { id: 'P-02', title: 'Map the journey', titleZh: '梳理流程', status: 'review' },
+  { id: 'P-03', title: 'Draw the layout', titleZh: '绘制布局', status: 'ready' },
+  { id: 'P-04', title: 'Review the copy', titleZh: '评审文案', status: 'review' },
+  { id: 'P-05', title: 'Build the form', titleZh: '实现表单', status: 'ready' },
+  { id: 'P-06', title: 'Check contrast', titleZh: '检查对比度', status: 'review' },
+  { id: 'P-07', title: 'Test keyboard access', titleZh: '测试键盘操作', status: 'ready' },
+  { id: 'P-08', title: 'Prepare the guide', titleZh: '准备指南', status: 'review' },
+  { id: 'P-09', title: 'Verify the release', titleZh: '验证发布', status: 'ready' },
+];
+const initial: MorphicTableView = {
+  query: '',
+  filters: {},
+  sort: null,
+  page: 1,
+  groupBy: null,
+  columnOrder: [],
+};
+
+/** A local response simulation: replace the calculation with a host-owned request. */
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [view, setView] = useState(initial);
+  const [size, setSize] = useState(3);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [cache, setCache] = useState(false);
+  const [refuseSize, setRefuseSize] = useState(false);
+  const [message, setMessage] = useState('');
+  const columns: MorphicColumn<Item>[] = [
+    {
+      id: 'title',
+      label: zh ? '任务' : 'Task',
+      value: (item) => (zh ? item.titleZh : item.title),
+      width: 230,
+    },
+    {
+      id: 'status',
+      label: zh ? '状态' : 'Status',
+      value: (item) => item.status,
+      filterable: true,
+      width: 150,
+      choices: [
+        { value: 'ready', label: zh ? '待处理' : 'Ready' },
+        { value: 'review', label: zh ? '评审中' : 'In review' },
+      ],
+    },
+  ];
+  const response = useMemo(() => {
+    const words = view.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const searched = source.filter((item) =>
+      words.every((word) =>
+        `${item.id} ${item.title} ${item.titleZh} ${item.status} ${item.status === 'ready' ? '待处理' : '评审中'}`
+          .toLocaleLowerCase()
+          .includes(word),
+      ),
+    );
+    const counts = {
+      ready: searched.filter((item) => item.status === 'ready').length,
+      review: searched.filter((item) => item.status === 'review').length,
+    };
+    const selectedStatuses = view.filters.status ?? [];
+    const matching = searched.filter(
+      (item) => !selectedStatuses.length || selectedStatuses.includes(item.status),
+    );
+    if (view.sort) {
+      const { column, direction } = view.sort;
+      matching.sort((a, b) => {
+        const left = column === 'status' ? a.status : zh ? a.titleZh : a.title;
+        const right = column === 'status' ? b.status : zh ? b.titleZh : b.title;
+        return left.localeCompare(right, zh ? 'zh' : 'en') * (direction === 'asc' ? 1 : -1);
+      });
+    }
+    return {
+      rows: matching.slice((view.page - 1) * size, view.page * size),
+      total: matching.length,
+      counts,
+      quickTotal: searched.length,
+    };
+  }, [view, size, zh]);
+  return (
+    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
+      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 13 }}>
+        {zh
+          ? '用本地数据模拟服务端响应；请求状态由宿主控制。'
+          : 'A local simulation of a server response; the host owns the request state.'}
+      </p>
+      <Button
+        size="compact"
+        variant={cache ? 'primary' : 'secondary'}
+        aria-pressed={cache}
+        onClick={() => setCache((value) => !value)}
+        style={{ justifySelf: 'start' }}
+      >
+        {zh ? '提供跨页选中行缓存' : 'Provide selected-row cache'}
+      </Button>
+      <Button
+        size="compact"
+        variant={refuseSize ? 'primary' : 'secondary'}
+        aria-pressed={refuseSize}
+        onClick={() => setRefuseSize((value) => !value)}
+        style={{ justifySelf: 'start' }}
+      >
+        {zh ? '拒绝每页条数更改' : 'Refuse page size changes'}
+      </Button>
+      <MorphicTable
+        label={zh ? '远程任务' : 'Remote tasks'}
+        language={zh ? 'zh' : 'en'}
+        rows={response.rows}
+        getRowId={(item) => item.id}
+        columns={columns}
+        view={view}
+        onViewChange={setView}
+        pageSize={size}
+        onPageSizeChange={(next) => {
+          if (!refuseSize) {
+            setSize(next);
+            setView((previous) => ({ ...previous, page: 1 }));
+          }
+        }}
+        pageSizes={[3, 5, 10]}
+        manual={{ total: response.total, quickCounts: response.counts, quickTotal: response.quickTotal }}
+        quickFilter="status"
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        selectedRows={cache ? source.filter((item) => selected.includes(item.id)) : undefined}
+        actions={[
+          {
+            id: 'review',
+            label: zh ? '查看选中项' : 'Review selected',
+            scope: 'selection',
+            onSelect: (rows) => setMessage(rows.map((row) => row.id).join(', ')),
+          },
+        ]}
+      />
+      <output aria-label={zh ? '选中记录' : 'Selected records'} aria-live="polite">
+        {message}
+      </output>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -4261,8 +5965,20 @@ export interface MorphicGroup {
     column: string;
     value: string;
     label: string;
-    /** Total matching rows in the group across pages. */
+    /** Matching rows across pages, or on this page when countScope is page. */
     count: number;
+    countScope?: 'all' | 'page';
+}
+
+/** Server-owned view. Supply rows for the accepted view's current page. */
+export interface MorphicTableManual {
+    /** Total matching rows after the server applies search and filters. */
+    total: number;
+    /** Counts across all matching pages, before applying the quick filter. */
+    quickCounts?: Readonly<Record<string, number>>;
+    quickTotal?: number;
+    /** Full counts per value of the active group column, when available. */
+    groupCounts?: Readonly<Record<string, number>>;
 }
 
 export interface MorphicTableAction<Row> {
@@ -4285,17 +6001,30 @@ export interface MorphicTableProps<Row> {
     /** Show a filterable column as a row of mutually exclusive segments. */
     quickFilter?: string;
     searchPlaceholder?: string;
+    /** Controlled size. Omit to let the table own it. */
     pageSize?: number;
+    defaultPageSize?: number;
+    /** Supply options to show a rows-per-page selector. */
+    pageSizes?: readonly number[];
+    /** When controlled, accept the size in the owner; a changed size requests page 1. */
+    onPageSizeChange?: (size: number) => void;
+    /** The host applies query, filters, sort, grouping and paging to rows. */
+    manual?: MorphicTableManual;
+    density?: 'default' | 'compact';
     view?: MorphicTableView;
     defaultView?: Partial<MorphicTableView>;
     onViewChange?: (view: MorphicTableView) => void;
     selectable?: boolean;
     selectedIds?: readonly string[];
+    /** Optional cached rows for selected IDs outside a manual page. */
+    selectedRows?: readonly Row[];
     defaultSelectedIds?: readonly string[];
     onSelectionChange?: (ids: string[]) => void;
     actions?: readonly MorphicTableAction<Row>[];
     renderDetails?: (row: Row) => ReactNode;
     renderGroup?: (group: MorphicGroup) => ReactNode;
+    /** Activate a row with a click, Enter or Space; nested controls stay independent. */
+    onRowActivate?: (row: Row) => void;
     /** Update the owner’s rows to accept an edit. Return false or reject to keep the draft. */
     onCellEdit?: (change: {
         row: Row;
@@ -4304,11 +6033,194 @@ export interface MorphicTableProps<Row> {
     }) => boolean | void | Promise<boolean | void>;
     empty?: ReactNode;
     loading?: boolean;
+    /** Indicates a background refresh while retaining the visible rows. */
+    busy?: boolean;
     error?: ReactNode;
+    errorTitle?: ReactNode;
+    onRetry?: () => void | Promise<unknown>;
+    retryLabel?: string;
+    retryingLabel?: string;
+    /** Optional host-provided summary shown beside the row count. */
+    footer?: ReactNode;
 }
 
 /** A semantic table. Search, sort, filter and grouping are derived from the owner’s data. */
-export declare function MorphicTable<Row>({ label, rows, getRowId, columns, language, className, pageSize, quickFilter, searchPlaceholder, view, defaultView, onViewChange, selectable, selectedIds, defaultSelectedIds, onSelectionChange, actions, renderDetails, renderGroup, onCellEdit, empty, error, loading, }: MorphicTableProps<Row>): import("react").JSX.Element;
+export declare function MorphicTable<Row>({ label, rows, getRowId, columns, language, className, pageSize, defaultPageSize, pageSizes, onPageSizeChange, manual, density, quickFilter, searchPlaceholder, view, defaultView, onViewChange, selectable, selectedIds, selectedRows, defaultSelectedIds, onSelectionChange, actions, renderDetails, renderGroup, onRowActivate, onCellEdit, empty, error, errorTitle, loading, busy, onRetry, retryLabel, retryingLabel, footer, }: MorphicTableProps<Row>): import("react").JSX.Element;
+```
+
+---
+
+# MorphicSortButton
+
+Reuse sorting and row actions in a native table. Set aria-sort on the active header. Click a row or use Enter or Space to activate it. The preview button keeps its own action.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useState } from 'react';
+import { Button, Dialog, ErrorState, getRowActivationProps, MorphicSortButton } from '@fantasy194/morphic';
+
+type Item = { id: string; label: string; labelZh: string; count: number };
+type Sort = { column: 'label' | 'count'; direction: 'asc' | 'desc' } | null;
+const items: Item[] = [
+  { id: 'notes', label: 'Notes', labelZh: '笔记', count: 4 },
+  { id: 'drafts', label: 'Drafts', labelZh: '草稿', count: 2 },
+  { id: 'sketches', label: 'Sketches', labelZh: '草图', count: 8 },
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [sort, setSort] = useState<Sort>(null);
+  const [refuse, setRefuse] = useState(false);
+  const [requests, setRequests] = useState(0);
+  const [activated, setActivated] = useState('');
+  const [activations, setActivations] = useState(0);
+  const [dialogRequests, setDialogRequests] = useState(0);
+  const ordered = [...items];
+  if (sort) {
+    const sign = sort.direction === 'asc' ? 1 : -1;
+    ordered.sort(
+      (a, b) =>
+        sign *
+        (sort.column === 'count'
+          ? a.count - b.count
+          : (zh ? a.labelZh : a.label).localeCompare(zh ? b.labelZh : b.label, zh ? 'zh' : 'en')),
+    );
+  }
+  const sortBy = (column: 'label' | 'count') => {
+    setRequests((count) => count + 1);
+    if (refuse) return;
+    setSort((current) =>
+      current?.column !== column
+        ? { column, direction: 'asc' }
+        : current.direction === 'asc'
+          ? { column, direction: 'desc' }
+          : null,
+    );
+  };
+  const direction = (column: 'label' | 'count') => (sort?.column === column ? sort.direction : undefined);
+  const ariaSort = (column: 'label' | 'count') =>
+    direction(column) === 'asc' ? 'ascending' : direction(column) === 'desc' ? 'descending' : undefined;
+  return (
+    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+      <Button
+        size="compact"
+        variant={refuse ? 'primary' : 'secondary'}
+        aria-pressed={refuse}
+        onClick={() => setRefuse((value) => !value)}
+        style={{ justifySelf: 'start' }}
+      >
+        {zh ? '拒绝排序更改' : 'Refuse sort changes'}
+      </Button>
+      <table
+        aria-label={zh ? '收藏' : 'Collections'}
+        style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}
+      >
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              aria-sort={ariaSort('label')}
+              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+            >
+              <MorphicSortButton direction={direction('label')} onClick={() => sortBy('label')}>
+                {zh ? '名称' : 'Name'}
+              </MorphicSortButton>
+            </th>
+            <th
+              scope="col"
+              aria-sort={ariaSort('count')}
+              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+            >
+              <MorphicSortButton direction={direction('count')} onClick={() => sortBy('count')}>
+                {zh ? '数量' : 'Count'}
+              </MorphicSortButton>
+            </th>
+            <th scope="col" style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}>
+              {zh ? '预览' : 'Preview'}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {ordered.map((item) => (
+            <tr
+              key={item.id}
+              {...getRowActivationProps(
+                () => {
+                  setActivated(zh ? item.labelZh : item.label);
+                  setActivations((count) => count + 1);
+                },
+                { language: zh ? 'zh' : 'en' },
+              )}
+              style={{ cursor: 'pointer' }}
+            >
+              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+                {zh ? item.labelZh : item.label}
+              </td>
+              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>{item.count}</td>
+              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+                <Dialog
+                  title={zh ? '收藏预览' : 'Collection preview'}
+                  trigger={zh ? '查看' : 'Inspect'}
+                  triggerLabel={zh ? `查看${item.labelZh}` : `Inspect ${item.label}`}
+                  closeLabel={zh ? '关闭对话框' : 'Close dialog'}
+                >
+                  <ErrorState
+                    size="compact"
+                    language={zh ? 'zh' : 'en'}
+                    title={zh ? '预览暂不可用' : 'Preview unavailable'}
+                    message={zh ? '此处模拟一个弹窗中的错误。' : 'This is a simulated error in a dialog.'}
+                    onRetry={() => setDialogRequests((count) => count + 1)}
+                  />
+                </Dialog>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <output aria-label={zh ? '排序请求' : 'Sort requests'}>{requests}</output>
+      <output aria-label={zh ? '行操作' : 'Row activations'} aria-live="polite">
+        {activated ? `${activated} (${activations})` : zh ? '尚未操作行' : 'No row activated'}
+      </output>
+      <output aria-label={zh ? '弹窗重试次数' : 'Dialog retry requests'}>{dialogRequests}</output>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+type Language = 'en' | 'zh';
+
+export interface RowActivationOptions {
+    language?: Language;
+    /** Override the keyboard instruction, or pass null to omit it. */
+    description?: string | null;
+    disabled?: boolean;
+    /** Defaults to 0, or -1 when disabled. */
+    tabIndex?: number;
+}
+
+export type RowActivationEvent = React.MouseEvent<HTMLTableRowElement> | React.KeyboardEvent<HTMLTableRowElement>;
+
+/** Keyboard and pointer activation for a native tr; nested controls keep their own actions. */
+export declare function getRowActivationProps(onActivate: (event: RowActivationEvent) => void, { language, description, disabled, tabIndex }?: RowActivationOptions): React.HTMLAttributes<HTMLTableRowElement>;
+
+export interface MorphicSortButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
+    /** Accepted sort direction. Omit when this column is not sorted. */
+    direction?: 'asc' | 'desc' | null;
+    children: React.ReactNode;
+}
+
+/** A native table header action. Put aria-sort on the owning th. */
+export declare const MorphicSortButton: React.ForwardRefExoticComponent<MorphicSortButtonProps & React.RefAttributes<HTMLButtonElement>>;
 ```
 
 ---
@@ -4478,7 +6390,9 @@ Change pages with the number buttons or arrows. One highlight follows the curren
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Page
 
 ```tsx
 import { useState } from 'react';
@@ -4534,6 +6448,71 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Page size
+
+Choose the number of rows per page or disable the whole pagination control. The host owns the accepted page and size.
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicPagination } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(5);
+  const [disabled, setDisabled] = useState(false);
+  const [refuse, setRefuse] = useState(false);
+  const [requests, setRequests] = useState(0);
+  const total = 37;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, justifyItems: 'start' }}>
+      <Button
+        size="compact"
+        variant={disabled ? 'primary' : 'secondary'}
+        aria-pressed={disabled}
+        onClick={() => setDisabled((value) => !value)}
+      >
+        {zh ? '禁用分页' : 'Disable pagination'}
+      </Button>
+      <Button
+        size="compact"
+        variant={refuse ? 'primary' : 'secondary'}
+        aria-pressed={refuse}
+        onClick={() => setRefuse((value) => !value)}
+      >
+        {zh ? '拒绝更改' : 'Refuse changes'}
+      </Button>
+      <output aria-live="polite">
+        {(page - 1) * size + 1}–{Math.min(page * size, total)} / {total}
+      </output>
+      <span>
+        {zh ? '更改请求 ' : 'Change requests '}
+        <output aria-label={zh ? '更改请求' : 'Change requests'}>{requests}</output>
+      </span>
+      <MorphicPagination
+        page={page}
+        pageCount={Math.ceil(total / size)}
+        onPageChange={(next) => {
+          setRequests((value) => value + 1);
+          if (!refuse) setPage(next);
+        }}
+        pageSize={size}
+        pageSizes={[5, 10, 20]}
+        onPageSizeChange={(next) => {
+          setRequests((value) => value + 1);
+          if (!refuse) {
+            setSize(next);
+            setPage(1);
+          }
+        }}
+        language={zh ? 'zh' : 'en'}
+        disabled={disabled}
+      />
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -4551,10 +6530,14 @@ export interface MorphicPaginationProps {
     language?: Language;
     disabled?: boolean;
     className?: string;
+    /** Enable the optional rows-per-page selector with a controlled size. */
+    pageSize?: number;
+    pageSizes?: readonly number[];
+    onPageSizeChange?: (pageSize: number) => void;
 }
 
 /** A compact page selector. Only the accepted page owns the moving highlight. */
-export declare function MorphicPagination({ page, pageCount, onPageChange, language, disabled, className, }: MorphicPaginationProps): React.JSX.Element;
+export declare function MorphicPagination({ page, pageCount, onPageChange, language, disabled, className, pageSize, pageSizes, onPageSizeChange, }: MorphicPaginationProps): React.JSX.Element;
 ```
 
 ---
@@ -4663,7 +6646,9 @@ Move one highlight between links in a horizontal bar or a vertical index.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Links
 
 ```tsx
 import { useState } from 'react';
@@ -4726,6 +6711,73 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Compact sidebar
+
+Add icons and collapse the labels while each destination keeps its accessible name.
+
+```tsx
+import { useState } from 'react';
+import { Button, Navigation } from '@fantasy194/morphic';
+
+function Icon({ kind }: { kind: 'home' | 'activity' | 'settings' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {kind === 'home' ? (
+        <>
+          <path d="M3 11 12 4l9 7" />
+          <path d="M5 10v10h14V10M10 20v-6h4v6" />
+        </>
+      ) : kind === 'activity' ? (
+        <path d="M3 12h4l3-6 4 12 3-6h4" />
+      ) : (
+        <>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [compact, setCompact] = useState(false);
+  const [value, setValue] = useState('overview');
+  const items = [
+    { value: 'overview', label: zh ? '概览' : 'Overview', icon: <Icon kind="home" />, href: '#overview' },
+    { value: 'activity', label: zh ? '动态' : 'Activity', icon: <Icon kind="activity" />, href: '#activity' },
+    { value: 'settings', label: zh ? '设置' : 'Settings', icon: <Icon kind="settings" />, href: '#settings' },
+  ];
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 18, width: '100%' }}>
+      <Navigation
+        label={zh ? '工作区' : 'Workspace'}
+        orientation="vertical"
+        compact={compact}
+        items={items}
+        value={value}
+        onNavigate={(next, event) => {
+          event.preventDefault();
+          setValue(next);
+        }}
+      />
+      <Button variant="secondary" onClick={() => setCompact(!compact)} style={{ marginTop: 8 }}>
+        {compact ? (zh ? '展开导航' : 'Expand navigation') : zh ? '收起导航' : 'Collapse navigation'}
+      </Button>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -4739,6 +6791,8 @@ export interface NavigationItem {
     href: string;
     /** Use noninteractive content so the native link remains the target. */
     label: React.ReactNode;
+    /** Decorative glyph displayed before the label. */
+    icon?: React.ReactNode;
 }
 
 export interface NavigationProps extends Omit<React.ComponentPropsWithoutRef<'nav'>, 'children' | 'onNavigate'> {
@@ -4747,6 +6801,8 @@ export interface NavigationProps extends Omit<React.ComponentPropsWithoutRef<'na
     /** The current value is supplied by the host and is never inferred from a URL. */
     value?: string;
     orientation?: 'horizontal' | 'vertical';
+    /** Hide labels visually when an item has an icon, while retaining its accessible name. */
+    compact?: boolean;
     onNavigate?: (value: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -4911,7 +6967,9 @@ Read and copy a code sample with a label and a keyboard-scrollable viewport.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
-## Example
+## Examples
+
+### Source
 
 ```tsx
 import { CodeBlock } from '@fantasy194/morphic';
@@ -4929,6 +6987,60 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### JSON
+
+Read and copy JSON as exact text, with keys and values colored without executing its contents.
+
+```tsx
+import { CodeBlock } from '@fantasy194/morphic';
+
+const sample = `{
+  "title": "Sketch the garden",
+  "complete": false,
+  "hours": 2.5,
+  "notes": "<keep this as text>",
+  "tags": ["ideas", "draft"]
+}`;
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  return (
+    <CodeBlock code={sample} label="JSON" syntax="json" language={locale.startsWith('zh') ? 'zh' : 'en'} />
+  );
+}
+```
+
+### XML viewer
+
+Read and copy XML with optional line numbers and wrapping. Font size and line height follow CSS variables.
+
+```tsx
+import type { CSSProperties } from 'react';
+import { CodeBlock } from '@fantasy194/morphic';
+
+const sample = `<?xml version="1.0" encoding="UTF-8"?>
+<garden status="planned">
+  <!-- The note stays readable and selectable. -->
+  <title>Evening garden</title>
+  <note><![CDATA[Keep a place for shade & water.]]></note>
+</garden>`;
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const sizing = { '--mp-code-font-size': '13px', '--mp-code-line-height': 1.6 } as CSSProperties;
+  return (
+    <div style={sizing}>
+      <CodeBlock
+        code={sample}
+        label="XML"
+        syntax="xml"
+        wrap
+        lineNumbers
+        language={locale.startsWith('zh') ? 'zh' : 'en'}
+      />
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -4942,10 +7054,1927 @@ export interface CodeBlockProps {
     /** Label shown above the code. Defaults to TSX. */
     label?: string;
     language?: 'en' | 'zh';
+    /** Colors for TSX, JSON or XML, or no coloring for plain text.
+     * Very large or token-dense input remains selectable but is shown without coloring. */
+    syntax?: 'tsx' | 'json' | 'xml' | 'text';
+    /** Wrap long lines instead of scrolling horizontally. */
+    wrap?: boolean;
+    /** Show visual line numbers without adding them to the source. */
+    lineNumbers?: boolean;
 }
 
 /** Display selectable source on a compact dark surface with a copy action. */
-export declare function CodeBlock({ code, label, language }: CodeBlockProps): React.JSX.Element;
+export declare function CodeBlock({ code, label, language, syntax, wrap, lineNumbers, }: CodeBlockProps): React.JSX.Element;
+```
+
+---
+
+# MorphicTimeline
+
+Read timestamped events and expand details in place. Add an event to see existing items retain their identity.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicTimeline, type MorphicTimelineEvent } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [showUpdate, setShowUpdate] = useState(false);
+  const events: MorphicTimelineEvent[] = [
+    ...(showUpdate
+      ? [
+          {
+            id: 'update',
+            time: '10:45',
+            dateTime: '2026-12-12T10:45:00',
+            title: zh ? '补充说明已添加' : 'Note added',
+            description: zh ? '新的事件插入到列表中。' : 'A new event was inserted.',
+          },
+        ]
+      : []),
+    {
+      id: 'review',
+      time: '10:30',
+      dateTime: '2026-12-12T10:30:00',
+      title: zh ? '审核完成' : 'Review complete',
+      status: zh ? '已完成' : 'Complete',
+      tone: 'success',
+      details: zh ? '所有检查均已确认。' : 'All checks have been confirmed.',
+    },
+    {
+      id: 'start',
+      time: '09:15',
+      dateTime: '2026-12-12T09:15:00',
+      title: zh ? '开始准备' : 'Preparation started',
+      description: zh ? '等待审核结果。' : 'Waiting for the review.',
+    },
+  ];
+  return (
+    <div style={{ width: '100%', maxWidth: 480, display: 'grid', gap: 18 }}>
+      <MorphicTimeline label={zh ? '活动时间线' : 'Activity timeline'} events={events} />
+      <Button variant="secondary" onClick={() => setShowUpdate((value) => !value)}>
+        {zh ? '切换新事件' : 'Toggle new event'}
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface MorphicTimelineEvent {
+    /** Stable and unique, so an expanded or focused event survives list updates. */
+    id: string;
+    /** Visible time. Events remain in the order supplied by the host. */
+    time: React.ReactNode;
+    /** Machine-readable value for the time element, when available. */
+    dateTime?: string;
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    status?: React.ReactNode;
+    /** Decorative color only. Supply status text when the color conveys meaning. */
+    tone?: 'neutral' | 'success' | 'error';
+    /** Optional content expanded in place. */
+    details?: React.ReactNode;
+}
+
+export interface MorphicTimelineProps extends Omit<React.ComponentPropsWithoutRef<'ol'>, 'children'> {
+    label: string;
+    events: readonly MorphicTimelineEvent[];
+    expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
+    onExpandedChange?: (ids: string[]) => void;
+}
+
+/** A chronological event list. Timestamps align and optional details expand in place. */
+export declare function MorphicTimeline({ label, events, expandedIds, defaultExpandedIds, onExpandedChange, className, ...props }: MorphicTimelineProps): React.JSX.Element;
+```
+
+---
+
+# Tooltip
+
+Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Text
+
+```tsx
+import { Button, Tooltip } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  const title = zh ? '带有很长名称的收藏夹' : 'A collection with a very long name';
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <Tooltip content={title} overflowOnly>
+        <span
+          tabIndex={0}
+          style={{
+            display: 'block',
+            width: 120,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {title}
+        </span>
+      </Tooltip>
+      <Tooltip content={zh ? '收藏当前项目' : 'Bookmark this item'}>
+        <Button iconLabel={zh ? '收藏' : 'Bookmark'}>☆</Button>
+      </Tooltip>
+    </div>
+  );
+}
+```
+
+### Follow cursor
+
+Set followCursor to move a hint with the pointer. Keyboard focus anchors the same hint to its trigger.
+
+```tsx
+import { Button, Tooltip } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  return (
+    <Tooltip
+      followCursor
+      content={
+        zh
+          ? '提示随指针移动，键盘聚焦时贴近按钮。'
+          : 'The hint follows the pointer and anchors to the button on focus.'
+      }
+    >
+      <Button variant="secondary" style={{ width: 220, height: 72 }}>
+        {zh ? '移动指针或聚焦' : 'Move pointer or focus'}
+      </Button>
+    </Tooltip>
+  );
+}
+```
+
+### Image preview
+
+Place a non-interactive image and caption in the tooltip. Hover or focus the artwork control to inspect it.
+
+```tsx
+import { Button, Tooltip } from '@fantasy194/morphic';
+
+function Artwork({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      style={{ display: 'block', borderRadius: 12 }}
+    >
+      <rect width="100" height="100" fill="#6f4ce3" />
+      <circle cx="37" cy="44" r="22" fill="#d9ceff" />
+      <circle cx="68" cy="56" r="22" fill="#b79dfd" />
+      <path d="M8 84Q50 47 92 84V100H8Z" fill="#37206f" />
+    </svg>
+  );
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale === 'zh';
+  return (
+    <Tooltip
+      content={
+        <span style={{ display: 'grid', gap: 8 }}>
+          <Artwork size={128} />
+          <span>{zh ? '紫色抽象画预览' : 'Purple abstract artwork preview'}</span>
+        </span>
+      }
+    >
+      <Button variant="secondary">
+        <Artwork size={28} />
+        {zh ? '查看画作' : 'Inspect artwork'}
+      </Button>
+    </Tooltip>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface TooltipProps {
+    /** A single focusable element. Custom components must forward their ref and props. */
+    children: React.ReactElement<{
+        'aria-describedby'?: string;
+    }>;
+    /** Supplemental, non-interactive information. The trigger still needs its own accessible name. */
+    content: React.ReactNode;
+    /** Preferred side; the popup can flip to fit the viewport. */
+    side?: 'top' | 'right' | 'bottom' | 'left';
+    align?: 'start' | 'center' | 'end';
+    /** Show only if the trigger or one of its descendants clips content. */
+    overflowOnly?: boolean;
+    /** Hover delay in milliseconds. Focus opens without this delay. */
+    delay?: number;
+    /** Follow a hovering pointer. Keyboard focus uses the trigger as the anchor. */
+    followCursor?: boolean;
+}
+
+/** A hover- and focus-accessible description, positioned outside clipping containers. */
+export declare function Tooltip({ children, content, side, align, overflowOnly, delay, followCursor, }: TooltipProps): React.JSX.Element;
+```
+
+---
+
+# Avatar
+
+Show a caller-supplied identity image with optional labels and an initial while an image loads or fails. Compose an accessible preview with Dialog.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { Avatar, Dialog } from '@fantasy194/morphic';
+
+// The illustration is local example data; applications supply their own image.
+const artwork = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#e6dcff"/><circle cx="60" cy="60" r="36" fill="#7655d7"/><path d="M34 67Q48 36 62 62T91 53" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/></svg>',
+)}`;
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const name = zh ? '云丘工作室' : 'Cloud Hill Studio';
+  return (
+    <div style={{ display: 'grid', gap: 16, maxWidth: '100%' }}>
+      <Avatar
+        name={name}
+        src={artwork}
+        label={name}
+        secondary={zh ? '视觉设计' : 'Visual design'}
+        trailing={<span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>{zh ? '团队' : 'Team'}</span>}
+      />
+      <Avatar name={zh ? '林' : 'Lena'} label={zh ? '林' : 'Lena'} secondary={zh ? '没有图片' : 'No image'} />
+      <Dialog
+        trigger={zh ? '预览图像' : 'Preview image'}
+        title={zh ? '图像预览' : 'Image preview'}
+        closeLabel={zh ? '关闭预览' : 'Close preview'}
+      >
+        <img
+          src={artwork}
+          alt={name}
+          width="160"
+          height="160"
+          style={{ maxWidth: '100%', borderRadius: '22%' }}
+        />
+      </Dialog>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface AvatarProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
+    /** Identity used for the image's accessible name and the fallback initial. */
+    name: string;
+    /** An image supplied by the caller. No image is looked up automatically. */
+    src?: string;
+    /** Optional visible primary and secondary text. */
+    label?: string;
+    secondary?: string;
+    /** Adjacent content, such as a status or independent action. */
+    trailing?: React.ReactNode;
+    size?: 'sm' | 'md' | 'lg';
+    fit?: 'contain' | 'cover';
+}
+
+/** Show a caller-provided identity image, or its initial while unavailable. */
+export declare function Avatar({ name, src, label, secondary, trailing, size, fit, className, ...props }: AvatarProps): React.JSX.Element;
+```
+
+---
+
+# Badge
+
+Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Status and count
+
+```tsx
+import { useState } from 'react';
+import { Badge, Button } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [ready, setReady] = useState(false);
+  const [count, setCount] = useState(98);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 18, color: 'var(--mp-text)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <Badge tone={ready ? 'success' : 'warning'} dot>
+          {ready ? (zh ? '已就绪' : 'Ready') : zh ? '待检查' : 'Needs review'}
+        </Badge>
+        <Button variant="secondary" onClick={() => setReady((value) => !value)}>
+          {zh ? '切换状态' : 'Change status'}
+        </Button>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <Badge tone="accent" count={count}>
+          {zh ? '消息' : 'Messages'}
+        </Badge>
+        <Button variant="secondary" onClick={() => setCount((value) => value + 1)}>
+          {zh ? '添加消息' : 'Add message'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+### Corner indicator
+
+Place a count at a control's corner without changing the control's action. The full count remains available when the visible value is capped.
+
+```tsx
+import { useState } from 'react';
+import { Badge, BadgeAnchor, Button } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [count, setCount] = useState(98);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 18 }}>
+      <BadgeAnchor
+        badge={
+          <Badge tone="accent" count={count} aria-label={zh ? `${count} 条消息` : `${count} messages`} />
+        }
+      >
+        <Button variant="secondary" onClick={() => setCount((value) => value + 1)}>
+          {zh ? '添加消息' : 'Add message'}
+        </Button>
+      </BadgeAnchor>
+      <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        {zh
+          ? '角标显示上限 99，实际计数仍可读取。'
+          : 'The visual count caps at 99; its full value remains available.'}
+      </span>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import type { HTMLAttributes, ReactNode } from 'react';
+
+export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+    tone?: BadgeTone;
+    /** Decorative marker. The visible label must still describe the status. */
+    dot?: boolean;
+    /** Decorative icon; supply a text label or aria-label for its meaning. */
+    icon?: ReactNode;
+    /** A non-negative count. The full value remains available to screen readers. */
+    count?: number;
+    maxCount?: number;
+}
+
+/** A static status or count. Interaction belongs to a separate button or link. */
+export declare function Badge({ tone, dot, icon, count, maxCount, className, style, children, ...props }: BadgeProps): import("react").JSX.Element;
+```
+
+```ts
+import type { HTMLAttributes, ReactNode } from 'react';
+
+export type BadgePlacement = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+
+export interface BadgeAnchorProps extends HTMLAttributes<HTMLSpanElement> {
+    /** An independently meaningful badge or action, placed over the corner. */
+    badge: ReactNode;
+    placement?: BadgePlacement;
+}
+
+/** Position an indicator relative to any content without changing its semantics. */
+export declare function BadgeAnchor({ badge, placement, className, children, ...props }: BadgeAnchorProps): import("react").JSX.Element;
+```
+
+---
+
+# Skeleton
+
+Compose text, rectangle and circle placeholders while content is unavailable. SkeletonGroup announces one localized loading label.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Shapes
+
+```tsx
+import { Skeleton } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gap: 12,
+        width: '100%',
+        maxWidth: 320,
+        color: 'var(--mp-muted)',
+        fontSize: 13,
+      }}
+    >
+      <span>{zh ? '占位形状' : 'Placeholder shapes'}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <Skeleton shape="circle" />
+        <Skeleton style={{ width: '60%' }} />
+      </div>
+      <Skeleton shape="rect" />
+    </div>
+  );
+}
+```
+
+### Loading content
+
+Group decorative placeholders under one localized loading announcement, then replace them when content is available.
+
+```tsx
+import { useState } from 'react';
+import { Button, Skeleton, SkeletonGroup } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [loading, setLoading] = useState(true);
+  return (
+    <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 320, color: 'var(--mp-text)' }}>
+      {loading ? (
+        <SkeletonGroup label={zh ? '正在加载示例' : 'Loading the example'}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Skeleton shape="circle" />
+            <div style={{ display: 'grid', gap: 9, flex: 1 }}>
+              <Skeleton style={{ width: '65%' }} />
+              <Skeleton style={{ width: '90%' }} />
+            </div>
+          </div>
+          <Skeleton shape="rect" style={{ height: 74 }} />
+        </SkeletonGroup>
+      ) : (
+        <div style={{ minHeight: 124 }}>
+          <strong>{zh ? '示例内容' : 'Example content'}</strong>
+          <p style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+            {zh
+              ? '占位符由宿主在内容可用后替换。'
+              : 'The host replaces placeholders when content is available.'}
+          </p>
+        </div>
+      )}
+      <Button variant="secondary" onClick={() => setLoading((value) => !value)}>
+        {loading ? (zh ? '显示示例内容' : 'Show sample content') : zh ? '显示占位符' : 'Show placeholders'}
+      </Button>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import type { HTMLAttributes, ReactNode } from 'react';
+
+export type SkeletonShape = 'text' | 'rect' | 'circle';
+
+export interface SkeletonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+    shape?: SkeletonShape;
+}
+
+/** A decorative placeholder. Size it with style or a class. */
+export declare function Skeleton({ shape, className, style, ...props }: SkeletonProps): import("react").JSX.Element;
+```
+
+```ts
+import type { HTMLAttributes, ReactNode } from 'react';
+
+export interface SkeletonGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+    /** One localized description for all decorative placeholders in this group. */
+    label?: string;
+    children: ReactNode;
+}
+
+/** Announce loading once while keeping every placeholder out of the accessibility tree. */
+export declare function SkeletonGroup({ label, className, children, ...props }: SkeletonGroupProps): import("react").JSX.Element;
+```
+
+---
+
+# ToastViewport
+
+Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Controlled
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, ToastViewport, type ToastItem } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const [saved, setSaved] = useState(0);
+  const nextId = useRef(0);
+  const add = () => {
+    const id = String(++nextId.current);
+    setSaved((value) => value + 1);
+    setItems((value) => [
+      ...value,
+      {
+        id,
+        title: zh ? '已加入本地列表' : 'Added to the local list',
+        description: zh ? '这是当前示例中的本地状态。' : 'This change belongs to the example.',
+        tone: 'success',
+        duration: 6000,
+        action: {
+          label: zh ? '撤销' : 'Undo',
+          onClick: () => setSaved((count) => Math.max(0, count - 1)),
+          dismissOnAction: true,
+        },
+      },
+    ]);
+  };
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
+      <p style={{ margin: 0 }}>{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
+      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
+      <ToastViewport
+        items={items}
+        label={zh ? '通知' : 'Notifications'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
+        onDismiss={(id) => setItems((value) => value.filter((item) => item.id !== id))}
+      />
+    </div>
+  );
+}
+```
+
+### Shared queue
+
+Send notifications from different modules through a shared store. Each workspace owns its queue, visible limit and dismissal policy.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, createToastStore, ToastViewport, useToastItems, type ToastStore } from '@fantasy194/morphic';
+
+// Plain application code can publish to the same store outside a component.
+function announceAdded(store: ToastStore, undo: () => void, zh: boolean) {
+  store.push({
+    title: zh ? '已加入本地列表' : 'Added to the local list',
+    description: zh ? '此操作只修改当前示例中的列表。' : 'This change affects only the example list.',
+    tone: 'success',
+    action: { label: zh ? '撤销' : 'Undo', onClick: undo, dismissOnAction: true },
+  });
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [store] = useState(() => createToastStore({ limit: 3, duration: 6000 }));
+  const items = useToastItems(store);
+  const [entries, setEntries] = useState<number[]>([]);
+  const next = useRef(0);
+  const add = () => {
+    const id = ++next.current;
+    setEntries((current) => [...current, id]);
+    announceAdded(store, () => setEntries((current) => current.filter((entry) => entry !== id)), zh);
+  };
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
+      <p style={{ margin: 0 }}>
+        {zh ? `本地列表：${entries.length} 项` : `Local list: ${entries.length} items`}
+      </p>
+      <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
+      <ToastViewport
+        items={items}
+        onDismiss={store.dismiss}
+        label={zh ? '通知' : 'Notifications'}
+        dismissLabel={zh ? '关闭通知' : 'Dismiss notification'}
+      />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger';
+
+export type ToastDismissReason = 'close' | 'escape' | 'timeout' | 'action';
+
+export interface ToastItem {
+    /** Stable and unique while the notification is in the stack. Give a new event a new ID. */
+    id: string;
+    title: string;
+    description?: string;
+    tone?: ToastTone;
+    /** Zero or an omitted duration keeps the notification until dismissed. A changed duration restarts its timer. */
+    duration?: number;
+    /** Use assertive only for messages that cannot wait. */
+    priority?: 'polite' | 'assertive';
+    dismissLabel?: string;
+    action?: {
+        label: string;
+        onClick: () => void;
+        /** Request dismissal after the action is invoked. The host still owns removal. */
+        dismissOnAction?: boolean;
+    };
+}
+
+export type ToastInput = Omit<ToastItem, 'id'>;
+
+export interface ToastStoreOptions {
+    /** Maximum visible items. Must be a positive safe integer; defaults to 4. */
+    limit?: number;
+    /** Default duration in milliseconds. Zero keeps notifications open. */
+    duration?: number;
+}
+
+export interface ToastStore {
+    /**
+     * Publish an event the caller has already determined occurred. The title
+     * must not be blank. Dismissing actions run at most once per item; keep
+     * dismissOnAction false for retries or async work and dismiss after confirmation.
+     */
+    push: (item: ToastInput) => string;
+    /** Remove one item, or all items when no ID is supplied. Missing IDs are a no-op. */
+    dismiss: (id?: string) => void;
+    subscribe: (listener: () => void) => () => void;
+    getSnapshot: () => readonly ToastItem[];
+}
+
+/**
+ * Create an isolated notification store. Render its items in one controlled
+ * ToastViewport and forward onDismiss to dismiss. No timers run in the store.
+ * On overflow the oldest item is removed. Give each request its own store.
+ * Durations are finite and non-negative; timers run only while a viewport is mounted.
+ */
+export declare function createToastStore({ limit, duration }?: ToastStoreOptions): ToastStore;
+
+/** Subscribe to one store. Transient notifications start empty during SSR. */
+export declare function useToastItems(store: ToastStore): readonly ToastItem[];
+
+export interface ToastViewportProps {
+    items: readonly ToastItem[];
+    onDismiss: (id: string, reason: ToastDismissReason) => void;
+    label?: string;
+    dismissLabel?: string;
+    placement?: 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start';
+    /** By default the stack is portaled to document.body. Null disables the portal. */
+    container?: HTMLElement | null;
+    dir?: 'ltr' | 'rtl';
+    className?: string;
+}
+
+/** A controlled notification stack. Add messages only after the host knows what happened. */
+export declare function ToastViewport({ items, onDismiss, label, dismissLabel, placement, container, dir, className, }: ToastViewportProps): import("react").JSX.Element;
+```
+
+---
+
+# ErrorState
+
+Retry a failed request. The error stays visible until the application confirms recovery.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useState } from 'react';
+import { Button, ErrorState } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [recovered, setRecovered] = useState(false);
+  const [externalRetry, setExternalRetry] = useState(false);
+  const [resolveNext, setResolveNext] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  return (
+    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+      {recovered ? (
+        <p role="status" style={{ margin: 0 }}>
+          {zh ? '宿主确认已恢复。' : 'The host confirmed recovery.'}
+        </p>
+      ) : (
+        <ErrorState
+          language={zh ? 'zh' : 'en'}
+          title={zh ? '无法加载收藏' : 'Unable to load collections'}
+          message={zh ? '请检查连接后重试。' : 'Check the connection and try again.'}
+          retryLabel={zh ? '再试一次' : 'Try again'}
+          retryingLabel={zh ? '正在尝试…' : 'Trying…'}
+          retrying={externalRetry}
+          onRetry={() => {
+            setAttempts((count) => count + 1);
+            return new Promise<void>((resolve, reject) => {
+              window.setTimeout(
+                () => (resolveNext ? resolve() : reject(new Error('Simulated failure'))),
+                800,
+              );
+            });
+          }}
+        />
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Button
+          size="compact"
+          variant={externalRetry ? 'primary' : 'secondary'}
+          aria-pressed={externalRetry}
+          onClick={() => setExternalRetry((value) => !value)}
+        >
+          {zh ? '模拟外部重试中' : 'Simulate external retry'}
+        </Button>
+        <Button
+          size="compact"
+          variant={resolveNext ? 'primary' : 'secondary'}
+          aria-pressed={resolveNext}
+          onClick={() => setResolveNext((value) => !value)}
+        >
+          {zh ? '模拟请求完成' : 'Resolve next attempt'}
+        </Button>
+        <Button size="compact" variant="secondary" onClick={() => setRecovered((value) => !value)}>
+          {recovered ? (zh ? '显示错误' : 'Show error') : zh ? '确认已恢复' : 'Confirm recovery'}
+        </Button>
+      </div>
+      <output aria-label={zh ? '重试次数' : 'Retry attempts'} aria-live="polite">
+        {zh ? `已请求 ${attempts} 次` : `${attempts} ${attempts === 1 ? 'attempt' : 'attempts'} requested`}
+      </output>
+      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12 }}>
+        {zh
+          ? '重试结果由本地模拟；只有宿主确认后才切换状态。'
+          : 'Attempts are simulated locally; only the host confirms recovery.'}
+      </p>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ReactNode } from 'react';
+
+export interface ErrorStateProps {
+    /** Omit for a localized default. Pass null to omit the heading. */
+    title?: ReactNode;
+    message?: ReactNode;
+    /** The host owns the result and may return a promise to prevent repeated requests. */
+    onRetry?: () => void | Promise<unknown>;
+    /** External work can keep the retry action disabled. */
+    retrying?: boolean;
+    retryLabel?: string;
+    retryingLabel?: string;
+    language?: 'en' | 'zh';
+    size?: 'default' | 'compact';
+    className?: string;
+}
+
+/** A regional error with an optional retry. Only the owner can clear the error. */
+export declare function ErrorState({ title, message, onRetry, retrying, retryLabel, retryingLabel, language, size, className, }: ErrorStateProps): import("react").JSX.Element;
+```
+
+---
+
+# RefreshControl
+
+Show a host-owned refresh request, its last confirmed success, retry and an optional countdown. Compose it with a semantic page header and actions.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Refresh
+
+```tsx
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+
+type Task = { id: number; en: string; zh: string };
+const initialTasks: Task[] = [
+  { id: 1, en: 'Prepare the project brief', zh: '准备项目说明' },
+  { id: 2, en: 'Review the first draft', zh: '评审初稿' },
+  { id: 3, en: 'Share the next steps', zh: '分享后续安排' },
+];
+
+/** The timer and the simulated result belong to this example, not the control. */
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [tasks, setTasks] = useState(initialTasks);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [lastSuccessAt, setLastSuccessAt] = useState<number | null>(null);
+  const [nextRefreshAt, setNextRefreshAt] = useState<number | null>(() => Date.now() + 20000);
+  const [paused, setPaused] = useState(false);
+  const active = usePageActivity();
+  const [failNext, setFailNext] = useState(false);
+  const failRef = useRef(false);
+  const pendingRef = useRef(false);
+  const requestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const refresh = useCallback(() => {
+    if (pendingRef.current) return;
+    pendingRef.current = true;
+    const shouldFail = failRef.current;
+    failRef.current = false;
+    setFailNext(false);
+    setPending(true);
+    setFailed(false);
+    setNextRefreshAt(null);
+    requestTimer.current = setTimeout(() => {
+      if (shouldFail) setFailed(true);
+      else setLastSuccessAt(Date.now());
+      pendingRef.current = false;
+      setPending(false);
+      setNextRefreshAt(Date.now() + (shouldFail ? 10000 : 20000));
+    }, 1100);
+  }, []);
+
+  useEffect(() => () => clearTimeout(requestTimer.current), []);
+  useEffect(() => {
+    if (!active || paused || pending || nextRefreshAt === null) return;
+    const timer = setTimeout(refresh, Math.max(0, nextRefreshAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [active, paused, pending, nextRefreshAt, refresh]);
+
+  return (
+    <section
+      aria-label={zh ? '任务工作区' : 'Tasks workspace'}
+      style={{ width: '100%', color: 'var(--mp-text)', fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
+    >
+      <header
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          paddingBottom: 14,
+          borderBottom: '1px solid var(--mp-line)',
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ margin: 0, fontSize: 18 }}>{zh ? '团队任务' : 'Team tasks'}</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
+            {zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`}
+          </p>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            flexWrap: 'wrap',
+            gap: 8,
+            minWidth: 0,
+          }}
+        >
+          <RefreshControl
+            onRefresh={refresh}
+            pending={pending}
+            error={failed ? (zh ? '模拟请求未完成' : 'The simulated request did not complete') : null}
+            lastSuccessAt={lastSuccessAt}
+            nextRefreshAt={nextRefreshAt}
+            paused={paused}
+            active={active}
+            language={zh ? 'zh' : 'en'}
+          />
+          <Button
+            size="compact"
+            onClick={() =>
+              setTasks((current) => [
+                ...current,
+                {
+                  id: Math.max(0, ...current.map((task) => task.id)) + 1,
+                  en: 'Untitled task',
+                  zh: '未命名任务',
+                },
+              ])
+            }
+          >
+            {zh ? '新建任务' : 'New task'}
+          </Button>
+        </div>
+      </header>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={pending}>
+        {tasks.map((task) => (
+          <li
+            key={task.id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '12px 0',
+              borderBottom: '1px solid var(--mp-line)',
+              fontSize: 14,
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 8,
+                height: 8,
+                flex: 'none',
+                borderRadius: '50%',
+                background: 'var(--mp-accent)',
+              }}
+            />
+            <span>{zh ? task.zh : task.en}</span>
+          </li>
+        ))}
+      </ul>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 14 }}>
+        <Button
+          variant="secondary"
+          size="compact"
+          onClick={() => {
+            if (paused) setNextRefreshAt(Date.now() + 20000);
+            setPaused((value) => !value);
+          }}
+        >
+          {paused
+            ? zh
+              ? '开启自动刷新'
+              : 'Resume auto refresh'
+            : zh
+              ? '暂停自动刷新'
+              : 'Pause auto refresh'}
+        </Button>
+        <Button
+          variant="secondary"
+          size="compact"
+          onClick={() => {
+            failRef.current = !failRef.current;
+            setFailNext(failRef.current);
+          }}
+        >
+          {failNext
+            ? zh
+              ? '取消模拟失败'
+              : 'Cancel simulated failure'
+            : zh
+              ? '模拟下次失败'
+              : 'Simulate next failure'}
+        </Button>
+      </div>
+      <p style={{ margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}>
+        {zh
+          ? '请求与自动刷新由此示例在本地模拟。'
+          : 'Requests and automatic refresh are simulated locally by this example.'}
+      </p>
+    </section>
+  );
+}
+```
+
+### Page activity
+
+Pause updates when a tab or its workspace becomes inactive. Restore them when both are active and the page is visible.
+
+```tsx
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityProvider, Button, RefreshControl, usePageActivity } from '@fantasy194/morphic';
+
+function ActivityPanel({ zh }: { zh: boolean }) {
+  const active = usePageActivity();
+  const [checks, setChecks] = useState(0);
+  const [lastSuccessAt, setLastSuccessAt] = useState<number | null>(null);
+  const check = useCallback(() => setChecks((value) => value + 1), []);
+
+  // This local timer stands in for host-owned work; the library does not poll.
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(check, 2000);
+    return () => clearInterval(timer);
+  }, [active, check]);
+
+  return (
+    <section
+      aria-label={zh ? '活动面板' : 'Activity panel'}
+      style={{ padding: 16, border: '1px solid var(--mp-line)', borderRadius: 12 }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <div>
+          <strong>{zh ? '任务面板' : 'Task panel'}</strong>
+          <p role="status" style={{ margin: '5px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
+            {active
+              ? zh
+                ? '工作区运行中'
+                : 'Workspace work is active'
+              : zh
+                ? '工作区已暂停'
+                : 'Workspace work is paused'}
+          </p>
+        </div>
+        <RefreshControl
+          onRefresh={() => {
+            check();
+            setLastSuccessAt(Date.now());
+          }}
+          lastSuccessAt={lastSuccessAt}
+          language={zh ? 'zh' : 'en'}
+        />
+      </div>
+      <p style={{ margin: '14px 0 0', fontSize: 13 }}>
+        {zh ? `本地模拟检查：${checks}` : `Simulated checks: ${checks}`}
+      </p>
+    </section>
+  );
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [workspaceActive, setWorkspaceActive] = useState(true);
+  const [panelActive, setPanelActive] = useState(true);
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gap: 12,
+        width: '100%',
+        color: 'var(--mp-text)',
+        fontFamily: 'var(--mp-font, system-ui, sans-serif)',
+      }}
+    >
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Button variant="secondary" size="compact" onClick={() => setWorkspaceActive((value) => !value)}>
+          {workspaceActive
+            ? zh
+              ? '将工作区放到后台'
+              : 'Background workspace'
+            : zh
+              ? '返回工作区'
+              : 'Return to workspace'}
+        </Button>
+        <Button variant="secondary" size="compact" onClick={() => setPanelActive((value) => !value)}>
+          {panelActive ? (zh ? '暂停面板' : 'Deactivate panel') : zh ? '启用面板' : 'Activate panel'}
+        </Button>
+      </div>
+      <ActivityProvider active={workspaceActive}>
+        <ActivityProvider active={panelActive}>
+          <ActivityPanel zh={zh} />
+        </ActivityProvider>
+      </ActivityProvider>
+      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12, lineHeight: 1.5 }}>
+        {zh
+          ? '工作区、面板和浏览器标签均处于活动状态时，本地计时才运行；宿主决定如何暂停和恢复工作。'
+          : 'The local timer runs while the workspace, panel and browser tab are active. The host decides how work pauses and resumes.'}
+      </p>
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+/** Text can be replaced independently for other languages or product terminology. */
+export interface RefreshControlLabels {
+    refresh: string;
+    retry: string;
+    refreshing: string;
+    failed: string;
+    notUpdated: string;
+    lastUpdated: string;
+    lastSuccessful: string;
+    paused: string;
+    nextIn: string;
+    retryIn: string;
+    refreshHint: string;
+    retryHint: string;
+}
+
+export interface RefreshControlProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'onError'> {
+    /** Request a refresh or retry. The host owns the operation and its result. */
+    onRefresh: () => void;
+    /** Keep the action unavailable while a host-owned request is in progress. */
+    pending?: boolean;
+    disabled?: boolean;
+    /** Time of the last confirmed success, as a Date or Unix milliseconds. */
+    lastSuccessAt?: Date | number | null;
+    /** A host-provided failure message. Retain lastSuccessAt when showing stale data. */
+    error?: string | null;
+    /** Optional host-supplied deadline, as a Date or Unix milliseconds. Never starts work. */
+    nextRefreshAt?: Date | number | null;
+    /** Automatic refresh is paused. Manual refresh remains available. */
+    paused?: boolean;
+    /** Set false for an inactive page. Provider and document visibility also apply. */
+    active?: boolean;
+    language?: 'en' | 'zh';
+    labels?: Partial<RefreshControlLabels>;
+}
+
+/**
+ * A display and manual request for host-owned refresh work. Deadlines do not
+ * trigger requests, and countdown changes are not repeatedly announced.
+ */
+export declare function RefreshControl({ onRefresh, pending, disabled, lastSuccessAt, error, nextRefreshAt, paused, active, language, labels, className, ...props }: RefreshControlProps): React.JSX.Element;
+```
+
+```ts
+import * as React from 'react';
+
+export interface ActivityProviderProps {
+    /** Whether this host-owned region is active. Ancestors can also deactivate it. */
+    active: boolean;
+    children: React.ReactNode;
+}
+
+/** Compose host-owned activity flags without hiding or unmounting children. */
+export declare function ActivityProvider({ active, children }: ActivityProviderProps): React.JSX.Element;
+
+/**
+ * True when all enclosing providers are active and the document is visible.
+ * Without a provider, only document visibility is considered. This reports
+ * state; the host remains responsible for pausing or resuming work.
+ */
+export declare function usePageActivity(): boolean;
+```
+
+---
+
+# ScrollArea
+
+Scroll a native viewport with optional pinned header and footer. Edge cues follow the content and never cover the controls.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Container
+
+```tsx
+import { ScrollArea } from '@fantasy194/morphic';
+
+const items = [
+  ['Gather references', '收集参考'],
+  ['Sketch the layout', '绘制布局'],
+  ['Review the flow', '检查流程'],
+  ['Build the interface', '实现界面'],
+  ['Test with a keyboard', '测试键盘操作'],
+  ['Prepare the handoff', '准备交接'],
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  return (
+    <ScrollArea
+      label={zh ? '工作清单' : 'Work list'}
+      style={{ width: '100%', maxWidth: 380, height: 220, border: '1px solid var(--mp-line)' }}
+      header={
+        <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--mp-line)' }}>
+          <strong>{zh ? '工作清单' : 'Work list'}</strong>
+        </div>
+      }
+      footer={
+        <div
+          style={{
+            padding: '9px 14px',
+            borderTop: '1px solid var(--mp-line)',
+            color: 'var(--mp-muted)',
+            fontSize: 12,
+          }}
+        >
+          {zh ? '6 项任务' : '6 tasks'}
+        </div>
+      }
+    >
+      <ol style={{ margin: 0, padding: '4px 14px 4px 36px', color: 'var(--mp-text)', fontSize: 14 }}>
+        {items.map(([en, cn]) => (
+          <li key={en} style={{ padding: '9px 0' }}>
+            {zh ? cn : en}
+          </li>
+        ))}
+      </ol>
+    </ScrollArea>
+  );
+}
+```
+
+### Existing viewport
+
+Attach ScrollEdges to an existing native viewport and keep the cue below its sticky table header.
+
+```tsx
+import { useState } from 'react';
+import { ScrollEdges } from '@fantasy194/morphic';
+
+const rows = [
+  ['Plan', '规划'],
+  ['Sketch', '草图'],
+  ['Review', '评审'],
+  ['Build', '实现'],
+  ['Test', '测试'],
+  ['Share', '分享'],
+];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const [header, setHeader] = useState<HTMLTableSectionElement | null>(null);
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        maxWidth: 380,
+        border: '1px solid var(--mp-line)',
+        padding: 8,
+        boxSizing: 'border-box',
+      }}
+    >
+      <div
+        ref={setViewport}
+        role="region"
+        aria-label={zh ? '已有表格滚动区' : 'Existing table viewport'}
+        tabIndex={0}
+        style={{ height: 190, overflow: 'auto' }}
+      >
+        <table
+          style={{
+            width: '100%',
+            borderSpacing: 0,
+            color: 'var(--mp-text)',
+            fontSize: 14,
+            textAlign: 'start',
+          }}
+        >
+          <thead
+            ref={setHeader}
+            style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mp-panel)' }}
+          >
+            <tr>
+              <th scope="col" style={{ padding: '10px 12px', textAlign: 'start' }}>
+                {zh ? '阶段' : 'Stage'}
+              </th>
+              <th scope="col" style={{ padding: '10px 12px', textAlign: 'end' }}>
+                {zh ? '序号' : 'Order'}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([en, cn], index) => (
+              <tr key={en}>
+                <td style={{ padding: '10px 12px' }}>{zh ? cn : en}</td>
+                <td style={{ padding: '10px 12px', textAlign: 'end' }}>{index + 1}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ScrollEdges viewport={viewport} stickyHeader={header} />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
+
+type Orientation = 'vertical' | 'horizontal' | 'both';
+
+export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+    /** Accessible name of the focusable, native scrolling viewport. */
+    label: string;
+    /** The axes that receive edge cues. The viewport uses the browser's native scrollbars. */
+    orientation?: Orientation;
+    /** Content pinned to the top of the viewport. */
+    header?: ReactNode;
+    /** Content pinned to the bottom of the viewport. */
+    footer?: ReactNode;
+    /** Override the slot boundary with an actual sticky element inside the viewport. */
+    stickyHeader?: HTMLElement | null;
+    stickyFooter?: HTMLElement | null;
+    viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'>;
+    viewportRef?: Ref<HTMLDivElement>;
+    children?: ReactNode;
+}
+
+/** A bounded native scroll area. Size the outer frame; put content in its viewport. */
+export declare function ScrollArea({ label, orientation, header, footer, stickyHeader, stickyFooter, viewportProps, viewportRef, children, className, ...props }: ScrollAreaProps): import("react").JSX.Element;
+```
+
+```ts
+type Orientation = 'vertical' | 'horizontal' | 'both';
+
+export interface ScrollEdgesProps {
+    /** A native scroll viewport inside the same positioned frame as these edges. */
+    viewport: HTMLElement | null;
+    /** Actual sticky elements inside the viewport, when its own content supplies them. */
+    stickyHeader?: HTMLElement | null;
+    stickyFooter?: HTMLElement | null;
+    orientation?: Orientation;
+    className?: string;
+}
+
+/** Decorative cues for an existing native viewport. Place beside it in a positioned frame. */
+export declare function ScrollEdges({ viewport, stickyHeader, stickyFooter, orientation, className, }: ScrollEdgesProps): import("react").JSX.Element;
+```
+
+---
+
+# SplitPane
+
+Drag the divider or use the arrow keys. Closing the detail pane makes it inactive while keeping the draft and split.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useId, useState } from 'react';
+import { Button, Input, SplitPane } from '@fantasy194/morphic';
+
+function DetailDraft({ zh }: { zh: boolean }) {
+  const [draft, setDraft] = useState('');
+  return <Input label={zh ? '草稿备注' : 'Draft note'} value={draft} onValueChange={setDraft} />;
+}
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [detailOpen, setDetailOpen] = useState(true);
+  const [size, setSize] = useState(50);
+  const detailId = useId();
+  const panel = { padding: 14, overflowWrap: 'anywhere' as const };
+  return (
+    <div style={{ width: '100%', maxWidth: 460, color: 'var(--mp-text)', display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Button
+          variant="secondary"
+          aria-expanded={detailOpen}
+          aria-controls={detailId}
+          onClick={() => setDetailOpen((open) => !open)}
+        >
+          {detailOpen ? (zh ? '关闭详情' : 'Close detail') : zh ? '打开详情' : 'Open detail'}
+        </Button>
+        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+          {zh ? '主区域' : 'Primary'} {Math.round(size)}%
+        </span>
+      </div>
+      <SplitPane
+        label={zh ? '任务列表' : 'Task list'}
+        defaultSize={50}
+        minSize={25}
+        maxSize={75}
+        onSizeChange={setSize}
+        secondaryOpen={detailOpen}
+        secondaryProps={{ id: detailId }}
+        style={{ minHeight: 150, border: '1px solid var(--mp-line)' }}
+        primary={
+          <div style={panel}>
+            <strong>{zh ? '任务列表' : 'Task list'}</strong>
+            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+              {zh ? '选择一项以查看详情。' : 'Choose an item to see its detail.'}
+            </p>
+          </div>
+        }
+        secondary={
+          <div style={panel}>
+            <strong>{zh ? '详情' : 'Detail'}</strong>
+            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+              {zh
+                ? '拖动或使用方向键调整宽度，收起后草稿仍在。'
+                : 'Drag or use arrow keys to resize. Your draft stays when closed.'}
+            </p>
+            <DetailDraft zh={zh} />
+          </div>
+        }
+      />
+    </div>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
+
+type PaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'id'>;
+
+type SecondaryPaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'>;
+
+export interface SplitPaneProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+    /** Name of the primary pane, announced on its separator. */
+    label: string;
+    primary: ReactNode;
+    /** Set to null to unmount the detail and retain the previous split size. */
+    secondary?: ReactNode;
+    /**
+     * Control a retained detail. Closing immediately disables interaction and
+     * reports inactivity while the shared spring settles; reduced motion is immediate.
+     */
+    secondaryOpen?: boolean;
+    /** Horizontal places the panes side by side; vertical stacks them. */
+    orientation?: 'horizontal' | 'vertical';
+    /** Primary pane size as a percentage of the space excluding the handle. */
+    size?: number;
+    defaultSize?: number;
+    minSize?: number;
+    maxSize?: number;
+    /** Keyboard increment in percentage points. Shift multiplies it by ten. */
+    step?: number;
+    onSizeChange?: (size: number) => void;
+    disabled?: boolean;
+    primaryProps?: PaneProps;
+    secondaryProps?: SecondaryPaneProps;
+}
+
+/** Two independently composed panes with a keyboard and pointer operable separator. */
+export declare function SplitPane({ label, primary, secondary, secondaryOpen, orientation, size, defaultSize, minSize, maxSize, step, onSizeChange, disabled, primaryProps, secondaryProps, className, style, ...props }: SplitPaneProps): import("react").JSX.Element;
+```
+
+---
+
+# MorphicChart
+
+Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Trend
+
+```tsx
+import { MorphicChart } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const labels = zh
+    ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+    : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const completed = [5, 8, 6, null, 11, 9, 13];
+  const planned = [7, 7, 8, 8, 10, 10, 12];
+  return (
+    <div style={{ width: 'min(100%, 580px)' }}>
+      <MorphicChart
+        label={zh ? '项目任务趋势' : 'Project task trend'}
+        points={labels.map((label, index) => ({
+          id: `day-${index}`,
+          label,
+          values: { completed: completed[index], planned: planned[index] },
+        }))}
+        series={[
+          { id: 'completed', label: zh ? '已完成' : 'Completed' },
+          { id: 'planned', label: zh ? '计划' : 'Planned' },
+        ]}
+        unit={zh ? '项' : 'tasks'}
+        messages={
+          zh
+            ? {
+                empty: '暂无数据',
+                noValue: '无数据',
+                table: '数据表',
+                point: '日期',
+                rangeStart: '起始',
+                rangeEnd: '结束',
+              }
+            : {}
+        }
+      />
+    </div>
+  );
+}
+```
+
+### Buckets and range
+
+Compare stacked changes above and below zero. Click a bar or press Enter to select a day. Drag across bars or use the two sliders to set the inclusive range.
+
+```tsx
+import { useState } from 'react';
+import { MorphicChart, type MorphicChartRange } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const labels = zh
+    ? ['周一', '周二', '周三', '周四', '周五', '周六']
+    : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const created = [6, 3, 2, 0, null, 4];
+  const reopened = [2, 1, null, 0, null, 1];
+  const completed = [-3, -2, -4, 0, null, -1];
+  const [range, setRange] = useState<MorphicChartRange>({ start: 'day-1', end: 'day-4' });
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
+  return (
+    <div style={{ width: 'min(100%, 580px)' }}>
+      <MorphicChart
+        label={zh ? '每日待办任务变化' : 'Daily open-task change'}
+        variant="bar"
+        stacked
+        points={labels.map((label, index) => ({
+          id: `day-${index}`,
+          label,
+          values: { created: created[index], reopened: reopened[index], completed: completed[index] },
+        }))}
+        series={[
+          { id: 'created', label: zh ? '新增' : 'Created' },
+          { id: 'reopened', label: zh ? '重新打开' : 'Reopened' },
+          { id: 'completed', label: zh ? '完成（移出待办）' : 'Completed (removed)' },
+        ]}
+        unit={zh ? '项' : 'tasks'}
+        selectableRange
+        dragRange
+        range={range}
+        onRangeChange={setRange}
+        selectedPointId={selectedPointId}
+        onPointSelect={(point) => setSelectedPointId(point.id)}
+        messages={
+          zh
+            ? {
+                empty: '暂无数据',
+                noValue: '无数据',
+                table: '数据表',
+                point: '日期',
+                rangeStart: '起始',
+                rangeEnd: '结束',
+                selected: '已选择',
+                noSelection: '尚未选择数据点',
+                selectPoint: '选择数据点',
+                selectHint: '点击或触摸数据点，也可使用方向键后按 Enter 或空格，或在数据表中选择一行。',
+                dragRangeHint: '在图中横向拖动选择范围，也可使用滑块调整起止点。',
+                rangePreview: '范围预览',
+              }
+            : {}
+        }
+      />
+    </div>
+  );
+}
+```
+
+### Metric
+
+Compose a compact trend with a Surface and RollingNumber. The same inspection and data table remain available.
+
+```tsx
+import { MorphicChart, RollingNumber, Surface } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const values = [3, 5, 4, 7, 6, 9, 12];
+  return (
+    <Surface style={{ width: 'min(100%, 340px)', padding: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <strong>{zh ? '本周完成' : 'Completed this week'}</strong>
+        <span style={{ fontSize: 26, fontWeight: 700 }}>
+          <RollingNumber value={12} />{' '}
+          <small style={{ fontSize: 12, color: 'var(--mp-muted)' }}>{zh ? '项' : 'tasks'}</small>
+        </span>
+      </div>
+      <MorphicChart
+        label={zh ? '本周任务趋势' : 'Weekly task trend'}
+        variant="sparkline"
+        points={values.map((value, index) => ({
+          id: `day-${index}`,
+          label: zh ? `第 ${index + 1} 天` : `Day ${index + 1}`,
+          values: { completed: value },
+        }))}
+        series={[{ id: 'completed', label: zh ? '已完成' : 'Completed' }]}
+        unit={zh ? '项' : 'tasks'}
+        messages={
+          zh
+            ? {
+                empty: '暂无数据',
+                noValue: '无数据',
+                table: '数据表',
+                point: '日期',
+                rangeStart: '起始',
+                rangeEnd: '结束',
+              }
+            : {}
+        }
+      />
+    </Surface>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type HTMLAttributes } from 'react';
+
+/** One equally spaced observation. A null, undefined or non-finite value is a gap. */
+export interface MorphicChartPoint {
+    id: string;
+    label: string;
+    values: Readonly<Record<string, number | null | undefined>>;
+}
+
+/** Series share one scale and unit. IDs must be unique within a chart. */
+export interface MorphicChartSeries {
+    id: string;
+    label: string;
+    /** Any CSS color. The default uses the current Morphic palette. */
+    color?: string;
+}
+
+/** Inclusive endpoints are point IDs in display order. */
+export interface MorphicChartRange {
+    start: string;
+    end: string;
+}
+
+export interface MorphicChartMessages {
+    empty: string;
+    noValue: string;
+    table: string;
+    point: string;
+    rangeStart: string;
+    rangeEnd: string;
+    selected: string;
+    noSelection: string;
+    selectPoint: string;
+    selectHint: string;
+    dragRangeHint: string;
+    rangePreview: string;
+}
+
+export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
+    label: string;
+    points: readonly MorphicChartPoint[];
+    series: readonly MorphicChartSeries[];
+    /** Line, grouped zero-baseline bars, or a compact trend. */
+    variant?: 'line' | 'bar' | 'sparkline';
+    /** Stack bar series separately above and below zero. Ignored for other variants. */
+    stacked?: boolean;
+    unit?: string;
+    locale?: string | string[];
+    /** Format the number only; the chart appends `unit` to every value. */
+    formatValue?: (value: number) => string;
+    messages?: Partial<MorphicChartMessages>;
+    /** Show inclusive range controls. The selection is informational and does not filter the data. */
+    selectableRange?: boolean;
+    /** Allow horizontal dragging across multiple points to propose an inclusive range.
+     * The range sliders remain available as the keyboard alternative. */
+    dragRange?: boolean;
+    range?: MorphicChartRange;
+    defaultRange?: MorphicChartRange;
+    onRangeChange?: (range: MorphicChartRange) => void;
+    /** Enable point selection. A selection callback or selected ID also enables it. */
+    selectable?: boolean;
+    /** The accepted point ID. Pass null for a controlled empty selection. */
+    selectedPointId?: string | null;
+    defaultSelectedPointId?: string | null;
+    /** Called for a deliberate click, tap or keyboard activation, including repeated activations. */
+    onPointSelect?: (point: MorphicChartPoint, index: number) => void;
+}
+
+/**
+ * Inspect equally spaced observations with a pointer, touch or arrow keys.
+ * The table exposes every label and value, including missing observations.
+ */
+export declare function MorphicChart({ label, points, series, variant, stacked, unit, locale, formatValue, messages, selectableRange, dragRange, range, defaultRange, onRangeChange, selectable, selectedPointId, defaultSelectedPointId, onPointSelect, className, ...props }: MorphicChartProps): import("react").JSX.Element;
+```
+
+---
+
+# SectionHeader
+
+Give a section a semantic heading, description and actions that wrap when space is limited.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### List
+
+```tsx
+import { useState } from 'react';
+import { Button, SectionHeader } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [count, setCount] = useState(2);
+  return (
+    <SectionHeader
+      title={zh ? '笔记' : 'Notes'}
+      description={zh ? `共 ${count} 条笔记` : `${count} notes`}
+      actions={
+        <Button size="compact" onClick={() => setCount((value) => value + 1)}>
+          {zh ? '新增笔记' : 'Add note'}
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Workspace
+
+Combine a page heading with navigation, context and independent actions while preserving their semantics.
+
+```tsx
+import { useState } from 'react';
+import { Button, Link, SectionHeader } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [drafts, setDrafts] = useState(1);
+  return (
+    <SectionHeader
+      headingLevel={1}
+      title={zh ? '创意工作区' : 'Creative workspace'}
+      description={zh ? '整理想法，准备下一次讨论。' : 'Gather ideas for the next conversation.'}
+      navigation={
+        <nav aria-label={zh ? '工作区导航' : 'Workspace navigation'}>
+          <Link href="#/components">{zh ? '所有组件' : 'All components'}</Link>
+        </nav>
+      }
+      context={<span aria-live="polite">{zh ? `${drafts} 个草稿` : `${drafts} drafts`}</span>}
+      actions={
+        <>
+          <Button size="compact" variant="secondary" onClick={() => setDrafts(0)}>
+            {zh ? '清空草稿' : 'Clear drafts'}
+          </Button>
+          <Button size="compact" onClick={() => setDrafts((value) => value + 1)}>
+            {zh ? '新增草稿' : 'Add draft'}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import type { HTMLAttributes, ReactNode } from 'react';
+
+export interface SectionHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
+    /** A visible title, rendered at the heading level appropriate to the page. */
+    title: ReactNode;
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    description?: ReactNode;
+    /** Supply any navigation semantics and accessible name with the content. */
+    navigation?: ReactNode;
+    context?: ReactNode;
+    actions?: ReactNode;
+}
+
+/** A heading with optional surrounding context, navigation and actions. */
+export declare function SectionHeader({ title, headingLevel, description, navigation, context, actions, className, ...props }: SectionHeaderProps): import("react").JSX.Element;
+```
+
+---
+
+# ContentTransition
+
+Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Example
+
+```tsx
+import { useState } from 'react';
+import { ContentTransition, GooeyTabs, Input, ScrollArea } from '@fantasy194/morphic';
+
+const views = ['notes', 'activity'];
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [view, setView] = useState(views[0]);
+  return (
+    <ContentTransition viewKey={view} order={views.indexOf(view)} style={{ width: '100%', maxWidth: 400 }}>
+      <GooeyTabs
+        label={zh ? '工作视图' : 'Work views'}
+        value={view}
+        onValueChange={setView}
+        keepMounted
+        items={[
+          {
+            value: 'notes',
+            label: zh ? '笔记' : 'Notes',
+            content: (
+              <ScrollArea
+                label={zh ? '笔记内容' : 'Notes content'}
+                style={{ height: 190, border: '1px solid var(--mp-line)' }}
+              >
+                <div style={{ padding: 14, display: 'grid', gap: 14 }}>
+                  <Input
+                    label={zh ? '草稿' : 'Draft'}
+                    defaultValue={zh ? '保留这份草稿' : 'Keep this draft'}
+                  />
+                  <p style={{ margin: 0, color: 'var(--mp-muted)', lineHeight: 1.5, fontSize: 14 }}>
+                    {zh ? '切换视图，再返回检查草稿。' : 'Switch views, then return to the draft.'}
+                  </p>
+                </div>
+              </ScrollArea>
+            ),
+          },
+          {
+            value: 'activity',
+            label: zh ? '动态' : 'Activity',
+            content: (
+              <ScrollArea
+                label={zh ? '动态内容' : 'Activity content'}
+                style={{ height: 190, border: '1px solid var(--mp-line)' }}
+              >
+                <div style={{ padding: 14, color: 'var(--mp-text)', fontSize: 14, lineHeight: 1.6 }}>
+                  <strong>{zh ? '最近更新' : 'Recent updates'}</strong>
+                  <p>{zh ? '一份新笔记已加入列表。' : 'A new note was added to the list.'}</p>
+                  <p>{zh ? '视图保持各自的滚动位置。' : 'Each view keeps its own scroll position.'}</p>
+                  <p>{zh ? '切换只反映已经接受的选择。' : 'The cue follows the accepted selection.'}</p>
+                </div>
+              </ScrollArea>
+            ),
+          },
+        ]}
+      />
+    </ContentTransition>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import * as React from 'react';
+
+export interface ContentTransitionProps extends React.ComponentPropsWithoutRef<'div'> {
+    /** The view currently accepted and displayed by the application. */
+    viewKey: string | number;
+    /** Numeric position of the current view. A change determines the logical direction. */
+    order?: number;
+}
+
+/** A small directional cue for an accepted view change. Children remain mounted and stationary. */
+export declare const ContentTransition: React.ForwardRefExoticComponent<ContentTransitionProps & React.RefAttributes<HTMLDivElement>>;
 ```
 
 ---

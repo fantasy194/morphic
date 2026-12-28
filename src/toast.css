@@ -1,0 +1,190 @@
+@keyframes mp-toast-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mp-toast-viewport {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: max(16px, env(safe-area-inset-top));
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inline-size: min(380px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 32px);
+  pointer-events: none;
+  color: var(--mp-text);
+  font-family: var(--mp-font, system-ui, sans-serif);
+}
+.mp-toast-viewport--top-start,
+.mp-toast-viewport--bottom-start {
+  inset-inline-end: auto;
+  inset-inline-start: max(16px, env(safe-area-inset-left));
+}
+.mp-toast-viewport--bottom-start,
+.mp-toast-viewport--bottom-end {
+  inset-block-start: auto;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+}
+.mp-toast-viewport__region,
+.mp-toast-viewport__list {
+  max-block-size: inherit;
+}
+.mp-toast-viewport__region {
+  display: block;
+  inline-size: 100%;
+}
+.mp-toast-viewport__list {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  gap: 10px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  pointer-events: auto;
+}
+.mp-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 14px;
+  border: 1px solid var(--mp-line);
+  border-radius: calc(17px * var(--mp-corner-scale, 0.667));
+  background: var(--mp-floating);
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 0.08),
+    0 6px 10px rgb(0 0 0 / 0.15);
+  animation: mp-toast-arrive 180ms ease-out both;
+  --mp-toast-signal: var(--mp-accent);
+}
+.mp-toast--success {
+  --mp-toast-signal: var(--mp-success);
+}
+.mp-toast--warning {
+  --mp-toast-signal: var(--mp-toast-warning, #8a4c00);
+}
+.mp-toast--danger {
+  --mp-toast-signal: var(--mp-danger);
+}
+[data-mp-theme='dark'] .mp-toast--warning {
+  --mp-toast-warning: #ffca76;
+}
+@supports (color: light-dark(black, white)) {
+  .mp-toast--warning {
+    --mp-toast-warning: light-dark(#8a4c00, #ffca76);
+  }
+}
+.mp-toast__marker {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: 6px;
+  border-radius: 50%;
+  background: var(--mp-toast-signal);
+}
+.mp-toast__body {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.mp-toast__title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mp-toast__description {
+  margin-block-start: 3px;
+  color: var(--mp-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mp-toast__action,
+.mp-toast__close {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.mp-toast__action {
+  margin-block-start: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--mp-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mp-toast__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  margin: -4px -4px 0 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mp-muted);
+}
+.mp-toast__close:hover {
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+.mp-toast__close svg {
+  inline-size: 100%;
+  block-size: 100%;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mp-toast__action:focus-visible,
+.mp-toast__close:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+.mp-toast__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.mp-toast-viewport[data-mp-reduced-motion] .mp-toast {
+  animation: none;
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-toast {
+    border-radius: 17px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.585));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-toast {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .mp-toast {
+    border: 1px solid CanvasText;
+  }
+  .mp-toast__marker {
+    background: CanvasText;
+  }
+  .mp-toast__action:focus-visible,
+  .mp-toast__close:focus-visible {
+    outline-color: Highlight;
+  }
+}

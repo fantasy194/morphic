@@ -223,9 +223,10 @@ button, a, input { touch-action: manipulation; }
 .detail { min-width: 0; max-width: 860px; }
 .detail header p, .guide header p { margin-top: 12px; max-width: 68ch; font-size: 16px; }
 .detail h1, .guide h1 { font-size: clamp(35px, 4vw, 47px); }
-.detail .example-switch { margin-top: 20px; }
+.detail .example-strip { position:relative; width: fit-content; max-width: 100%; margin-top: 20px; }
+.example-strip .mp-scroll-area__edges { overflow: hidden; border-radius: 14px; }
 .example-switch .mp-segment { min-height: 34px; padding-inline: 12px; font-size: 13px; }
-.example-switch + p { min-height: 2lh; }
+.example-strip + p { min-height: 2lh; }
 .nav-section .mp-navigation__label:has(.example-note) {
   display: flex;
   flex: 1;
@@ -396,7 +397,12 @@ button, a, input { touch-action: manipulation; }
 .family-links { gap: 10px 24px; flex-wrap:wrap; margin-top: 26px; }
 .family-link { color:var(--mp-accent); font-size:14px; font-weight:650; min-height:36px; width:fit-content; }
 .preview + .family-link { margin-top: 12px; }
-.preview .demo[data-example="MorphicTable"] { width:100%; }
+.preview .demo:is([data-example="MorphicTable"],[data-example="TableRemote"],[data-example="TableStates"],[data-example="SplitPane"],[data-example="CodeBlockJson"]) { width:100%; }
+.preview .demo:is([data-example="MorphicChart"],[data-example="ChartBars"]) { width:min(100%, 600px); }
+.preview .demo[data-example="Calendar"] { min-height: 410px; }
+@media (max-width: 570px) {
+  .preview .demo[data-example="Calendar"] { min-height: 198px; }
+}
 .preview:has(.mp-data) { padding:0; border:0; background:transparent; }
 .preview .demo:is([data-example="LiquidInput"], [data-example="FluidSearch"], [data-example="AdaptiveValidation"], [data-example="MagneticStepper"], [data-example="LiquidTokens"], [data-example="AIComposer"]) > * { width:100%; }
 .preview .demo[data-example="AIComposer"], .preview .demo[data-example="LiquidTokens"] { width:min(100%,430px); }
@@ -406,6 +412,10 @@ button, a, input { touch-action: manipulation; }
 .task-source .mp-code-block { margin-block:12px; }
 .collection-back { margin-top: 22px; margin-inline-start: -0.55em; gap: 2px; }
 .family-heading { padding-top: 14px; }
+.family-heading .mp-section-header__description {margin-top:0;}
+.family-heading .mp-section-header__leading, .task-example .mp-section-header__leading {flex-basis:auto;}
+.family-heading .mp-section-header__actions {align-self:auto;}
+.preview .demo:is([data-example="SectionHeader"],[data-example="SectionHeaderWorkspace"],[data-example="ScrollAreaNative"]) {width:100%;}
 .directory .mp-liquid-field { width:min(100%, 320px); }
 .directory-index { columns: 4; column-gap: 32px; margin: 12px -12px 0; }
 .directory-index .nav-section { break-inside: avoid; padding-top: 28px; margin: 0; }

@@ -68,6 +68,33 @@
   white-space: nowrap;
 }
 
+/* Keep the label mounted and measured while an action is pending. */
+.mp-button[data-mp-loading] .mp-button__content {
+  opacity: 0;
+}
+.mp-button__loading {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.mp-loading {
+  box-sizing: border-box;
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mp-loading-rotate 800ms linear infinite;
+}
+@keyframes mp-loading-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .mp-button--compact {
   min-height: 36px;
   border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
@@ -144,6 +171,13 @@
 .mp-control--disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Pending work is still an active status and must remain legible. */
+.mp-button[data-mp-loading]:disabled,
+.mp-switch[data-mp-loading] {
+  opacity: 1;
+  cursor: progress;
 }
 
 .mp-switch,
@@ -256,6 +290,18 @@
   border-radius: 50%;
   background: var(--mp-text, #f4f1fa);
   pointer-events: none;
+}
+
+.mp-switch__thumb .mp-loading {
+  position: absolute;
+  inset: 4px;
+  width: 12px;
+  height: 12px;
+  color: var(--mp-bg, #141419);
+}
+
+.mp-switch__root[data-checked] .mp-switch__thumb .mp-loading {
+  color: var(--mp-accent, #b99eff);
 }
 
 .mp-switch__root[data-checked] .mp-switch__thumb {
@@ -435,6 +481,17 @@
 @media (prefers-reduced-motion: reduce) {
   .mp-accordion__panel {
     transition: none;
+  }
+}
+
+.mp-loading[data-still],
+.mp-button[data-mp-feedback-reduced] .mp-loading,
+.mp-switch[data-mp-feedback-reduced] .mp-loading {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-loading {
+    animation: none;
   }
 }
 

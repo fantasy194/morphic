@@ -98,7 +98,16 @@ test('every public component is documented with its runnable example and declara
       assert.ok(page.includes(api[item.name]), item.name + ' public export is missing');
     assert.ok(full.includes(page.trimEnd()), item.name + ' is missing from full context');
   }
-  for (const name of ['useMotion', 'useSpring', 'useSpringEffect']) {
+  for (const name of [
+    'useMotion',
+    'useSpring',
+    'useSpringEffect',
+    'usePageActivity',
+    'formatCalendarRange',
+    'getRowActivationProps',
+    'createToastStore',
+    'useToastItems',
+  ]) {
     assert.match(full, new RegExp('\\b' + name + '\\b'));
   }
   const core = await import('../dist/core/index.js');
@@ -112,6 +121,14 @@ test('committed LLM context is up to date', async () => {
     [],
     'Run npm run build:docs after changing guides, examples or the public API',
   );
+});
+
+test('overloads document both single and multiple values under one Select entry', () => {
+  const api = JSON.parse(output('site/generated/api.json'));
+  assert.match(api.Select, /function Select\(props: MultipleSelectProps\)/);
+  assert.match(api.Select, /function Select\(props: SelectProps\)/);
+  assert.match(api.Select, /interface MultipleSelectProps extends SelectCommonProps/);
+  assert.equal(result.exportedComponents.filter((name) => name === 'Select').length, 1);
 });
 
 test('freshness check catches an example change without relying on git', async () => {
@@ -160,7 +177,7 @@ test('the input and data guides are discoverable, including the complete task ex
     assert.ok(full.includes(output('site/public/docs/' + path).trimEnd()));
   }
   const data = output('site/public/docs/data.md');
-  for (const file of ['Tasks.tsx', 'tasks.css']) {
+  for (const file of ['Tasks.tsx', 'tasks.css', 'Activity.tsx', 'activity.css']) {
     const source = await readFile(join(root, 'site/recipes', file), 'utf8');
     assert.ok(data.includes(source.replace(/\r\n?/g, '\n').trimEnd()));
   }

@@ -13,59 +13,78 @@ Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionP
 - [Motion](https://fantasy194.github.io/morphic/docs/motion.md) — shared settings, springs, layout, stagger and geometry.
 - [Design language](https://fantasy194.github.io/morphic/docs/design-language.md) — interaction principles and guardrails.
 - [Morphic Input](https://fantasy194.github.io/morphic/docs/inputs.md) — six patterns with stable text and native editing.
-- [Morphic Data](https://fantasy194.github.io/morphic/docs/data.md) — table contracts and a project task example including styles.
+- [Morphic Data](https://fantasy194.github.io/morphic/docs/data.md) — table contracts, a project task table and a calendar with a linked chart and timeline.
 - [Playlist explorer](https://fantasy194.github.io/morphic/docs/composition.md) — combine shared covers, rolling counts and staggered tracks.
 - [Complete LLM context](https://fantasy194.github.io/morphic/llms-full.txt) — all guides, examples and TypeScript declarations in one file.
 
 ## Motion
 
-- [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.
+- [RollingNumber](https://fantasy194.github.io/morphic/docs/components/RollingNumber.md) — Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately. Examples include Number, Currency.
 - [SharedElement](https://fantasy194.github.io/morphic/docs/components/SharedElement.md) — Choose a print to move it from its thumbnail into the preview. Each print keeps its layoutId inside one SharedLayout. The artwork changes position and size while the buttons stay put.
 - [Stagger](https://fantasy194.github.io/morphic/docs/components/Stagger.md) — Reveal a group in reading order, in reverse or from its center. Set stable keys so existing items keep their identity.
 - [GooeyDraggable](https://fantasy194.github.io/morphic/docs/components/GooeyDraggable.md) — Drag toward the target to preview a join. The target rebounds when it accepts the item. Click to toggle, or use the arrow keys and press Enter to attach or Escape to cancel.
-- [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.
+- [LiquidTransition](https://fantasy194.github.io/morphic/docs/components/LiquidTransition.md) — Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event. Examples include Progress, Navigable steps.
 - [FusionPair](https://fantasy194.github.io/morphic/docs/components/FusionPair.md) — Draw two disks inside your own SVG. Concave arcs join the surfaces within reach, with local blur at the neck. Place labels and targets outside the paint group. Examples include Geometry, Interactive.
-- [MetaballLoader](https://fantasy194.github.io/morphic/docs/components/MetaballLoader.md) — Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.
+- [ContentTransition](https://fantasy194.github.io/morphic/docs/components/ContentTransition.md) — Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft.
 
 ## Navigation
 
-- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.
+- [GooeyTabs](https://fantasy194.github.io/morphic/docs/components/GooeyTabs.md) — Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state. Examples include Horizontal, Vertical tabs.
 - [Accordion](https://fantasy194.github.io/morphic/docs/components/Accordion.md) — Expand related details in place. Pass multiple when several sections should stay open together.
-- [Navigation](https://fantasy194.github.io/morphic/docs/components/Navigation.md) — Move one highlight between links in a horizontal bar or a vertical index.
+- [Navigation](https://fantasy194.github.io/morphic/docs/components/Navigation.md) — Move one highlight between links in a horizontal bar or a vertical index. Examples include Links, Compact sidebar.
 
 ## Foundations
 
-- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Icon, Copy.
+- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Icon, Copy, Loading.
 - [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
 - [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
-- [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport.
+- [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport. Examples include Source, JSON, XML viewer.
+- [Avatar](https://fantasy194.github.io/morphic/docs/components/Avatar.md) — Show a caller-supplied identity image with optional labels and an initial while an image loads or fails. Compose an accessible preview with Dialog.
+- [ScrollArea](https://fantasy194.github.io/morphic/docs/components/ScrollArea.md) — Scroll a native viewport with optional pinned header and footer. Edge cues follow the content and never cover the controls. Examples include Container, Existing viewport.
+- [SplitPane](https://fantasy194.github.io/morphic/docs/components/SplitPane.md) — Drag the divider or use the arrow keys. Closing the detail pane makes it inactive while keeping the draft and split.
+- [SectionHeader](https://fantasy194.github.io/morphic/docs/components/SectionHeader.md) — Give a section a semantic heading, description and actions that wrap when space is limited. Examples include List, Workspace.
 
 ## Selection
 
-- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.
+- [Switch](https://fantasy194.github.io/morphic/docs/components/Switch.md) — Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value. Examples include Setting, Pending change.
 - [Checkbox](https://fantasy194.github.io/morphic/docs/components/Checkbox.md) — Choose independent options. Use indeterminate for a mixed group and name for native form submission. Examples include Form, Row selection.
 - [RadioGroup](https://fantasy194.github.io/morphic/docs/components/RadioGroup.md) — Choose one option from a labelled set. Arrow keys change the selection and skip disabled options. Examples include Options, Segmented.
-- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.
+- [Select](https://fantasy194.github.io/morphic/docs/components/Select.md) — A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field. Examples include Single, Search and create, Multiple and paged.
 - [FilterChips](https://fantasy194.github.io/morphic/docs/components/FilterChips.md) — Combine filters by selecting neighboring chips. Only adjacent choices on the same line join. Each stays independently operable, including with the keyboard. Examples include Toggle, Applied filters.
 - [Slider](https://fantasy194.github.io/morphic/docs/components/Slider.md) — Adjust a parameter with a compact track, a rolling value and native keyboard steps. Examples include Compact, Magnetic stop.
 
 ## Inputs
 
-- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Search, Validate.
+- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Search, Validate, Async suggestion.
+- [FieldLabel](https://fantasy194.github.io/morphic/docs/components/FieldLabel.md) — Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.
+- [Calendar](https://fantasy194.github.io/morphic/docs/components/Calendar.md) — Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar. Examples include Date, Date range, Multiple, Date & time, Time range, Quick select, Inline.
 - [Composer](https://fantasy194.github.io/morphic/docs/components/Composer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft. Examples include Message, Suggestions.
-- [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) — Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.
+- [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) — Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field. Examples include Labels, Batch entry.
 - [MagneticStepper](https://fantasy194.github.io/morphic/docs/components/MagneticStepper.md) — Hover or focus to open space around the number. Change it with the buttons, arrow keys or a typed value.
 
 ## Overlays
 
 - [Menu](https://fantasy194.github.io/morphic/docs/components/Menu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu. Examples include Quick actions, Context menu.
 - [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press Add reminder again while the message is open. A wave travels through the capsule and the timer restarts. A new title, description or notificationKey triggers it. Hover or focus to pause.
-- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.
-- [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.
+- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor.
+- [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger. Examples include Trigger, Controlled.
+- [Tooltip](https://fantasy194.github.io/morphic/docs/components/Tooltip.md) — Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels. Examples include Text, Follow cursor, Image preview.
+
+## Feedback
+
+- [LoadingIndicator](https://fantasy194.github.io/morphic/docs/components/LoadingIndicator.md) — Use a compact ring for work without a known duration. Give it a status label, or pass a null label when the adjoining control already announces its busy state. Examples include Inline, Liquid.
+- [Badge](https://fantasy194.github.io/morphic/docs/components/Badge.md) — Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped. Examples include Status and count, Corner indicator.
+- [Skeleton](https://fantasy194.github.io/morphic/docs/components/Skeleton.md) — Compose text, rectangle and circle placeholders while content is unavailable. SkeletonGroup announces one localized loading label. Examples include Shapes, Loading content.
+- [ToastViewport](https://fantasy194.github.io/morphic/docs/components/ToastViewport.md) — Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal. Examples include Controlled, Shared queue.
+- [ErrorState](https://fantasy194.github.io/morphic/docs/components/ErrorState.md) — Retry a failed request. The error stays visible until the application confirms recovery.
+- [RefreshControl](https://fantasy194.github.io/morphic/docs/components/RefreshControl.md) — Show a host-owned refresh request, its last confirmed success, retry and an optional countdown. Compose it with a semantic page header and actions. Examples include Refresh, Page activity.
 
 ## Morphic Data
 
-- [MorphicTable](https://fantasy194.github.io/morphic/docs/components/MorphicTable.md) — Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it.
+- [MorphicTable](https://fantasy194.github.io/morphic/docs/components/MorphicTable.md) — Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it. Examples include Project tasks, Loading and density, Manual data.
+- [MorphicSortButton](https://fantasy194.github.io/morphic/docs/components/MorphicSortButton.md) — Reuse sorting and row actions in a native table. Set aria-sort on the active header. Click a row or use Enter or Space to activate it. The preview button keeps its own action.
 - [MorphicCell](https://fantasy194.github.io/morphic/docs/components/MorphicCell.md) — Double-click the value or use the edit button. Enter submits the draft. Escape discards it. A rejected change stays editable.
 - [MorphicProgress](https://fantasy194.github.io/morphic/docs/components/MorphicProgress.md) — Advance the task to see the fill follow the current value. Screen readers get the confirmed amount immediately.
-- [MorphicPagination](https://fantasy194.github.io/morphic/docs/components/MorphicPagination.md) — Change pages with the number buttons or arrows. One highlight follows the current page.
+- [MorphicPagination](https://fantasy194.github.io/morphic/docs/components/MorphicPagination.md) — Change pages with the number buttons or arrows. One highlight follows the current page. Examples include Page, Page size.
+- [MorphicTimeline](https://fantasy194.github.io/morphic/docs/components/MorphicTimeline.md) — Read timestamped events and expand details in place. Add an event to see existing items retain their identity.
+- [MorphicChart](https://fantasy194.github.io/morphic/docs/components/MorphicChart.md) — Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value. Examples include Trend, Buckets and range, Metric.

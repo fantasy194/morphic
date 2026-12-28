@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { materialDefaults, onFrame } from './core/index.js';
 import { FusionPair } from './fusion.js';
 import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
@@ -317,15 +316,31 @@ export function GooeyDraggable({
 }
 
 export interface LiquidTransitionProps {
-  steps: string[];
+  steps: readonly string[];
   /** Index of the step confirmed by the application. */
   active: number;
   label?: string;
   className?: string;
+  /** Completed indices. When omitted, earlier steps keep the original sequential behavior. */
+  completed?: readonly number[];
+  /** Localized description announced with each completed step. */
+  completedLabel?: string;
+  /** Allow users to request a step. The host must update active after accepting it. */
+  onStepSelect?: (index: number, event: React.MouseEvent<HTMLButtonElement>) => void;
+  disabledSteps?: readonly number[];
 }
 
 /** Displays application-confirmed progress with a spring between steps. */
-export function LiquidTransition({ steps, active, label = 'Progress', className }: LiquidTransitionProps) {
+export function LiquidTransition({
+  steps,
+  active,
+  label = 'Progress',
+  className,
+  completed,
+  completedLabel = 'Completed',
+  onStepSelect,
+  disabledSteps = [],
+}: LiquidTransitionProps) {
   const [ref, width] = useWidth<HTMLDivElement>(300, steps.length > 0);
   const { radius } = useMotion();
   const index = clamp(Number.isFinite(active) ? Math.round(active) : 0, 0, Math.max(0, steps.length - 1));
@@ -334,6 +349,7 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
   const at = (i: number) => (steps.length === 1 ? width / 2 : 18 + ((width - 36) * i) / (steps.length - 1));
   const currentX = at(clamp(animatedIndex, 0, steps.length - 1));
   const targetX = at(index);
+  const isComplete = (i: number) => (completed ? completed.includes(i) : i < index);
   return (
     <div className={cx('mp-liquid-transition', className)} ref={ref}>
       <svg
@@ -358,7 +374,7 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
             cx={at(i)}
             cy="24"
             r="14"
-            fill={i < index ? 'var(--mp-accent)' : 'var(--mp-track)'}
+            fill={isComplete(i) ? 'var(--mp-accent)' : 'var(--mp-track)'}
           />
         ))}
         <FusionPair
@@ -373,7 +389,7 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
         />
         {steps.map(
           (_, i) =>
-            i < index && (
+            isComplete(i) && (
               <path
                 key={i}
                 d={`M${at(i) - 5} 24l4 4 6-8`}
@@ -390,131 +406,27 @@ export function LiquidTransition({ steps, active, label = 'Progress', className 
         {steps.map((stepName, i) => (
           <li
             key={i}
-            aria-current={i === index ? 'step' : undefined}
+            aria-current={!onStepSelect && i === index ? 'step' : undefined}
             className={i === index ? 'mp-liquid-transition-active' : undefined}
           >
-            {stepName}
+            {onStepSelect ? (
+              <button
+                type="button"
+                className="mp-liquid-transition-step"
+                disabled={disabledSteps.includes(i)}
+                aria-current={i === index ? 'step' : undefined}
+                onClick={(event) => onStepSelect(i, event)}
+              >
+                {stepName}
+                {isComplete(i) && <span className="mp-liquid-sr-only"> {completedLabel}</span>}
+              </button>
+            ) : (
+              stepName
+            )}
+            {!onStepSelect && isComplete(i) && <span className="mp-liquid-sr-only"> {completedLabel}</span>}
           </li>
         ))}
       </ol>
     </div>
-  );
-}
-
-export interface MetaballLoaderProps {
-  paused?: boolean;
-  size?: number;
-  label?: string;
-  className?: string;
-}
-
-const initialPhase = 0.95;
-const wave = (angle: number) => 0.5 - 0.5 * Math.cos(angle);
-
-// Four phase-shifted drops leave a common center. The radius of the core
-// falls while they separate, so a split does not look like new work arriving.
-function loaderPoint(index: number, phase: number) {
-  if (index === 0)
-    return {
-      x: 60 + 1.5 * Math.sin(phase * 2),
-      y: 60 - 1.5 * Math.sin(phase),
-      r: 20.5 - 6.5 * wave(phase),
-    };
-  const u = wave(phase - (index - 2.5) * 0.72);
-  const travel = u * u * (3 - 2 * u);
-  const distance = 11 + 28 * travel;
-  const angle = phase * 0.25 + ((index - 1) * Math.PI) / 2 + Math.PI / 4 + 0.18 * travel;
-  return {
-    x: 60 + Math.cos(angle) * distance,
-    y: 60 + Math.sin(angle) * distance,
-    r: 10 - 1.9 * travel,
-  };
-}
-
-/** A bounded SVG-filtered loading indicator. Text stays outside the filter. */
-export function MetaballLoader({
-  paused = false,
-  size = 100,
-  label = 'Loading',
-  className,
-}: MetaballLoaderProps) {
-  const { reducedMotion, fusionBlur, stiffness } = useMotion();
-  const rootRef = React.useRef<HTMLSpanElement>(null);
-  const circles = React.useRef<Array<SVGCircleElement | null>>([]);
-  const phase = React.useRef(initialPhase);
-  const [visible, setVisible] = React.useState(true);
-  const [pageVisible, setPageVisible] = React.useState(true);
-  const filterId = useStableId('mp-loader-filter');
-  const maskId = useStableId('mp-loader-mask');
-  React.useEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, []);
-  React.useEffect(() => {
-    const update = () => setPageVisible(document.visibilityState !== 'hidden');
-    update();
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, []);
-  React.useEffect(() => {
-    if (paused || reducedMotion || !visible || !pageVisible) return;
-    const rate = clamp(Math.sqrt(stiffness / materialDefaults.stiffness), 0.25, 2);
-    return onFrame((dt) => {
-      phase.current = (phase.current + dt * ((2 * Math.PI) / 3.4) * rate) % (Math.PI * 8);
-      circles.current.forEach((circle, i) => {
-        if (!circle) return;
-        const point = loaderPoint(i, phase.current);
-        circle.setAttribute('cx', String(point.x));
-        circle.setAttribute('cy', String(point.y));
-        circle.setAttribute('r', String(point.r));
-      });
-    });
-  }, [paused, reducedMotion, visible, pageVisible, stiffness]);
-  return (
-    <span className={cx('mp-liquid-loader', className)} role="status" aria-label={label} ref={rootRef}>
-      <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id={filterId} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
-            <feColorMatrix
-              in="blur"
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -10"
-              result="shape"
-            />
-            <feGaussianBlur in="shape" stdDeviation={fusionBlur * 0.12} />
-          </filter>
-          <mask
-            id={maskId}
-            x="0"
-            y="0"
-            width="120"
-            height="120"
-            maskUnits="userSpaceOnUse"
-            style={{ maskType: 'alpha' }}
-          >
-            <g fill="white" filter={`url(#${filterId})`}>
-              {Array.from({ length: 5 }, (_, i) => loaderPoint(i, initialPhase)).map((circle, i) => (
-                <circle
-                  key={i}
-                  ref={(node) => {
-                    circles.current[i] = node;
-                  }}
-                  cx={circle.x}
-                  cy={circle.y}
-                  r={circle.r}
-                />
-              ))}
-            </g>
-          </mask>
-        </defs>
-        <circle cx="60" cy="60" r="48" fill="var(--mp-soft)" />
-        <rect width="120" height="120" fill="var(--mp-accent)" mask={`url(#${maskId})`} />
-      </svg>
-      <span className="mp-liquid-sr-only">{label}</span>
-    </span>
   );
 }

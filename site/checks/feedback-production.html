@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Feedback verification</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      main { display: grid; gap: 20px; padding: 24px; background: var(--mp-bg); color: var(--mp-text); min-height: 100vh; }
+      section { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+      section > h2 { width: 100%; }
+      .sample { width: min(320px, 100%); }
+      button:not([class]) { appearance: none; color: var(--mp-text); background: var(--mp-surface); border: 1px solid var(--mp-line); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./feedback-production.tsx"></script>
+  </body>
+</html>

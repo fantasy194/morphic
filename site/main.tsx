@@ -1,7 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, Languages } from 'lucide-react';
-import { MotionProvider, Link, Navigation, Button } from '@fantasy194/morphic';
+import { MotionProvider, Link, Navigation, Button, LoadingIndicator } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
 import { language, repo, useText, version } from './commons';
@@ -175,8 +175,8 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         )}
         <Suspense
           fallback={
-            <div className="route-progress" role="status">
-              {t('Loading…', '加载中…')}
+            <div className="route-progress">
+              <LoadingIndicator label={t('Loading…', '加载中…')} />
             </div>
           }
         >

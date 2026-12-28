@@ -82,8 +82,18 @@ Start with the state someone changes and the operation that commits it. A presen
 | `FilterChips` selects conditions | `variant="applied"` displays conditions that can be removed | A tag editor can also create values. |
 | `Menu` offers commands | `contextual` anchors a command list to the relevant item | `MorphingPopover` can contain a form. `Dialog` takes modal focus. |
 | `FusionPair` paints two bodies | The interactive `FusionField` example controls their distance | Pointer capture and keyboard changes belong to the field. Pure rendering takes no focus. |
+| `Calendar` chooses dates or wall-clock times | `mode` describes the value. `presentation` describes its location. `quickSelect` proposes a value. | A highlighted day under the pointer never submits a form. The application resolves time zones and schedules. |
+| `Select` chooses options | `searchable` filters candidates. `multiple` and `selectionMode="apply"` stage a set. | Use `LiquidTokens` to parse new values from typed or pasted text. |
+| `MorphicChart` shows observations | A pointer or arrow key inspects a sample. Activation selects it. | A connected `MorphicTimeline` describes the accepted event set. Keep both views usable without the other. |
+| `RefreshControl` requests new data | Optional countdown and activity signals pause background updates. | The owner confirms completion, decides when to retry and supplies the latest successful timestamp. |
 
 The directory groups examples by these decisions. A new visual preset should start as a small example using existing props. Introduce a new public name when a caller must manage a distinct task.
+
+## Selection through time
+
+The date pill unfolds into a month. Turning the month into a year moves each day toward its corresponding dot. A range joins only adjacent cells on the same week row. Leave space between unrelated dates and keep the two endpoints recognizable. A preview can move as a pointer or keyboard focus changes. In a staged field only **Apply** replaces the accepted value. **Cancel** discards the draft, including a pending clear.
+
+The same distinction applies to data views. A refresh can leave readable rows in place. A transient error belongs to the affected region. A retained hidden panel can keep its draft while its background work is paused. Under reduced motion each view reaches its destination directly, with the same keyboard actions and final state.
 
 ## Patterns
 

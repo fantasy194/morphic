@@ -1,5 +1,12 @@
 # Maintainer handoff
 
+## v0.8.0
+
+- Start at `#/components/Calendar`. The single-date example unfolds from the selected day. Try the month heading, reverse the change, then test the other six examples. `#/components/Calendar/quick` opens a preset menu with a custom date-time range and second precision. The popup, inline view and expanding pill share a value model. Keep dates local and supply a clock for deterministic server output.
+- On `#/components/data` change the activity range, cancel it, then apply it. Inspect a bar by keyboard and press Enter to change the event list. The task table above remains independent. `site/recipes/Activity.tsx` and `activity.css` are included in the generated data guide.
+- Check `#/components/Select/multiple` and `#/components/MorphicTable/manual` for asynchronous data boundaries. The host owns requests, full results, row caches and persistence. `usePageActivity` can pause work in a retained tab, a hidden detail pane or a background document.
+- Run `npm run build` to refresh declarations, both LLM files, the browser bundles and the preview site. Run `npm run test:package` against the local contents. Use the same tag for the Git install, browser example, both READMEs and getting started guide. After deployment verify the Pages site and run `npm run check:cdn -- --live --all` against the published files.
+
 ## v0.7.2
 
 Keep context-menu shortcuts available from the first paint. A table row is already reachable from the trigger during layout. An explicit `contextTargetRef` may point to a parent whose ref React attaches later in the same commit. Resolve that target in a microtask and cancel pending registration on cleanup. Keep native context menus working on nested form controls.

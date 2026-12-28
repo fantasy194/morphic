@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,7 +8,6 @@ import {
   Table2,
   TextCursorInput,
 } from 'lucide-react';
-import Families from './families';
 import {
   Button,
   CodeBlock,
@@ -18,6 +17,8 @@ import {
   Surface,
   MotionProvider,
   RadioGroup,
+  Skeleton,
+  ScrollEdges,
   Select,
   Switch,
   useMotion,
@@ -31,11 +32,18 @@ import {
   searchComponents,
   type Entry,
 } from './component-index';
-import api from './generated/api.json';
 import quickstart from '../docs/getting-started.md?raw';
 import browserExample from '../docs/cdn.html?raw';
 
 const slowable = new Set([
+  'ContentTransition',
+  'SplitPane',
+  'Calendar',
+  'CalendarRange',
+  'CalendarMultiple',
+  'CalendarDateTime',
+  'CalendarQuick',
+  'CalendarInline',
   'Button',
   'MagneticButton',
   'Navigation',
@@ -79,11 +87,10 @@ const transfers = [
   { name: 'SharedElement', purpose: 'Move across layouts', zh: '跨容器移动' },
 ];
 const examples = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' });
-const sources = import.meta.glob<string>('./examples/*.tsx', {
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
+// Directory and guide readers do not need every recipe, source file or API declaration.
+const Families = lazy(() => import('./families'));
+const ExampleCode = lazy(() => import('./example-code'));
+const ApiCode = lazy(() => import('./api-code'));
 
 type Collection = 'inputs' | 'data';
 type ReferenceProps = {
@@ -254,7 +261,6 @@ function Directory() {
 export function Components({ current }: { current: Entry }) {
   const t = useText();
   const component = componentFor(current);
-  const locale = useLocale();
   const { searchField, results, families, collections, clear, jump, empty, query } = useIndex();
   const [mode, setMode] = useState('example');
   const [replay, setReplay] = useState(0);
@@ -262,6 +268,7 @@ export function Components({ current }: { current: Entry }) {
   const { stiffness, reducedMotion } = useMotion();
   const showSlow = slowable.has(current.name) && !reducedMotion;
   const list = useRef<HTMLDivElement>(null);
+  const [exampleTrack, setExampleTrack] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (query) return;
     const node = list.current;
@@ -271,8 +278,10 @@ export function Components({ current }: { current: Entry }) {
       if (!node || !active || !node.clientHeight) return;
       const box = node.getBoundingClientRect();
       const link = active.getBoundingClientRect();
-      if (link.top < box.top || link.bottom > box.bottom)
-        node.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+      const top = Math.max(box.top, 0);
+      const bottom = Math.min(box.bottom, window.innerHeight);
+      if (link.top < top || link.bottom > bottom)
+        node.scrollTop += link.top - top - (bottom - top - link.height) / 2;
     }
     reveal();
     const observer = new ResizeObserver(reveal);
@@ -289,7 +298,6 @@ export function Components({ current }: { current: Entry }) {
   const next = components[(index + 1) % components.length];
   const file = `./examples/${current.name}.tsx`;
   const apiName = current.component ?? current.name;
-  const content = mode === 'example' ? sources[file].trimEnd() : api[apiName as keyof typeof api];
 
   return (
     <div className="reference">
@@ -323,17 +331,21 @@ export function Components({ current }: { current: Entry }) {
         <header>
           <h1>{component.label}</h1>
           {component.examples.length > 1 && (
-            <RadioGroup
-              segmented
-              className="example-switch"
-              label={t('Choose an example', '选择示例')}
-              value={current.name}
-              onValueChange={jump}
-              items={component.examples.map(({ name, example }) => ({
-                value: name,
-                label: example ? t(example.en, example.zh) : title(name),
-              }))}
-            />
+            <div className="example-strip">
+              <RadioGroup
+                ref={setExampleTrack}
+                segmented
+                className="example-switch"
+                label={t('Choose an example', '选择示例')}
+                value={current.name}
+                onValueChange={jump}
+                items={component.examples.map(({ name, example }) => ({
+                  value: name,
+                  label: example ? t(example.en, example.zh) : title(name),
+                }))}
+              />
+              <ScrollEdges viewport={exampleTrack} orientation="horizontal" />
+            </div>
           )}
           <p aria-live="polite">{t(current.description, current.zh)}</p>
         </header>
@@ -412,7 +424,9 @@ export function Components({ current }: { current: Entry }) {
             Markdown
           </Link>
         </div>
-        <CodeBlock language={locale} code={content} label={mode === 'example' ? 'TSX' : apiName} />
+        <Suspense fallback={<Skeleton shape="rect" style={{ width: '100%', height: 220 }} />}>
+          {mode === 'example' ? <ExampleCode file={file} /> : <ApiCode name={apiName} />}
+        </Suspense>
         <div className="next-prev">
           <Link variant="plain" href={route(previous.name)} startIcon={<ChevronLeft size={15} />}>
             {previous.label}

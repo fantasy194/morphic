@@ -45,6 +45,19 @@
   cursor: not-allowed;
 }
 
+.mp-liquid-tokens__error {
+  padding-inline: 4px;
+  color: var(--mp-danger);
+  font-size: 13px;
+}
+
+.mp-liquid-tokens > .mp-field__hint {
+  padding-inline: 4px;
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .mp-liquid-tokens__viewport {
   overflow: clip;
   overflow-clip-margin: 4px;

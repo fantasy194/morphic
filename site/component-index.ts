@@ -12,6 +12,7 @@ export const groups = [
   ['Selection', '选择'],
   ['Navigation', '导航'],
   ['Overlays', '浮层'],
+  ['Feedback', '反馈'],
   ['Motion', '动效'],
   ['Morphic Data', 'Morphic 数据'],
 ] as const;

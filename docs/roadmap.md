@@ -2,17 +2,19 @@
 
 ## Current
 
+v0.8.0 adds a calendar, charts, timelines, accessible feedback, navigation and resizable panels. It extends the existing form and table APIs with searchable selection, asynchronous options and server-owned pages.
+
 v0.7.2 makes the first Shift+F10 and right-click available as soon as a contextual menu's target appears.
 
 v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from a GitHub tag. Menus, dialogs and suggestions use a dedicated floating color. Connected panels preserve their source color and share elevation settings.
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The component directory groups 46 examples under 32 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
+The component directory groups 96 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 
-**Fluid interaction for structured data.** The common requirement is that movement preserves both scanning density and a keyboard path to each action. Only Morphic Table ships in this family today. The following directions describe separate future components.
+**Fluid interaction for structured data.** Movement preserves both scanning density and a keyboard path to each action. The table, chart and timeline are implemented. Grid, tree and kanban remain proposals.
 
 | Component | Relationship to explore | Acceptance check |
 | --- | --- | --- |
@@ -20,8 +22,8 @@ The component directory groups 46 examples under 32 entries. Start with the valu
 | Morphic Data Grid | A moving active cell and an adjacent range | Preserve the active coordinate through virtualization and support keyboard ranges and paste. |
 | Morphic Tree | A child branch grows from its parent | Preserve indentation and parent focus when a branch collapses. |
 | Morphic Kanban | A card joins a target lane | Keep a placeholder while dragging, offer keyboard moves and restore the card on rejection. |
-| Morphic Chart | A shared mark follows a data point across views | Retain accessible values and units and supply a table alternative. |
-| Morphic Timeline | Events share a time scale and expand in place | Keep timestamps aligned and retain the focused event after an update. |
+| Morphic Chart | Inspect or select points and intervals on one shared scale | Retain accessible values and units, represent missing observations and supply a table alternative. |
+| Morphic Timeline | Events retain their identity and expand in place | Keep timestamps aligned and retain the focused event after an update. |
 
 ## Candidates
 

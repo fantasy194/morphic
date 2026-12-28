@@ -1,4 +1,8 @@
-import type { MorphicColumn, MorphicTableView } from './table.js';
+import type { MorphicColumn, MorphicTableManual, MorphicTableView } from './table.js';
+
+export function normalizePageSize(size: number) {
+  return Number.isFinite(size) ? Math.max(1, Math.floor(size)) : 8;
+}
 
 /** Relying on the first matching ID could dispatch an unrelated operation. */
 export function assertTableIds(items: readonly { id: string }[], kind: 'action' | 'filter') {
@@ -76,7 +80,7 @@ export function viewTable<Row>(
   quickFilter: string | undefined,
   language: 'en' | 'zh',
 ) {
-  const limit = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 8;
+  const limit = normalizePageSize(pageSize);
   const { records, byId, options } = data;
   const filters = Object.entries(view.filters)
     .filter(([key, values]) => byId.get(key)?.filterable && values.length)
@@ -150,7 +154,13 @@ export function viewTable<Row>(
   const page = Math.max(1, Math.min(pageCount, Number.isFinite(view.page) ? Math.floor(view.page) : 1));
   const start = (page - 1) * limit;
   const end = Math.min(start + limit, filtered.length);
-  const groups: { key: string; label: string; records: RecordRow<Row>[]; count: number }[] = [];
+  const groups: {
+    key: string;
+    label: string;
+    records: RecordRow<Row>[];
+    count: number;
+    countScope: 'all' | 'page';
+  }[] = [];
   let offset = 0;
   for (const [key, rows] of buckets) {
     if (offset >= end) break;
@@ -159,10 +169,55 @@ export function viewTable<Row>(
         key,
         label: (groupKey && options.get(groupKey)?.get(key)) ?? key,
         count: rows.length,
+        countScope: 'all',
         records: rows.slice(Math.max(0, start - offset), end - offset),
       });
     }
     offset += rows.length;
   }
   return { groups, total: filtered.length, quickTotal, quickCounts, groupKey, pageCount, page, start, end };
+}
+
+/** The owner has already applied the view and supplied only the requested page. */
+export function viewManualTable<Row>(
+  data: ReturnType<typeof indexTable<Row>>,
+  view: MorphicTableView,
+  pageSize: number,
+  manual: MorphicTableManual,
+) {
+  const limit = normalizePageSize(pageSize);
+  const total = Number.isFinite(manual.total) ? Math.max(0, Math.floor(manual.total)) : 0;
+  const page = Number.isFinite(view.page) ? Math.max(1, Math.floor(view.page)) : 1;
+  const pageCount = Math.max(1, Math.ceil(total / limit));
+  const start = Math.min((page - 1) * limit, total);
+  const end = Math.min(start + data.records.size, total);
+  const groupKey = view.groupBy && data.byId.get(view.groupBy)?.groupable ? view.groupBy : null;
+  const buckets = new Map<string, RecordRow<Row>[]>();
+  for (const record of data.records.values()) {
+    const key = groupKey ? String(record.values.get(groupKey)) : '';
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(record);
+    else buckets.set(key, [record]);
+  }
+  const groups = Array.from(buckets, ([key, records]) => {
+    const provided =
+      manual.groupCounts && Object.hasOwn(manual.groupCounts, key) ? manual.groupCounts[key] : undefined;
+    const complete = provided !== undefined && Number.isFinite(provided) && provided >= records.length;
+    return {
+      key,
+      label: (groupKey && data.options.get(groupKey)?.get(key)) || key,
+      records,
+      count: complete ? Math.floor(provided) : records.length,
+      countScope: (complete ? 'all' : 'page') as 'all' | 'page',
+    };
+  });
+  const quickCounts = new Map<string, number>();
+  for (const [key, count] of Object.entries(manual.quickCounts ?? {})) {
+    if (Number.isFinite(count) && count >= 0) quickCounts.set(key, Math.floor(count));
+  }
+  const quickTotal =
+    manual.quickTotal !== undefined && Number.isFinite(manual.quickTotal)
+      ? Math.max(0, Math.floor(manual.quickTotal))
+      : undefined;
+  return { groups, total, quickTotal, quickCounts, groupKey, pageCount, page, start, end };
 }

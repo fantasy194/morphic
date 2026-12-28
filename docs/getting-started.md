@@ -4,20 +4,24 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
+### Try a local build
+
+From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` to try the date pill, or `#/components/data` to explore a project table and a date-filtered timeline. To use a local build from another project, run `npm pack` in the library and install the resulting `.tgz` file in the consumer. Import `@fantasy194/morphic/styles.css` once.
+
 ### Browser with jsDelivr
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) bundles Base UI. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.2
+npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -59,20 +63,20 @@ Choose one of six built-in palettes with `data-mp-palette`. The names are `viole
 
 Use **Color theme** in the playground to compare presets and copy both attributes for the current appearance. The playground remembers the palette and can follow system brightness. The library leaves these choices to the host. Browsers without CSS `light-dark()` use the original violet pair.
 
-For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Override the roles you need. Each pair supplies a light value followed by a dark one.
+For a custom palette, use `data-mp-palette="custom"` and import the library styles first. Set the pairs you want to change on that element. Put the light color first and the dark color second. Keeping them together lets a nested region switch modes even after CSS minification.
 
 ```css
 [data-mp-palette="custom"] {
-  --mp-accent: light-dark(#5a39c8, #c4afff);
-  --mp-accent-ink: light-dark(#ffffff, #241841);
-  --mp-soft: light-dark(#ede8ff, #3d3259);
-  --mp-focus: light-dark(#5533bf, #d3bfff);
-  --mp-motion: var(--mp-accent);
-  --mp-motion-ink: var(--mp-accent-ink);
+  --mp-accent-pair: #5a39c8, #c4afff;
+  --mp-accent-ink-pair: #ffffff, #241841;
+  --mp-soft-pair: #ede8ff, #3d3259;
+  --mp-focus-pair: #5533bf, #d3bfff;
+  --mp-motion-pair: var(--mp-accent-pair);
+  --mp-motion-ink-pair: var(--mp-accent-ink-pair);
 }
 ```
 
-Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
+Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or a select keeps its source color. To soften the shadows, set `--mp-elevation: 0.7` on a container. The default is `1`. Use `0` to turn them off, including in menus opened from that container.
 
@@ -106,6 +110,58 @@ Start with `<Input label="Task name" />`. Add `clearable` for clearing or `endAc
 Change `--mp-feedback` on the document to tune visual pressure for all controls, including portaled menus. The default is `1`. Choose `0` to retain color and focus without extra compression. See the [motion tokens](https://fantasy194.github.io/morphic/docs/motion.md).
 
 Use Tab to move through a field and its actions. The active field takes on a tint while a check or selected background stays with the saved value. Set `--mp-focus-wash` on a container to tune the tint. Use `--mp-focus-size` and `--mp-focus-span` for compact controls with a focus mark. Forced colors use a system outline.
+
+## A date filter
+
+```tsx
+import { useState } from 'react';
+import { Calendar, type CalendarRange } from '@fantasy194/morphic';
+
+export function DateFilter() {
+  const [range, setRange] = useState<CalendarRange | null>(null);
+  return (
+    <Calendar
+      label="Report dates"
+      mode="range"
+      value={range}
+      onValueChange={setRange}
+      name={['from', 'to']}
+      maxDays={31}
+      disableFuture
+      quickSelect
+      clearable
+      confirm
+    />
+  );
+}
+```
+
+Use `type="datetime"` for local dates with clocks, or `type="time"` for a time on a single day. Use `mode="multiple"` for separate dates. Each mode shares the same bounds and validation with its shortcuts. See the [calendar guide](https://fantasy194.github.io/morphic/docs/inputs.md#calendar) for the exact value formats.
+
+## A retained workspace
+
+Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane secondaryOpen={false}` likewise retains a hidden detail panel. Both expose inactivity to children through `usePageActivity()`, which also tracks document visibility. Supply `ActivityProvider active={active}` for an application-owned region. Use the hook to guard a polling effect and return its cleanup function. `RefreshControl` respects the same signal. Its owner starts requests and supplies confirmed timestamps and failures.
+
+Use `ScrollArea` when the component owns the scroll container. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
+
+For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
+
+## Loading and notifications
+
+Use `LoadingIndicator` for a task of unknown duration. The compact ring fits a row or an inline action. Set `variant="liquid"` for a larger region. Both pause in an inactive workspace. Give a standalone status a localized `label`. Use `label={null}` when the same event is already announced. `Button loading` and `Switch loading` use the compact presentation internally.
+
+`ToastViewport` accepts a list of messages and calls `onDismiss`. If several modules produce notifications, create one store per workspace, pass it to those modules and render one viewport. Call `store.push({ title: 'Saved', tone: 'success' })` only after the save succeeds. Use `store.dismiss(id)` for one notification or `store.dismiss()` to clear the workspace. Timers belong to the mounted viewport. A duration of zero keeps an item until it is dismissed or displaced by a newer one.
+
+```tsx
+import { useState } from 'react';
+import { createToastStore, ToastViewport, useToastItems } from '@fantasy194/morphic';
+
+function Notifications() {
+  const [store] = useState(() => createToastStore({ limit: 4, duration: 6000 }));
+  const items = useToastItems(store);
+  return <ToastViewport items={items} onDismiss={store.dismiss} />;
+}
+```
 
 ## Choosing a pattern
 

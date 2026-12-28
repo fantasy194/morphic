@@ -1,5 +1,24 @@
 # Verification
 
+## v0.8.0
+
+The workbench contains 48 component entries and 96 examples. Verify the source checkout, the packaged library and the browser distribution independently.
+
+| Check | What was verified |
+| --- | --- |
+| Clean build | Exported source files without generated folders or dependencies, then ran `npm ci`, `npm run build` and `npm test`. All 117 checks passed. The 162 library files, 129 site files, three CDN files and both text indexes matched the working build byte for byte. |
+| Package boundary | `npm run test:package` installed the tarball, type-checked and server-rendered all 96 examples with React 18.2.0 and 19.3.1. A separate React 19.2.7, TypeScript 6.0.3 and Vite 8.0.16 consumer built the calendar form and rendered the 46 unchanged v0.7.2 examples in English and Chinese on the server. |
+| Form data | In Chromium, Firefox and WebKit, the installed package submitted local dates, two named endpoints, second-precision times and repeated day values. Checks used the same instant in Asia/Shanghai and America/Los_Angeles on the US spring clock change, with desktop and 320px layouts. |
+| Hydration | A separate consumer hydrated server-rendered calendars in all three engines. Keyboard navigation crossed February 29 into March, a relative preset preserved seconds and resetting the form restored its initial values. |
+| Nested themes | The production site check compares the computed background, text, accent and floating panel colors of a nested theme with the equivalent root theme for each of the six palettes in both modes. |
+| Site and distribution | The production site check followed 56 index links. The directory loads neither source nor API payload. Opening a calendar example loads source, and choosing API loads the declarations. `npm run check:cdn -- --all` exercised the three local browser assets with the guide's React import map. |
+| Narrow layouts | Opened all 96 examples at 320px and 360px in each browser engine. Checked document width, preview layout and script errors. Also checked the calendar popups separately with their editors open. |
+| Multiple dates | Placed the trigger near the point where its popup would change sides. After the first pick the next target moved less than one CSS pixel over twelve frames in each engine. Clicking its original coordinates selected the correct day. The 320px RTL check covers scrolling selected dates, selection limits, keyboard removal and cancellation. |
+
+For a manual calendar check, open `#/components/Calendar`. Reopen the pill while it is folding, switch between the month and year, and return to a day using the keyboard. In the range example, choose the later day first. Verify the connected preview stops at each week boundary. In multiple mode, cross a month boundary and cancel before applying. In the quick menu, edit a relative time and check that the confirmed interval becomes fixed.
+
+At `#/components/data`, changing the draft must leave the chart intact until Apply. Selecting a chart point updates the timeline. At `#/components/MorphicTable/manual`, select rows across pages and toggle the selected-row cache to check when batch actions are available. Turn on **Refuse page size changes** and confirm the page size stays with the host. This example computes one response page locally. Live request ordering belongs to the host.
+
 ## v0.7.2
 
 The first-render checks in `tests/browser/menu-unified.spec.ts` send Shift+F10 as soon as a target mounts. They cover a parent supplied by ref and a table row inferred from the trigger. They check that the event is handled, the menu opens and Escape restores focus without choosing an action. All six cases reproduced the missed shortcut on v0.7.1 and passed after the fix in Chromium, Firefox and WebKit.
@@ -116,7 +135,7 @@ Native CSS superellipse corners were available in the tested Chromium and WebKit
 
 ## Limits
 
-The touchscreen cancellation case uses Chromium’s DevTools Protocol. The real clipboard case uses Chromium’s clipboard permissions. Firefox and WebKit skip those two cases each. Tap, pointer cancellation and clipboard success and failure with a test clipboard have separate checks.
+Two trusted touch gesture cases use Chromium’s DevTools Protocol. Two real clipboard copy cases require Chromium’s clipboard permissions. Firefox and WebKit skip those four cases each. Headless WebKit on Windows also skips the trusted paste case because its native paste event supplies no data. Tap, pointer cancellation, synthetic paste and clipboard success and failure with a test clipboard have separate checks.
 
 In the v0.7.0 and v0.7.1 production previews, axe found no violations with the task row menu closed or within the open menu itself. A full-page scan of the open state flagged `aria-hidden-focus` on six Base UI `data-base-ui-focus-guard` elements around the trigger and portal. These elements forward focus. The keyboard tests check Tab to the next action, Shift+Tab back to the trigger and Escape to close and restore focus.
 

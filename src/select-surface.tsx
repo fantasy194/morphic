@@ -16,21 +16,31 @@ export function ramp(from: number, to: number, t: number) {
 }
 
 // Measure the paint box only on resize. All paths below use local CSS pixels.
-function useSize<T extends SVGSVGElement | HTMLSpanElement = SVGSVGElement>() {
+function useSize<T extends SVGSVGElement | HTMLSpanElement = SVGSVGElement>(observePositioner = false) {
   const ref = React.useRef<T>(null);
   const [size, setSize] = React.useState({ width: 0, height: 0 });
   useLayout(() => {
     const svg = ref.current;
     if (!svg) return;
+    let frame = 0;
     const measure = () => {
+      frame = 0;
       const { width, height } = svg.getBoundingClientRect();
       setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
     };
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(svg);
-    return () => observer.disconnect();
-  }, []);
+    // A positioner may resize in the same observer delivery. Defer the
+    // resulting SVG path update until the browser has finished that batch.
+    const observer = new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    });
+    const observed = (observePositioner ? svg.closest('.mp-select-positioner') : svg.parentElement) ?? svg;
+    observer.observe(observed);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [observePositioner]);
   return { ref, ...size };
 }
 
@@ -84,7 +94,7 @@ export function ChoiceSurface({ progress, size = 48 }: { progress: number; size?
   const scale = size / 48;
   const R = size / 2;
   const offset = gap * scale;
-  const { ref, width: w, height: h } = useSize<HTMLSpanElement>();
+  const { ref, width: w, height: h } = useSize<HTMLSpanElement>(true);
   const { fusionBlur, radius, superellipse } = useMotion();
   const p = Math.min(1, Math.max(0, progress));
   const cx = w - R;

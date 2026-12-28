@@ -8,16 +8,40 @@
 .mp-data-pagination {
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 2px;
   width: fit-content;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 3px;
   color: var(--mp-text);
   font: 600 13px / 1 var(--mp-font);
+}
+.mp-data-page-links {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  padding: 3px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
+}
+
+.mp-data-pagination .mp-data-page-size {
+  flex: 0 0 116px;
+  min-width: 0;
+  margin-inline-start: 6px;
+}
+.mp-data-pagination .mp-data-page-size .mp-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .mp-data-page {

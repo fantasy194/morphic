@@ -21,7 +21,10 @@ async function recordChange(page: Page, selector: string, duration = 700): Promi
             opacity: Number(getComputedStyle(content).opacity),
             resizing: element.hasAttribute('data-mp-resizing'),
           });
-          if (time - started < duration) requestAnimationFrame(frame);
+          // A delayed frame advances the bounded spring by less than wall time.
+          // Keep the full sample and inspect settlement, including on a busy worker.
+          const elapsed = time - started;
+          if (elapsed < duration || (frames.at(-1)!.resizing && elapsed < 2500)) requestAnimationFrame(frame);
           else resolve();
         };
         requestAnimationFrame(frame);
@@ -104,14 +107,14 @@ test('a second choice retargets the running spring without a jump', async ({ pag
     button.click();
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const after = width();
-    await new Promise<void>((resolve) => setTimeout(resolve, 750));
-    return { initial, before, after, end: width(), resizing: button.hasAttribute('data-mp-resizing') };
+    return { initial, before, after };
   });
   expect(result.before).toBeGreaterThan(result.initial + 2);
   expect(Math.abs(result.after - result.before)).toBeLessThan(15);
-  expect(result.end).toBeCloseTo(result.initial, 0);
-  expect(result.resizing).toBe(false);
-  await expect(page.getByTestId('bookmark')).toHaveAttribute('aria-pressed', 'false');
+  const button = page.getByTestId('bookmark');
+  await expect(button).not.toHaveAttribute('data-mp-resizing', '', { timeout: 3000 });
+  expect((await button.boundingBox())!.width).toBeCloseTo(result.initial, 0);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('the same size transition follows a Chinese label', async ({ page }) => {

@@ -1,0 +1,92 @@
+.mp-error-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 168px;
+  padding: 24px;
+  border: 1px solid var(--mp-line);
+  border-radius: calc(18px * var(--mp-corner-scale, 0.66667));
+  background: var(--mp-panel);
+  color: var(--mp-text);
+  font: 0.875rem/1.5 var(--mp-font);
+  text-align: center;
+}
+.mp-error-state *,
+.mp-error-state *::before,
+.mp-error-state *::after {
+  box-sizing: border-box;
+}
+.mp-error-state__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--mp-danger);
+  background: color-mix(in srgb, var(--mp-danger) 12%, transparent);
+}
+.mp-error-state__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.mp-error-state__copy {
+  display: grid;
+  gap: 4px;
+  max-width: 42ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mp-error-state__title {
+  color: var(--mp-text);
+  font-weight: 680;
+}
+.mp-error-state__message {
+  color: var(--mp-muted);
+}
+.mp-error-state__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mp-error-state[data-size='compact'] {
+  min-height: 0;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.mp-error-state[data-size='compact'] .mp-error-state__icon {
+  width: 28px;
+  height: 28px;
+}
+.mp-error-state[data-size='compact'] .mp-error-state__icon svg {
+  width: 17px;
+  height: 17px;
+}
+@supports (corner-shape: superellipse(1)) {
+  .mp-error-state {
+    border-radius: 18px;
+    corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+}
+@media (forced-colors: active) {
+  .mp-error-state {
+    border: 1px solid CanvasText;
+  }
+  .mp-error-state__icon {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+  .mp-error-state[data-size='compact'] {
+    border: 0;
+  }
+}

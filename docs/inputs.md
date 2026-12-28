@@ -50,6 +50,76 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
 | `Input status={status}` | Adaptation | Pass `idle`, `validating`, `valid` or `invalid` with `statusLabel` and `message`. Match asynchronous results to the value that was checked. |
 | `Composer suggestions={prompts}` | Absorption | Move the suggestion to the editor and insert its text at the current selection. The host decides what happens on send. |
 
+## Calendar
+
+One `Calendar` owns the accepted value. Its `presentation` changes where the editor lives. The first example at `#/components/Calendar` uses `expand` to unfold a date pill in place. Use the default `popover` to keep a toolbar in place, or `inline` for a calendar that stays visible. The month heading switches to a twelve-month dot view. Selecting a month returns to its day grid.
+
+```tsx
+import { Calendar } from '@fantasy194/morphic';
+
+<Calendar label="Due date" presentation="expand" />
+<Calendar label="Review days" mode="multiple" maxSelections={5} name="days" />
+<Calendar
+  label="Activity window"
+  mode="range"
+  type="datetime"
+  name={['from', 'to']}
+  quickSelect
+  disableFuture
+  maxDays={31}
+  clearable
+/>
+```
+
+| Intent | Properties | Value |
+| --- | --- | --- |
+| One date | Defaults | `'2026-12-28'` or `null` |
+| An inclusive interval | `mode="range"` | `{ start, end }` or `null` |
+| Independent dates | `mode="multiple"` | A sorted array of unique local dates, empty when cleared |
+| One clock time or a same-day interval | `type="time"` with single or range mode | `HH:mm`, or two such values |
+| A date with its time, including across midnight | `type="datetime"` with single or range mode | `YYYY-MM-DDTHH:mm`, or two such values |
+
+Use `precision="second"` to include `:ss` in time values. Values represent wall time. The owner supplies any time zone conversion and resolves repeated hours at daylight saving changes. A date-only datetime bound includes the whole boundary day. `maxDays` counts calendar dates including both ends. `isDateDisabled(day)` also checks dates inside an interval. Set `disableFuture` for a local upper limit and provide a stable `now` for deterministic rendering. `weekStartsOn` defaults to Monday. `locale="zh-CN"` enables Chinese controls.
+
+The first range click creates a draft. Hover or move with the arrow keys to inspect a valid interval. Choose the second day in either order. A time interval on the same date must end at or after its start. Multiple dates and manual time edits use **Apply** by default. Set `confirm` for a staged date or range. Escape, Cancel and outside dismissal abandon the draft. A clear action in a staged editor also awaits confirmation.
+
+In multiple mode the count and selected dates share one row. Only this row scrolls as dates accumulate. This keeps the next day under the pointer, even if the popup opens above the field. Tab through the selected dates and press Enter to remove one. Focus moves to another date in the list or back to the grid when the list is empty.
+
+Paste a complete clock value in a time segment, for example `09:45` or `0945` at minute precision. An invalid clock leaves every segment unchanged. Arrow keys adjust values and move between segments. Enter in a segment focuses **Apply** when the draft is valid. A required date set must contain at least one day, including when selected by shortcut.
+
+`quickSelect` enables localized shortcuts. For datetime ranges, rolling windows include `endIsNow: true` with the sampled endpoint. Editing the clocks or choosing dates manually creates a fixed interval. `quickSelectLayout="menu"` opens directly to presets. A menu shortcut applies in one step unless `confirm` is set. **Custom range** opens the editor. An array of `{ label, value }` supplies application-specific choices. A value can be a pure function of the local clock. All shortcuts pass the same bounds, count and disabled-day checks as manual input.
+
+```tsx
+<Calendar
+  label="Review window"
+  type="time"
+  mode="range"
+  min="08:00"
+  max="18:00"
+  quickSelect={[{ label: 'Morning', value: { start: '09:00', end: '11:30' } }]}
+/>
+```
+
+Use `value` with `onValueChange` for controlled acceptance, or `defaultValue` for an initial value. The value on the trigger and in form data stays with the owner on rejection. A single `name` yields repeated entries for sets and ranges. A range can take two field names. Empty and disabled controls submit no values. `required` participates in native form validation. Use `form` to associate a field with a separate form.
+
+Arrow keys move by day or week. Home and End use the configured week boundary. Page Up and Page Down change month, with Shift for a year. Enter and Space choose the focused day. In the time editor, type digits, paste a complete time or use Up and Down on a segment. Press Escape to exit without applying.
+
+## Searchable choices and batches
+
+Use `Select searchable` to filter a known list. `allowCustomValue` permits creation and `clearable` permits clearing. Add `multiple` when the accepted value is a list. `selectionMode="apply"` keeps a private draft until confirmation and `maxValues` caps the selection. Provide `renderOption` or `renderValue` for richer labels. Keep each item's plain label available for search and assistive technology.
+
+`loadOptions({ query, cursor, signal })` returns a promise of `{ items, nextCursor? }`. Its pages supply the visible choices. Static `items` can supply labels for already selected values. Forward the abort signal, return a new cursor for each page, and change `loadKey` if the source or permissions change. The picker discards obsolete results and supports retry. Multiple choices submit repeated entries under one form name. See `#/components/Select/multiple`.
+
+Use `LiquidTokens` for an editable list instead. Configure `separators` and `parseToken` for pasted batches. Invalid or rejected input remains available to correct. `Input` and `LiquidTokens` accept `requiredIndicator` for visible requirement text. Keep the underlying validation rule on the field.
+
+Use `FieldLabel htmlFor="..."` with a native field's `id`. Give a compound control `aria-labelledby` pointing at `<FieldLabel id="...">`. The visible requirement marker and native or ARIA validation state have separate roles. A marker alone cannot prevent an empty submission.
+
+### Displaying an accepted interval
+
+Use `formatCalendarRange(range, locale)` for a compact `label` and the full `detail`. A saved relative interval uses its recorded end when matching a built-in shortcut. Opening a report later does not change that interval. Use `detail` as an accessible description when only the short label fits. Pass endpoints with the same precision.
+
+`#/components/data` shows a controlled calendar filtering a chart. Its timeline changes only after the new range is applied or a chart point is activated. The recipe groups observations by their calendar-day string.
+
 ## Editing focus
 
 Click into an empty field, then type. The editing surface takes on a light tint, including the joins between shapes. The label and caret follow the focus color. When a clear or send button separates, the tint follows the editable body as lines wrap. Keyboard focus on an action changes that action’s own material. In high contrast mode the focus contour follows the outer shape and skips internal seams.

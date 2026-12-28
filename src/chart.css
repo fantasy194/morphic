@@ -1,0 +1,436 @@
+.mp-chart {
+  --mp-chart-height: 180px;
+  min-width: 0;
+  width: 100%;
+  color: var(--mp-text);
+  font: inherit;
+}
+
+.mp-chart--sparkline {
+  --mp-chart-height: 88px;
+}
+
+.mp-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 0;
+  margin: 0 0 12px;
+  list-style: none;
+  color: var(--mp-muted);
+  font-size: 12px;
+}
+.mp-chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mp-chart-legend-mark {
+  width: 18px;
+  border-top: 3px solid var(--mp-chart-series);
+}
+.mp-chart-legend-mark.mp-chart-pattern-1 {
+  border-top-style: dashed;
+}
+.mp-chart-legend-mark.mp-chart-pattern-2 {
+  border-top-style: dotted;
+}
+.mp-chart-legend-mark.mp-chart-pattern-3 {
+  border-top-style: double;
+}
+.mp-chart--bar .mp-chart-legend-mark {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--mp-chart-series);
+}
+
+.mp-chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 2.3em;
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mp-chart-readout strong {
+  color: var(--mp-text);
+  font-size: 13px;
+}
+.mp-chart-area {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.mp-chart-scale {
+  flex: 0 0 4.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--mp-muted);
+  font-size: 11px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.mp-chart-scale span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-chart-plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--mp-chart-height);
+  touch-action: pan-y;
+  outline: none;
+}
+.mp-chart-plot[role='slider'] {
+  cursor: crosshair;
+}
+.mp-chart-plot[role='button'] {
+  cursor: pointer;
+}
+.mp-chart-plot:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.mp-chart-plot svg {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mp-chart-grid,
+.mp-chart-zero,
+.mp-chart-indicator {
+  vector-effect: non-scaling-stroke;
+}
+.mp-chart-grid {
+  stroke: var(--mp-line);
+  stroke-width: 1;
+}
+.mp-chart-zero {
+  stroke: var(--mp-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.65;
+}
+.mp-chart-selection {
+  fill: var(--mp-soft);
+  opacity: 0.5;
+}
+.mp-chart-range-preview {
+  fill: var(--mp-motion);
+  fill-opacity: 0.14;
+  stroke: var(--mp-focus);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.mp-chart-line polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.mp-chart-bars {
+  fill: currentColor;
+}
+.mp-chart-bar-segment {
+  stroke: var(--mp-panel);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke fill;
+}
+.mp-chart-selected {
+  position: absolute;
+  z-index: 0;
+  top: 4.444%;
+  bottom: 4.444%;
+  border-radius: 8px;
+  background: var(--mp-soft);
+  background: color-mix(in srgb, var(--mp-motion) 13%, transparent);
+  pointer-events: none;
+}
+.mp-chart-selected-mark {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(4.444% + 1px);
+  height: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--mp-panel);
+  border-radius: 999px;
+  background: var(--mp-focus);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mp-chart-line.mp-chart-pattern-1 polyline {
+  stroke-dasharray: 8 5;
+}
+.mp-chart-line.mp-chart-pattern-2 polyline {
+  stroke-dasharray: 2 5;
+}
+.mp-chart-line.mp-chart-pattern-3 polyline {
+  stroke-dasharray: 10 4 2 4;
+}
+.mp-chart-indicator {
+  stroke: var(--mp-muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.mp-chart-dot,
+.mp-chart-point {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.mp-chart-dot {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+.mp-chart-point {
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  background: var(--mp-panel);
+}
+.mp-chart-axis {
+  position: relative;
+  height: 1.4em;
+  margin: 6px 0 0;
+  margin-inline-start: calc(4.5rem + 12px);
+  color: var(--mp-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.mp-chart-axis span {
+  position: absolute;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-chart-empty {
+  display: grid;
+  place-items: center;
+  min-height: var(--mp-chart-height);
+  padding: 12px;
+  color: var(--mp-muted);
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-line);
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.mp-chart-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.mp-chart-range-hint,
+.mp-chart-range-preview-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mp-chart-range-preview-label {
+  color: var(--mp-text);
+  font-weight: 600;
+}
+.mp-chart-range label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--mp-muted);
+  font-size: 12px;
+}
+.mp-chart-range label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-chart-range strong {
+  color: var(--mp-text);
+  font-weight: 600;
+}
+.mp-chart-range input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--mp-accent);
+}
+.mp-chart-range input:focus-visible,
+.mp-chart-table summary:focus-visible,
+.mp-chart-table-point:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: 3px;
+}
+.mp-chart-selection-info {
+  display: grid;
+  gap: 3px;
+  margin-top: 14px;
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mp-chart-selection-info p {
+  margin: 0;
+}
+.mp-chart-selection-info [role='status'] {
+  color: var(--mp-text);
+  font-weight: 600;
+}
+.mp-chart-table {
+  margin-top: 14px;
+  color: var(--mp-muted);
+  font-size: 12px;
+}
+.mp-chart-table summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 7px;
+  border-radius: 8px;
+  list-style: none;
+  color: var(--mp-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+.mp-chart-table summary::-webkit-details-marker {
+  display: none;
+}
+.mp-chart-table summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.mp-chart-table[open] summary::before {
+  transform: rotate(45deg);
+}
+.mp-chart-table summary:hover {
+  background: var(--mp-surface);
+}
+.mp-chart-table-scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.mp-chart-table table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: max-content;
+  text-align: start;
+}
+.mp-chart-table caption {
+  margin-bottom: 8px;
+  text-align: start;
+  font-weight: 600;
+}
+.mp-chart-table th,
+.mp-chart-table td {
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--mp-line);
+  text-align: start;
+}
+.mp-chart-table th {
+  color: var(--mp-text);
+  font-weight: 600;
+}
+.mp-chart-table td {
+  font-variant-numeric: tabular-nums;
+}
+.mp-chart-table-point {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mp-accent);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.mp-chart-table-point[aria-current='true'] {
+  color: var(--mp-text);
+}
+@media (max-width: 380px) {
+  .mp-chart-scale {
+    flex-basis: 3.5rem;
+  }
+  .mp-chart-axis {
+    margin-inline-start: calc(3.5rem + 12px);
+  }
+  .mp-chart-range {
+    grid-template-columns: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .mp-chart-selection {
+    fill: Highlight;
+    opacity: 0.2;
+  }
+  .mp-chart-range-preview {
+    fill: Highlight;
+    fill-opacity: 0.2;
+    stroke: Highlight;
+    stroke-opacity: 1;
+  }
+  .mp-chart-grid,
+  .mp-chart-zero,
+  .mp-chart-indicator {
+    stroke: CanvasText;
+  }
+  .mp-chart-line polyline {
+    stroke: CanvasText;
+  }
+  .mp-chart-selected {
+    background: transparent;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .mp-chart-selected-mark {
+    background: Highlight;
+    border-color: Canvas;
+  }
+  .mp-chart-bars {
+    fill: CanvasText;
+  }
+  .mp-chart-bar-segment {
+    stroke: Canvas;
+  }
+  .mp-chart--bar .mp-chart-legend-mark {
+    background: CanvasText;
+    forced-color-adjust: auto;
+  }
+  .mp-chart-dot {
+    background: CanvasText;
+  }
+  .mp-chart-point {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .mp-chart-plot:focus-visible {
+    outline-color: Highlight;
+  }
+}

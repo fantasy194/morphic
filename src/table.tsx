@@ -22,16 +22,19 @@ import { DraftSlot, useTableDrafts } from './table-drafts.js';
 import { MorphicCell } from './table-cell.js';
 import { FilterChips } from './filter-chips.js';
 import { Menu } from './menu.js';
-import { MorphicPagination } from './table-parts.js';
+import { getRowActivationProps, MorphicPagination, MorphicSortButton } from './table-parts.js';
+import { ErrorState } from './error-state.js';
 import { useTableColumns } from './table-columns.js';
 import { MorphicCheckbox, SelectionDock, SelectionRail } from './table-selection.js';
 import {
   assertTableIds,
   indexTable,
+  normalizePageSize,
   orderedColumns,
   selectedAfter,
   updateFilter,
   viewTable,
+  viewManualTable,
 } from './table-model.js';
 
 export interface MorphicColumn<Row> {
@@ -68,8 +71,20 @@ export interface MorphicGroup {
   column: string;
   value: string;
   label: string;
-  /** Total matching rows in the group across pages. */
+  /** Matching rows across pages, or on this page when countScope is page. */
   count: number;
+  countScope?: 'all' | 'page';
+}
+
+/** Server-owned view. Supply rows for the accepted view's current page. */
+export interface MorphicTableManual {
+  /** Total matching rows after the server applies search and filters. */
+  total: number;
+  /** Counts across all matching pages, before applying the quick filter. */
+  quickCounts?: Readonly<Record<string, number>>;
+  quickTotal?: number;
+  /** Full counts per value of the active group column, when available. */
+  groupCounts?: Readonly<Record<string, number>>;
 }
 
 export interface MorphicTableAction<Row> {
@@ -92,17 +107,30 @@ export interface MorphicTableProps<Row> {
   /** Show a filterable column as a row of mutually exclusive segments. */
   quickFilter?: string;
   searchPlaceholder?: string;
+  /** Controlled size. Omit to let the table own it. */
   pageSize?: number;
+  defaultPageSize?: number;
+  /** Supply options to show a rows-per-page selector. */
+  pageSizes?: readonly number[];
+  /** When controlled, accept the size in the owner; a changed size requests page 1. */
+  onPageSizeChange?: (size: number) => void;
+  /** The host applies query, filters, sort, grouping and paging to rows. */
+  manual?: MorphicTableManual;
+  density?: 'default' | 'compact';
   view?: MorphicTableView;
   defaultView?: Partial<MorphicTableView>;
   onViewChange?: (view: MorphicTableView) => void;
   selectable?: boolean;
   selectedIds?: readonly string[];
+  /** Optional cached rows for selected IDs outside a manual page. */
+  selectedRows?: readonly Row[];
   defaultSelectedIds?: readonly string[];
   onSelectionChange?: (ids: string[]) => void;
   actions?: readonly MorphicTableAction<Row>[];
   renderDetails?: (row: Row) => ReactNode;
   renderGroup?: (group: MorphicGroup) => ReactNode;
+  /** Activate a row with a click, Enter or Space; nested controls stay independent. */
+  onRowActivate?: (row: Row) => void;
   /** Update the owner’s rows to accept an edit. Return false or reject to keep the draft. */
   onCellEdit?: (change: {
     row: Row;
@@ -111,7 +139,15 @@ export interface MorphicTableProps<Row> {
   }) => boolean | void | Promise<boolean | void>;
   empty?: ReactNode;
   loading?: boolean;
+  /** Indicates a background refresh while retaining the visible rows. */
+  busy?: boolean;
   error?: ReactNode;
+  errorTitle?: ReactNode;
+  onRetry?: () => void | Promise<unknown>;
+  retryLabel?: string;
+  retryingLabel?: string;
+  /** Optional host-provided summary shown beside the row count. */
+  footer?: ReactNode;
 }
 
 const emptyView: MorphicTableView = {
@@ -138,25 +174,6 @@ function Caret({ expanded }: { expanded: boolean }) {
       strokeLinejoin="round"
     >
       <path d="m6 3.5 4.5 4.5L6 12.5" transform={'rotate(' + angle + ' 8 8)'} />
-    </svg>
-  );
-}
-
-function SortIcon({ direction }: { direction?: 'asc' | 'desc' }) {
-  return (
-    <svg
-      width="13"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {direction !== 'desc' && <path d="M4 6.5 8 2.5l4 4" />}
-      {direction !== 'asc' && <path d="m4 9.5 4 4 4-4" />}
     </svg>
   );
 }
@@ -254,7 +271,6 @@ function Filters<Row>({
 
 const columnWidth = (width = 160) => (Number.isFinite(width) ? Math.max(100, width) : 160);
 const pageKey = (id: string, value: string) => JSON.stringify([id, value]);
-
 /** A semantic table. Search, sort, filter and grouping are derived from the owner’s data. */
 export function MorphicTable<Row>({
   label,
@@ -263,7 +279,12 @@ export function MorphicTable<Row>({
   columns,
   language = 'en',
   className,
-  pageSize = 8,
+  pageSize,
+  defaultPageSize = 8,
+  pageSizes,
+  onPageSizeChange,
+  manual,
+  density = 'default',
   quickFilter,
   searchPlaceholder,
   view,
@@ -271,15 +292,23 @@ export function MorphicTable<Row>({
   onViewChange,
   selectable = true,
   selectedIds,
+  selectedRows,
   defaultSelectedIds,
   onSelectionChange,
   actions = [],
   renderDetails,
   renderGroup,
+  onRowActivate,
   onCellEdit,
   empty,
   error,
+  errorTitle = null,
   loading = false,
+  busy = false,
+  onRetry,
+  retryLabel,
+  retryingLabel,
+  footer,
 }: MorphicTableProps<Row>) {
   assertTableIds(actions, 'action');
   const zh = language === 'zh';
@@ -292,19 +321,34 @@ export function MorphicTable<Row>({
   const [initial] = useState(() => ({ ...emptyView, ...defaultView }));
   const [local, setLocal] = useState(initial);
   const current = view ?? local;
+  const [localPageSize, setLocalPageSize] = useState(() => normalizePageSize(defaultPageSize));
+  const size = normalizePageSize(pageSize ?? localPageSize);
   const [localIds, setLocalIds] = useState<readonly string[]>(defaultSelectedIds ?? []);
   const [expanded, setExpanded] = useState(new Set<string>());
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const data = useMemo(() => indexTable(rows, getRowId, columns), [rows, getRowId, columns]);
   const quick = quickFilter && data.byId.get(quickFilter)?.filterable ? quickFilter : undefined;
   const result = useMemo(
-    () => viewTable(data, current, pageSize, quick, language),
-    [data, current, pageSize, quick, language],
+    () =>
+      manual ? viewManualTable(data, current, size, manual) : viewTable(data, current, size, quick, language),
+    [data, current, size, quick, language, manual],
   );
   const { groupKey, page, pageCount, total, start, end } = result;
   const ordered = useMemo(() => orderedColumns(data.byId, current.columnOrder), [data, current.columnOrder]);
-  const selected = new Set((selectedIds ?? localIds).filter((id) => data.records.has(id)));
-  const selection = Array.from(selected, (id) => data.records.get(id)!.row);
+  const selected = new Set((selectedIds ?? localIds).filter((id) => manual || data.records.has(id)));
+  const cachedSelection = new Map<string, Row>();
+  for (const row of manual ? (selectedRows ?? []) : []) {
+    const id = getRowId(row);
+    if (!id || cachedSelection.has(id))
+      throw new Error('MorphicTable requires a stable, unique ID for each cached selected row.');
+    cachedSelection.set(id, row);
+  }
+  const selection = Array.from(selected).flatMap((id) => {
+    const record = data.records.get(id);
+    if (record) return [record.row];
+    const cached = cachedSelection.get(id);
+    return cached === undefined ? [] : [cached];
+  });
   const keyFor = (key: string) => pageKey(groupKey ?? '', key);
   const hidden = (key: string) => !!groupKey && collapsed.has(keyFor(key));
   const visible = result.groups.flatMap((group) =>
@@ -336,13 +380,28 @@ export function MorphicTable<Row>({
     (renderDetails ? 36 : 0) +
     (perRow.length ? 44 : 0);
   const blocked = loading || !!error;
-  const draftSlot = useTableDrafts(data.records, data.byId, blocked);
+  // A manual page is not evidence that an off-page row was removed.
+  const draftSlot = useTableDrafts(data.records, data.byId, blocked || !!manual);
 
   function change(patch: Partial<MorphicTableView>) {
     const next = { ...current, page, ...patch };
     if (view === undefined) setLocal(next);
     onViewChange?.(next);
   }
+
+  function changePageSize(next: number) {
+    if (next === size) return;
+    if (pageSize === undefined) setLocalPageSize(next);
+    onPageSizeChange?.(next);
+  }
+
+  // A controlled size can be refused. Reset the page only after it changes.
+  const lastSize = useRef(size);
+  useEffect(() => {
+    if (lastSize.current === size) return;
+    lastSize.current = size;
+    if (current.page !== 1) change({ page: 1 });
+  }, [size]);
 
   function changeSelection(ids: readonly string[], checked: boolean) {
     const next = selectedAfter(Array.from(selected), ids, checked);
@@ -396,7 +455,7 @@ export function MorphicTable<Row>({
         ...Array.from(quickOptions, ([id, label]) => ({
           value: 'v' + id,
           label,
-          count: result.quickCounts.get(id) ?? 0,
+          count: manual && !manual.quickCounts ? undefined : (result.quickCounts.get(id) ?? 0),
         })),
       ]
     : [];
@@ -434,6 +493,7 @@ export function MorphicTable<Row>({
   return (
     <div
       className={['mp-data', className].filter(Boolean).join(' ')}
+      data-density={density}
       data-mp-reduced={reducedMotion || undefined}
       style={cornerStyle(superellipse)}
       role="region"
@@ -466,7 +526,7 @@ export function MorphicTable<Row>({
                 value,
                 label: (
                   <>
-                    {label} <RollingNumber value={count} />
+                    {label} {count !== undefined && <RollingNumber value={count} />}
                   </>
                 ),
               }))}
@@ -476,7 +536,7 @@ export function MorphicTable<Row>({
               {...quickProps}
               items={quickItems.map(({ value, label, count }) => ({
                 value,
-                label: label + ' (' + count + ')',
+                label: count === undefined ? label : label + ' (' + count + ')',
               }))}
             />
           </>
@@ -532,12 +592,17 @@ export function MorphicTable<Row>({
         }}
       />
       {groupZone}
+      {busy && !blocked && (
+        <div className="mp-data-busy" role="status">
+          {t('Updating rows…', '正在更新记录…')}
+        </div>
+      )}
       <div className="mp-data-scroll" tabIndex={0} role="region" aria-label={t('Table columns', '表格列')}>
         <table
           ref={tableRef}
           className="mp-data-table"
           aria-label={label}
-          aria-busy={loading || undefined}
+          aria-busy={loading || busy || undefined}
           style={{ minWidth: width }}
         >
           <colgroup>
@@ -568,14 +633,9 @@ export function MorphicTable<Row>({
                   column.sortable === false ? (
                     <span className="mp-data-header-label">{column.label}</span>
                   ) : (
-                    <button
-                      type="button"
-                      className="mp-data-button mp-data-sort"
-                      onClick={() => sortBy(column.id)}
-                    >
-                      <span>{column.label}</span>
-                      <SortIcon direction={direction} />
-                    </button>
+                    <MorphicSortButton direction={direction} onClick={() => sortBy(column.id)}>
+                      {column.label}
+                    </MorphicSortButton>
                   ),
                   {
                     scope: 'col',
@@ -596,13 +656,22 @@ export function MorphicTable<Row>({
               )}
             </tr>
           </thead>
-          {blocked || !total ? (
+          {blocked || !result.groups.length ? (
             <tbody>
               <tr>
                 <td colSpan={span} className="mp-data-empty">
                   <div className="mp-data-empty-content">
                     {error ? (
-                      <div role="alert">{error}</div>
+                      <ErrorState
+                        size="compact"
+                        language={language}
+                        title={errorTitle}
+                        message={error}
+                        retrying={busy}
+                        onRetry={onRetry}
+                        retryLabel={retryLabel}
+                        retryingLabel={retryingLabel}
+                      />
                     ) : loading ? (
                       <div role="status">{t('Loading rows…', '正在加载…')}</div>
                     ) : hasFilters ? (
@@ -644,8 +713,10 @@ export function MorphicTable<Row>({
                             value: group.key,
                             label: group.label,
                             count: group.count,
+                            countScope: group.countScope,
                           }) ?? group.label}
                           <RollingNumber value={group.count} />
+                          {group.countScope === 'page' && <span>{t(' on this page', '（本页）')}</span>}
                         </button>
                       </th>
                     </tr>
@@ -668,7 +739,9 @@ export function MorphicTable<Row>({
                           <tr
                             className="mp-data-row"
                             data-row-id={id}
-                            tabIndex={perRow.length ? 0 : undefined}
+                            {...(onRowActivate
+                              ? getRowActivationProps(() => onRowActivate(row), { language })
+                              : { tabIndex: perRow.length ? 0 : undefined })}
                             data-selected={checked || undefined}
                             data-join-prev={joinPrev || undefined}
                             data-join-next={joinNext || undefined}
@@ -696,6 +769,11 @@ export function MorphicTable<Row>({
                                   data-column={column.id}
                                   style={{ textAlign: column.align }}
                                 >
+                                  {onRowActivate && !perRow.length && column.id === ordered[0]?.id && (
+                                    <span className="mp-data-row-focus" aria-hidden="true">
+                                      <span />
+                                    </span>
+                                  )}
                                   {edit && onCellEdit ? (
                                     <DraftSlot.Provider value={draftSlot(id, column.id)}>
                                       <MorphicCell
@@ -765,20 +843,31 @@ export function MorphicTable<Row>({
       </div>
       {!blocked && (
         <footer className="mp-data-footer">
-          <div className="mp-data-count" role="status" aria-atomic="true">
-            <span>
-              {total ? start + 1 + '–' + end : '0'}
-              {zh ? ' / ' : ' of '}
-              <RollingNumber value={total} />
-              {zh ? ' 条' : ''}
-            </span>
-            {selectable && selected.size > onPage && (
+          <div className="mp-data-count">
+            <div role="status" aria-atomic="true">
               <span>
-                {zh
-                  ? '另有 ' + (selected.size - onPage) + ' 条未显示'
-                  : selected.size - onPage + ' selected outside view'}
+                {result.groups.length && end > start ? start + 1 + '–' + end : '0'}
+                {zh ? ' / ' : ' of '}
+                <RollingNumber value={total} />
+                {zh ? ' 条' : ''}
               </span>
-            )}
+              {selectable && selected.size > onPage && (
+                <span>
+                  {zh
+                    ? '另有 ' + (selected.size - onPage) + ' 条未显示'
+                    : selected.size - onPage + ' selected outside view'}
+                </span>
+              )}
+              {!!batch.length && selection.length !== selected.size && (
+                <span>
+                  {t(
+                    'Selected rows must be available for batch actions.',
+                    '需取得所有选中行后才能批量操作。',
+                  )}
+                </span>
+              )}
+            </div>
+            {footer != null && <div className="mp-data-summary">{footer}</div>}
           </div>
           {selectable && (
             <SelectionDock
@@ -788,11 +877,12 @@ export function MorphicTable<Row>({
                 id: action.id,
                 label: action.label,
                 destructive: action.destructive,
-                disabled: action.disabled?.(selection),
+                disabled: selection.length !== selected.size || action.disabled?.(selection),
               }))}
               onAction={(id) => {
                 const action = batch.find((action) => action.id === id);
-                if (action && !action.disabled?.(selection)) action.onSelect(selection);
+                if (action && selection.length === selected.size && !action.disabled?.(selection))
+                  action.onSelect(selection);
               }}
               onClear={() => changeSelection(Array.from(selected), false)}
               onExitFocus={() =>
@@ -807,6 +897,12 @@ export function MorphicTable<Row>({
             pageCount={pageCount}
             language={language}
             onPageChange={(next) => change({ page: next })}
+            disabled={busy}
+            pageSize={pageSizes && (pageSize === undefined || onPageSizeChange) ? size : undefined}
+            pageSizes={pageSizes}
+            onPageSizeChange={
+              pageSizes && (pageSize === undefined || onPageSizeChange) ? changePageSize : undefined
+            }
           />
         </footer>
       )}

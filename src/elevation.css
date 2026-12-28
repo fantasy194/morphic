@@ -18,6 +18,7 @@
     .mp-popover-surface,
     .mp-menu-popup,
     .mp-dialog-popup,
+    .mp-cal-popup,
     .mp-liquid-tokens__options
   ) {
     --mp-lift: clamp(0, var(--mp-elevation, 1), 1.5);
@@ -35,6 +36,7 @@
 
   /* The select sheet already mirrors its own SVG when it opens upward. */
   .mp-data-menu-popup[data-side='top'] .mp-data-menu-surface,
+  .mp-cal-popup[data-side='top'],
   .mp-popover-popup[data-side='top'] .mp-popover-surface {
     --mp-near: -1px;
     --mp-far: -7px;
@@ -53,6 +55,7 @@
   .mp-popover-surface::before,
   .mp-menu-popup,
   .mp-dialog-popup,
+  .mp-cal-popup,
   .mp-liquid-tokens__options {
     box-shadow:
       0 var(--mp-near) 4px var(--mp-contact-shadow),
@@ -71,5 +74,8 @@
   }
   .mp-popover-popup[data-side='top'] .mp-popover-surface::before {
     clip-path: inset(-48px -48px 0);
+  }
+  .mp-popover-popup[data-detached] .mp-popover-surface::before {
+    clip-path: none;
   }
 }

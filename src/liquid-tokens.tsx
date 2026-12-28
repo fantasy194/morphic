@@ -4,6 +4,7 @@ import * as React from 'react';
 import { AdjacentBridge, shareRow, useAdjacentLayout } from './adjacent-material.js';
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
+import { FieldLabel } from './field-label.js';
 import { useHeightSpring } from './height-spring.js';
 import { useMotion, useSpring } from './motion.js';
 
@@ -22,7 +23,13 @@ export interface LiquidTokensProps extends Omit<
   options?: readonly string[];
   /** Allow a draft that is not among the suggestions. Defaults to true. */
   allowCustom?: boolean;
+  /** Single characters that commit a batch when typed or pasted. Newlines in pasted text use the first separator. */
+  separators?: readonly string[];
+  /** Parse each candidate before proposing the whole batch. An error preserves the complete draft. */
+  parseToken?: (draft: string) => { value: string } | { error: string };
   hint?: React.ReactNode;
+  /** Optional visible indicator when the collection is required. */
+  requiredIndicator?: React.ReactNode;
   /** Message used by native form validation when no tag has been added. */
   requiredMessage?: string;
   removeLabel?: (tag: string) => string;
@@ -144,7 +151,10 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
     onValueChange,
     options = [],
     allowCustom = true,
+    separators = [],
+    parseToken,
     hint,
+    requiredIndicator,
     requiredMessage = 'Add at least one tag.',
     removeLabel = (tag) => `Remove ${tag}`,
     suggestionsLabel = 'Suggestions',
@@ -160,6 +170,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
     onBlur,
     onCompositionStart,
     onCompositionEnd,
+    onPaste,
     'aria-describedby': describedBy,
     ...inputProps
   },
@@ -171,10 +182,11 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
   const initialEntries = () => identify(selected).map((item) => ({ ...item, present: true }));
   const [entries, setEntries] = React.useState<Entry[]>(initialEntries);
   const [draft, setDraft] = React.useState('');
+  const [draftError, setDraftError] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(-1);
   const [pulse, setPulse] = React.useState<string | null>(null);
-  const pending = React.useRef<{ tag: string; draft: string } | null>(null);
+  const pending = React.useRef<{ tags: string[]; draft: string } | null>(null);
   const previous = React.useRef(identify(selected));
   const pulseTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const composing = React.useRef(false);
@@ -185,6 +197,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
   const inputId = id ?? generated;
   const listId = `${inputId}-suggestions`;
   const hintId = `${inputId}-hint`;
+  const errorId = `${inputId}-error`;
   const motion = useMotion();
   const identified = identify(selected);
   const indexByKey = new Map(identified.map((item, index) => [item.key, index]));
@@ -204,13 +217,16 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
   );
   const showList = hasOptions && open && matches.length > 0 && !disabled && !readOnly;
   const description =
-    [describedBy, hint != null && hint !== false && hint !== '' ? hintId : null].filter(Boolean).join(' ') ||
-    undefined;
+    [describedBy, hint != null && hint !== false && hint !== '' ? hintId : null, draftError ? errorId : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
   React.useImperativeHandle(forwardedRef, () => input.current as HTMLInputElement, []);
 
   useLayout(() => {
-    input.current?.setCustomValidity(required && selected.length === 0 ? requiredMessage : '');
-  }, [required, selected.length, requiredMessage]);
+    input.current?.setCustomValidity(
+      draftError || (required && selected.length === 0 ? requiredMessage : ''),
+    );
+  }, [draftError, required, selected.length, requiredMessage]);
 
   useLayout(() => {
     const next = identify(selected);
@@ -240,7 +256,10 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
         result.every((entry, i) => entry.key === current[i].key && entry.present === current[i].present);
       return unchanged ? current : result;
     });
-    if (pending.current && selected.some((tag) => normalize(tag) === normalize(pending.current!.tag))) {
+    if (
+      pending.current &&
+      pending.current.tags.every((tag) => selected.some((item) => normalize(item) === normalize(tag)))
+    ) {
       const submitted = pending.current.draft;
       setDraft((current) => (current === submitted ? '' : current));
       pending.current = null;
@@ -266,6 +285,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
       if (value === undefined) setInternal(initial.current);
       pending.current = null;
       setDraft('');
+      setDraftError('');
       setOpen(false);
       setActive(-1);
     },
@@ -275,13 +295,44 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   };
-  const add = (candidate: string) => {
-    const tag = candidate.trim();
-    if (!tag || disabled || readOnly) return false;
-    if (selected.some((item) => normalize(item) === normalize(tag))) return false;
-    if (!allowCustom && !options.some((item) => normalize(item) === normalize(tag))) return false;
-    pending.current = { tag, draft };
-    update([...selected, tag]);
+  // Restrict separators to printable single characters so a rejected paste can
+  // always remain editable in the native single-line input.
+  const delimiters = separators.filter(
+    (separator) => Array.from(separator).length === 1 && !/[\r\n]/.test(separator),
+  );
+  const add = (candidate: string, submitted = draft, batch = false) => {
+    if (disabled || readOnly) return false;
+    const pieces =
+      batch && delimiters.length
+        ? Array.from(candidate).reduce<string[]>(
+            (parts, character) => {
+              if (delimiters.includes(character)) parts.push('');
+              else parts[parts.length - 1] += character;
+              return parts;
+            },
+            [''],
+          )
+        : [candidate];
+    const tags: string[] = [];
+    for (const piece of pieces) {
+      const text = piece.trim();
+      if (!text) continue;
+      const parsed = parseToken?.(text) ?? { value: text };
+      if ('error' in parsed) {
+        pending.current = null;
+        setDraftError(parsed.error || 'Invalid value.');
+        return false;
+      }
+      const tag = parsed.value.trim();
+      if (!tag) continue;
+      if (!allowCustom && !options.some((item) => normalize(item) === normalize(tag))) return false;
+      if ([...selected, ...tags].some((item) => normalize(item) === normalize(tag))) continue;
+      tags.push(tag);
+    }
+    if (!tags.length) return false;
+    setDraftError('');
+    pending.current = { tags, draft: submitted };
+    update([...selected, ...tags]);
     return true;
   };
   const remove = (index: number) => {
@@ -302,9 +353,14 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
       style={cornerStyle(motion.superellipse)}
       data-mp-reduced={motion.reducedMotion ? 'true' : undefined}
     >
-      <label className="mp-field__label" htmlFor={inputId}>
+      <FieldLabel
+        className="mp-field__label"
+        htmlFor={inputId}
+        required={required}
+        requiredIndicator={requiredIndicator}
+      >
         {label}
-      </label>
+      </FieldLabel>
       <div className="mp-liquid-tokens__field" data-disabled={disabled ? '' : undefined}>
         <div className="mp-liquid-tokens__viewport" style={{ height: viewportHeight }}>
           <div
@@ -365,8 +421,10 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
               disabled={disabled}
               readOnly={readOnly}
               required={required && selected.length === 0}
+              aria-required={required || inputProps['aria-required'] || undefined}
               className="mp-liquid-tokens__input"
               aria-describedby={description}
+              aria-invalid={draftError ? true : inputProps['aria-invalid']}
               role={hasOptions ? 'combobox' : undefined}
               aria-autocomplete={hasOptions ? 'list' : undefined}
               aria-expanded={hasOptions ? showList : undefined}
@@ -376,8 +434,24 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
               }
               onChange={(event) => {
                 setDraft(event.currentTarget.value);
+                setDraftError('');
                 setOpen(true);
                 setActive(-1);
+              }}
+              onPaste={(event) => {
+                onPaste?.(event);
+                if (event.defaultPrevented || composing.current || disabled || readOnly || !delimiters.length)
+                  return;
+                const pasted = event.clipboardData.getData('text').replace(/\r\n?|\n/g, delimiters[0]);
+                if (!delimiters.some((delimiter) => pasted.includes(delimiter))) return;
+                event.preventDefault();
+                const start = event.currentTarget.selectionStart ?? draft.length;
+                const end = event.currentTarget.selectionEnd ?? start;
+                const next = draft.slice(0, start) + pasted + draft.slice(end);
+                setDraft(next);
+                setOpen(false);
+                setActive(-1);
+                add(next, next, true);
               }}
               onFocus={(event) => {
                 if (hasOptions) setOpen(true);
@@ -423,7 +497,22 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
                   (draft.trim() || (showList && active >= 0 && active < matches.length))
                 ) {
                   event.preventDefault();
-                  add(showList && active >= 0 && active < matches.length ? matches[active] : draft);
+                  const selectedOption = showList && active >= 0 && active < matches.length;
+                  add(selectedOption ? matches[active] : draft, draft, !selectedOption);
+                } else if (
+                  delimiters.includes(event.key) &&
+                  !event.ctrlKey &&
+                  !event.metaKey &&
+                  !event.altKey &&
+                  !disabled &&
+                  !readOnly
+                ) {
+                  event.preventDefault();
+                  const start = event.currentTarget.selectionStart ?? draft.length;
+                  const end = event.currentTarget.selectionEnd ?? start;
+                  const next = draft.slice(0, start) + event.key + draft.slice(end);
+                  setDraft(next);
+                  add(next, next, true);
                 } else if (event.key === 'Backspace' && !draft && selected.length) {
                   event.preventDefault();
                   remove(selected.length - 1);
@@ -453,6 +542,11 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
       {hint != null && hint !== false && hint !== '' && (
         <div className="mp-field__hint" id={hintId}>
           {hint}
+        </div>
+      )}
+      {draftError && (
+        <div className="mp-liquid-tokens__error" id={errorId} role="alert">
+          {draftError}
         </div>
       )}
       {name &&

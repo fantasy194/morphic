@@ -17,6 +17,7 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useSurfaceTravel } from './use-surface-travel.js';
+import { ActivityProvider } from './activity.js';
 import { useMotion, useSpring } from './motion.js';
 import { cornerStyle } from './corners.js';
 import { selectionOutline } from './selection-outline.js';
@@ -157,12 +158,16 @@ function useCheckedBounds(
   items: readonly Choice[],
 ) {
   const [bounds, setBounds] = useState<Bounds | null>(null);
+  const lastVisible = useRef<{ item: HTMLElement; trackWidth: number; left: number; width: number } | null>(
+    null,
+  );
   useClientLayoutEffect(() => {
     const group = ref?.current;
     if (!group) return;
     const measure = () => {
       const selected = group.querySelector<HTMLElement>('.mp-segment[data-checked]');
       if (!selected) {
+        lastVisible.current = null;
         setBounds(null);
         return;
       }
@@ -178,6 +183,23 @@ function useCheckedBounds(
         width: itemRect.width / scaleX,
         height: itemRect.height / scaleY,
       };
+      // Reveal the accepted item on deep links, keyboard changes and reflow.
+      // Only move the track itself. A render must not undo a user's own scroll.
+      const prior = lastVisible.current;
+      const trackWidth = group.clientWidth;
+      if (
+        !prior ||
+        selected !== prior.item ||
+        prior.trackWidth !== trackWidth ||
+        Math.abs(prior.left - next.left) > 0.5 ||
+        Math.abs(prior.width - next.width) > 0.5
+      ) {
+        lastVisible.current = { item: selected, trackWidth, left: next.left, width: next.width };
+        const left = next.left - group.scrollLeft;
+        if (group.scrollWidth > trackWidth && (left < 4 || left + next.width > trackWidth - 4)) {
+          group.scrollLeft = next.left - (trackWidth - next.width) / 2;
+        }
+      }
       setBounds((previous) =>
         previous &&
         (Object.keys(next) as (keyof Bounds)[]).every((key) => Math.abs(previous[key] - next[key]) < 0.01)
@@ -437,10 +459,23 @@ export function SegmentedControl({ items, defaultValue, ...props }: SegmentedCon
 }
 
 export interface GooeyTabsProps extends SelectionProps {
-  items: readonly (Choice & { content: ReactNode })[];
-  /** Keep inactive panels in the DOM, for example to retain a form draft. */
+  items: readonly (Choice & { content: ReactNode; icon?: ReactNode })[];
+  /** Retain drafts in hidden panels. usePageActivity reports false in an inactive panel. */
   keepMounted?: boolean;
   activateOnFocus?: boolean;
+  /** Vertical tabs use up/down keys and keep the panel beside the list. */
+  orientation?: 'horizontal' | 'vertical';
+}
+
+function VerticalTabSurface({ left, top, width, height }: Bounds) {
+  const y = useSpring(top);
+  const h = useSpring(height);
+  return (
+    <span
+      className="mp-tabs-vertical-material"
+      style={{ width, height: h, transform: `translate3d(${left}px, ${y}px, 0)` }}
+    />
+  );
 }
 
 /** Tabs for switching content. Use RadioGroup with segmented for changing a value. */
@@ -453,17 +488,19 @@ export function GooeyTabs({
   onValueChange,
   keepMounted = false,
   activateOnFocus = true,
+  orientation = 'horizontal',
   dir,
 }: GooeyTabsProps) {
   const { superellipse, reducedMotion } = useMotion();
   const listRef = useRef<HTMLDivElement>(null);
-  useTrackOutline(listRef, items);
+  useTrackOutline(orientation === 'horizontal' ? listRef : null, items);
   const control = (
     <Tabs.Root
-      className={`mp-tabs ${className ?? ''}`.trim()}
+      className={`mp-tabs mp-tabs--${orientation} ${className ?? ''}`.trim()}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       dir={dir}
+      orientation={orientation}
       style={cornerStyle(superellipse)}
       value={value}
       defaultValue={defaultValue ?? items.find((item) => !item.disabled)?.value ?? null}
@@ -474,27 +511,62 @@ export function GooeyTabs({
       <Tabs.List ref={listRef} aria-label={label} className="mp-tab-list" activateOnFocus={activateOnFocus}>
         {items.map((item) => (
           <Tabs.Tab key={item.value} value={item.value} disabled={item.disabled} className="mp-tab">
-            <span className="mp-selection-label">{item.label}</span>
+            <span className="mp-selection-label">
+              {item.icon != null && (
+                <span className="mp-tabs-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
+              {item.label}
+            </span>
           </Tabs.Tab>
         ))}
-        <Tabs.Indicator
-          className="mp-tabs-indicator"
-          render={(props, state) => (
-            <span {...props}>
-              {state.activeTabPosition && state.activeTabSize && state.activeTabSize.width > 0 && (
-                <SelectionSurface
-                  left={state.activeTabPosition.left}
-                  width={state.activeTabSize.width}
-                  height={state.activeTabSize.height}
-                  className="mp-tabs-trail"
-                />
-              )}
-            </span>
-          )}
-        />
+        {orientation === 'vertical' ? (
+          <Tabs.Indicator
+            className="mp-tabs-vertical-indicator"
+            render={(props, state) => (
+              <span {...props}>
+                {state.activeTabPosition && state.activeTabSize && state.activeTabSize.width > 0 && (
+                  <VerticalTabSurface
+                    left={state.activeTabPosition.left}
+                    top={state.activeTabPosition.top}
+                    width={state.activeTabSize.width}
+                    height={state.activeTabSize.height}
+                  />
+                )}
+              </span>
+            )}
+          />
+        ) : (
+          <Tabs.Indicator
+            className="mp-tabs-indicator"
+            render={(props, state) => (
+              <span {...props}>
+                {state.activeTabPosition && state.activeTabSize && state.activeTabSize.width > 0 && (
+                  <SelectionSurface
+                    left={state.activeTabPosition.left}
+                    width={state.activeTabSize.width}
+                    height={state.activeTabSize.height}
+                    className="mp-tabs-trail"
+                  />
+                )}
+              </span>
+            )}
+          />
+        )}
       </Tabs.List>
       {items.map((item) => (
-        <Tabs.Panel className="mp-tab-panel" key={item.value} value={item.value} keepMounted={keepMounted}>
+        <Tabs.Panel
+          className="mp-tab-panel"
+          key={item.value}
+          value={item.value}
+          keepMounted={keepMounted}
+          render={(props, state) => (
+            <ActivityProvider active={!state.hidden}>
+              <div {...props} />
+            </ActivityProvider>
+          )}
+        >
           {item.content}
         </Tabs.Panel>
       ))}

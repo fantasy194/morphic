@@ -6,6 +6,7 @@
   min-width: 0;
 }
 .mp-select-field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -106,6 +107,39 @@
 .mp-select-trigger [data-placeholder] {
   font-weight: 450;
 }
+.mp-select-trigger[data-clearable] .mp-select-name {
+  padding-inline-end: 30px;
+}
+.mp-select-clear {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 48px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  color: inherit;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.mp-select-clear:hover {
+  background: var(--mp-panel);
+}
+.mp-select-clear:focus-visible {
+  outline: 2px solid var(--mp-focus);
+}
+.mp-select-clear svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 .mp-select-trigger:hover:enabled .mp-select-chevron,
 .mp-select-trigger[data-popup-open] .mp-select-chevron {
   color: var(--mp-accent);
@@ -128,6 +162,7 @@
 }
 .mp-select-positioner {
   z-index: 1000;
+  /* Used before the first deferred anchor measurement. */
   width: var(--anchor-width, 220px);
   max-width: var(--available-width, 100vw);
 }
@@ -165,6 +200,94 @@
 }
 .mp-select-list:dir(rtl) {
   clip-path: inset(var(--mp-sheet-top) var(--mp-spread) var(--mp-sheet-bottom) 0 round 24px);
+}
+.mp-select-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  max-height: min(400px, var(--available-height, 400px));
+  overflow: hidden;
+  border-radius: 24px;
+  --mp-sheet-top: 0px;
+  --mp-sheet-bottom: var(--mp-inset);
+  clip-path: inset(var(--mp-sheet-top) 0 var(--mp-sheet-bottom) var(--mp-spread) round 24px);
+}
+.mp-select-positioner[data-side='top'] .mp-select-panel {
+  --mp-sheet-top: var(--mp-inset);
+  --mp-sheet-bottom: 0px;
+}
+.mp-select-panel:dir(rtl) {
+  clip-path: inset(var(--mp-sheet-top) var(--mp-spread) var(--mp-sheet-bottom) 0 round 24px);
+}
+.mp-select-panel .mp-select-list,
+.mp-select-popup[data-mp-select-size='compact'] .mp-select-panel .mp-select-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  clip-path: none;
+}
+.mp-select-search {
+  padding: 10px 10px 0;
+}
+.mp-select-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  color: var(--mp-text);
+  background: var(--mp-panel);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+}
+.mp-select-search input:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: -2px;
+}
+.mp-select-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.mp-select-status button,
+.mp-select-more,
+.mp-select-actions button {
+  padding: 8px 12px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.mp-select-more {
+  margin: 0 6px 6px;
+  text-align: start;
+}
+.mp-select-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px 6px 8px;
+}
+.mp-select-status button:hover,
+.mp-select-more:hover:enabled,
+.mp-select-actions button:hover {
+  background: var(--mp-panel);
+}
+.mp-select-status button:focus-visible,
+.mp-select-more:focus-visible,
+.mp-select-actions button:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: -2px;
+}
+.mp-select-more:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .mp-select-item {
   --mp-order: var(--mp-row);
@@ -268,6 +391,10 @@
   width: 36px;
   height: 36px;
 }
+.mp-select-field[data-mp-select-size='compact'] .mp-select-clear {
+  inset-inline-end: 36px;
+  bottom: 4px;
+}
 .mp-select-field[data-mp-select-size='compact'] .mp-select-chevron svg {
   width: 18px;
   height: 18px;
@@ -278,6 +405,9 @@
 }
 .mp-select-popup[data-mp-select-size='compact'] .mp-select-list:dir(rtl) {
   clip-path: inset(var(--mp-sheet-top) var(--mp-spread) var(--mp-sheet-bottom) 0 round 18px);
+}
+.mp-select-popup[data-mp-select-size='compact'] .mp-select-panel .mp-select-list:dir(rtl) {
+  clip-path: none;
 }
 @supports (corner-shape: superellipse(1)) {
   .mp-select-field[data-mp-select-size='compact'] .mp-select-trigger {

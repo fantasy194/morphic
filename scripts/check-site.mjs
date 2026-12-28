@@ -60,6 +60,37 @@ try {
   }
   await page.goto(base.href);
   const lab = page.getByTestId('lab');
+  await lab.waitFor();
+  // A production CSS transform can bake the ancestor's mode into a variable.
+  // Compare actual paints, including a mode switch inside a palette boundary.
+  const palettes = await page.evaluate(() => {
+    const parent = document.createElement('div');
+    const child = document.createElement('div');
+    const reference = document.createElement('div');
+    parent.append(child);
+    document.body.append(parent, reference);
+    const paint = (node) => {
+      node.style.cssText =
+        'background:var(--mp-bg);color:var(--mp-text);border-color:var(--mp-accent);outline-color:var(--mp-floating)';
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.color, style.borderTopColor, style.outlineColor];
+    };
+    const results = [];
+    for (const palette of ['violet', 'blue', 'teal', 'amber', 'rose', 'slate']) {
+      parent.dataset.mpPalette = reference.dataset.mpPalette = palette;
+      for (const theme of ['light', 'dark']) {
+        parent.dataset.mpTheme = theme === 'dark' ? 'light' : 'dark';
+        child.dataset.mpTheme = reference.dataset.mpTheme = theme;
+        results.push({ palette, theme, local: paint(child), direct: paint(reference) });
+      }
+    }
+    parent.remove();
+    reference.remove();
+    return results;
+  });
+  for (const { palette, theme, local, direct } of palettes)
+    assert.deepEqual(local, direct, 'Nested ' + palette + ' ' + theme + ' has different colors');
+  assert.equal(new Set(palettes.map(({ local }) => local[0])).size, 12, 'Distinct palette backgrounds');
   await lab.press('End');
   await page.waitForFunction(() => {
     const grips = document.querySelectorAll('.mp-fusion-field__contact');
@@ -96,8 +127,29 @@ try {
   assert.equal(await page.locator('tr[data-row-id]').count(), 8);
   await page.getByRole('button', { name: 'Clear selection' }).click();
   assert.equal(await page.locator('tr[data-selected]').count(), 0);
+  const activity = page.getByRole('region', { name: 'Project activity', exact: true });
+  const chart = activity.getByRole('slider', { name: 'Daily events' });
+  await activity.getByRole('button', { name: /^Activity dates/ }).click();
+  const dates = page.getByRole('dialog', { name: 'Activity dates' });
+  await dates.getByRole('button', { name: 'Last 30 days' }).click();
+  assert.equal(await chart.getAttribute('aria-valuemax'), '7', 'A draft changed the chart');
+  await dates.getByRole('button', { name: 'Apply', exact: true }).click();
+  await activity.locator('[role="slider"][aria-valuemax="30"]').waitFor();
   await page.getByRole('link', { name: 'Table API' }).click();
   await page.locator('[data-example="MorphicTable"]').waitFor();
+  await page.goto(new URL('#/components/Calendar', base).href);
+  const datePill = page.locator('.preview .mp-cal-trigger');
+  await datePill.press('Enter');
+  await page.locator('.preview .mp-cal-title').press('Enter');
+  await page.locator('.preview .mp-cal-month').first().waitFor();
+  assert.equal(await page.locator('.preview .mp-cal-month').count(), 12);
+  await page.keyboard.press('Escape');
+  await page.locator('.preview .mp-cal-trigger:focus[aria-expanded="false"]').waitFor();
+  await page.goto(new URL('#/components/Calendar/quick', base).href);
+  await page.getByRole('button', { name: /^Log window/ }).click();
+  await page.getByRole('button', { name: 'Last 15 min', exact: true }).click();
+  await page.locator('[data-example="CalendarQuick"] .mp-cal-trigger[title]').waitFor();
+  assert.match(await datePill.getAttribute('title'), /\d{2}:\d{2}:\d{2}/);
   await page.goto(new URL('#/components/Input/endAction', base).href);
   const task = page.getByRole('textbox', { name: 'New task' });
   await task.fill('Verify release');
@@ -173,7 +225,7 @@ try {
     base.href +
       ' verified ' +
       tag +
-      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, playlist, Git and jsDelivr guides and ' +
+      ', palette persistence, focus, the playground, catalog, Input actions, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
       links.length +
       ' llms.txt links.',
   );

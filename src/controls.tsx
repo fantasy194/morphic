@@ -12,6 +12,7 @@ import { useFormReset } from './form-state.js';
 import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
 import { cornerStyle } from './corners.js';
 import { useButtonSize } from './button-size.js';
+import { LoadingIndicator } from './loading.js';
 
 const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
@@ -70,6 +71,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   strength?: number;
   /** Accessible name for icon-only content. Enables the circular action surface. */
   iconLabel?: string;
+  /** Work is in progress. Prevents repeated activation without changing the accessible name. */
+  loading?: boolean;
 }
 
 export interface IconButtonProps extends Omit<
@@ -93,6 +96,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     strength,
     type = 'button',
     disabled,
+    loading = false,
     className,
     style,
     children,
@@ -108,6 +112,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   },
   ref,
 ) {
+  const inactive = Boolean(disabled || loading);
   const variant = requestedVariant ?? (iconLabel != null ? 'ghost' : 'primary');
   const { attraction, reducedMotion, superellipse, stiffness, damping } = useMotion();
   const elementRef = React.useRef<HTMLButtonElement>(null);
@@ -116,7 +121,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   const [pressed, setPressed] = React.useState(false);
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
   const quiet = (props as Record<string, unknown>)['data-mp-feedback'] === 'off';
-  const scale = useSpring(pressed && !disabled && !reducedMotion && !quiet ? 0.96 : 1);
+  const scale = useSpring(pressed && !inactive && !reducedMotion && !quiet ? 0.96 : 1);
   const x = useSpring(offset.x, { precision: 0.01 });
   const y = useSpring(offset.y, { precision: 0.01 });
   const round =
@@ -125,7 +130,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   useButtonSize(elementRef, contentRef, {
     children,
     className,
-    disabled,
+    disabled: inactive,
     reducedMotion,
     stiffness,
     damping,
@@ -133,14 +138,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   });
 
   React.useEffect(() => {
-    if (disabled || reducedMotion || !magnetic) {
+    if (inactive || reducedMotion || !magnetic) {
       setOffset({ x: 0, y: 0 });
-      if (disabled) setPressed(false);
+      if (inactive) setPressed(false);
     }
-  }, [disabled, reducedMotion, magnetic]);
+  }, [inactive, reducedMotion, magnetic]);
 
   React.useEffect(() => {
-    if (!magnetic || disabled || reducedMotion) return;
+    if (!magnetic || inactive || reducedMotion) return;
     // Re-evaluate the first position after the attraction settings change.
     let previousX = Number.NaN;
     let previousY = Number.NaN;
@@ -162,7 +167,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       previousY = nextY;
       setOffset({ x: nextX, y: nextY });
     });
-  }, [magnetic, disabled, reducedMotion, strength, attraction]);
+  }, [magnetic, inactive, reducedMotion, strength, attraction]);
 
   // Keep both layers together until the return spring finishes, even if
   // the host switches magnetic off while the surface is still displaced.
@@ -172,11 +177,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       {...props}
       ref={elementRef}
       type={type}
-      disabled={disabled}
+      disabled={inactive}
+      aria-busy={loading ? true : props['aria-busy']}
       aria-label={iconLabel ?? props['aria-label']}
       style={{ ...cornerStyle(superellipse), ...style }}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-      data-mp-pressed={pressed && !disabled ? '' : undefined}
+      data-mp-pressed={pressed && !inactive ? '' : undefined}
+      data-mp-loading={loading ? '' : undefined}
       data-mp-round={
         round || iconLabel != null || (props as Record<string, unknown>)['data-mp-round'] != null
           ? ''
@@ -192,7 +199,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       )}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (!event.defaultPrevented && event.button === 0 && !disabled) setPressed(true);
+        if (!event.defaultPrevented && event.button === 0 && !inactive) setPressed(true);
       }}
       onPointerUp={(event) => {
         setPressed(false);
@@ -235,6 +242,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       >
         {children}
       </span>
+      {loading && (
+        <span className="mp-button__loading">
+          <LoadingIndicator label={null} />
+        </span>
+      )}
     </button>
   );
 });
@@ -267,13 +279,17 @@ export interface SwitchProps extends Omit<
   label?: React.ReactNode;
   className?: string;
   onCheckedChange?: (checked: boolean) => void;
+  /** Keep the accepted value visible and prevent changes while work is in progress. */
+  loading?: boolean;
 }
 
 function SwitchThumb({
   checked,
+  loading,
   elementProps,
 }: {
   checked: boolean;
+  loading: boolean;
   elementProps: React.ComponentPropsWithRef<'span'>;
 }) {
   const frame = useSurfaceTravel(checked ? 20 : 0, 20, 20);
@@ -287,13 +303,15 @@ function SwitchThumb({
         transformOrigin: 'top left',
         transform: `translate(${x}px, ${frame.y}px) scale(${frame.width / 20}, ${frame.height / 20})`,
       }}
-    />
+    >
+      {loading && <LoadingIndicator label={null} />}
+    </span>
   );
 }
 
 /** An accessible switch with a springing thumb and a native form value. */
 export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
-  { label, className, onCheckedChange, disabled, checked, defaultChecked, form, ...props },
+  { label, className, onCheckedChange, disabled, loading = false, checked, defaultChecked, form, ...props },
   ref,
 ) {
   const { reducedMotion } = useMotion();
@@ -301,6 +319,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
   const initial = React.useRef(Boolean(defaultChecked));
   const [uncontrolled, setUncontrolled] = React.useState(initial.current);
   const actualChecked = checked === undefined ? uncontrolled : checked;
+  const inactive = Boolean(disabled || loading);
   useFormReset(
     labelRef,
     form,
@@ -317,12 +336,14 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
       ref={labelRef}
       {...feedbackKeyboard}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-      className={join('mp-switch', disabled && 'mp-control--disabled')}
+      data-mp-loading={loading ? '' : undefined}
+      className={join('mp-switch', inactive && 'mp-control--disabled')}
     >
       <BaseSwitch.Root
         {...props}
         ref={ref}
-        disabled={disabled}
+        disabled={inactive}
+        aria-busy={loading ? true : props['aria-busy']}
         form={form}
         checked={actualChecked}
         onCheckedChange={(next) => {
@@ -334,7 +355,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
         <BaseSwitch.Thumb
           className="mp-switch__thumb"
           render={(elementProps, state) => (
-            <SwitchThumb elementProps={elementProps} checked={state.checked} />
+            <SwitchThumb elementProps={elementProps} checked={state.checked} loading={loading} />
           )}
         />
       </BaseSwitch.Root>

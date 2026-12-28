@@ -1,0 +1,112 @@
+.mp-split-pane {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mp-split-pane[data-single] {
+  display: block;
+}
+.mp-split-pane__pane {
+  min-width: 0;
+  min-height: 0;
+}
+.mp-split-pane__detail {
+  min-width: 0;
+  min-height: 0;
+}
+.mp-split-pane__detail[data-transitioning],
+.mp-split-pane[data-transitioning] > .mp-split-pane__primary {
+  overflow: clip;
+}
+.mp-split-pane__detail[data-inactive] {
+  pointer-events: none;
+}
+.mp-split-pane__detail > .mp-split-pane__pane {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+.mp-split-pane__pane[hidden] {
+  display: none;
+}
+
+.mp-split-pane__handle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+}
+
+.mp-split-pane[data-orientation='vertical'] > .mp-split-pane__handle {
+  cursor: row-resize;
+  width: 100%;
+  height: 100%;
+}
+.mp-split-pane__handle[aria-disabled='true'] {
+  cursor: default;
+}
+.mp-split-pane__handle[data-inactive] {
+  pointer-events: none;
+}
+.mp-split-pane__handle[data-collapsed] {
+  visibility: hidden;
+}
+.mp-split-pane__measure {
+  position: absolute;
+  width: var(--mp-split-handle-size, 12px);
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mp-split-pane[data-orientation='vertical'] .mp-split-pane__measure {
+  width: 1px;
+  height: var(--mp-split-handle-size, 12px);
+}
+
+.mp-split-pane__line {
+  width: 2px;
+  height: 100%;
+  background: var(--mp-line);
+  transition: background-color 120ms ease;
+}
+.mp-split-pane[data-mp-reduced] .mp-split-pane__line {
+  transition: none;
+}
+.mp-split-pane[data-orientation='vertical'] > .mp-split-pane__handle .mp-split-pane__line {
+  width: 100%;
+  height: 2px;
+}
+.mp-split-pane__handle:not([aria-disabled='true']):is(:hover, :focus-visible, [data-resizing])
+  .mp-split-pane__line {
+  background: var(--mp-accent);
+}
+.mp-split-pane__handle:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--mp-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-split-pane__line {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mp-split-pane__line {
+    background: CanvasText;
+  }
+  .mp-split-pane__handle:focus-visible {
+    outline-color: Highlight;
+  }
+}

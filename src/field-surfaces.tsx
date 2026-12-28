@@ -7,6 +7,7 @@ import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
 import { FilletPaint } from './joint-paint.js';
 import { FocusContour } from './field-focus.js';
+import { FieldLabel } from './field-label.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
@@ -51,6 +52,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   label?: React.ReactNode;
   /** Keep the label for assistive technology while hiding it visually. */
   hideLabel?: boolean;
+  /** Optional visible indicator when the native input is required. */
+  requiredIndicator?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
   /** Reveal a clear action while the input has a value. */
@@ -377,6 +380,7 @@ interface FieldFrameProps {
   control: React.RefObject<HTMLDivElement | null>;
   input: React.RefObject<HTMLInputElement | null>;
   label?: React.ReactNode;
+  requiredIndicator?: React.ReactNode;
   hint?: React.ReactNode;
   message?: React.ReactNode;
   error?: React.ReactNode;
@@ -409,6 +413,7 @@ function FieldFrame({
   control,
   input,
   label,
+  requiredIndicator,
   hint,
   message,
   error,
@@ -450,9 +455,14 @@ function FieldFrame({
       style={{ ...cornerStyle(superellipse), ...rootStyle }}
     >
       {label != null && (
-        <label className={hideLabel ? 'mp-liquid-field__sr' : 'mp-liquid-field__label'} htmlFor={inputId}>
+        <FieldLabel
+          className={hideLabel ? 'mp-liquid-field__sr' : 'mp-liquid-field__label'}
+          htmlFor={inputId}
+          required={inputProps.required}
+          requiredIndicator={requiredIndicator}
+        >
           {label}
-        </label>
+        </FieldLabel>
       )}
       <div ref={control} className="mp-liquid-field__control mp-field__surface">
         <FieldMaterial
@@ -649,6 +659,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
   {
     label,
     hideLabel,
+    requiredIndicator,
     hint,
     error,
     value,
@@ -744,6 +755,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
       input={input}
       label={label}
       hideLabel={hideLabel}
+      requiredIndicator={requiredIndicator}
       hint={hint}
       message={message}
       error={error}

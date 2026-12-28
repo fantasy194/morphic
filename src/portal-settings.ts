@@ -41,6 +41,7 @@ const tokens = [
 
 interface Settings {
   theme?: string;
+  dir?: 'rtl' | 'ltr';
   style: Partial<Record<(typeof tokens)[number], string>> & { colorScheme?: string };
 }
 
@@ -54,6 +55,7 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
 
     const update = () => {
       const computed = getComputedStyle(source);
+      const dir = computed.direction === 'rtl' ? 'rtl' : 'ltr';
       const theme = source.closest('[data-mp-theme]')?.getAttribute('data-mp-theme') ?? undefined;
       // A token can contain light-dark(), whose result is resolved where it is
       // used. Preserve the source's scheme alongside the inherited values.
@@ -65,11 +67,12 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
       const previous = current.current;
       if (
         previous.theme === theme &&
+        previous.dir === dir &&
         previous.style.colorScheme === style.colorScheme &&
         tokens.every((name) => previous.style[name] === style[name])
       )
         return;
-      const next = { theme, style };
+      const next: Settings = { theme, style, dir };
       current.current = next;
       setSettings(next);
     };
@@ -81,6 +84,7 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
       observer.observe(node, {
         attributes: true,
         attributeFilter: [
+          'dir',
           'data-mp-theme',
           'data-mp-palette',
           'data-mp-feedback-reduced',
@@ -105,5 +109,5 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
     };
   }, [open, sourceRef]);
 
-  return { theme: settings.theme, style: settings.style as React.CSSProperties };
+  return { theme: settings.theme, dir: settings.dir, style: settings.style as React.CSSProperties };
 }

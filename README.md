@@ -4,7 +4,11 @@
 
 **Flat, fluid interfaces for React.** Give a moving selection a shared identity, reveal a group in reading order, and roll only the digits that change.
 
-[Playground](https://fantasy194.github.io/morphic/) · [32 components and 46 examples](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+[Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
+
+**Morphic v0.8.0** groups 96 examples under 48 component entries. Open the [calendar](https://fantasy194.github.io/morphic/#/components/Calendar) to unfold the date pill, pick a range, select several dates or try a time preset. In [Project activity](https://fantasy194.github.io/morphic/#/components/data), apply a date range and select a chart point to see its events.
+
+For a working screen, combine [date and time fields](docs/inputs.md#calendar) with a searchable `Select` and a [paged table](docs/data.md#server-owned-pages). `SectionHeader`, `SplitPane` and `ScrollArea` take care of the surrounding layout. `MorphicChart` and `MorphicTimeline` expose the same data as observations and ordered events.
 
 <a href="https://fantasy194.github.io/morphic/">
   <picture>
@@ -59,14 +63,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.7.2/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.8.0/cdn/core.js) works on its own.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.7.2
+npm install git+https://github.com/fantasy194/morphic.git#v0.8.0
 ```
 
 ```tsx
@@ -97,18 +101,21 @@ Import the stylesheet once. Use `onValueChange` for a preview and `onValueCommit
 
 ## Components
 
-The directory groups 46 runnable examples under 32 entries. Start with the action or value. For example, a form can add clearing, a second action and a filter panel to the same [Input](https://fantasy194.github.io/morphic/#/components/Input). [Switch the actions independently](https://fantasy194.github.io/morphic/#/components/Input/endAction) while keeping the draft.
+Start with the action or value. For example, a form can add clearing, a second action and a filter panel to the same [Input](https://fantasy194.github.io/morphic/#/components/Input). [Switch the actions independently](https://fantasy194.github.io/morphic/#/components/Input/endAction) while keeping the draft.
 
 | Intent | Component and options |
 | --- | --- |
 | Trigger an action | `Button` sizes to its label. Add `magnetic` for attraction or `iconLabel` for an icon. `CopyButton` adds clipboard handling. |
-| Edit one value | `Input` with optional `clearable`, `endAction`, `filters` and `status` |
+| Edit one value | `Input` with optional `clearable`, `endAction`, `filters`, `status` and suggestions. `FieldLabel` names custom fields. |
+| Choose a date or time | `Calendar` with single, range and multiple-date modes, optional seconds and quick choices |
 | Edit a draft, tags or a number | `Composer` with optional `suggestions`, `LiquidTokens`, `MagneticStepper` |
 | Choose or adjust | `Switch`, `Checkbox` with optional compact size, `RadioGroup` with optional `segmented`, `Select`, `FilterChips` with an applied mode, `Slider` with optional `magneticStop` |
-| Navigate or reveal content | `Navigation`, `Link`, `GooeyTabs`, `Accordion` |
-| Show a temporary surface | `Menu` with optional `contextual`, `MorphingPopover`, `Dialog`, `SourceToast` |
-| Work with structured data | `MorphicTable`, `MorphicCell`, `MorphicProgress`, `MorphicPagination` |
-| Present content | `Surface`, `CodeBlock` |
+| Navigate or reveal content | `Navigation`, `Link`, `GooeyTabs`, `Accordion`, `ContentTransition` |
+| Organize a workspace | `SectionHeader`, `SplitPane`, `ScrollArea`, `ScrollEdges`, `ActivityProvider` |
+| Show a temporary surface | `Menu` with optional `contextual`, `MorphingPopover`, `Dialog`, `Tooltip`, `SourceToast` |
+| Explain a state or request | `Badge`, `Skeleton`, `RefreshControl`, `ErrorState`, `ToastViewport` |
+| Work with structured data | `MorphicTable`, `MorphicSortButton`, `MorphicCell`, `MorphicProgress`, `MorphicPagination`, `MorphicChart`, `MorphicTimeline` |
+| Present content | `Surface`, `Avatar`, `CodeBlock` |
 | Animate relationships | `SharedElement` with `SharedLayout`, `Stagger`, `RollingNumber`, `GooeyDraggable`, `LiquidTransition`, `MetaballLoader`, `FusionPair` and interactive `FusionField` |
 
 Earlier imports and links still work. The [component guide](docs/design-language.md#component-boundaries) explains how to choose a control and how the examples relate.

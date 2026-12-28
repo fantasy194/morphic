@@ -1,0 +1,38 @@
+.mp-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--mp-text);
+  font: 0.75rem/1.4 var(--mp-font, system-ui, sans-serif);
+}
+
+.mp-refresh__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mp-refresh__status {
+  color: var(--mp-text);
+}
+.mp-refresh__status[data-error] {
+  color: var(--mp-danger, #c7384f);
+}
+.mp-refresh__detail {
+  color: var(--mp-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mp-refresh .mp-icon-button {
+  flex: none;
+}
+
+@media (forced-colors: active) {
+  .mp-refresh__status[data-error] {
+    color: CanvasText;
+  }
+}

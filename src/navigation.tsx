@@ -84,6 +84,8 @@ export interface NavigationItem {
   href: string;
   /** Use noninteractive content so the native link remains the target. */
   label: React.ReactNode;
+  /** Decorative glyph displayed before the label. */
+  icon?: React.ReactNode;
 }
 
 export interface NavigationProps extends Omit<
@@ -95,6 +97,8 @@ export interface NavigationProps extends Omit<
   /** The current value is supplied by the host and is never inferred from a URL. */
   value?: string;
   orientation?: 'horizontal' | 'vertical';
+  /** Hide labels visually when an item has an icon, while retaining its accessible name. */
+  compact?: boolean;
   onNavigate?: (value: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -103,7 +107,17 @@ export interface NavigationProps extends Omit<
  * browser navigation unless the host prevents the click's default action.
  */
 export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(function Navigation(
-  { label, items, value, orientation = 'horizontal', onNavigate, className, style, ...props },
+  {
+    label,
+    items,
+    value,
+    orientation = 'horizontal',
+    compact = false,
+    onNavigate,
+    className,
+    style,
+    ...props
+  },
   ref,
 ) {
   const { superellipse, reducedMotion } = useMotion();
@@ -112,38 +126,56 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
       {...props}
       ref={ref}
       aria-label={label}
-      className={['mp-navigation', `mp-navigation--${orientation}`, className].filter(Boolean).join(' ')}
+      className={[
+        'mp-navigation',
+        `mp-navigation--${orientation}`,
+        compact && 'mp-navigation--compact',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={{ ...cornerStyle(superellipse), ...style }}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
     >
       <SharedLayout>
-        {items.map((item) => (
-          <Link
-            key={item.value}
-            href={item.href}
-            variant="plain"
-            className="mp-navigation__link"
-            aria-current={item.value === value ? 'page' : undefined}
-            onClick={(event) => onNavigate?.(item.value, event)}
-          >
-            <span
-              className={
-                orientation === 'horizontal'
-                  ? 'mp-navigation__label mp-feedback-material'
-                  : 'mp-navigation__label'
-              }
+        {items.map((item) => {
+          const hasIcon = item.icon != null && typeof item.icon !== 'boolean';
+          return (
+            <Link
+              key={item.value}
+              href={item.href}
+              variant="plain"
+              className="mp-navigation__link"
+              aria-current={item.value === value ? 'page' : undefined}
+              title={compact && hasIcon && typeof item.label === 'string' ? item.label : undefined}
+              onClick={(event) => onNavigate?.(item.value, event)}
             >
-              {item.label}
-            </span>
-            {item.value === value && (
-              <SharedElement
-                layoutId="mp-navigation-indicator"
-                className="mp-navigation__indicator"
-                aria-hidden="true"
-              />
-            )}
-          </Link>
-        ))}
+              <span
+                className={
+                  orientation === 'horizontal'
+                    ? 'mp-navigation__label mp-feedback-material'
+                    : 'mp-navigation__label'
+                }
+              >
+                {hasIcon && (
+                  <span className="mp-navigation__icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                )}
+                <span className={compact && hasIcon ? 'mp-navigation__visually-hidden' : undefined}>
+                  {item.label}
+                </span>
+              </span>
+              {item.value === value && (
+                <SharedElement
+                  layoutId="mp-navigation-indicator"
+                  className="mp-navigation__indicator"
+                  aria-hidden="true"
+                />
+              )}
+            </Link>
+          );
+        })}
       </SharedLayout>
     </nav>
   );

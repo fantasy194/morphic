@@ -1,6 +1,15 @@
 import { useContext, useState } from 'react';
 import { ArrowRight, ChevronLeft, CodeXml, RotateCcw } from 'lucide-react';
-import { Accordion, Button, CodeBlock, Link, Surface, Switch, useMotion } from '@fantasy194/morphic';
+import {
+  Accordion,
+  Button,
+  CodeBlock,
+  Link,
+  SectionHeader,
+  Surface,
+  Switch,
+  useMotion,
+} from '@fantasy194/morphic';
 import { Demo, language, route, useText } from './commons';
 import LiquidInput from './examples/LiquidInput';
 import FluidSearch from './examples/FluidSearch';
@@ -11,6 +20,9 @@ import AIComposer from './examples/AIComposer';
 import Tasks from './recipes/Tasks';
 import tasksCode from './recipes/Tasks.tsx?raw';
 import tasksStyle from './recipes/tasks.css?raw';
+import Activity from './recipes/Activity';
+import activityCode from './recipes/Activity.tsx?raw';
+import activityStyle from './recipes/activity.css?raw';
 
 const patterns = [
   { name: 'LiquidInput', Example: LiquidInput, en: 'Clear a field', zh: '清空文本', api: 'Input clearable' },
@@ -45,6 +57,38 @@ const patterns = [
   },
 ];
 
+function RecipeSource({
+  title,
+  name,
+  source,
+  styles,
+}: {
+  title: string;
+  name: string;
+  source: string;
+  styles: string;
+}) {
+  const locale = useContext(language) ? 'zh' : 'en';
+  return (
+    <Accordion
+      headingLevel={2}
+      className="task-source"
+      items={[
+        {
+          value: name,
+          title,
+          content: (
+            <div>
+              <CodeBlock language={locale} label={name + '.tsx'} code={source} />
+              <CodeBlock language={locale} label={name.toLowerCase() + '.css'} code={styles} />
+            </div>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
 export default function Families({
   page,
   reduce,
@@ -69,9 +113,11 @@ export default function Families({
       >
         {t('Components', '组件')}
       </Link>
-      <header className="page-heading family-heading">
-        <div>
-          <h1>{data ? 'Morphic Data' : 'Morphic Input'}</h1>
+      <SectionHeader
+        className="page-heading family-heading"
+        title={data ? 'Morphic Data' : 'Morphic Input'}
+        headingLevel={1}
+        description={
           <p>
             {data
               ? t('Fluid interaction for structured data.', '为结构化数据设计的流体交互。')
@@ -80,33 +126,38 @@ export default function Families({
                   '让背景随操作形变，让文字与光标保持清晰。',
                 )}
           </p>
-        </div>
-        <div className="lab-tools">
-          <Switch
-            label={
-              reducedMotion && !reduce
-                ? t('Reduced by system', '系统已减少动效')
-                : t('Reduce motion', '减少动效')
-            }
-            checked={reducedMotion}
-            disabled={reducedMotion && !reduce}
-            onCheckedChange={setReduce}
-          />
-          <Button variant="ghost" size="compact" className="reset" onClick={() => setVersion((n) => n + 1)}>
-            <RotateCcw size={15} />
-            {data ? t('Reset tasks', '重置任务') : t('Reset examples', '重置示例')}
-          </Button>
-        </div>
-      </header>
+        }
+        actions={
+          <div className="lab-tools">
+            <Switch
+              label={
+                reducedMotion && !reduce
+                  ? t('Reduced by system', '系统已减少动效')
+                  : t('Reduce motion', '减少动效')
+              }
+              checked={reducedMotion}
+              disabled={reducedMotion && !reduce}
+              onCheckedChange={setReduce}
+            />
+            <Button variant="ghost" size="compact" className="reset" onClick={() => setVersion((n) => n + 1)}>
+              <RotateCcw size={15} />
+              {data ? t('Reset tasks', '重置任务') : t('Reset examples', '重置示例')}
+            </Button>
+          </div>
+        }
+      />
       {data ? (
         <>
           <section className="task-example">
-            <div className="section-heading">
-              <h2>{t('Project tasks', '项目任务')}</h2>
-              <Link variant="plain" href={route('MorphicTable')} endIcon={<ArrowRight size={16} />}>
-                {t('Table API', '表格 API')}
-              </Link>
-            </div>
+            <SectionHeader
+              className="section-heading"
+              title={t('Project tasks', '项目任务')}
+              actions={
+                <Link variant="plain" href={route('MorphicTable')} endIcon={<ArrowRight size={16} />}>
+                  {t('Table API', '表格 API')}
+                </Link>
+              }
+            />
             <Tasks key={version + (zh ? 'zh' : 'en')} locale={zh ? 'zh' : 'en'} />
             <p className="task-instructions">
               {t(
@@ -115,21 +166,18 @@ export default function Families({
               )}
             </p>
           </section>
-          <Accordion
-            headingLevel={2}
-            className="task-source"
-            items={[
-              {
-                value: 'source',
-                title: t('Project table source', '项目任务表源码'),
-                content: (
-                  <div>
-                    <CodeBlock language={zh ? 'zh' : 'en'} label="Tasks.tsx" code={tasksCode} />
-                    <CodeBlock language={zh ? 'zh' : 'en'} label="tasks.css" code={tasksStyle} />
-                  </div>
-                ),
-              },
-            ]}
+          <RecipeSource
+            name="Tasks"
+            title={t('Project table source', '项目任务表源码')}
+            source={tasksCode}
+            styles={tasksStyle}
+          />
+          <Activity key={version} locale={zh ? 'zh' : 'en'} />
+          <RecipeSource
+            name="Activity"
+            title={t('Project activity source', '项目动态源码')}
+            source={activityCode}
+            styles={activityStyle}
           />
         </>
       ) : (
@@ -152,6 +200,24 @@ export default function Families({
         </section>
       )}
       <div className="family-links">
+        <Link
+          variant="plain"
+          className="family-link"
+          href={route(data ? 'MorphicChart' : 'Calendar')}
+          endIcon={<ArrowRight size={16} />}
+        >
+          {data ? t('Explore charts', '查看图表') : t('Choose dates and times', '选择日期和时间')}
+        </Link>
+        {data && (
+          <Link
+            variant="plain"
+            className="family-link"
+            href={route('MorphicTimeline')}
+            endIcon={<ArrowRight size={16} />}
+          >
+            {t('Explore the timeline', '查看时间线')}
+          </Link>
+        )}
         {!data && (
           <Link
             variant="plain"

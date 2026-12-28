@@ -32,109 +32,132 @@
   --mp-success: #78d5a4;
 }
 
+/* Keep each pair together until the browser paints it. Splitting the
+   arguments in source lets some CSS builds resolve a role on its palette
+   ancestor, before a descendant has chosen its own color-scheme. */
+@supports (color: light-dark(white, black)) {
+  :root,
+  [data-mp-palette] {
+    --mp-bg: light-dark(var(--mp-bg-pair));
+    --mp-panel: light-dark(var(--mp-panel-pair));
+    --mp-floating: light-dark(var(--mp-floating-pair));
+    --mp-surface: light-dark(var(--mp-surface-pair));
+    --mp-track: light-dark(var(--mp-track-pair));
+    --mp-line: light-dark(var(--mp-line-pair));
+    --mp-text: light-dark(var(--mp-text-pair));
+    --mp-muted: light-dark(var(--mp-muted-pair));
+    --mp-accent: light-dark(var(--mp-accent-pair));
+    --mp-accent-ink: light-dark(var(--mp-accent-ink-pair));
+    --mp-soft: light-dark(var(--mp-soft-pair));
+    --mp-focus: light-dark(var(--mp-focus-pair));
+    --mp-motion: light-dark(var(--mp-motion-pair));
+    --mp-motion-ink: light-dark(var(--mp-motion-ink-pair));
+  }
+}
+
 /* Semantic roles in light, dark order. Floating panels sit above controls and
    selection. A panel that grows out of a field keeps the field's material. */
 :root,
 [data-mp-palette='violet'] {
-  --mp-bg: light-dark(#f8f8fb, #141419);
-  --mp-panel: light-dark(#ffffff, #1e1e25);
-  --mp-floating: light-dark(#ffffff, #3e3e48);
-  --mp-surface: light-dark(#f1f1f6, #292932);
-  --mp-track: light-dark(#d8d6e3, #454251);
-  --mp-line: light-dark(#e0dfe8, #393843);
-  --mp-text: light-dark(#201e2c, #f4f3fb);
-  --mp-muted: light-dark(#645f76, #b1adbf);
-  --mp-accent: light-dark(#6740db, #bba3ff);
-  --mp-accent-ink: light-dark(#ffffff, #221738);
-  --mp-soft: light-dark(#eae4ff, #3b3059);
-  --mp-focus: light-dark(#6031d7, #c0adff);
-  --mp-motion: light-dark(#7351eb, #b49aff);
-  --mp-motion-ink: light-dark(#ffffff, #35245e);
+  --mp-bg-pair: #f8f8fb, #141419;
+  --mp-panel-pair: #ffffff, #1e1e25;
+  --mp-floating-pair: #ffffff, #3e3e48;
+  --mp-surface-pair: #f1f1f6, #292932;
+  --mp-track-pair: #d8d6e3, #454251;
+  --mp-line-pair: #e0dfe8, #393843;
+  --mp-text-pair: #201e2c, #f4f3fb;
+  --mp-muted-pair: #645f76, #b1adbf;
+  --mp-accent-pair: #6740db, #bba3ff;
+  --mp-accent-ink-pair: #ffffff, #221738;
+  --mp-soft-pair: #eae4ff, #3b3059;
+  --mp-focus-pair: #6031d7, #c0adff;
+  --mp-motion-pair: #7351eb, #b49aff;
+  --mp-motion-ink-pair: #ffffff, #35245e;
 }
 
 [data-mp-palette='blue'] {
-  --mp-bg: light-dark(#f6f8fc, #101722);
-  --mp-panel: light-dark(#ffffff, #182130);
-  --mp-floating: light-dark(#ffffff, #394558);
-  --mp-surface: light-dark(#edf2fa, #222f43);
-  --mp-track: light-dark(#ced9ea, #40516d);
-  --mp-line: light-dark(#dce4f0, #334359);
-  --mp-text: light-dark(#172338, #f0f6ff);
-  --mp-muted: light-dark(#50627c, #a6bad4);
-  --mp-accent: light-dark(#2258c4, #92bcff);
-  --mp-accent-ink: light-dark(#ffffff, #0c2347);
-  --mp-soft: light-dark(#dfeaff, #203d67);
-  --mp-focus: light-dark(#1d50bb, #a8caff);
-  --mp-motion: light-dark(#3068df, #84b1ff);
-  --mp-motion-ink: light-dark(#ffffff, #142f59);
+  --mp-bg-pair: #f6f8fc, #101722;
+  --mp-panel-pair: #ffffff, #182130;
+  --mp-floating-pair: #ffffff, #394558;
+  --mp-surface-pair: #edf2fa, #222f43;
+  --mp-track-pair: #ced9ea, #40516d;
+  --mp-line-pair: #dce4f0, #334359;
+  --mp-text-pair: #172338, #f0f6ff;
+  --mp-muted-pair: #50627c, #a6bad4;
+  --mp-accent-pair: #2258c4, #92bcff;
+  --mp-accent-ink-pair: #ffffff, #0c2347;
+  --mp-soft-pair: #dfeaff, #203d67;
+  --mp-focus-pair: #1d50bb, #a8caff;
+  --mp-motion-pair: #3068df, #84b1ff;
+  --mp-motion-ink-pair: #ffffff, #142f59;
 }
 
 [data-mp-palette='teal'] {
-  --mp-bg: light-dark(#f5f9f8, #0c1919);
-  --mp-panel: light-dark(#ffffff, #142624);
-  --mp-floating: light-dark(#ffffff, #344a48);
-  --mp-surface: light-dark(#eaf3f1, #1d3331);
-  --mp-track: light-dark(#c6ddd8, #3c5a55);
-  --mp-line: light-dark(#d5e5e1, #2c4743);
-  --mp-text: light-dark(#122c2a, #e8faf5);
-  --mp-muted: light-dark(#466763, #9dbfb7);
-  --mp-accent: light-dark(#006e68, #64d8c7);
-  --mp-accent-ink: light-dark(#ffffff, #052a27);
-  --mp-soft: light-dark(#d2f2ea, #164844);
-  --mp-focus: light-dark(#00665f, #83e2d1);
-  --mp-motion: light-dark(#008379, #55cabb);
-  --mp-motion-ink: light-dark(#ffffff, #07302d);
+  --mp-bg-pair: #f5f9f8, #0c1919;
+  --mp-panel-pair: #ffffff, #142624;
+  --mp-floating-pair: #ffffff, #344a48;
+  --mp-surface-pair: #eaf3f1, #1d3331;
+  --mp-track-pair: #c6ddd8, #3c5a55;
+  --mp-line-pair: #d5e5e1, #2c4743;
+  --mp-text-pair: #122c2a, #e8faf5;
+  --mp-muted-pair: #466763, #9dbfb7;
+  --mp-accent-pair: #006e68, #64d8c7;
+  --mp-accent-ink-pair: #ffffff, #052a27;
+  --mp-soft-pair: #d2f2ea, #164844;
+  --mp-focus-pair: #00665f, #83e2d1;
+  --mp-motion-pair: #008379, #55cabb;
+  --mp-motion-ink-pair: #ffffff, #07302d;
 }
 
 [data-mp-palette='amber'] {
-  --mp-bg: light-dark(#fcf9f4, #1d1711);
-  --mp-panel: light-dark(#ffffff, #2a2119);
-  --mp-floating: light-dark(#ffffff, #4e4339);
-  --mp-surface: light-dark(#f6f0e7, #392e23);
-  --mp-track: light-dark(#e2d5c3, #61503b);
-  --mp-line: light-dark(#e9dfd0, #4a3c2e);
-  --mp-text: light-dark(#2d2116, #fbf4e9);
-  --mp-muted: light-dark(#715e4b, #cab79e);
-  --mp-accent: light-dark(#995006, #ffc266);
-  --mp-accent-ink: light-dark(#ffffff, #361e02);
-  --mp-soft: light-dark(#ffebcc, #533a1c);
-  --mp-focus: light-dark(#8d4800, #ffd083);
-  --mp-motion: light-dark(#b25d06, #f4ae46);
-  --mp-motion-ink: light-dark(#ffffff, #422604);
+  --mp-bg-pair: #fcf9f4, #1d1711;
+  --mp-panel-pair: #ffffff, #2a2119;
+  --mp-floating-pair: #ffffff, #4e4339;
+  --mp-surface-pair: #f6f0e7, #392e23;
+  --mp-track-pair: #e2d5c3, #61503b;
+  --mp-line-pair: #e9dfd0, #4a3c2e;
+  --mp-text-pair: #2d2116, #fbf4e9;
+  --mp-muted-pair: #715e4b, #cab79e;
+  --mp-accent-pair: #995006, #ffc266;
+  --mp-accent-ink-pair: #ffffff, #361e02;
+  --mp-soft-pair: #ffebcc, #533a1c;
+  --mp-focus-pair: #8d4800, #ffd083;
+  --mp-motion-pair: #b25d06, #f4ae46;
+  --mp-motion-ink-pair: #ffffff, #422604;
 }
 
 [data-mp-palette='rose'] {
-  --mp-bg: light-dark(#fcf7f9, #201318);
-  --mp-panel: light-dark(#ffffff, #2d1d25);
-  --mp-floating: light-dark(#ffffff, #503e46);
-  --mp-surface: light-dark(#f7eef2, #3c2931);
-  --mp-track: light-dark(#e5ced9, #634554);
-  --mp-line: light-dark(#eedde5, #4f333f);
-  --mp-text: light-dark(#321e2b, #fdf0f6);
-  --mp-muted: light-dark(#775869, #c8aab8);
-  --mp-accent: light-dark(#b22362, #ff9dc6);
-  --mp-accent-ink: light-dark(#ffffff, #410c24);
-  --mp-soft: light-dark(#ffe0ed, #57233d);
-  --mp-focus: light-dark(#a51956, #ffb3d3);
-  --mp-motion: light-dark(#d33478, #fa8dbc);
-  --mp-motion-ink: light-dark(#ffffff, #50132f);
+  --mp-bg-pair: #fcf7f9, #201318;
+  --mp-panel-pair: #ffffff, #2d1d25;
+  --mp-floating-pair: #ffffff, #503e46;
+  --mp-surface-pair: #f7eef2, #3c2931;
+  --mp-track-pair: #e5ced9, #634554;
+  --mp-line-pair: #eedde5, #4f333f;
+  --mp-text-pair: #321e2b, #fdf0f6;
+  --mp-muted-pair: #775869, #c8aab8;
+  --mp-accent-pair: #b22362, #ff9dc6;
+  --mp-accent-ink-pair: #ffffff, #410c24;
+  --mp-soft-pair: #ffe0ed, #57233d;
+  --mp-focus-pair: #a51956, #ffb3d3;
+  --mp-motion-pair: #d33478, #fa8dbc;
+  --mp-motion-ink-pair: #ffffff, #50132f;
 }
 
 [data-mp-palette='slate'] {
-  --mp-bg: light-dark(#f7f8fa, #151719);
-  --mp-panel: light-dark(#ffffff, #202327);
-  --mp-floating: light-dark(#ffffff, #33393f);
-  --mp-surface: light-dark(#eef0f3, #2a2f35);
-  --mp-track: light-dark(#d1d6dd, #4b515a);
-  --mp-line: light-dark(#dee2e8, #3b424b);
-  --mp-text: light-dark(#171b23, #f5f7fa);
-  --mp-muted: light-dark(#58626e, #b3bdc9);
-  --mp-accent: light-dark(#344254, #d0dae7);
-  --mp-accent-ink: light-dark(#ffffff, #18202c);
-  --mp-soft: light-dark(#e1e7ef, #3b4656);
-  --mp-focus: light-dark(#273548, #dfe8f3);
-  --mp-motion: light-dark(#47586f, #c3cfdf);
-  --mp-motion-ink: light-dark(#ffffff, #212b3c);
+  --mp-bg-pair: #f7f8fa, #151719;
+  --mp-panel-pair: #ffffff, #202327;
+  --mp-floating-pair: #ffffff, #33393f;
+  --mp-surface-pair: #eef0f3, #2a2f35;
+  --mp-track-pair: #d1d6dd, #4b515a;
+  --mp-line-pair: #dee2e8, #3b424b;
+  --mp-text-pair: #171b23, #f5f7fa;
+  --mp-muted-pair: #58626e, #b3bdc9;
+  --mp-accent-pair: #344254, #d0dae7;
+  --mp-accent-ink-pair: #ffffff, #18202c;
+  --mp-soft-pair: #e1e7ef, #3b4656;
+  --mp-focus-pair: #273548, #dfe8f3;
+  --mp-motion-pair: #47586f, #c3cfdf;
+  --mp-motion-ink-pair: #ffffff, #212b3c;
 }
 
 /* Older engines retain the original two modes. */

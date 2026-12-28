@@ -72,6 +72,33 @@ for (const engine of engines) {
       return fillet(0, 0, 20, 40, 0, 20, 8)?.neck;
     }, prefix + 'core.js');
     assert.ok(neck > 0);
+    // Mount a second consumer through the example's unmodified import map.
+    // Verify a new public export and native form data in the distributed bundle.
+    await page.evaluate(async () => {
+      const { createElement } = await import('react');
+      const { createRoot } = await import('react-dom/client');
+      const { Calendar } = await import('@fantasy194/morphic');
+      const form = document.createElement('form');
+      form.id = 'calendar-check';
+      document.body.append(form);
+      createRoot(form).render(
+        createElement(Calendar, {
+          mode: 'multiple',
+          label: 'Review dates',
+          locale: 'en-US',
+          name: 'review',
+          defaultMonth: '2024-02',
+        }),
+      );
+    });
+    await page.getByRole('button', { name: /^Review dates/ }).click();
+    await page.locator('[data-date="2024-02-29"]').click();
+    await page.locator('[data-date="2024-02-27"]').click();
+    const reviewDates = () =>
+      page.locator('#calendar-check').evaluate((form) => new FormData(form).getAll('review'));
+    assert.deepEqual(await reviewDates(), []);
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    assert.deepEqual(await reviewDates(), ['2024-02-27', '2024-02-29']);
     for (const [url, expected] of files) {
       const response = responses.get(url);
       assert.ok(response?.ok(), 'Missing ' + url);

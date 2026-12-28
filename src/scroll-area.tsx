@@ -1,0 +1,272 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { useMotion } from './motion.js';
+
+const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+type Edges = { top: boolean; bottom: boolean; start: boolean; end: boolean };
+const noEdges: Edges = { top: false, bottom: false, start: false, end: false };
+type Orientation = 'vertical' | 'horizontal' | 'both';
+
+export interface ScrollEdgesProps {
+  /** A native scroll viewport inside the same positioned frame as these edges. */
+  viewport: HTMLElement | null;
+  /** Actual sticky elements inside the viewport, when its own content supplies them. */
+  stickyHeader?: HTMLElement | null;
+  stickyFooter?: HTMLElement | null;
+  orientation?: Orientation;
+  className?: string;
+}
+
+/** Decorative cues for an existing native viewport. Place beside it in a positioned frame. */
+export function ScrollEdges({
+  viewport,
+  stickyHeader,
+  stickyFooter,
+  orientation = 'vertical',
+  className,
+}: ScrollEdgesProps) {
+  const overlay = useRef<HTMLDivElement>(null);
+  const motion = useMotion();
+  const [edges, setEdges] = useState<Edges>(noEdges);
+
+  useLayout(() => {
+    const paint = overlay.current;
+    if (!paint || !viewport) {
+      setEdges(noEdges);
+      return;
+    }
+    const view = viewport;
+    const frame = paint.offsetParent instanceof HTMLElement ? paint.offsetParent : paint.parentElement;
+    if (!frame || !frame.contains(view)) {
+      setEdges(noEdges);
+      return;
+    }
+    let scheduled = 0;
+    const stickyInset = (
+      node: HTMLElement | null | undefined,
+      side: 'top' | 'bottom',
+      viewTop: number,
+      viewBottom: number,
+      viewScale: number,
+    ) => {
+      if (!node || !view.contains(node)) return 0;
+      const css = getComputedStyle(node);
+      const raw = side === 'top' ? css.top : css.bottom;
+      if (css.position !== 'sticky' || raw === 'auto' || css.visibility === 'hidden') return 0;
+      const number = Number.parseFloat(raw);
+      if (!Number.isFinite(number)) return 0;
+      const offset = (raw.endsWith('%') ? (number / 100) * view.clientHeight : number) * viewScale;
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height) return 0;
+      if (side === 'top' && rect.top <= viewTop + offset + 1 && rect.bottom > viewTop) {
+        return Math.max(0, Math.min(viewBottom - viewTop, rect.bottom - viewTop));
+      }
+      if (side === 'bottom' && rect.bottom >= viewBottom - offset - 1 && rect.top < viewBottom) {
+        return Math.max(0, Math.min(viewBottom - viewTop, viewBottom - rect.top));
+      }
+      return 0;
+    };
+    const measure = () => {
+      scheduled = 0;
+      const viewBox = view.getBoundingClientRect();
+      const frameBox = frame.getBoundingClientRect();
+      const frameX = frame.offsetWidth ? frameBox.width / frame.offsetWidth : 1;
+      const frameY = frame.offsetHeight ? frameBox.height / frame.offsetHeight : 1;
+      const viewX = view.offsetWidth ? viewBox.width / view.offsetWidth : 1;
+      const viewY = view.offsetHeight ? viewBox.height / view.offsetHeight : 1;
+      if (!frameX || !frameY || !viewX || !viewY) return;
+      const viewLeft = viewBox.left + view.clientLeft * viewX;
+      const viewTop = viewBox.top + view.clientTop * viewY;
+      const viewBottom = viewTop + view.clientHeight * viewY;
+      paint.style.right = 'auto';
+      paint.style.bottom = 'auto';
+      paint.style.left = `${(viewLeft - frameBox.left) / frameX - frame.clientLeft + frame.scrollLeft}px`;
+      paint.style.top = `${(viewTop - frameBox.top) / frameY - frame.clientTop + frame.scrollTop}px`;
+      paint.style.width = `${(view.clientWidth * viewX) / frameX}px`;
+      paint.style.height = `${(view.clientHeight * viewY) / frameY}px`;
+      paint.dir = getComputedStyle(view).direction;
+      paint.style.setProperty(
+        '--mp-scroll-header-size',
+        `${stickyInset(stickyHeader, 'top', viewTop, viewBottom, viewY) / frameY}px`,
+      );
+      paint.style.setProperty(
+        '--mp-scroll-footer-size',
+        `${stickyInset(stickyFooter, 'bottom', viewTop, viewBottom, viewY) / frameY}px`,
+      );
+      const y = Math.max(0, view.scrollHeight - view.clientHeight);
+      const x = Math.max(0, view.scrollWidth - view.clientWidth);
+      const scrollY = Math.max(0, Math.min(y, view.scrollTop));
+      // Modern browsers expose negative scrollLeft from RTL's start edge.
+      const scrollX = Math.max(0, Math.min(x, Math.abs(view.scrollLeft)));
+      const next = {
+        top: orientation !== 'horizontal' && scrollY > 1,
+        bottom: orientation !== 'horizontal' && y - scrollY > 1,
+        start: orientation !== 'vertical' && scrollX > 1,
+        end: orientation !== 'vertical' && x - scrollX > 1,
+      };
+      setEdges((old) =>
+        old.top === next.top && old.bottom === next.bottom && old.start === next.start && old.end === next.end
+          ? old
+          : next,
+      );
+    };
+    const schedule = () => {
+      if (!scheduled) scheduled = requestAnimationFrame(measure);
+    };
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    const observed = new Set<Element>();
+    const observe = () => {
+      const next = new Set<Element>([frame, view, ...Array.from(view.children)]);
+      if (stickyHeader && view.contains(stickyHeader)) next.add(stickyHeader);
+      if (stickyFooter && view.contains(stickyFooter)) next.add(stickyFooter);
+      for (const node of observed)
+        if (!next.has(node)) {
+          resize?.unobserve(node);
+          observed.delete(node);
+        }
+      for (const node of next)
+        if (!observed.has(node)) {
+          resize?.observe(node);
+          observed.add(node);
+        }
+      schedule();
+    };
+    const mutation = typeof MutationObserver === 'undefined' ? null : new MutationObserver(observe);
+    mutation?.observe(view, { childList: true, subtree: true, characterData: true, attributes: true });
+    view.addEventListener('scroll', schedule, { passive: true });
+    view.addEventListener('load', schedule, true);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    observe();
+    cancelAnimationFrame(scheduled);
+    measure();
+    return () => {
+      cancelAnimationFrame(scheduled);
+      resize?.disconnect();
+      mutation?.disconnect();
+      view.removeEventListener('scroll', schedule);
+      view.removeEventListener('load', schedule, true);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+    };
+  }, [viewport, stickyHeader, stickyFooter, orientation]);
+
+  return (
+    <div
+      ref={overlay}
+      className={['mp-scroll-area__edges', className].filter(Boolean).join(' ')}
+      aria-hidden="true"
+      data-mp-reduced={motion.reducedMotion || undefined}
+    >
+      {(['top', 'bottom', 'start', 'end'] as const).map((edge) => (
+        <span
+          key={edge}
+          className={`mp-scroll-area__edge mp-scroll-area__edge--${edge}`}
+          data-visible={edges[edge]}
+        />
+      ))}
+    </div>
+  );
+}
+
+export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+  /** Accessible name of the focusable, native scrolling viewport. */
+  label: string;
+  /** The axes that receive edge cues. The viewport uses the browser's native scrollbars. */
+  orientation?: Orientation;
+  /** Content pinned to the top of the viewport. */
+  header?: ReactNode;
+  /** Content pinned to the bottom of the viewport. */
+  footer?: ReactNode;
+  /** Override the slot boundary with an actual sticky element inside the viewport. */
+  stickyHeader?: HTMLElement | null;
+  stickyFooter?: HTMLElement | null;
+  viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'>;
+  viewportRef?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+}
+
+/** A bounded native scroll area. Size the outer frame; put content in its viewport. */
+export function ScrollArea({
+  label,
+  orientation = 'vertical',
+  header,
+  footer,
+  stickyHeader,
+  stickyFooter,
+  viewportProps,
+  viewportRef,
+  children,
+  className,
+  ...props
+}: ScrollAreaProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const motion = useMotion();
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const [head, setHead] = useState<HTMLDivElement | null>(null);
+  const [foot, setFoot] = useState<HTMLDivElement | null>(null);
+  const refCleanup = useRef<(() => void) | null>(null);
+  const captureViewport = useCallback(
+    (node: HTMLDivElement | null) => {
+      setViewport(node);
+      if (!node && refCleanup.current) {
+        refCleanup.current();
+        refCleanup.current = null;
+      } else if (typeof viewportRef === 'function') {
+        const cleanup = viewportRef(node);
+        if (typeof cleanup === 'function') refCleanup.current = cleanup;
+      } else if (viewportRef) viewportRef.current = node;
+    },
+    [viewportRef],
+  );
+
+  const { className: viewportClassName, ...restViewport } = viewportProps ?? {};
+  return (
+    <div
+      {...props}
+      ref={root}
+      data-mp-reduced={motion.reducedMotion || undefined}
+      className={['mp-scroll-area', className].filter(Boolean).join(' ')}
+    >
+      <div
+        {...restViewport}
+        ref={captureViewport}
+        className={['mp-scroll-area__viewport', viewportClassName].filter(Boolean).join(' ')}
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        data-orientation={orientation}
+      >
+        <div className="mp-scroll-area__content" data-orientation={orientation}>
+          {header != null && (
+            <div ref={setHead} className="mp-scroll-area__header">
+              {header}
+            </div>
+          )}
+          <div className="mp-scroll-area__body">{children}</div>
+          {footer != null && (
+            <div ref={setFoot} className="mp-scroll-area__footer">
+              {footer}
+            </div>
+          )}
+        </div>
+      </div>
+      <ScrollEdges
+        viewport={viewport}
+        stickyHeader={stickyHeader ?? head}
+        stickyFooter={stickyFooter ?? foot}
+        orientation={orientation}
+      />
+    </div>
+  );
+}

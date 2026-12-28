@@ -12,13 +12,15 @@
     "name": "RollingNumber",
     "group": "Motion",
     "description": "Only changing digits roll. A hint of blur follows their speed and clears as they settle. Separators stay sharp and screen readers get the current value immediately.",
-    "zh": "只有变化的数位会滚动。滚动越快，数位的柔焦越明显，停稳后恢复清晰。分隔符保持静止，读屏器即时读取当前值。"
+    "zh": "只有变化的数位会滚动。滚动越快，数位的柔焦越明显，停稳后恢复清晰。分隔符保持静止，读屏器即时读取当前值。",
+    "example": {"en": "Number", "zh": "数字"}
   },
   {
     "name": "GooeyTabs",
     "group": "Navigation",
     "description": "Switch between related panels. The selected surface expands, travels to the new tab and settles around its label. Use the arrow keys to change tabs. Set keepMounted to preserve each panel’s state.",
-    "zh": "在关联的内容面板间切换。选中背景先鼓起，整体滑到下一个标签再收拢。方向键可切换标签，keepMounted 可保留各面板的状态。"
+    "zh": "在关联的内容面板间切换。选中背景先鼓起，整体滑到下一个标签再收拢。方向键可切换标签，keepMounted 可保留各面板的状态。",
+    "example": {"en": "Horizontal", "zh": "横向标签"}
   },
   {
     "name": "SharedElement",
@@ -52,7 +54,8 @@
     "name": "Switch",
     "group": "Selection",
     "description": "Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.",
-    "zh": "切换设置时立即更新状态。圆点先鼓起，滑到另一端后收拢。用 checked 控制当前值，或用 defaultChecked 指定初始值。"
+    "zh": "切换设置时立即更新状态。圆点先鼓起，滑到另一端后收拢。用 checked 控制当前值，或用 defaultChecked 指定初始值。",
+    "example": {"en": "Setting", "zh": "开关设置"}
   },
   {
     "name": "Checkbox",
@@ -76,6 +79,74 @@
     "zh": "输入收藏夹名称，试试长度校验。输入框的轮廓跟随 MotionProvider 的全局超椭圆设置。"
   },
   {
+    "name": "FieldLabel",
+    "group": "Inputs",
+    "title": "Field Label",
+    "description": "Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.",
+    "zh": "用 htmlFor 关联原生输入，或通过 id 和 aria-labelledby 为组合控件命名。必填标记只负责显示，控件本身决定是否必填。"
+  },
+  {
+    "name": "Calendar",
+    "group": "Inputs",
+    "example": {"en": "Date", "zh": "日期"},
+    "description": "Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar.",
+    "zh": "点击日期胶囊展开日历。点选日期，或点击月份标题切换全年点阵。按 Escape 收起。"
+  },
+  {
+    "name": "CalendarRange",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "range",
+    "example": {"en": "Date range", "zh": "日期范围"},
+    "description": "Choose two dates in either order or use a shortcut. Apply confirms a range of up to 31 days through today.",
+    "zh": "依次选择两个日期，顺序不限，也可以快捷选择。点击应用确认，范围截至今天，最多 31 天。"
+  },
+  {
+    "name": "CalendarMultiple",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "multiple",
+    "example": {"en": "Multiple", "zh": "多日期"},
+    "description": "Choose up to five dates across months. Remove a date from the list or select it again. Apply confirms the set.",
+    "zh": "可以跨月选择最多五个日期。再次点选或从列表移除日期，点击应用后生效。"
+  },
+  {
+    "name": "CalendarDateTime",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "datetime",
+    "example": {"en": "Date & time", "zh": "日期和时间"},
+    "description": "Set both endpoints to the minute. Shortcuts ending now use the local clock. You can edit either time before applying.",
+    "zh": "选择起止日期和时分，也可用快捷选项查看截至当前的时段。应用前可修改任一时间。"
+  },
+  {
+    "name": "CalendarTime",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "time",
+    "example": {"en": "Time range", "zh": "时间段"},
+    "description": "Type a start and end time or use a preset. Arrow keys adjust hours and minutes. This example accepts times between 08:00 and 18:00.",
+    "zh": "输入起止时间或选用预设时段，可用方向键调整时分。这个示例限定在 08:00 至 18:00。"
+  },
+  {
+    "name": "CalendarQuick",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "quick",
+    "example": {"en": "Quick select", "zh": "快捷选择"},
+    "description": "Choose a recent interval in one step, or open Custom range to edit precise local times down to the second.",
+    "zh": "一键选择最近的时段，或打开自定义范围，精确设置到秒。"
+  },
+  {
+    "name": "CalendarInline",
+    "family": "Calendar",
+    "component": "Calendar",
+    "exampleKey": "inline",
+    "example": {"en": "Inline", "zh": "行内"},
+    "description": "Choose a weekday on the calendar. Weekend dates are disabled for both manual selection and shortcuts.",
+    "zh": "直接在月历上选一个工作日。周末不可选，快捷选项也会遵守同一规则。"
+  },
+  {
     "name": "ChatComposer",
     "group": "Inputs",
     "component": "Composer",
@@ -87,7 +158,8 @@
     "name": "Select",
     "group": "Selection",
     "description": "A list unfolds from the arrow and folds back on selection or Escape. The moving highlight previews a choice. The check marks the current value. Provide a name to submit the field.",
-    "zh": "列表从箭头处拉出，选定或按 Escape 后沿原路收回。移动的高亮表示预览，勾号表示当前值。设置 name 可以随表单提交。"
+    "zh": "列表从箭头处拉出，选定或按 Escape 后沿原路收回。移动的高亮表示预览，勾号表示当前值。设置 name 可以随表单提交。",
+    "example": {"en": "Single", "zh": "单选"}
   },
   {
     "name": "FilterChips",
@@ -128,14 +200,25 @@
   {
     "name": "MorphingPopover",
     "group": "Overlays",
+    "example": {"en":"Connected","zh":"连接面板"},
     "description": "Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return.",
     "zh": "从触发器展开非模态面板，适合筛选和上下文设置。按 Escape 返回。"
+  },
+  {
+    "name": "PopoverEditor",
+    "family":"MorphingPopover",
+    "component":"MorphingPopover",
+    "exampleKey":"editor",
+    "example":{"en":"Anchored editor","zh":"锚定编辑"},
+    "description":"Open a panel as wide as its trigger. The editor receives focus on open. Save to rename this view or press Escape to discard the draft.",
+    "zh":"在触发按钮旁打开等宽的编辑面板，焦点直接进入输入框。保存后才更新视图名称，按 Escape 放弃草稿。"
   },
   {
     "name": "Dialog",
     "group": "Overlays",
     "description": "Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.",
-    "zh": "需要用户集中操作时打开带标题的模态框。业务确认交给应用，按 Escape 返回触发器。"
+    "zh": "需要用户集中操作时打开带标题的模态框。业务确认交给应用，按 Escape 返回触发器。",
+    "example": {"en": "Trigger", "zh": "触发按钮"}
   },
   {
     "name": "GooeyDraggable",
@@ -147,7 +230,8 @@
     "name": "LiquidTransition",
     "group": "Motion",
     "description": "Display a discrete, confirmed step. The example simulates one transition per click. In a product, update active only after the corresponding event.",
-    "zh": "用离散节点呈现已确认的步骤。示例每次点击模拟推进一步，实际业务请在事件确认后更新 active。"
+    "zh": "用离散节点呈现已确认的步骤。示例每次点击模拟推进一步，实际业务请在事件确认后更新 active。",
+    "example": {"en": "Progress", "zh": "展示进度"}
   },
   {
     "name": "FusionPair",
@@ -166,8 +250,18 @@
     "zh": "拖动任意一颗圆或按方向键改变间距。在两颗圆即将分离的位置松手，它们可以重新吸附。"
   },
   {
+    "name": "LoadingIndicator",
+    "group": "Feedback",
+    "example": {"en": "Inline", "zh": "行内"},
+    "description": "Use a compact ring for work without a known duration. Give it a status label, or pass a null label when the adjoining control already announces its busy state.",
+    "zh": "在行内使用小型加载环表示耗时未知的操作。为它提供状态名称。如果相邻控件已播报忙碌状态，可将名称设为 null。"
+  },
+  {
     "name": "MetaballLoader",
-    "group": "Motion",
+    "family": "LoadingIndicator",
+    "component": "LoadingIndicator",
+    "exampleKey": "liquid",
+    "example": {"en": "Liquid", "zh": "液态"},
     "description": "Four droplets split from the center and return in sequence during indeterminate work. Pause to hold the phase. Reduced motion keeps a static, labelled status.",
     "zh": "处理时间未知时，四颗液滴从中心依次分离、回流。暂停会保留当前位置，减少动效时只显示带标签的静态状态。"
   },
@@ -205,7 +299,8 @@
     "group": "Inputs",
     "collection": "inputs",
     "description": "Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field.",
-    "zh": "按回车添加标签。相邻标签短暂相连再分开。点击移除按钮，或在输入为空时用退格键操作标签。"
+    "zh": "按回车添加标签。相邻标签短暂相连再分开。点击移除按钮，或在输入为空时用退格键操作标签。",
+    "example": {"en": "Labels", "zh": "标签"}
   },
   {
     "name": "MagneticStepper",
@@ -238,7 +333,8 @@
     "name": "MorphicTable",
     "group": "Morphic Data",
     "description": "Search, sort, group and select tasks. Drag a column grip or activate it for keyboard commands. Double-click a task name to edit it.",
-    "zh": "搜索、排序、分组和勾选任务。拖动列柄移动列，或用键盘打开操作菜单。双击任务名称原地编辑。"
+    "zh": "搜索、排序、分组和勾选任务。拖动列柄移动列，或用键盘打开操作菜单。双击任务名称原地编辑。",
+    "example": {"en": "Project tasks", "zh": "项目任务"}
   },
   {
     "name": "MorphicCheckbox",
@@ -249,6 +345,12 @@
     "collection": "data",
     "description": "Use size=\"compact\" for short rows. The group checkbox reflects whether some or all of the rows are selected.",
     "zh": "用 size=\"compact\" 在紧凑行里显示勾选框。勾选部分行时，组控件会显示半选状态。"
+  },
+  {
+    "name": "MorphicSortButton",
+    "group": "Morphic Data",
+    "description": "Reuse sorting and row actions in a native table. Set aria-sort on the active header. Click a row or use Enter or Space to activate it. The preview button keeps its own action.",
+    "zh": "在原生表格中复用排序和行操作。将 aria-sort 放在当前排序的表头。点击行或按回车、空格可激活该行，行内的预览按钮可单独操作。"
   },
   {
     "name": "MorphicCell",
@@ -276,7 +378,8 @@
     "name": "MorphicPagination",
     "group": "Morphic Data",
     "description": "Change pages with the number buttons or arrows. One highlight follows the current page.",
-    "zh": "使用页码或箭头切换页面，同一块高亮随当前页移动。"
+    "zh": "使用页码或箭头切换页面，同一块高亮随当前页移动。",
+    "example": {"en": "Page", "zh": "页码"}
   },
   {
     "name": "MorphicContextMenu",
@@ -313,7 +416,8 @@
     "name": "Navigation",
     "group": "Navigation",
     "description": "Move one highlight between links in a horizontal bar or a vertical index.",
-    "zh": "横向导航和纵向目录都使用一个在链接间移动的高亮。"
+    "zh": "横向导航和纵向目录都使用一个在链接间移动的高亮。",
+    "example": {"en": "Links", "zh": "页面链接"}
   },
   {
     "name": "Slider",
@@ -334,6 +438,331 @@
     "name": "CodeBlock",
     "group": "Foundations",
     "description": "Read and copy a code sample with a label and a keyboard-scrollable viewport.",
-    "zh": "在带有语言标签的代码区阅读和复制示例，支持键盘滚动。"
+    "zh": "在带有语言标签的代码区阅读和复制示例，支持键盘滚动。",
+    "example": {"en": "Source", "zh": "源码"}
+  },
+  {
+    "name": "TokenBatch",
+    "family": "LiquidTokens",
+    "component": "LiquidTokens",
+    "exampleKey": "batch",
+    "example": {"en": "Batch entry", "zh": "批量输入"},
+    "collection": "inputs",
+    "description": "Type separators or paste a list. A caller-supplied parser checks every item before the batch is proposed; invalid drafts stay editable.",
+    "zh": "输入分隔符或粘贴列表。调用方提供的解析器会先检查每一项；无效草稿会保留，方便修改。"
+  },
+  {
+    "name": "InputSuggestion",
+    "family": "Input",
+    "component": "Input",
+    "exampleKey": "suggestion",
+    "example": {"en": "Async suggestion", "zh": "异步建议"},
+    "collection": "inputs",
+    "description": "Use endAction for a locally simulated suggestion. Review the proposal and see how a host can decline it without replacing the draft.",
+    "zh": "用 endAction 请求本地模拟建议。查看建议，并体验宿主拒绝时原有草稿如何保留。"
+  },
+  {
+    "name": "SelectSearch",
+    "component": "Select",
+    "example": {"en": "Search and create", "zh": "搜索与创建"},
+    "description": "Search choices, add a custom value or clear the field. The accepted value remains available to its owner.",
+    "zh": "搜索选项、添加自定义值或清除字段，已接受的值由使用方管理。",
+    "family": "Select",
+    "exampleKey": "search"
+  },
+  {
+    "name": "SelectMultiple",
+    "component": "Select",
+    "example": {"en": "Multiple and paged", "zh": "多选与分页"},
+    "description": "Search paged choices and apply up to three. Cancel or dismiss to discard the draft.",
+    "zh": "搜索分页选项并应用最多三项；取消或关闭时放弃草稿。",
+    "family": "Select",
+    "exampleKey": "multiple"
+  },
+  {
+    "name": "TableStates",
+    "family": "MorphicTable",
+    "component": "MorphicTable",
+    "exampleKey": "states",
+    "example": {"en": "Loading and density", "zh": "加载与密度"},
+    "description": "Switch among loading, refreshing, error and empty states. Retry the error, change row density and activate a row without taking over its nested controls.",
+    "zh": "切换加载、刷新、错误和空状态，重试失败请求、调整行密度，并操作整行或其中的独立控件。",
+    "collection": "data"
+  },
+  {
+    "name": "TableRemote",
+    "family": "MorphicTable",
+    "component": "MorphicTable",
+    "exampleKey": "manual",
+    "example": {"en": "Manual data", "zh": "手动数据"},
+    "description": "Simulate a host-owned response for search, sorting and pagination. Selected IDs survive page changes; provide cached rows to enable cross-page batch actions.",
+    "zh": "模拟由宿主负责的搜索、排序和分页响应。跨页保留选中 ID；提供已选行缓存后可执行跨页批量操作。",
+    "collection": "data"
+  },
+  {
+    "name": "TablePageSizes",
+    "family": "MorphicPagination",
+    "component": "MorphicPagination",
+    "exampleKey": "pageSize",
+    "example": {"en": "Page size", "zh": "每页条数"},
+    "description": "Choose the number of rows per page or disable the whole pagination control. The host owns the accepted page and size.",
+    "zh": "选择每页行数或禁用整个分页控件。宿主持有已接受的页码和每页条数。"
+  },
+  {
+    "name": "NavigationCompact",
+    "family": "Navigation",
+    "component": "Navigation",
+    "exampleKey": "compact",
+    "example": {"en": "Compact sidebar", "zh": "紧凑侧栏"},
+    "description": "Add icons and collapse the labels while each destination keeps its accessible name.",
+    "zh": "为导航添加图标并收起文字，同时保留每个目的地的无障碍名称。"
+  },
+  {
+    "name": "ProgressSteps",
+    "family": "LiquidTransition",
+    "component": "LiquidTransition",
+    "exampleKey": "steps",
+    "example": {"en": "Navigable steps", "zh": "可导航步骤"},
+    "description": "Request a step and manage completion independently of the current position.",
+    "zh": "请求切换步骤，独立管理每一步是否完成。"
+  },
+  {
+    "name": "TabsVertical",
+    "family": "GooeyTabs",
+    "component": "GooeyTabs",
+    "exampleKey": "vertical",
+    "example": {"en": "Vertical tabs", "zh": "纵向标签"},
+    "description": "Move focus with up and down, then activate a panel with Enter or Space.",
+    "zh": "用上下方向键移动焦点，再按回车或空格切换面板。"
+  },
+  {
+    "name": "MorphicTimeline",
+    "group": "Morphic Data",
+    "description": "Read timestamped events and expand details in place. Add an event to see existing items retain their identity.",
+    "zh": "按时间阅读事件并原位展开详情。添加事件时，现有事件保持自身状态。"
+  },
+  {
+    "name": "ButtonLoading",
+    "family": "Button",
+    "component": "Button",
+    "exampleKey": "loading",
+    "example": {"en": "Loading", "zh": "处理中"},
+    "description": "Keep the action named while work is in progress. The result changes only when the operation completes.",
+    "zh": "操作进行中保留按钮名称，结果仅在操作完成后更新。"
+  },
+  {
+    "name": "SwitchLoading",
+    "family": "Switch",
+    "component": "Switch",
+    "exampleKey": "loading",
+    "example": {"en": "Pending change", "zh": "等待确认"},
+    "description": "Keep the accepted switch value while a change is pending. Disable repeated changes until it completes.",
+    "zh": "等待操作完成时保留已确认的开关状态，并阻止重复切换。"
+  },
+  {
+    "name": "DialogControlled",
+    "family": "Dialog",
+    "component": "Dialog",
+    "exampleKey": "controlled",
+    "example": {"en": "Controlled", "zh": "受控对话框"},
+    "description": "Open a dialog from an external action and control dismissal and confirmation in its owner.",
+    "zh": "从外部操作打开对话框，由上层控制关闭和确认。"
+  },
+  {
+    "name": "Tooltip",
+    "group": "Overlays",
+    "example": {"en": "Text", "zh": "文字"},
+    "description": "Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels.",
+    "zh": "悬停或聚焦时显示补充说明。提示跟随触发元素并避开视口边缘。设置 overflowOnly 可只为被截断的文字显示提示。"
+  },
+  {
+    "name": "TooltipCursor",
+    "family": "Tooltip",
+    "component": "Tooltip",
+    "exampleKey": "followCursor",
+    "example": {"en": "Follow cursor", "zh": "跟随指针"},
+    "description": "Set followCursor to move a hint with the pointer. Keyboard focus anchors the same hint to its trigger.",
+    "zh": "设置 followCursor 让提示跟随指针，键盘聚焦时仍以触发元素为锚点。"
+  },
+  {
+    "name": "TooltipPreview",
+    "family": "Tooltip",
+    "component": "Tooltip",
+    "exampleKey": "preview",
+    "example": {"en": "Image preview", "zh": "图片预览"},
+    "description": "Place a non-interactive image and caption in the tooltip. Hover or focus the artwork control to inspect it.",
+    "zh": "在提示中放入图片和说明。悬停或聚焦画作控件即可查看预览。"
+  },
+  {
+    "name": "Avatar",
+    "group": "Foundations",
+    "description": "Show a caller-supplied identity image with optional labels and an initial while an image loads or fails. Compose an accessible preview with Dialog.",
+    "zh": "展示调用方提供的身份图像，可附带文字与附加内容；加载中或加载失败时显示首字。可组合 Dialog 提供无障碍预览。"
+  },
+  {
+    "name": "CodeBlockJson",
+    "family": "CodeBlock",
+    "component": "CodeBlock",
+    "exampleKey": "json",
+    "example": {"en": "JSON", "zh": "JSON"},
+    "description": "Read and copy JSON as exact text, with keys and values colored without executing its contents.",
+    "zh": "以原文阅读和复制 JSON；键与值使用颜色区分，不执行其中内容。"
+  },
+  {
+    "name": "CodeBlockXml",
+    "family": "CodeBlock",
+    "component": "CodeBlock",
+    "exampleKey": "xml",
+    "example": {"en": "XML viewer", "zh": "XML 查看"},
+    "description": "Read and copy XML with optional line numbers and wrapping. Font size and line height follow CSS variables.",
+    "zh": "阅读和复制 XML，可开启行号和自动换行。通过 CSS 变量调整字号和行高。"
+  },
+  {
+    "name": "CurrencyNumber",
+    "family": "RollingNumber",
+    "component": "RollingNumber",
+    "exampleKey": "currency",
+    "example": {"en": "Currency", "zh": "货币"},
+    "description": "Format a changing amount with Intl currency options. The accessible value updates immediately.",
+    "zh": "使用 Intl 货币选项格式化变化的金额，无障碍文本即时更新。"
+  },
+  {
+    "name": "Badge",
+    "group": "Feedback",
+    "example": {"en": "Status and count", "zh": "状态与计数"},
+    "description": "Show a status or count. Pair color with a label, and place a count on a control with BadgeAnchor. The full count stays available when the visual value is capped.",
+    "zh": "用标签和标记显示状态或数量。BadgeAnchor 可把计数放在控件角上；视觉数值达到上限后，辅助技术仍可读取实际数量。"
+  },
+  {
+    "name": "BadgeAnchor",
+    "family": "Badge",
+    "exampleKey": "corner",
+    "example": {"en": "Corner indicator", "zh": "角标"},
+    "description": "Place a count at a control's corner without changing the control's action. The full count remains available when the visible value is capped.",
+    "zh": "将计数放在控件角上，同时保留控件原有操作。视觉数值达到上限后仍可读取实际数量。"
+  },
+  {
+    "name": "Skeleton",
+    "group": "Feedback",
+    "example": {"en": "Shapes", "zh": "形状"},
+    "description": "Compose text, rectangle and circle placeholders while content is unavailable. SkeletonGroup announces one localized loading label.",
+    "zh": "内容不可用时，可组合文字、矩形和圆形占位符。SkeletonGroup 只公告一次本地化的加载提示。"
+  },
+  {
+    "name": "SkeletonGroup",
+    "family": "Skeleton",
+    "exampleKey": "group",
+    "example": {"en": "Loading content", "zh": "加载内容"},
+    "description": "Group decorative placeholders under one localized loading announcement, then replace them when content is available.",
+    "zh": "将装饰性占位符组合起来，只公告一次本地化加载提示，并在内容可用后替换。"
+  },
+  {
+    "name": "Toast",
+    "group": "Feedback",
+    "component": "ToastViewport",
+    "example": {"en":"Controlled","zh":"受控通知"},
+    "description": "Add an item to a local list to show a controlled notification with an undo action. Timed messages pause while hovered or focused; the host owns each event and dismissal.",
+    "zh": "向本地列表示例添加一项，显示可撤销的受控通知。限时通知在悬停或聚焦时暂停；事件和关闭均由宿主决定。",
+    "title": "Toast"
+  },
+  {
+    "name": "ToastStore",
+    "family": "Toast",
+    "component": "ToastViewport",
+    "exampleKey": "store",
+    "example": {"en": "Shared queue", "zh": "共享队列"},
+    "description": "Send notifications from different modules through a shared store. Each workspace owns its queue, visible limit and dismissal policy.",
+    "zh": "在多个模块间共享通知队列。每个工作区可单独设置数量上限、显示时长和关闭策略。"
+  },
+  {
+    "name": "ErrorState",
+    "group": "Feedback",
+    "description": "Retry a failed request. The error stays visible until the application confirms recovery.",
+    "zh": "在出错的位置重试。请求完成后，由应用确认是否已恢复。"
+  },
+  {
+    "name": "RefreshActivity",
+    "family": "RefreshControl",
+    "component": "ActivityProvider",
+    "exampleKey": "activity",
+    "example": {"en": "Page activity", "zh": "页面活动状态"},
+    "description": "Pause updates when a tab or its workspace becomes inactive. Restore them when both are active and the page is visible.",
+    "zh": "标签页或工作区切到后台时暂停更新。两者都处于活动状态且页面可见时，再恢复更新。"
+  },
+  {
+    "name": "RefreshControl",
+    "group": "Feedback",
+    "example": {"en": "Refresh", "zh": "刷新"},
+    "description": "Show a host-owned refresh request, its last confirmed success, retry and an optional countdown. Compose it with a semantic page header and actions.",
+    "zh": "展示由宿主管理的刷新请求、上次成功时间、重试和可选倒计时，并与语义化页眉及操作组合使用。"
+  },
+  {
+    "name": "ScrollArea",
+    "group": "Foundations",
+    "description": "Scroll a native viewport with optional pinned header and footer. Edge cues follow the content and never cover the controls.",
+    "zh": "使用原生滚动区域，可固定页眉和页脚。边缘提示随内容变化，交互控件保持可操作。",
+    "example": {"en": "Container", "zh": "滚动容器"}
+  },
+  {
+    "name": "SplitPane",
+    "group": "Foundations",
+    "description": "Drag the divider or use the arrow keys. Closing the detail pane makes it inactive while keeping the draft and split.",
+    "zh": "拖动分隔线或使用方向键调整分栏。收起详情时立即停止交互，重新展开时保留草稿和分栏比例。"
+  },
+  {
+    "name": "MorphicChart",
+    "group": "Morphic Data",
+    "example": {"en": "Trend", "zh": "趋势"},
+    "description": "Inspect a shared-scale trend with a pointer or arrow keys. Missing observations break the line; the data table retains every value.",
+    "zh": "用指针或方向键查看同一尺度上的趋势。缺失的数据会断开连线，数据表保留全部数值。"
+  },
+  {
+    "name": "ChartBars",
+    "family": "MorphicChart",
+    "component": "MorphicChart",
+    "exampleKey": "bars",
+    "example": {"en": "Buckets and range", "zh": "分桶与范围"},
+    "description": "Compare stacked changes above and below zero. Click a bar or press Enter to select a day. Drag across bars or use the two sliders to set the inclusive range.",
+    "zh": "比较零线上下的堆叠柱。点击柱子或按回车选择一天，横向拖选或用两个滑块设置包含首尾日期的范围。"
+  },
+  {
+    "name": "ChartSparkline",
+    "family": "MorphicChart",
+    "component": "MorphicChart",
+    "exampleKey": "sparkline",
+    "example": {"en": "Metric", "zh": "指标"},
+    "description": "Compose a compact trend with a Surface and RollingNumber. The same inspection and data table remain available.",
+    "zh": "使用 Surface 和 RollingNumber 组合紧凑趋势，仍可查看每个数据点和数据表。"
+  },
+  {
+    "name": "SectionHeader",
+    "group": "Foundations",
+    "example": {"en": "List", "zh": "列表"},
+    "description": "Give a section a semantic heading, description and actions that wrap when space is limited.",
+    "zh": "为内容区提供具有语义的标题、说明和操作；空间不足时自动换行。"
+  },
+  {
+    "name": "SectionHeaderWorkspace",
+    "family": "SectionHeader",
+    "component": "SectionHeader",
+    "exampleKey": "workspace",
+    "example": {"en": "Workspace", "zh": "工作区"},
+    "description": "Combine a page heading with navigation, context and independent actions while preserving their semantics.",
+    "zh": "组合页面标题、导航、上下文和独立操作，同时保留各自的语义。"
+  },
+  {
+    "name": "ScrollAreaNative",
+    "family": "ScrollArea",
+    "component": "ScrollEdges",
+    "exampleKey": "native",
+    "example": {"en": "Existing viewport", "zh": "已有滚动区"},
+    "description": "Attach ScrollEdges to an existing native viewport and keep the cue below its sticky table header.",
+    "zh": "将 ScrollEdges 附着到已有原生滚动区，让边缘提示避开固定的表头。"
+  },
+  {
+    "name": "ContentTransition",
+    "group": "Motion",
+    "description": "Show a subtle directional cue when the displayed view changes. Switch tabs and return to the preserved draft.",
+    "zh": "已显示的视图切换后显示轻微的方向提示。切换标签再返回，草稿仍会保留。"
   }
 ]
