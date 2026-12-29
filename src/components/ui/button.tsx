@@ -50,7 +50,7 @@ function subscribeMagneticPointer(listener: MagneticPointer): () => void {
  * of the element. Standalone elements supply their own semantics and behavior.
  */
 export const buttonVariants = cva(
-  'mp-button mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:border mp:border-solid mp:cursor-pointer mp:text-[0.9rem] mp:font-[650] mp:leading-[1.2] mp:text-center mp:no-underline mp:font-control',
+  'mp-button mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:border mp:border-solid mp:cursor-pointer mp:text-control mp:font-emphasis mp:leading-control mp:text-center mp:no-underline mp:font-control',
   {
     variants: {
       variant: {
@@ -61,8 +61,8 @@ export const buttonVariants = cva(
         destructive: 'mp-button--destructive mp:text-destructive',
       },
       size: {
-        default: 'mp:min-h-[44px]',
-        compact: 'mp-button--compact mp:min-h-[36px] mp:text-[0.8125rem]',
+        default: 'mp:min-h-control',
+        compact: 'mp-button--compact mp:min-h-control-sm mp:text-control-sm',
       },
       icon: { true: 'mp-icon-button mp:p-0', false: '' },
       material: { true: '', false: '' },
@@ -92,18 +92,18 @@ export const buttonVariants = cva(
       },
       { size: 'default', icon: false, class: 'mp:px-[1.1rem] mp:py-[0.65rem]' },
       { size: 'compact', icon: false, class: 'mp:px-3 mp:py-[0.4rem]' },
-      { size: 'default', icon: true, class: 'mp:w-[44px] mp:min-w-[44px] mp:h-[44px]' },
-      { size: 'compact', icon: true, class: 'mp:w-[36px] mp:min-w-[36px] mp:h-[36px]' },
+      { size: 'default', icon: true, class: 'mp:w-control mp:min-w-control mp:h-control' },
+      { size: 'compact', icon: true, class: 'mp:w-control-sm mp:min-w-control-sm mp:h-control-sm' },
     ],
     defaultVariants: { variant: 'primary', size: 'default', icon: false, material: false },
   },
 );
 
 const buttonLayerVariants = cva(
-  'mp:[grid-area:1/1] mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:min-h-[44px] mp:px-[1.1rem] mp:py-[0.65rem] mp:pointer-events-none',
+  'mp:[grid-area:1/1] mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:min-h-control mp:px-[1.1rem] mp:py-[0.65rem] mp:pointer-events-none',
   {
     variants: {
-      size: { default: '', compact: 'mp:min-h-[36px] mp:px-3 mp:py-[0.4rem]' },
+      size: { default: '', compact: 'mp:min-h-control-sm mp:px-3 mp:py-[0.4rem]' },
       icon: { true: 'mp:w-full mp:min-h-0 mp:h-full mp:p-0', false: '' },
     },
     defaultVariants: { size: 'default', icon: false },

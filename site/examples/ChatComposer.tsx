@@ -49,7 +49,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         attachLabel={zh ? '添加示例提示词' : 'Add suggested prompt'}
         placeholder={zh ? '输入消息…' : 'Write a message…'}
       />
-      <small className="mp:text-muted-foreground mp:leading-[1.4]">
+      <small className="mp:text-muted-foreground mp:leading-label">
         {zh
           ? '消息仅保存在当前示例中。按 Enter 发送，Shift+Enter 换行。'
           : 'Messages stay in this example. Enter sends, Shift+Enter adds a line.'}

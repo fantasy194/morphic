@@ -15,7 +15,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 
   return (
     <fieldset className="mp:grid mp:gap-2.5 mp:w-full mp:max-w-80 mp:m-0 mp:p-0 mp:[border:0]">
-      <legend className="mp:mb-2.5 mp:font-[650]">{zh ? '选择任务' : 'Choose tasks'}</legend>
+      <legend className="mp:mb-2.5 mp:font-emphasis">{zh ? '选择任务' : 'Choose tasks'}</legend>
       <div className="mp:flex mp:items-center mp:gap-2 mp:border-b mp:border-b-border mp:pb-2">
         <Checkbox
           size="compact"

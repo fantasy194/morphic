@@ -10,7 +10,7 @@ const avatarImageVariants = cva(
     variants: {
       size: {
         sm: 'mp:h-[24px] mp:w-[24px] mp:text-[10px]',
-        md: 'mp:h-[36px] mp:w-[36px] mp:text-[14px]',
+        md: 'mp:h-[36px] mp:w-[36px] mp:text-body',
         lg: 'mp:h-[64px] mp:w-[64px] mp:text-[24px]',
       },
     },
@@ -103,7 +103,7 @@ export function Avatar({
       className={cn(
         'mp-avatar',
         `mp-avatar--${size}`,
-        'mp:inline-flex mp:min-w-0 mp:max-w-full mp:items-center mp:gap-[10px] mp:align-middle mp:text-foreground',
+        'mp:inline-flex mp:min-w-0 mp:max-w-full mp:items-center mp:gap-2.5 mp:align-middle mp:text-foreground',
         className,
       )}
     >
@@ -114,7 +114,7 @@ export function Avatar({
           {(visibleLabel || trailing != null) && (
             <span
               data-slot="avatar-primary"
-              className="mp-avatar__primary mp:flex mp:min-w-0 mp:items-center mp:gap-[6px]"
+              className="mp-avatar__primary mp:flex mp:min-w-0 mp:items-center mp:gap-1.5"
             >
               {visibleLabel && (
                 <span
@@ -134,7 +134,7 @@ export function Avatar({
           {secondary && (
             <span
               data-slot="avatar-secondary"
-              className="mp-avatar__secondary mp:mt-[2px] mp:block mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[0.875em] mp:text-muted-foreground"
+              className="mp-avatar__secondary mp:mt-0.5 mp:block mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[0.875em] mp:text-muted-foreground"
             >
               {secondary}
             </span>

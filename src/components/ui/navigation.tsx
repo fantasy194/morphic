@@ -24,7 +24,7 @@ const navigationVariants = cva('mp-navigation mp:flex mp:min-w-0 mp:font-control
   variants: {
     orientation: {
       horizontal: 'mp-navigation--horizontal mp:flex-row mp:flex-wrap mp:items-stretch mp:gap-x-6 mp:gap-y-1',
-      vertical: 'mp-navigation--vertical mp:flex-col mp:items-stretch mp:gap-[2px]',
+      vertical: 'mp-navigation--vertical mp:flex-col mp:items-stretch mp:gap-0.5',
     },
     compact: { true: 'mp-navigation--compact', false: '' },
   },
@@ -162,14 +162,14 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
               href={item.href}
               variant="plain"
               data-slot="navigation-link"
-              className="mp-navigation__link mp:box-border mp:inline-flex mp:items-center mp:min-w-0 mp:min-h-[40px] mp:text-muted-foreground mp:text-[0.875rem] mp:font-[600] mp:leading-[1.35]"
+              className="mp-navigation__link mp:box-border mp:inline-flex mp:items-center mp:min-w-0 mp:min-h-[40px] mp:text-muted-foreground mp:text-copy mp:font-semibold mp:leading-[1.35]"
               aria-current={item.value === value ? 'page' : undefined}
               onClick={(event) => onNavigate?.(item.value, event)}
             >
               <span
                 data-slot="navigation-label"
                 className={cn(
-                  'mp-navigation__label mp:relative mp:z-[1] mp:inline-flex mp:items-center mp:gap-2',
+                  'mp-navigation__label mp:relative mp:z-1 mp:inline-flex mp:items-center mp:gap-2',
                   orientation === 'horizontal' && 'mp-feedback-material',
                 )}
               >

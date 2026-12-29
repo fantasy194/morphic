@@ -94,7 +94,7 @@ function Token({
       data-slot="liquid-token"
       data-mp-token=""
       data-present={entry.present ? 'true' : 'false'}
-      className="mp-liquid-token mp:relative mp:inline-flex mp:items-center mp:max-w-full mp:min-h-[36px] mp:text-foreground mp:text-[0.875rem] mp:leading-[1.2]"
+      className="mp-liquid-token mp:relative mp:inline-flex mp:items-center mp:max-w-full mp:min-h-control-sm mp:text-foreground mp:text-copy mp:leading-control"
     >
       <span
         data-slot="liquid-token-paint"
@@ -104,7 +104,7 @@ function Token({
       />
       <span
         data-slot="liquid-token-content"
-        className="mp-liquid-token__content mp:relative mp:z-[1] mp:inline-flex mp:items-center mp:gap-[6px] mp:min-w-0 mp:max-w-full mp:min-h-[36px] mp:pl-[12px]"
+        className="mp-liquid-token__content mp:relative mp:z-1 mp:inline-flex mp:items-center mp:gap-1.5 mp:min-w-0 mp:max-w-full mp:min-h-control-sm mp:pl-3"
         aria-hidden={!entry.present || undefined}
         style={{ opacity: entry.present ? 1 : 0 }}
       >
@@ -117,7 +117,7 @@ function Token({
         {!readOnly && (
           <button
             data-slot="liquid-token-remove"
-            className="mp:relative mp:grid mp:flex-[0_0_36px] mp:place-items-center mp:w-[36px] mp:h-[36px] mp:p-0 mp:cursor-pointer"
+            className="mp:relative mp:grid mp:flex-[0_0_36px] mp:place-items-center mp:w-control-sm mp:h-control-sm mp:p-0 mp:cursor-pointer"
             type="button"
             disabled={disabled || !entry.present}
             tabIndex={entry.present ? undefined : -1}
@@ -392,7 +392,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
           <div
             ref={row}
             data-slot="liquid-tokens-row"
-            className="mp-liquid-tokens__row mp:relative mp:isolate mp:flex mp:items-center mp:flex-wrap mp:gap-[6px] mp:min-w-0"
+            className="mp-liquid-tokens__row mp:relative mp:isolate mp:flex mp:items-center mp:flex-wrap mp:gap-1.5 mp:min-w-0"
             style={{ columnGap: Math.min(6, Math.max(0, motion.radius * 0.65)) }}
           >
             {layout.width > 0 && layout.rects.length === entries.length && (
@@ -450,7 +450,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
               readOnly={readOnly}
               required={required && selected.length === 0}
               aria-required={required || inputProps['aria-required'] || undefined}
-              className="mp-liquid-tokens__input mp:relative mp:z-[1] mp:box-border mp:w-0 mp:min-h-[36px] mp:m-0 mp:px-[8px] mp:py-[6px] mp:bg-transparent mp:text-foreground"
+              className="mp-liquid-tokens__input mp:relative mp:z-1 mp:box-border mp:w-0 mp:min-h-control-sm mp:m-0 mp:px-2 mp:py-1.5 mp:bg-transparent mp:text-foreground"
               aria-describedby={description}
               aria-invalid={draftError ? true : inputProps['aria-invalid']}
               role={hasOptions ? 'combobox' : undefined}
@@ -555,12 +555,12 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
             data-slot="liquid-tokens-options"
             role="listbox"
             aria-label={suggestionsLabel}
-            className="mp-liquid-tokens__options mp:absolute mp:z-[5] mp:left-0 mp:box-border mp:w-full mp:max-h-[12rem] mp:overflow-auto mp:m-0 mp:p-[6px] mp:list-none mp:bg-popover"
+            className="mp-liquid-tokens__options mp:absolute mp:z-[5] mp:left-0 mp:box-border mp:w-full mp:max-h-[12rem] mp:overflow-auto mp:m-0 mp:p-1.5 mp:list-none mp:bg-popover"
           >
             {matches.map((option, index) => (
               <li
                 data-slot="liquid-tokens-option"
-                className="mp:min-h-[36px] mp:px-[10px] mp:py-[8px] mp:cursor-pointer"
+                className="mp:min-h-control-sm mp:px-2.5 mp:py-2 mp:cursor-pointer"
                 id={`${listId}-${index}`}
                 role="option"
                 aria-selected={index === active}
@@ -583,7 +583,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
       {draftError && (
         <div
           data-slot="liquid-tokens-error"
-          className="mp-liquid-tokens__error mp:px-[4px] mp:text-destructive mp:text-[13px]"
+          className="mp-liquid-tokens__error mp:px-1 mp:text-destructive mp:text-label"
           id={errorId}
           role="alert"
         >

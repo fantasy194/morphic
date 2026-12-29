@@ -70,11 +70,11 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const openToastStack: symbol[] = [];
 const sourceButtonClass =
-  'mp-source-toast-button mp:pointer-events-auto mp:absolute mp:top-[18px] mp:right-[10px] mp:grid mp:h-[44px] mp:w-[44px] mp:box-border mp:cursor-pointer mp:place-items-center mp:rounded-full mp:border-0 mp:bg-transparent mp:p-0 mp:text-brand-foreground';
+  'mp-source-toast-button mp:pointer-events-auto mp:absolute mp:top-[18px] mp:right-[10px] mp:grid mp:h-control mp:w-control mp:box-border mp:cursor-pointer mp:place-items-center mp:rounded-full mp:border-0 mp:bg-transparent mp:p-0 mp:text-brand-foreground';
 const sourceTitleClass =
-  'mp-source-toast-title mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[14px] mp:font-bold';
+  'mp-source-toast-title mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-body mp:font-bold';
 const sourceDescriptionClass =
-  'mp-source-toast-description mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[12px] mp:font-medium mp:opacity-[0.82]';
+  'mp-source-toast-description mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-caption mp:font-medium mp:opacity-[0.82]';
 
 /**
  * Form the two flexible sides of the capsule. Each sample is delayed from
@@ -364,7 +364,7 @@ function SingleSourceToast({
       <SourceCapsule width={width} progress={progress} pulse={pulse} interactive={isOpen} />
       <div
         data-slot="source-toast-content"
-        className="mp-source-toast-content mp:pointer-events-none mp:flex mp:min-w-0 mp:flex-col mp:gap-[3px] mp:leading-[1.2]"
+        className="mp-source-toast-content mp:pointer-events-none mp:flex mp:min-w-0 mp:flex-col mp:gap-[3px] mp:leading-control"
         aria-hidden="true"
         style={{ left: `calc(${capsuleEdge(progress)} + 15px)`, right: 62 }}
       >
@@ -586,7 +586,7 @@ function StackToastRow({
       />
       <div
         data-slot="source-toast-content"
-        className="mp-source-stack-content mp:pointer-events-none mp:flex mp:min-w-0 mp:items-center mp:gap-[6px] mp:leading-[1.25]"
+        className="mp-source-stack-content mp:pointer-events-none mp:flex mp:min-w-0 mp:items-center mp:gap-1.5 mp:leading-[1.25]"
         style={{ left: `calc(${capsuleEdge(progress)} + 18px)`, right: 56, opacity: contentOpacity }}
       >
         {item.tone === 'success' && <Icon name="check" size={16} />}

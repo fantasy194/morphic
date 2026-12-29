@@ -20,9 +20,9 @@ import { cn } from '../../lib/utils.js';
 const filterChipsVariants = cva('mp:flex mp:flex-wrap mp:min-w-0 mp:font-control', {
   variants: {
     variant: {
-      toggle: 'mp:relative mp:isolate mp:items-center mp:gap-x-[8px] mp:gap-y-[10px] mp:w-full',
+      toggle: 'mp:relative mp:isolate mp:items-center mp:gap-x-2 mp:gap-y-2.5 mp:w-full',
       applied:
-        'mp:gap-[6px] mp:max-w-full mp:text-foreground mp:text-[0.875rem] mp:leading-[1.45] mp:text-start',
+        'mp:gap-1.5 mp:max-w-full mp:text-foreground mp:text-copy mp:leading-[1.45] mp:text-start',
     },
   },
 });
@@ -87,13 +87,13 @@ function AppliedChip({
       <button
         {...feedbackKeyboard}
         data-slot="filter-chip-remove"
-        className="mp:relative mp:isolate mp:inline-flex mp:items-center mp:justify-center mp:gap-[6px] mp:min-w-0 mp:min-h-[30px] mp:px-[10px] mp:pl-[13px] mp:py-[5px] mp:cursor-pointer"
+        className="mp:relative mp:isolate mp:inline-flex mp:items-center mp:justify-center mp:gap-1.5 mp:min-w-0 mp:min-h-[30px] mp:px-2.5 mp:pl-[13px] mp:py-[5px] mp:cursor-pointer"
         type="button"
         aria-label={removeLabel}
         disabled={disabled || !present}
         onClick={(event) => onRemove(item, event.currentTarget)}
       >
-        <span className="mp:min-w-0 mp:[overflow-wrap:anywhere] mp:text-start">{item.label}</span>
+        <span className="mp:min-w-0 mp:wrap-anywhere mp:text-start">{item.label}</span>
         <Icon name="x" size={14} strokeWidth={2.5} />
       </button>
     </div>
@@ -215,7 +215,7 @@ function ChipButton({
     <button
       type="button"
       data-slot="filter-chip"
-      className="mp-filter-chip mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-[44px] mp:max-w-full mp:min-h-[42px] mp:pr-[14px] mp:pl-[12px] mp:py-0 mp:text-foreground mp:bg-card mp:text-center mp:whitespace-nowrap mp:cursor-pointer"
+      className="mp-filter-chip mp:relative mp:z-1 mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-control mp:max-w-full mp:min-h-[42px] mp:pr-3.5 mp:pl-3 mp:py-0 mp:text-foreground mp:bg-card mp:text-center mp:whitespace-nowrap mp:cursor-pointer"
       disabled={disabled}
       aria-pressed={selected}
       aria-label={item.ariaLabel}

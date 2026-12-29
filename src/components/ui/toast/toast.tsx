@@ -203,7 +203,7 @@ function ToastCard({
       className={cn(
         'mp-toast',
         `mp-toast--${item.tone ?? 'neutral'}`,
-        'mp:flex mp:box-border mp:[min-inline-size:0] mp:items-start mp:gap-[11px] mp:border mp:border-floating-border mp:bg-popover mp:p-[14px]',
+        'mp:flex mp:box-border mp:[min-inline-size:0] mp:items-start mp:gap-[11px] mp:border mp:border-floating-border mp:bg-popover mp:p-3.5',
       )}
       onPointerEnter={(event) => {
         if (event.pointerType !== 'touch') setPause('hovered', true);
@@ -237,15 +237,15 @@ function ToastCard({
       </span>
       <div
         data-slot="toast-body"
-        className="mp-toast__body mp:[min-inline-size:0] mp:flex-1 mp:[overflow-wrap:anywhere]"
+        className="mp-toast__body mp:[min-inline-size:0] mp:flex-1 mp:wrap-anywhere"
       >
-        <div data-slot="toast-title" className="mp-toast__title mp:text-[14px] mp:leading-[1.4] mp:font-bold">
+        <div data-slot="toast-title" className="mp-toast__title mp:text-body mp:leading-label mp:font-bold">
           {item.title}
         </div>
         {item.description && (
           <div
             data-slot="toast-description"
-            className="mp-toast__description mp:[margin-block-start:3px] mp:text-[13px] mp:leading-[1.4] mp:text-muted-foreground"
+            className="mp-toast__description mp:[margin-block-start:3px] mp:text-label mp:leading-label mp:text-muted-foreground"
           >
             {item.description}
           </div>
@@ -327,7 +327,7 @@ function ToastContents({
         >
           <ol
             data-slot="toast-list"
-            className="mp-toast-viewport__list mp:pointer-events-auto mp:m-0 mp:grid mp:box-border mp:[inline-size:100%] mp:list-none mp:gap-[10px] mp:overflow-y-auto mp:p-[12px]"
+            className="mp-toast-viewport__list mp:pointer-events-auto mp:m-0 mp:grid mp:box-border mp:[inline-size:100%] mp:list-none mp:gap-2.5 mp:overflow-y-auto mp:p-3"
           >
             {items.map((item) => (
               <ToastCard

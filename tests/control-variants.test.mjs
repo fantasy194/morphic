@@ -31,7 +31,7 @@ test('button recipe retains legacy options and exposes the new variants', () => 
   const override = html(Button, { className: 'custom mp:min-h-[52px]' }, 'Action');
   const button = override.slice(0, override.indexOf('>'));
   assert.match(button, /mp:min-h-\[52px\]/);
-  assert.doesNotMatch(button, /mp:min-h-\[44px\]/);
+  assert.doesNotMatch(button, /mp:min-h-control/);
   assert.match(override, /custom/);
 });
 
@@ -62,8 +62,8 @@ test('button recipe works on a Link and a native element without a material chil
   assert.match(overrideButton, /button-surface\]\]:bg-secondary/);
   assert.doesNotMatch(overrideButton, /button-surface\]\]:bg-primary/);
   const icon = buttonVariants({ size: 'compact', icon: true });
-  assert.match(icon, /mp:w-\[36px\]/);
-  assert.doesNotMatch(icon, /mp:w-\[44px\]/);
+  assert.match(icon, /mp:w-control-sm/);
+  assert.doesNotMatch(icon, /mp:w-control(?!-sm)/);
   assert.doesNotMatch(icon, /mp:px-3/);
   const native = html(
     'button',

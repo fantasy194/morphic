@@ -35,7 +35,7 @@ export const FieldLabel = React.forwardRef<HTMLElement, FieldLabelProps>(functio
     ...props,
     'data-slot': (props as { 'data-slot'?: string })['data-slot'] ?? 'field-label',
     className: cn(
-      'mp-field-label mp:text-foreground mp:font-control mp:text-[13px] mp:font-semibold mp:leading-[1.4]',
+      'mp-field-label mp:text-foreground mp:font-control mp:text-label mp:font-semibold mp:leading-label',
       className,
     ),
   };

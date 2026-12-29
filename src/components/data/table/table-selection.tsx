@@ -28,7 +28,7 @@ import { cn } from '../../../lib/utils.js';
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const dockControlClassName =
-  'mp:relative mp:isolate mp:inline-flex mp:box-border mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-[36px] mp:max-w-full mp:min-h-[36px] mp:py-[5px] mp:px-[9px] mp:border-0 mp:rounded-[12px] mp:bg-transparent mp:text-inherit mp:cursor-pointer';
+  'mp:relative mp:isolate mp:inline-flex mp:box-border mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-control-sm mp:max-w-full mp:min-h-control-sm mp:py-[5px] mp:px-[9px] mp:border-0 mp:rounded-[12px] mp:bg-transparent mp:text-inherit mp:cursor-pointer';
 
 export interface MorphicCheckboxProps extends Omit<
   ComponentPropsWithoutRef<'input'>,
@@ -63,7 +63,7 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
       className={cn(
         'mp-data-checkbox',
         disabled && 'mp-data-checkbox--disabled',
-        'mp:relative mp:z-[2] mp:inline-grid mp:place-items-center mp:w-[28px] mp:h-[28px] mp:align-middle mp:cursor-pointer',
+        'mp:relative mp:z-2 mp:inline-grid mp:place-items-center mp:w-[28px] mp:h-[28px] mp:align-middle mp:cursor-pointer',
         className,
       )}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
@@ -74,7 +74,7 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
         {...inputProps}
         ref={input}
         type="checkbox"
-        className="mp-data-checkbox__input mp:absolute mp:inset-0 mp:z-[1] mp:w-full mp:h-full mp:m-0 mp:opacity-0 mp:[cursor:inherit]"
+        className="mp-data-checkbox__input mp:absolute mp:inset-0 mp:z-1 mp:w-full mp:h-full mp:m-0 mp:opacity-0 mp:[cursor:inherit]"
         form={form}
         checked={selected}
         aria-checked={mixed ? 'mixed' : selected}
@@ -353,7 +353,7 @@ function SelectionDock({
       {...feedbackKeyboard}
       ref={outer}
       data-slot="table-selection-dock"
-      className="mp-data-dock mp:relative mp:isolate mp:box-border mp:inline-flex mp:flex-wrap mp:items-center mp:justify-center mp:max-w-full mp:text-foreground mp:font-control mp:text-[0.8rem] mp:leading-[1.2]"
+      className="mp-data-dock mp:relative mp:isolate mp:box-border mp:inline-flex mp:flex-wrap mp:items-center mp:justify-center mp:max-w-full mp:text-foreground mp:font-control mp:text-[0.8rem] mp:leading-control"
       role="group"
       aria-label={language === 'zh' ? '批量操作' : 'Batch actions'}
       aria-hidden={!active || undefined}
@@ -386,7 +386,7 @@ function SelectionDock({
       <div
         ref={countRef}
         data-slot="table-selection-count"
-        className="mp-data-dock__count mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_0_auto] mp:gap-[7px] mp:px-[14px] mp:font-[650] mp:whitespace-nowrap"
+        className="mp-data-dock__count mp:relative mp:z-1 mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_0_auto] mp:gap-[7px] mp:px-3.5 mp:font-emphasis mp:whitespace-nowrap"
         style={{ opacity: visible }}
       >
         <Icon name="check" size={15} />
@@ -403,7 +403,7 @@ function SelectionDock({
       <div
         ref={actionsRef}
         data-slot="table-selection-actions"
-        className="mp-data-dock__actions mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_1_auto] mp:flex-wrap mp:justify-center mp:px-[4px]"
+        className="mp-data-dock__actions mp:relative mp:z-1 mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_1_auto] mp:flex-wrap mp:justify-center mp:px-1"
         style={{ opacity: visible }}
       >
         {actions.map((action) => (

@@ -167,7 +167,7 @@ export function ScrollEdges({
       data-slot="scroll-edges"
       ref={overlay}
       className={cn(
-        'mp-scroll-area__edges mp:pointer-events-none mp:absolute mp:inset-0 mp:z-[2]',
+        'mp-scroll-area__edges mp:pointer-events-none mp:absolute mp:inset-0 mp:z-2',
         className,
       )}
       aria-hidden="true"
@@ -270,7 +270,7 @@ export function ScrollArea({
             <div
               data-slot="scroll-area-header"
               ref={setHead}
-              className="mp-scroll-area__header mp:sticky mp:top-0 mp:z-[1] mp:flex-none mp:bg-card"
+              className="mp-scroll-area__header mp:sticky mp:top-0 mp:z-1 mp:flex-none mp:bg-card"
             >
               {header}
             </div>
@@ -282,7 +282,7 @@ export function ScrollArea({
             <div
               data-slot="scroll-area-footer"
               ref={setFoot}
-              className="mp-scroll-area__footer mp:sticky mp:bottom-0 mp:z-[1] mp:flex-none mp:bg-card"
+              className="mp-scroll-area__footer mp:sticky mp:bottom-0 mp:z-1 mp:flex-none mp:bg-card"
             >
               {footer}
             </div>

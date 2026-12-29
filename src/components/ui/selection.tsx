@@ -29,18 +29,18 @@ import { useRadioState } from '../../hooks/form-state.js';
 import { feedbackKeyboard } from '../../motion/feedback.js';
 
 const selectionRailVariants = cva(
-  'mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-stretch mp:min-w-0 mp:max-w-full mp:overflow-x-auto mp:gap-[2px] mp:bg-secondary mp:text-muted-foreground mp:font-control mp:align-middle',
+  'mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-stretch mp:min-w-0 mp:max-w-full mp:overflow-x-auto mp:gap-0.5 mp:bg-secondary mp:text-muted-foreground mp:font-control mp:align-middle',
   { variants: { size: { default: 'mp:p-1', compact: 'mp:p-[3px]' } }, defaultVariants: { size: 'default' } },
 );
 
 const selectionItemVariants = cva(
-  'mp:relative mp:z-[1] mp:inline-grid mp:place-items-center mp:box-border mp:flex-[1_0_auto] mp:bg-transparent mp:text-inherit mp:font-control mp:leading-[1.2] mp:font-[600] mp:border-0 mp:cursor-pointer mp:select-none',
+  'mp:relative mp:z-1 mp:inline-grid mp:place-items-center mp:box-border mp:flex-[1_0_auto] mp:bg-transparent mp:text-inherit mp:font-control mp:leading-control mp:font-semibold mp:border-0 mp:cursor-pointer mp:select-none',
   {
     variants: {
       presentation: { segment: 'mp-segment', tab: 'mp-tab' },
       size: {
-        default: 'mp:min-w-[42px] mp:min-h-[36px] mp:px-[14px] mp:py-0 mp:text-[0.875rem]',
-        compact: 'mp:min-w-[36px] mp:min-h-[26px] mp:px-[10px] mp:py-0 mp:text-[0.8125rem]',
+        default: 'mp:min-w-[42px] mp:min-h-control-sm mp:px-3.5 mp:py-0 mp:text-copy',
+        compact: 'mp:min-w-control-sm mp:min-h-[26px] mp:px-2.5 mp:py-0 mp:text-control-sm',
       },
     },
     compoundVariants: [{ presentation: 'tab', class: 'mp:min-h-[42px]' }],
@@ -455,7 +455,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
             segmented
               ? cn(selectionItemVariants({ presentation: 'segment', size }))
               : cn(
-                  'mp-radio mp:inline-flex mp:items-center mp:gap-[0.2rem] mp:min-h-[44px] mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+                  'mp-radio mp:inline-flex mp:items-center mp:gap-[0.2rem] mp:min-h-control mp:text-foreground mp:cursor-pointer mp:text-control mp:leading-label mp:font-control',
                   (disabled || item.disabled) && 'mp-control--disabled',
                 )
           }
@@ -466,7 +466,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
                   {state.checked && !bounds && <span className="mp-segment-fill" aria-hidden="true" />}
                   <span
                     data-slot="selection-label"
-                    className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-[1]"
+                    className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-1"
                   >
                     {item.label}
                   </span>
@@ -475,7 +475,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
                 <>
                   <span
                     data-slot="radio-control"
-                    className="mp-radio__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:w-[44px] mp:h-[44px] mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]"
+                    className="mp-radio__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:w-control mp:h-control mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]"
                     aria-hidden="true"
                   >
                     <Radio.Indicator
@@ -589,7 +589,7 @@ export function GooeyTabs({
           >
             <span
               data-slot="selection-label"
-              className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-[1]"
+              className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-1"
             >
               {item.icon != null && (
                 <span className="mp-tabs-icon" aria-hidden="true">

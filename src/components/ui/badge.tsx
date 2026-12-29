@@ -11,7 +11,7 @@ import { TextTransition } from './text-transition.js';
 const countFormat: Intl.NumberFormatOptions = { useGrouping: false };
 
 const badgeVariants = cva(
-  'mp-badge mp:inline-flex mp:box-border mp:[max-inline-size:100%] mp:[min-block-size:24px] mp:items-center mp:gap-[0.35em] mp:px-[9px] mp:py-[3px] mp:align-middle mp:font-sans mp:text-[12px] mp:leading-[1.25] mp:font-semibold',
+  'mp-badge mp:inline-flex mp:box-border mp:[max-inline-size:100%] mp:[min-block-size:24px] mp:items-center mp:gap-[0.35em] mp:px-[9px] mp:py-[3px] mp:align-middle mp:font-sans mp:text-caption mp:leading-[1.25] mp:font-semibold',
   {
     variants: {
       tone: {
@@ -80,14 +80,14 @@ export function Badge({
       {typeof children === 'string' ? (
         <TextTransition
           data-slot="badge-label"
-          className="mp-badge__label mp:[min-inline-size:0] mp:[overflow-wrap:anywhere]"
+          className="mp-badge__label mp:[min-inline-size:0] mp:wrap-anywhere"
         >
           {children}
         </TextTransition>
       ) : children != null ? (
         <span
           data-slot="badge-label"
-          className="mp-badge__label mp:[min-inline-size:0] mp:[overflow-wrap:anywhere]"
+          className="mp-badge__label mp:[min-inline-size:0] mp:wrap-anywhere"
         >
           {children}
         </span>
@@ -136,7 +136,7 @@ export function BadgeAnchor({
       {children}
       <span
         data-slot="badge-anchor-indicator"
-        className={`mp-badge-anchor__badge mp-badge-anchor__badge--${placement} mp:pointer-events-none mp:absolute mp:z-[1]`}
+        className={`mp-badge-anchor__badge mp-badge-anchor__badge--${placement} mp:pointer-events-none mp:absolute mp:z-1`}
       >
         {badge}
       </span>

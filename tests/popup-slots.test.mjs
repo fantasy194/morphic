@@ -21,9 +21,9 @@ test('select exposes its compact trigger while respecting consumer utility confl
   );
   assert.match(slot(markup, 'select'), /consumer-field/);
   const trigger = slot(markup, 'select-trigger');
-  assert.match(trigger, /mp:h-\[36px\]/);
+  assert.match(trigger, /mp:h-control-sm/);
   assert.match(trigger, /mp:gap-\[14px\]/);
-  assert.doesNotMatch(trigger, /mp:gap-\[10px\]/);
+  assert.doesNotMatch(trigger, /mp:gap-2\.5/);
   assert.match(markup, /Choice/);
 });
 

@@ -372,14 +372,14 @@ export function MorphicChart({
       {series.length > 1 && (
         <ul
           data-slot="chart-legend"
-          className="mp-chart-legend mp:flex mp:flex-wrap mp:gap-x-[18px] mp:gap-y-[6px] mp:p-0 mp:mt-0 mp:mb-[12px] mp:mx-0 mp:list-none mp:text-muted-foreground mp:text-[12px]"
+          className="mp-chart-legend mp:flex mp:flex-wrap mp:gap-x-4.5 mp:gap-y-1.5 mp:p-0 mp:mt-0 mp:mb-3 mp:mx-0 mp:list-none mp:text-muted-foreground mp:text-caption"
           aria-label={label}
         >
           {series.map((item, index) => (
             <li
               key={item.id}
               data-slot="chart-legend-item"
-              className="mp:inline-flex mp:items-center mp:gap-[6px]"
+              className="mp:inline-flex mp:items-center mp:gap-1.5"
               style={
                 {
                   '--mp-chart-series': seriesColor(item, index),
@@ -399,7 +399,7 @@ export function MorphicChart({
       {layout.empty ? (
         <div
           data-slot="chart-empty"
-          className="mp-chart-empty mp:grid mp:place-items-center mp:min-h-[var(--mp-chart-height)] mp:p-[12px] mp:text-muted-foreground mp:bg-secondary mp:[border:1px_solid_var(--mp-line)] mp:rounded-[10px] mp:text-[13px] mp:text-center"
+          className="mp-chart-empty mp:grid mp:place-items-center mp:min-h-[var(--mp-chart-height)] mp:p-3 mp:text-muted-foreground mp:bg-secondary mp:[border:1px_solid_var(--mp-line)] mp:rounded-[10px] mp:text-label mp:text-center"
         >
           {text.empty}
         </div>
@@ -407,10 +407,10 @@ export function MorphicChart({
         <>
           <div
             data-slot="chart-readout"
-            className="mp-chart-readout mp:flex mp:flex-wrap mp:items-baseline mp:gap-x-[12px] mp:gap-y-[4px] mp:min-h-[2.3em] mp:text-muted-foreground mp:text-[12px] mp:leading-[1.45]"
+            className="mp-chart-readout mp:flex mp:flex-wrap mp:items-baseline mp:gap-x-3 mp:gap-y-1 mp:min-h-[2.3em] mp:text-muted-foreground mp:text-caption mp:leading-[1.45]"
             aria-hidden="true"
           >
-            <strong className="mp:text-foreground mp:text-[13px]">{active?.label}</strong>
+            <strong className="mp:text-foreground mp:text-label">{active?.label}</strong>
             <span>
               {series
                 .map(
@@ -420,7 +420,7 @@ export function MorphicChart({
                 .join(' · ')}
             </span>
           </div>
-          <div data-slot="chart-area" className="mp-chart-area mp:grid mp:gap-x-[12px] mp:min-w-0">
+          <div data-slot="chart-area" className="mp-chart-area mp:grid mp:gap-x-3 mp:min-w-0">
             {variant !== 'sparkline' && (
               <div
                 data-slot="chart-scale"
@@ -654,7 +654,7 @@ export function MorphicChart({
               )}
               <svg
                 data-slot="chart-graphic"
-                className="mp:block mp:relative mp:z-[1] mp:w-full mp:h-full mp:overflow-visible"
+                className="mp:block mp:relative mp:z-1 mp:w-full mp:h-full mp:overflow-visible"
                 viewBox="0 0 1000 180"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -840,7 +840,7 @@ export function MorphicChart({
               <div
                 ref={axisRef}
                 data-slot="chart-axis"
-                className="mp-chart-axis mp:relative mp:h-[1.4em] mp:text-muted-foreground mp:text-[11px] mp:leading-[1.4]"
+                className="mp-chart-axis mp:relative mp:h-[1.4em] mp:text-muted-foreground mp:text-[11px] mp:leading-label"
                 aria-hidden="true"
               >
                 {axisIndices.map((index) => {
@@ -873,12 +873,12 @@ export function MorphicChart({
         </>
       )}
       {showRange && (
-        <div data-slot="chart-range" className="mp-chart-range mp:grid mp:gap-[14px] mp:mt-[16px]">
+        <div data-slot="chart-range" className="mp-chart-range mp:grid mp:gap-3.5 mp:mt-4">
           {dragRangeEnabled && !layout.empty && (
             <p
               id={rangeHintId}
               data-slot="chart-range-hint"
-              className="mp-chart-range-hint mp:m-0 mp:text-muted-foreground mp:text-[12px] mp:leading-[1.4]"
+              className="mp-chart-range-hint mp:m-0 mp:text-muted-foreground mp:text-caption mp:leading-label"
             >
               {text.dragRangeHint}
             </p>
@@ -904,7 +904,7 @@ export function MorphicChart({
           {preview && (
             <p
               data-slot="chart-range-preview"
-              className="mp-chart-range-preview-label mp:m-0 mp:text-[12px] mp:leading-[1.4] mp:text-foreground mp:font-[600]"
+              className="mp-chart-range-preview-label mp:m-0 mp:text-caption mp:leading-label mp:text-foreground mp:font-semibold"
               aria-hidden="true"
             >
               {text.rangePreview}: {points[preview.start].label} – {points[preview.end].label}
@@ -915,7 +915,7 @@ export function MorphicChart({
       {selectionEnabled && points.length > 0 && (
         <div
           data-slot="chart-selection-info"
-          className="mp-chart-selection-info mp:grid mp:gap-[3px] mp:mt-[14px] mp:text-muted-foreground mp:text-[12px] mp:leading-[1.4]"
+          className="mp-chart-selection-info mp:grid mp:gap-[3px] mp:mt-3.5 mp:text-muted-foreground mp:text-caption mp:leading-label"
         >
           {canSelectPoint && <p id={hintId}>{text.selectHint}</p>}
           <p role="status" aria-atomic="true">
@@ -925,13 +925,13 @@ export function MorphicChart({
       )}
       <details
         data-slot="chart-table"
-        className="mp-chart-table mp:mt-[14px] mp:text-muted-foreground mp:text-[12px]"
+        className="mp-chart-table mp:mt-3.5 mp:text-muted-foreground mp:text-caption"
       >
         <summary>
           <Icon name="chevron-right" size={16} />
           {text.table}
         </summary>
-        <div data-slot="chart-table-scroll" className="mp-chart-table-scroll mp:overflow-x-auto mp:mt-[10px]">
+        <div data-slot="chart-table-scroll" className="mp-chart-table-scroll mp:overflow-x-auto mp:mt-2.5">
           <table>
             <caption>{label}</caption>
             <thead>

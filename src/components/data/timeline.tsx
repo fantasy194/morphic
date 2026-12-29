@@ -58,7 +58,7 @@ function TimelineContents({
     <div
       ref={rowRef}
       data-slot="timeline-row"
-      className="mp-timeline__row mp:grid mp:[grid-template-columns:var(--mp-timeline-time-width)_20px_minmax(0,1fr)] mp:gap-x-[10px] mp:min-w-0"
+      className="mp-timeline__row mp:grid mp:[grid-template-columns:var(--mp-timeline-time-width)_20px_minmax(0,1fr)] mp:gap-x-2.5 mp:min-w-0"
       style={
         shift
           ? ({ transform: `translateY(${shift}px)`, '--mp-timeline-reveal': reveal } as React.CSSProperties)
@@ -67,7 +67,7 @@ function TimelineContents({
     >
       <time
         data-slot="timeline-time"
-        className="mp-timeline__time mp:font-number mp:tabular-nums mp:pt-[4px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.4] mp:text-end mp:[overflow-wrap:anywhere]"
+        className="mp-timeline__time mp:font-number mp:tabular-nums mp:pt-1 mp:text-muted-foreground mp:text-note mp:leading-label mp:text-end mp:wrap-anywhere"
         dateTime={event.dateTime}
       >
         {event.time}
@@ -77,20 +77,20 @@ function TimelineContents({
         className="mp-timeline__rail mp:relative mp:flex mp:justify-center"
         aria-hidden="true"
       >
-        <span className="mp:relative mp:z-[1] mp:box-border mp:w-[12px] mp:h-[12px] mp:mt-[5px] mp:[border:2px_solid_var(--mp-accent)] mp:rounded-[50%] mp:bg-card" />
+        <span className="mp:relative mp:z-1 mp:box-border mp:w-[12px] mp:h-[12px] mp:mt-[5px] mp:[border:2px_solid_var(--mp-accent)] mp:rounded-[50%] mp:bg-card" />
       </span>
-      <div data-slot="timeline-content" className="mp-timeline__content mp:min-w-0 mp:pb-[22px]">
+      <div data-slot="timeline-content" className="mp-timeline__content mp:min-w-0 mp:pb-5.5">
         {hasDetails ? (
           <button
             type="button"
             data-slot="timeline-heading"
-            className="mp-timeline__heading mp:text-[0.875rem] mp:font-[650] mp:leading-[1.5] mp:inline-flex mp:items-center mp:gap-[8px] mp:max-w-full mp:p-0 mp:border-0 mp:rounded-[4px] mp:bg-transparent mp:text-inherit mp:text-start mp:cursor-pointer"
+            className="mp-timeline__heading mp:text-copy mp:font-emphasis mp:leading-copy mp:inline-flex mp:items-center mp:gap-2 mp:max-w-full mp:p-0 mp:border-0 mp:rounded-[4px] mp:bg-transparent mp:text-inherit mp:text-start mp:cursor-pointer"
             aria-expanded={expanded}
             aria-controls={detailsId}
             onPointerDown={onHeadingPress}
             onClick={onToggle}
           >
-            <span className="mp:min-w-0 mp:[overflow-wrap:anywhere]">{event.title}</span>
+            <span className="mp:min-w-0 mp:wrap-anywhere">{event.title}</span>
             <span
               data-slot="timeline-chevron"
               className="mp-timeline__chevron mp:inline-flex mp:items-center mp:justify-center mp:text-brand mp:flex-none"
@@ -102,7 +102,7 @@ function TimelineContents({
         ) : (
           <div
             data-slot="timeline-title"
-            className="mp-timeline__title mp:text-[0.875rem] mp:font-[650] mp:leading-[1.5]"
+            className="mp-timeline__title mp:text-copy mp:font-emphasis mp:leading-copy"
           >
             {event.title}
           </div>
@@ -110,7 +110,7 @@ function TimelineContents({
         {event.status != null && (
           <div
             data-slot="timeline-status"
-            className="mp-timeline__status mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:text-muted-foreground"
+            className="mp-timeline__status mp:mt-1 mp:text-control-sm mp:leading-copy mp:wrap-anywhere mp:text-muted-foreground"
           >
             {event.status}
           </div>
@@ -118,7 +118,7 @@ function TimelineContents({
         {event.description != null && (
           <div
             data-slot="timeline-description"
-            className="mp-timeline__description mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:text-muted-foreground"
+            className="mp-timeline__description mp:mt-1 mp:text-control-sm mp:leading-copy mp:wrap-anywhere mp:text-muted-foreground"
           >
             {event.description}
           </div>
@@ -127,7 +127,7 @@ function TimelineContents({
           <div
             id={detailsId}
             data-slot="timeline-details"
-            className="mp-timeline__details mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:py-[10px] mp:px-[12px] mp:[border:1px_solid_var(--mp-line)] mp:rounded-[8px] mp:bg-secondary"
+            className="mp-timeline__details mp:mt-1 mp:text-control-sm mp:leading-copy mp:wrap-anywhere mp:py-2.5 mp:px-3 mp:[border:1px_solid_var(--mp-line)] mp:rounded-[8px] mp:bg-secondary"
             hidden={!expanded}
           >
             {event.details}

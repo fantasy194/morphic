@@ -250,7 +250,7 @@ function Filters<Row>({
   return (
     <div
       data-slot="table-filters"
-      className="mp-data-facets mp:font-sans mp:text-foreground mp:text-[0.875rem] mp:text-start mp:leading-[1.45] mp:grid mp:gap-[14px] mp:max-h-[min(380px,45dvh)] mp:overflow-y-auto mp:py-[2px] mp:px-[4px] mp:[overscroll-behavior:contain]"
+      className="mp-data-facets mp:font-sans mp:text-foreground mp:text-copy mp:text-start mp:leading-[1.45] mp:grid mp:gap-3.5 mp:max-h-[min(380px,45dvh)] mp:overflow-y-auto mp:py-0.5 mp:px-1 mp:[overscroll-behavior:contain]"
     >
       {columns.map(({ id, label }) => {
         const values = visibleValues(filters, id);
@@ -261,7 +261,7 @@ function Filters<Row>({
               <div
                 key={value}
                 data-slot="table-filter-option"
-                className="mp-data-option mp:flex mp:items-center mp:gap-[4px] mp:[overflow-wrap:anywhere] mp:rounded-[9px]"
+                className="mp-data-option mp:flex mp:items-center mp:gap-1 mp:wrap-anywhere mp:rounded-[9px]"
               >
                 <Checkbox
                   size="compact"
@@ -514,7 +514,7 @@ export function MorphicTable<Row>({
     <div
       data-slot="table-container"
       className={cn(
-        'mp-data mp:font-sans mp:text-foreground mp:text-[0.875rem] mp:text-start mp:leading-[1.45] mp:w-full mp:min-w-0 mp:bg-card mp:[border:1px_solid_var(--mp-line)] mp:py-0 mp:px-[16px]',
+        'mp-data mp:font-sans mp:text-foreground mp:text-copy mp:text-start mp:leading-[1.45] mp:w-full mp:min-w-0 mp:bg-card mp:[border:1px_solid_var(--mp-line)] mp:py-0 mp:px-4',
         className,
       )}
       data-density={density}
@@ -541,7 +541,7 @@ export function MorphicTable<Row>({
     >
       <div
         data-slot="table-toolbar"
-        className="mp-data-toolbar mp:flex mp:gap-[12px] mp:items-center mp:flex-wrap mp:py-[16px]"
+        className="mp-data-toolbar mp:flex mp:gap-3 mp:items-center mp:flex-wrap mp:py-4"
       >
         {quickProps && (
           <>
@@ -625,7 +625,7 @@ export function MorphicTable<Row>({
       {busy && !blocked && (
         <div
           data-slot="table-busy"
-          className="mp-data-busy mp:pt-0 mp:px-[4px] mp:pb-[8px] mp:text-[13px] mp:text-muted-foreground"
+          className="mp-data-busy mp:pt-0 mp:px-1 mp:pb-2 mp:text-label mp:text-muted-foreground"
           role="status"
         >
           {t('Updating rows…', '正在更新记录…')}
@@ -672,7 +672,7 @@ export function MorphicTable<Row>({
                 return header(
                   column.id,
                   column.sortable === false ? (
-                    <span className="mp-data-header-label mp:ps-[4px] mp:min-w-0">{column.label}</span>
+                    <span className="mp-data-header-label mp:ps-1 mp:min-w-0">{column.label}</span>
                   ) : (
                     <MorphicSortButton direction={direction} onClick={() => sortBy(column.id)}>
                       {column.label}
@@ -709,7 +709,7 @@ export function MorphicTable<Row>({
                   colSpan={span}
                   className="mp-data-empty mp:h-[160px] mp:text-start mp:text-muted-foreground mp:p-0"
                 >
-                  <div className="mp-data-empty-content mp:py-[20px] mp:px-[10px] mp:text-center">
+                  <div className="mp-data-empty-content mp:py-5 mp:px-2.5 mp:text-center">
                     {error ? (
                       <ErrorState
                         size="compact"
@@ -898,11 +898,11 @@ export function MorphicTable<Row>({
       {!blocked && (
         <footer
           data-slot="table-footer"
-          className="mp-data-footer mp:grid mp:gap-[10px] mp:items-center mp:min-h-[72px] mp:py-[12px] mp:px-0"
+          className="mp-data-footer mp:grid mp:gap-2.5 mp:items-center mp:min-h-[72px] mp:py-3 mp:px-0"
         >
           <div
             data-slot="table-count"
-            className="mp-data-count mp:text-[13px] mp:text-muted-foreground mp:font-number mp:tabular-nums mp:grid mp:gap-[2px]"
+            className="mp-data-count mp:text-label mp:text-muted-foreground mp:font-number mp:tabular-nums mp:grid mp:gap-0.5"
           >
             <div role="status" aria-atomic="true">
               <span>
@@ -928,7 +928,7 @@ export function MorphicTable<Row>({
               )}
             </div>
             {footer != null && (
-              <div data-slot="table-summary" className="mp-data-summary mp:[overflow-wrap:anywhere]">
+              <div data-slot="table-summary" className="mp-data-summary mp:wrap-anywhere">
                 {footer}
               </div>
             )}

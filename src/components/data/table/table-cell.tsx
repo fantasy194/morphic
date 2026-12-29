@@ -12,10 +12,10 @@ import { cn } from '../../../lib/utils.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 const cellActionClassName =
-  'mp-data-cell__action mp:relative mp:isolate mp:grid mp:flex-[0_0_32px] mp:place-items-center mp:w-[32px] mp:h-[34px] mp:m-0 mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer';
-const cellFieldClassName = 'mp:flex-[1_1_0] mp:min-w-0 mp:px-[6px] mp:text-inherit';
+  'mp-data-cell__action mp:relative mp:isolate mp:grid mp:flex-[0_0_32px] mp:place-items-center mp:w-field-sm mp:h-[34px] mp:m-0 mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer';
+const cellFieldClassName = 'mp:flex-[1_1_0] mp:min-w-0 mp:px-1.5 mp:text-inherit';
 const cellMessageClassName =
-  'mp-data-cell__message mp:block mp:pt-[2px] mp:px-[6px] mp:pb-[4px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.35] mp:[overflow-wrap:anywhere]';
+  'mp-data-cell__message mp:block mp:pt-0.5 mp:px-1.5 mp:pb-1 mp:text-muted-foreground mp:text-note mp:leading-[1.35] mp:wrap-anywhere';
 
 export interface MorphicCellProps {
   /** The name of the field, for example “Task title”. */
@@ -201,7 +201,7 @@ export function MorphicCell({
       ref={root}
       data-slot="table-cell-editor"
       className={cn(
-        'mp-data-cell mp:block mp:min-w-0 mp:text-foreground mp:font-sans mp:text-[0.875rem]',
+        'mp-data-cell mp:block mp:min-w-0 mp:text-foreground mp:font-sans mp:text-copy',
         className,
       )}
       style={cornerStyle(superellipse)}

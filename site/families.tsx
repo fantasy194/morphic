@@ -128,7 +128,7 @@ export default function Families({
           </p>
         }
         actions={
-          <div className="lab-tools">
+          <div className="lab-tools site:flex site:items-center site:gap-5.5 site:pt-1.5">
             <Switch
               size="compact"
               label={
@@ -151,7 +151,7 @@ export default function Families({
         <>
           <section className="task-example">
             <SectionHeader
-              className="section-heading"
+              className="section-heading site:flex site:items-center site:justify-between site:gap-2.5"
               title={t('Project tasks', '项目任务')}
               actions={
                 <Link
@@ -164,7 +164,7 @@ export default function Families({
               }
             />
             <Tasks key={version + (zh ? 'zh' : 'en')} locale={zh ? 'zh' : 'en'} />
-            <p className="task-instructions">
+            <p className="task-instructions site:text-muted-foreground site:text-label site:leading-[1.65] site:mt-3.5 site:mr-0.5 site:mb-3.5 site:ml-0.5">
               {t(
                 'Double-click a task name to edit. Drag a column grip to reorder or group. Open a row menu for actions. Changes stay in this example.',
                 '双击任务名编辑。拖动列柄可重新排序或分组，打开行菜单可更新进度。所有改动仅在本示例中生效。',
@@ -188,7 +188,7 @@ export default function Families({
       ) : (
         <section
           aria-label={t('Input patterns', '输入交互')}
-          className="examples-grid inputs-grid"
+          className="examples-grid inputs-grid site:grid site:gap-4"
           key={version}
         >
           {patterns.map(({ name, Example, en, zh, api }) => (
@@ -198,13 +198,15 @@ export default function Families({
                   {t(en, zh)}
                 </Link>
               </h2>
-              <code className="pattern-api">{api}</code>
+              <code className="pattern-api site:mt-1 site:text-caption site:text-muted-foreground">
+                {api}
+              </code>
               <Demo name={name} component={Example} />
             </Surface>
           ))}
         </section>
       )}
-      <div className="family-links">
+      <div className="family-links site:flex site:items-center site:gap-y-2.5 site:gap-x-6 site:flex-wrap site:mt-6.5">
         <Link
           variant="plain"
           className="family-link"

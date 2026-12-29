@@ -15,11 +15,11 @@ import { cn } from '../../../lib/utils.js';
 
 // These actions are shared by the table and its standalone sort control.
 export const dataButtonClassName =
-  'mp-data-button mp:[font:inherit] mp:[background:none] mp:border-0 mp:py-0 mp:px-[8px] mp:inline-flex mp:items-center mp:justify-center mp:gap-[6px] mp:min-w-0 mp:min-h-[32px] mp:text-inherit mp:cursor-pointer mp:relative mp:isolate mp:[touch-action:manipulation]';
+  'mp-data-button mp:[font:inherit] mp:[background:none] mp:border-0 mp:py-0 mp:px-2 mp:inline-flex mp:items-center mp:justify-center mp:gap-1.5 mp:min-w-0 mp:min-h-field-sm mp:text-inherit mp:cursor-pointer mp:relative mp:isolate mp:[touch-action:manipulation]';
 const pageClassName =
-  'mp-data-page mp:relative mp:isolate mp:flex-[0_0_32px] mp:grid mp:place-items-center mp:w-[32px] mp:h-[32px] mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer mp:[touch-action:manipulation]';
+  'mp-data-page mp:relative mp:isolate mp:flex-[0_0_32px] mp:grid mp:place-items-center mp:w-field-sm mp:h-field-sm mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer mp:[touch-action:manipulation]';
 const progressVariants = cva(
-  'mp-data-progress mp:flex mp:items-center mp:gap-[8px] mp:min-w-0 mp:w-full mp:text-muted-foreground mp:text-[12px] mp:font-[500] mp:leading-[1.2] mp:font-number mp:tabular-nums',
+  'mp-data-progress mp:flex mp:items-center mp:gap-2 mp:min-w-0 mp:w-full mp:text-muted-foreground mp:text-caption mp:font-medium mp:leading-control mp:font-number mp:tabular-nums',
   {
     variants: {
       status: {
@@ -254,7 +254,7 @@ export function MorphicPagination({
       {...feedbackKeyboard}
       aria-label={chinese ? '分页' : 'Pagination'}
       className={cn(
-        'mp-data-pagination mp:box-border mp:flex mp:flex-wrap mp:min-w-0 mp:items-center mp:gap-[2px] mp:w-fit mp:max-w-full mp:text-foreground mp:font-sans mp:font-[600] mp:text-[13px] mp:leading-none',
+        'mp-data-pagination mp:box-border mp:flex mp:flex-wrap mp:min-w-0 mp:items-center mp:gap-0.5 mp:w-fit mp:max-w-full mp:text-foreground mp:font-sans mp:font-semibold mp:text-label mp:leading-none',
         className,
       )}
       style={cornerStyle(superellipse)}
@@ -299,7 +299,7 @@ export function MorphicPagination({
                       <span className="mp-data-page-ink" />
                     </SharedElement>
                   )}
-                  <span className="mp-data-page-label mp:relative mp:z-[1]">{item}</span>
+                  <span className="mp-data-page-label mp:relative mp:z-1">{item}</span>
                 </button>
               ) : (
                 <span
@@ -388,7 +388,7 @@ export function MorphicProgress({
     >
       <span
         data-slot="progress-track"
-        className="mp-data-progress-track mp:flex-[1_1_48px] mp:min-w-[32px] mp:h-[4px] mp:overflow-hidden mp:rounded-[999px] mp:bg-track"
+        className="mp-data-progress-track mp:flex-[1_1_48px] mp:min-w-field-sm mp:h-[4px] mp:overflow-hidden mp:rounded-[999px] mp:bg-track"
         aria-hidden="true"
       >
         <span

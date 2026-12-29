@@ -1,6 +1,20 @@
 /* Opt-in for apps that want Morphic roles in their own Tailwind v4 utilities.
    Resolve inherited roles where a utility paints, including inside a portal. */
 @theme inline {
+  /* Keep hit areas and field geometry in pixels. Text inside controls scales
+     with the host root size. Fixed-size metadata uses the pixel roles below. */
+  --spacing-control: 44px;
+  --spacing-control-sm: 36px;
+  --spacing-field: 48px;
+  --spacing-field-sm: 32px;
+  --text-note: 0.75rem;
+  --text-control-sm: 0.8125rem;
+  --text-copy: 0.875rem;
+  --text-control: 0.9rem;
+  --leading-control: 1.2;
+  --leading-label: 1.4;
+  --leading-copy: 1.5;
+  --font-weight-emphasis: 650;
   --text-caption: 12px;
   --text-label: 13px;
   --text-body: 14px;

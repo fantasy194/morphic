@@ -28,6 +28,8 @@ try {
     'dist/core/index.js',
     'dist/styles.css',
     'dist/styles.css.d.ts',
+    'dist/tailwind.css',
+    'dist/tailwind.css.d.ts',
     'LICENSE',
     'llms.txt',
     'llms-full.txt',
@@ -91,6 +93,7 @@ try {
         "import { fillet } from '@fantasy194/morphic/core';",
         "const css = readFileSync(new URL(import.meta.resolve('@fantasy194/morphic/styles.css')), 'utf8');",
         "assert.ok(css.includes('.mp-rolling-number') && !css.includes('@import'));",
+        "assert.ok(!css.includes('--tw-') && !css.includes('@layer base {'));",
         "for (const selector of ['.mp-icon','.mp-text-transition','.mp-cal-panel','.mp-chart','.mp-timeline','.mp-split-pane','.mp-section-header','.mp-loading']) assert.ok(css.includes(selector), selector);",
         "for (const token of ['--mp-feedback','--mp-floating-border','.mp-input-glide','--mp-floating','--mp-focus-wash','.mp-focus-contour__wash','--mp-motion','--mp-motion-ink','--mp-primary','--mp-primary-ink','--mp-code-font','.mp-data-row','.mp-liquid-field']) assert.ok(css.includes(token), token);",
         "for (const name of ['violet','blue','teal','aqua','cyan','amber','rose','slate']) assert.ok(css.includes(\"[data-mp-palette='\" + name + \"']\"), name);",
@@ -106,6 +109,36 @@ try {
       ].join('\n'),
     );
     node(dir, ['test.mjs']);
+    // The package renders without Tailwind. Also check the opt-in export in
+    // the same isolated app, resolving the CSS through package.json exports.
+    await save(
+      'theme.css',
+      [
+        '@import "@fantasy194/morphic/tailwind.css";',
+        '@tailwind utilities source(none);',
+        '@source inline("bg-primary text-foreground bg-card h-field-sm min-h-control font-control text-copy");',
+      ].join('\n'),
+    );
+    node(dir, [
+      join(root, 'node_modules/@tailwindcss/cli/dist/index.mjs'),
+      '-i',
+      'theme.css',
+      '-o',
+      'host.css',
+    ]);
+    const host = await readFile(join(dir, 'host.css'), 'utf8');
+    for (const value of [
+      'var(--mp-primary, var(--mp-accent))',
+      'var(--mp-text)',
+      'var(--mp-panel)',
+      'var(--mp-control-font, var(--mp-font, inherit))',
+      'height: 32px',
+      'min-height: 44px',
+      'font-size: 0.875rem',
+    ]) {
+      assert.ok(host.includes(value), 'Missing opt-in Tailwind role ' + value);
+    }
+    assert.doesNotMatch(host, /@import|\.mp-button|@layer base\s*\{/);
     console.log(
       'Installed ' +
         pack.filename +

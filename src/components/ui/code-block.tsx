@@ -316,19 +316,19 @@ export function CodeBlock({
   return (
     <div
       data-slot="code-block"
-      className="mp-code-block mp:box-border mp:w-full mp:min-w-0 mp:overflow-hidden mp:text-[14px] mp:bg-[var(--mp-code-bg,#21202c)] mp:text-[color:var(--mp-code-ink,#f0ecfc)]"
+      className="mp-code-block mp:box-border mp:w-full mp:min-w-0 mp:overflow-hidden mp:text-body mp:bg-[var(--mp-code-bg,#21202c)] mp:text-[color:var(--mp-code-ink,#f0ecfc)]"
       style={cornerStyle(superellipse)}
     >
       <div
         data-slot="code-block-header"
-        className="mp-code-label mp:flex mp:items-center mp:justify-between mp:gap-[12px]"
+        className="mp-code-label mp:flex mp:items-center mp:justify-between mp:gap-3"
       >
         <span data-slot="code-block-label">{label}</span>
         <CopyButton text={code} key={code} language={language} />
       </div>
       <pre
         data-slot="code-block-viewport"
-        className="mp:m-0 mp:max-w-full mp:overflow-auto mp:p-[20px]"
+        className="mp:m-0 mp:max-w-full mp:overflow-auto mp:p-5"
         tabIndex={0}
         aria-label={language === 'zh' ? label + ' 代码' : label + ' code'}
         data-mp-code-wrap={wrap ? '' : undefined}

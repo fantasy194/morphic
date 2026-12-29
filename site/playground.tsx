@@ -70,7 +70,7 @@ function SuperellipseControl({ value, onChange }: { value: number; onChange: (n:
   const [draft, setDraft] = useState<string | null>(null);
   const limits = { min: 2, max: 5, step: 0.1 };
   return (
-    <div className="shape-control">
+    <div className="shape-control site:grid site:gap-4.5 site:items-center">
       <Slider
         label={t('Superellipse', '超椭圆')}
         {...limits}
@@ -200,7 +200,7 @@ export default function Example() {
             )}
           </p>
         </div>
-        <div className="lab-tools">
+        <div className="lab-tools site:flex site:items-center site:gap-5.5 site:pt-1.5">
           <Switch
             size="compact"
             label={
@@ -234,11 +234,11 @@ export default function Example() {
         as="section"
         radius={28}
         bordered={false}
-        className="lab"
+        className="lab site:grid site:overflow-hidden"
         aria-label={t('Physics lab', '物理实验室')}
       >
         <div className="stage">
-          <div className="stage-header">
+          <div className="stage-header site:flex site:items-center site:justify-between site:gap-2.5">
             <RadioGroup
               segmented
               label={t('Renderer', '渲染模式')}
@@ -268,7 +268,7 @@ export default function Example() {
                 },
               ]}
             />
-            <div className="stage-actions">
+            <div className="stage-actions site:flex site:items-center site:gap-2">
               <Tooltip content={fieldLabel}>
                 <Button
                   size="compact"
@@ -298,12 +298,12 @@ export default function Example() {
             {({ overlap, neck }) => {
               const joined = neck !== null || overlap === 'partial';
               return (
-                <div className="stage-footer">
-                  <span>
+                <div className="stage-footer site:flex site:items-center site:justify-between site:gap-2.5 site:text-caption site:font-semibold">
+                  <span className="site:flex site:items-center site:gap-1.75">
                     <Icon name="move-horizontal" size={17} />
                     {t('Drag to separate', '拖动分离')}
                   </span>
-                  <span className="lab-status">
+                  <span className="lab-status site:flex site:items-center site:gap-1.75">
                     <i />
                     {overlap === 'full'
                       ? t('Fully merged', '完全融合')
@@ -324,8 +324,8 @@ export default function Example() {
             }}
           </FusionField>
         </div>
-        <div className="parameters">
-          <div className="params-head">
+        <div className="parameters site:flex site:flex-col site:justify-between">
+          <div className="params-head site:flex site:items-center site:justify-between">
             <Select
               label={t('Material', '材质')}
               value={preset?.value ?? 'custom'}
@@ -394,7 +394,7 @@ export default function Example() {
             value={material.damping}
             onValueChange={(damping) => onChange({ ...material, damping })}
           />
-          <div className="feedback-control">
+          <div className="feedback-control site:grid site:gap-4.5 site:items-center">
             <Slider
               label={t('Press feedback', '按压力度')}
               min={0}
@@ -422,13 +422,13 @@ export function Playground(props: LabProps) {
     <>
       <Lab {...props} />
       <section className="highlights" aria-labelledby="featured">
-        <div className="section-heading">
+        <div className="section-heading site:flex site:items-center site:justify-between site:gap-2.5">
           <h2 id="featured">{t('Components', '组件体验')}</h2>
           <Link variant="plain" href="#/components" endIcon={<Icon name="arrow-right" size={16} />}>
             {t(`All ${components.length} components`, `查看全部 ${components.length} 个组件`)}
           </Link>
         </div>
-        <div className="examples-grid">
+        <div className="examples-grid site:grid site:gap-4">
           {Object.entries(featured).map(([name, Example]) => (
             <Surface as="article" radius={16} key={name}>
               <h3>

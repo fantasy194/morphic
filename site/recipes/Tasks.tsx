@@ -110,7 +110,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         render: (row) => (
           <span className="task-name mp:grid mp:gap-0.5 mp:leading-[1.3]">
             <Tooltip content={row.title} overflowOnly>
-              <strong tabIndex={0} className="mp:font-[650] mp:truncate">
+              <strong tabIndex={0} className="mp:font-emphasis mp:truncate">
                 {row.title}
               </strong>
             </Tooltip>
@@ -238,7 +238,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
       }}
       renderDetails={(row) => (
         <div className="task-details mp:flex mp:gap-y-3 mp:gap-x-6 mp:flex-wrap mp:items-baseline mp:pt-2 mp:pr-0 mp:pb-2 mp:pl-0 mp:text-label">
-          <strong className="mp:font-[650]">
+          <strong className="mp:font-emphasis">
             {zh ? '任务动态' : 'Activity'} · {row.id}
           </strong>
           <ol className="mp:flex mp:flex-wrap mp:gap-y-2 mp:gap-x-4.5 mp:m-0 mp:p-0 mp:list-none">

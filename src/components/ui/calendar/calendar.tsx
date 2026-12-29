@@ -100,7 +100,7 @@ export interface CalendarClassNames {
 }
 
 const calendarFontClass =
-  'mp:box-border mp:text-foreground mp:font-control mp:font-medium mp:not-italic mp:text-[0.875rem] mp:leading-[1.45] mp:tabular-nums';
+  'mp:box-border mp:text-foreground mp:font-control mp:font-medium mp:not-italic mp:text-copy mp:leading-[1.45] mp:tabular-nums';
 
 interface CalendarBaseProps {
   /** Accessible name of this date or time field. */
@@ -624,7 +624,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
         <div className={showMultiple ? 'mp-cal-selection' : undefined}>
           <div
             className={cn(
-              'mp-cal-status mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-[0.8125rem] mp:text-muted-foreground mp:[overflow-wrap:anywhere]',
+              'mp-cal-status mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-control-sm mp:text-muted-foreground mp:wrap-anywhere',
               classNames?.status,
             )}
             data-slot="calendar-status"
@@ -1127,7 +1127,7 @@ export function Calendar(props: CalendarProps) {
       {signal && (
         <span
           role="alert"
-          className="mp-cal-error mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-[0.8125rem] mp:[overflow-wrap:anywhere]"
+          className="mp-cal-error mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-control-sm mp:wrap-anywhere"
           data-slot="calendar-error"
           id={id + '-error'}
         >

@@ -25,10 +25,10 @@ type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
 export type SwitchSize = 'default' | 'compact';
 
 const switchVariants = cva(
-  'mp-switch mp:inline-flex mp:items-center mp:min-h-[44px] mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+  'mp-switch mp:inline-flex mp:items-center mp:min-h-control mp:text-foreground mp:cursor-pointer mp:text-control mp:leading-label mp:font-control',
   {
     variants: {
-      size: { default: 'mp:gap-[0.55rem]', compact: 'mp-switch--compact mp:gap-1 mp:text-[0.8125rem]' },
+      size: { default: 'mp:gap-[0.55rem]', compact: 'mp-switch--compact mp:gap-1 mp:text-control-sm' },
     },
     defaultVariants: { size: 'default' },
   },
@@ -148,7 +148,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
           onCheckedChange?.(next);
         }}
         className={cn(
-          'mp-switch__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:h-[44px] mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]',
+          'mp-switch__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:h-control mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]',
           className,
         )}
       >

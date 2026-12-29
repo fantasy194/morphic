@@ -637,7 +637,7 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
           <div
             {...feedbackKeyboard}
             data-slot="composer-suggestions"
-            className="mp-ai-composer__suggestions mp:relative mp:z-[4] mp:flex mp:flex-wrap mp:items-center mp:gap-[8px] mp:mb-[12px]"
+            className="mp-ai-composer__suggestions mp:relative mp:z-[4] mp:flex mp:flex-wrap mp:items-center mp:gap-2 mp:mb-3"
             role="group"
             aria-label={suggestionsLabel}
           >
@@ -646,7 +646,7 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
                 key={suggestion.id}
                 type="button"
                 data-slot="composer-suggestion"
-                className="mp-ai-composer__suggestion mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[7px] mp:min-w-0 mp:max-w-full mp:h-[44px] mp:px-[15px] mp:py-0 mp:text-foreground mp:cursor-pointer"
+                className="mp-ai-composer__suggestion mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[7px] mp:min-w-0 mp:max-w-full mp:h-control mp:px-[15px] mp:py-0 mp:text-foreground mp:cursor-pointer"
                 data-mp-in-flight={
                   flight?.suggestion.id === suggestion.id && !motion.reducedMotion ? '' : undefined
                 }

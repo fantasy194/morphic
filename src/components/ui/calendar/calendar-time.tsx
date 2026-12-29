@@ -36,7 +36,7 @@ export function CalendarTime({
   }
   return (
     <div
-      className={cn('mp-cal-clock mp:flex-1 mp:font-semibold mp:text-[0.8125rem]', classNames?.clock)}
+      className={cn('mp-cal-clock mp:flex-1 mp:font-semibold mp:text-control-sm', classNames?.clock)}
       data-slot="calendar-clock"
       role="group"
       aria-label={label}

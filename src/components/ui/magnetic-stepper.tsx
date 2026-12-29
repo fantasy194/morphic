@@ -152,7 +152,7 @@ function StepperAction({
     <button
       type="button"
       data-slot={increase ? 'magnetic-stepper-increase' : 'magnetic-stepper-decrease'}
-      className="mp-magnetic-stepper__button mp:relative mp:z-[1] mp:grid mp:place-items-center mp:w-[44px] mp:h-[44px] mp:p-0 mp:text-foreground mp:cursor-pointer"
+      className="mp-magnetic-stepper__button mp:relative mp:z-1 mp:grid mp:place-items-center mp:w-control mp:h-control mp:p-0 mp:text-foreground mp:cursor-pointer"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
@@ -315,7 +315,7 @@ export const MagneticStepper = React.forwardRef<HTMLInputElement, MagneticSteppe
         <div
           ref={control}
           data-slot="magnetic-stepper-control"
-          className="mp-magnetic-stepper__control mp:relative mp:isolate mp:grid mp:items-center mp:min-w-0 mp:min-h-[48px]"
+          className="mp-magnetic-stepper__control mp:relative mp:isolate mp:grid mp:items-center mp:min-w-0 mp:min-h-field"
           data-disabled={disabled ? '' : undefined}
           onPointerEnter={(event) => {
             if (event.pointerType !== 'touch') setHovered(true);
@@ -334,7 +334,7 @@ export const MagneticStepper = React.forwardRef<HTMLInputElement, MagneticSteppe
           />
           <span
             data-slot="magnetic-stepper-editor"
-            className="mp-magnetic-stepper__editor mp:relative mp:z-[1] mp:flex mp:items-center mp:justify-center mp:min-w-0 mp:min-h-[44px]"
+            className="mp-magnetic-stepper__editor mp:relative mp:z-1 mp:flex mp:items-center mp:justify-center mp:min-w-0 mp:min-h-control"
           >
             <input
               data-slot="magnetic-stepper-input"
@@ -345,7 +345,7 @@ export const MagneticStepper = React.forwardRef<HTMLInputElement, MagneticSteppe
               type="text"
               inputMode="decimal"
               role="spinbutton"
-              className="mp-magnetic-stepper__input mp:box-border mp:w-full mp:min-w-0 mp:h-[44px] mp:px-[6px] mp:py-0 mp:bg-transparent mp:text-foreground mp:text-center"
+              className="mp-magnetic-stepper__input mp:box-border mp:w-full mp:min-w-0 mp:h-control mp:px-1.5 mp:py-0 mp:bg-transparent mp:text-foreground mp:text-center"
               value={draft}
               disabled={disabled}
               readOnly={readOnly}
@@ -416,7 +416,7 @@ export const MagneticStepper = React.forwardRef<HTMLInputElement, MagneticSteppe
             {unit && (
               <span
                 data-slot="magnetic-stepper-unit"
-                className="mp-magnetic-stepper__unit mp:flex-[0_0_auto] mp:pr-[12px] mp:text-muted-foreground mp:text-[0.8125rem]"
+                className="mp-magnetic-stepper__unit mp:flex-[0_0_auto] mp:pr-3 mp:text-muted-foreground mp:text-control-sm"
                 aria-hidden="true"
               >
                 {unit}

@@ -11,8 +11,8 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const transitionStepVariants = cva('mp:flex-[1_1_0] mp:min-w-0 mp:[overflow-wrap:anywhere] mp:text-center', {
-  variants: { active: { true: 'mp:text-foreground mp:font-[600]', false: '' } },
+const transitionStepVariants = cva('mp:flex-[1_1_0] mp:min-w-0 mp:wrap-anywhere mp:text-center', {
+  variants: { active: { true: 'mp:text-foreground mp:font-semibold', false: '' } },
 });
 
 /** Measures the drawing area so circles remain circular at every container width. */
@@ -191,7 +191,7 @@ export function GooeyDraggable({
         <svg
           viewBox={`0 0 ${width} 136`}
           data-slot="liquid-draggable-paint"
-          className="mp-liquid-drag-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:relative mp:z-[2] mp:h-[136px]"
+          className="mp-liquid-drag-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:relative mp:z-2 mp:h-[136px]"
           aria-hidden="true"
           focusable="false"
         >
@@ -230,7 +230,7 @@ export function GooeyDraggable({
           <button
             type="button"
             data-slot="liquid-draggable-handle"
-            className="mp-liquid-drag-hit mp:absolute mp:z-[1] mp:box-border mp:w-[46px] mp:h-[46px] mp:p-0"
+            className="mp-liquid-drag-hit mp:absolute mp:z-1 mp:box-border mp:w-[46px] mp:h-[46px] mp:p-0"
             style={{ left: `${x}px`, top: `${y}px` }}
             aria-label={selected ? text.detach : text.attach}
             aria-describedby={statusId}
@@ -326,7 +326,7 @@ export function GooeyDraggable({
       </div>
       <div
         data-slot="liquid-draggable-caption"
-        className="mp-liquid-drag-caption mp:flex mp:justify-between mp:gap-[16px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.4]"
+        className="mp-liquid-drag-caption mp:flex mp:justify-between mp:gap-4 mp:text-muted-foreground mp:text-note mp:leading-label"
       >
         <span>{label}</span>
         <span>{targetLabel}</span>
@@ -334,7 +334,7 @@ export function GooeyDraggable({
       <p
         id={statusId}
         data-slot="liquid-draggable-status"
-        className="mp-liquid-drag-status mp:mt-[8px] mp:mx-0 mp:mb-0 mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.5]"
+        className="mp-liquid-drag-status mp:mt-2 mp:mx-0 mp:mb-0 mp:text-muted-foreground mp:text-note mp:leading-copy"
         aria-live="polite"
       >
         {description}. {text.instructions}
@@ -390,7 +390,7 @@ export function LiquidTransition({
       <svg
         viewBox={`0 0 ${width} 48`}
         data-slot="liquid-transition-paint"
-        className="mp-liquid-transition-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:h-[48px]"
+        className="mp-liquid-transition-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:h-field"
         aria-hidden="true"
         focusable="false"
       >
@@ -441,7 +441,7 @@ export function LiquidTransition({
       <ol
         data-slot="liquid-transition-steps"
         aria-label={label}
-        className="mp-liquid-transition-labels mp:flex mp:justify-between mp:gap-[4px] mp:pt-[4px] mp:px-0 mp:pb-0 mp:m-0 mp:list-none mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.35]"
+        className="mp-liquid-transition-labels mp:flex mp:justify-between mp:gap-1 mp:pt-1 mp:px-0 mp:pb-0 mp:m-0 mp:list-none mp:text-muted-foreground mp:text-note mp:leading-[1.35]"
       >
         {steps.map((stepName, i) => (
           <li
@@ -457,7 +457,7 @@ export function LiquidTransition({
               <button
                 type="button"
                 data-slot="liquid-transition-trigger"
-                className="mp-liquid-transition-step mp:relative mp:box-border mp:w-full mp:max-w-full mp:min-h-[32px] mp:p-[4px] mp:cursor-pointer"
+                className="mp-liquid-transition-step mp:relative mp:box-border mp:w-full mp:max-w-full mp:min-h-field-sm mp:p-1 mp:cursor-pointer"
                 disabled={disabledSteps.includes(i)}
                 aria-current={i === index ? 'step' : undefined}
                 onClick={(event) => onStepSelect(i, event)}

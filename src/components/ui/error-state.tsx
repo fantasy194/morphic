@@ -11,10 +11,10 @@ import { useMotion } from '../../motion/provider.js';
 import { TextTransition } from './text-transition.js';
 
 const errorStateVariants = cva(
-  'mp-error-state mp:box-border mp:flex mp:min-h-[168px] mp:min-w-0 mp:w-full mp:flex-col mp:items-center mp:justify-center mp:gap-[12px] mp:border mp:border-border mp:bg-card mp:p-[24px] mp:text-center mp:font-sans mp:text-[0.875rem] mp:leading-[1.5] mp:text-foreground',
+  'mp-error-state mp:box-border mp:flex mp:min-h-[168px] mp:min-w-0 mp:w-full mp:flex-col mp:items-center mp:justify-center mp:gap-3 mp:border mp:border-border mp:bg-card mp:p-6 mp:text-center mp:font-sans mp:text-copy mp:leading-copy mp:text-foreground',
   {
     variants: {
-      size: { default: '', compact: 'mp:min-h-0 mp:gap-[8px] mp:border-0 mp:bg-transparent mp:p-0' },
+      size: { default: '', compact: 'mp:min-h-0 mp:gap-2 mp:border-0 mp:bg-transparent mp:p-0' },
     },
   },
 );
@@ -93,7 +93,7 @@ export function ErrorState({
       </span>
       <div
         data-slot="error-state-copy"
-        className="mp-error-state__copy mp:grid mp:min-w-0 mp:max-w-[42ch] mp:gap-[4px] mp:[overflow-wrap:anywhere]"
+        className="mp-error-state__copy mp:grid mp:min-w-0 mp:max-w-[42ch] mp:gap-1 mp:wrap-anywhere"
         role="alert"
       >
         {heading != null && (

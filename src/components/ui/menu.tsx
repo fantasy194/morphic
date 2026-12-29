@@ -406,7 +406,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
       <BaseMenu.Trigger
         ref={triggerRef}
         className={cn(
-          'mp-radial-trigger mp:inline-grid mp:place-items-center mp:flex-none mp:w-[48px] mp:h-[48px] mp:p-0 mp:border-0 mp:rounded-[50%] mp:bg-brand mp:text-brand-foreground',
+          'mp-radial-trigger mp:inline-grid mp:place-items-center mp:flex-none mp:w-field mp:h-field mp:p-0 mp:border-0 mp:rounded-[50%] mp:bg-brand mp:text-brand-foreground',
           classNames?.trigger,
           className,
         )}
@@ -535,7 +535,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
                     item={item}
                     select={select}
                     className={cn(
-                      'mp-radial-item mp:absolute mp:grid mp:place-items-center mp:box-border mp:w-[44px] mp:h-[44px] mp:border-0 mp:rounded-[50%] mp:text-brand-foreground mp:bg-transparent mp:cursor-pointer mp:select-none',
+                      'mp-radial-item mp:absolute mp:grid mp:place-items-center mp:box-border mp:w-control mp:h-control mp:border-0 mp:rounded-[50%] mp:text-brand-foreground mp:bg-transparent mp:cursor-pointer mp:select-none',
                       classNames?.item,
                     )}
                     aria-label={item.label}
@@ -587,7 +587,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
           >
             <BaseMenu.Popup
               className={cn(
-                'mp-menu-popup mp:min-w-[175px] mp:max-w-[min(320px,calc(100vw-16px))] mp:max-h-[min(320px,var(--available-height,320px))] mp:p-[6px] mp:overflow-y-auto',
+                'mp-menu-popup mp:min-w-[175px] mp:max-w-[min(320px,calc(100vw-16px))] mp:max-h-[min(320px,var(--available-height,320px))] mp:p-1.5 mp:overflow-y-auto',
                 classNames?.popup,
               )}
               data-slot="menu-popup"
@@ -608,7 +608,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
                   item={item}
                   select={select}
                   className={cn(
-                    'mp-menu-item mp:flex mp:items-center mp:gap-[10px] mp:min-h-[44px] mp:box-border mp:px-[10px] mp:py-[8px] mp:text-foreground mp:text-[14px] mp:leading-[1.3] mp:outline-none mp:cursor-pointer mp:select-none',
+                    'mp-menu-item mp:flex mp:items-center mp:gap-2.5 mp:min-h-control mp:box-border mp:px-2.5 mp:py-2 mp:text-foreground mp:text-body mp:leading-[1.3] mp:outline-none mp:cursor-pointer mp:select-none',
                     classNames?.item,
                   )}
                 >

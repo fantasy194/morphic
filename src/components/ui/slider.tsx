@@ -189,7 +189,7 @@ function CompactSlider({ options, range }: { options: SliderProps; range: RangeS
     >
       <div
         data-slot="slider-header"
-        className="mp-slider__header mp:flex mp:items-center mp:justify-between mp:min-h-[22px] mp:gap-3 mp:text-[14px] mp:font-[630] mp:leading-[1.25]"
+        className="mp-slider__header mp:flex mp:items-center mp:justify-between mp:min-h-[22px] mp:gap-3 mp:text-body mp:font-[630] mp:leading-[1.25]"
       >
         <FieldLabel htmlFor={inputId} className={hideLabel ? 'mp-liquid-sr-only' : undefined}>
           {label}
@@ -197,7 +197,7 @@ function CompactSlider({ options, range }: { options: SliderProps; range: RangeS
         {showValue && (
           <span
             data-slot="slider-value"
-            className="mp-slider__value mp:flex-none mp:text-brand mp:text-[13px] mp:font-number mp:tabular-nums mp:font-[720]"
+            className="mp-slider__value mp:flex-none mp:text-brand mp:text-label mp:font-number mp:tabular-nums mp:font-[720]"
             aria-hidden="true"
           >
             {formatValue ? (

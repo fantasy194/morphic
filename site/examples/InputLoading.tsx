@@ -19,7 +19,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <div className="mp:w-full mp:grid mp:gap-13">
       <div className="mp:flex mp:items-center mp:flex-wrap mp:gap-y-1 mp:gap-x-3">
-        <span role="status" className="mp:me-auto mp:text-brand mp:text-body mp:font-[650]">
+        <span role="status" className="mp:me-auto mp:text-brand mp:text-body mp:font-emphasis">
           {busy ? (zh ? '查询中' : 'Searching') : zh ? '待查询' : 'Ready'}
         </span>
         <Switch label={zh ? '点阵' : 'Dots'} checked={dots} onCheckedChange={setDots} />

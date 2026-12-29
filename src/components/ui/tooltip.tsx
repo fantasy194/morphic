@@ -358,7 +358,7 @@ export function Tooltip({
             id={tooltipId}
             role="tooltip"
             className={cn(
-              'mp-tooltip-popup mp:box-border mp:max-w-[min(280px,calc(100vw-16px))] mp:max-h-[min(calc(100vh-16px),var(--available-height,calc(100vh-16px)))] mp:overflow-auto mp:px-[10px] mp:py-[8px] mp:border mp:border-solid mp:border-floating-border mp:bg-popover mp:text-foreground mp:font-sans mp:text-[0.8125rem] mp:leading-[1.45] mp:font-normal mp:not-italic mp:[overflow-wrap:anywhere]',
+              'mp-tooltip-popup mp:box-border mp:max-w-[min(280px,calc(100vw-16px))] mp:max-h-[min(calc(100vh-16px),var(--available-height,calc(100vh-16px)))] mp:overflow-auto mp:px-2.5 mp:py-2 mp:border mp:border-solid mp:border-floating-border mp:bg-popover mp:text-foreground mp:font-sans mp:text-control-sm mp:leading-[1.45] mp:font-normal mp:not-italic mp:wrap-anywhere',
               classNames?.popup,
             )}
             data-slot="tooltip-popup"

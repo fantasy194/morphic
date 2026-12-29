@@ -20,23 +20,23 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../../lib/utils.js';
 
 const selectTriggerVariants = cva(
-  'mp-select-trigger mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-[10px] mp:cursor-pointer mp:select-none mp:w-full mp:py-0 mp:pe-0',
+  'mp-select-trigger mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-2.5 mp:cursor-pointer mp:select-none mp:w-full mp:py-0 mp:pe-0',
   {
     variants: {
       size: {
-        default: 'mp:h-[48px] mp:ps-[17px] mp:text-[14px]',
-        compact: 'mp:h-[36px] mp:ps-[12px] mp:text-[13px]',
+        default: 'mp:h-field mp:ps-[17px] mp:text-body',
+        compact: 'mp:h-control-sm mp:ps-3 mp:text-label',
       },
     },
     defaultVariants: { size: 'default' },
   },
 );
 const selectItemClass =
-  'mp-select-item mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-[10px] mp:cursor-pointer mp:select-none mp:min-h-[44px] mp:px-[11px] mp:py-[8px] mp:text-[14px]';
+  'mp-select-item mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-2.5 mp:cursor-pointer mp:select-none mp:min-h-control mp:px-[11px] mp:py-2 mp:text-body';
 const selectNameClass = 'mp-select-name mp:relative mp:whitespace-nowrap mp:overflow-hidden mp:text-ellipsis';
-const selectListClass = 'mp-select-list mp:relative mp:isolate mp:box-border mp:overflow-y-auto mp:p-[6px]';
+const selectListClass = 'mp-select-list mp:relative mp:isolate mp:box-border mp:overflow-y-auto mp:p-1.5';
 const selectStatusClass =
-  'mp-select-status mp:flex mp:items-center mp:justify-between mp:gap-[8px] mp:px-[14px] mp:py-[9px] mp:text-[13px]';
+  'mp-select-status mp:flex mp:items-center mp:justify-between mp:gap-2 mp:px-3.5 mp:py-[9px] mp:text-label';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -522,7 +522,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
       <div
         ref={field}
         className={cn(
-          'mp-select-field mp:font-control mp:text-foreground mp:min-w-0 mp:relative mp:flex mp:flex-col mp:gap-[8px]',
+          'mp-select-field mp:font-control mp:text-foreground mp:min-w-0 mp:relative mp:flex mp:flex-col mp:gap-2',
           classNames?.root,
           className,
         )}
@@ -532,7 +532,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
         style={{ ...cornerStyle(superellipse), '--mp-open': p } as React.CSSProperties}
       >
         <BaseSelect.Label
-          className={cn('mp-select-label mp:px-[5px] mp:text-[13px] mp:font-semibold', classNames?.label)}
+          className={cn('mp-select-label mp:px-[5px] mp:text-label mp:font-semibold', classNames?.label)}
           data-slot="select-label"
         >
           {label}
@@ -670,7 +670,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               >
                 {searchEnabled && (
                   <div
-                    className={cn('mp-select-search mp:px-[10px] mp:pt-[10px] mp:pb-0', classNames?.search)}
+                    className={cn('mp-select-search mp:px-2.5 mp:pt-2.5 mp:pb-0', classNames?.search)}
                     data-slot="select-search"
                   >
                     <Input
@@ -773,7 +773,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                 {applyMode && (
                   <div
                     className={cn(
-                      'mp-select-actions mp:flex mp:justify-end mp:gap-[4px] mp:pt-[4px] mp:px-[6px] mp:pb-[8px]',
+                      'mp-select-actions mp:flex mp:justify-end mp:gap-1 mp:pt-1 mp:px-1.5 mp:pb-2',
                       classNames?.actions,
                     )}
                     data-slot="select-actions"

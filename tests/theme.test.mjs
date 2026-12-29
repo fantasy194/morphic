@@ -75,6 +75,13 @@ test('cn handles utility conflicts without merging host classes or discarding co
   );
   assert.equal(classes, 'host p-2 mp:text-foreground mp:p-4 mp:text-title p-4');
   assert.equal(
+    cn(
+      'mp:min-h-control mp:text-control mp:font-control mp:font-emphasis mp:leading-label',
+      'mp:min-h-10 mp:text-control-sm mp:leading-copy mp:font-bold',
+    ),
+    'mp:font-control mp:min-h-10 mp:text-control-sm mp:leading-copy mp:font-bold',
+  );
+  assert.equal(
     cn('mp:bg-accent', 'mp:hover:bg-brand', 'mp:bg-secondary'),
     'mp:hover:bg-brand mp:bg-secondary',
   );

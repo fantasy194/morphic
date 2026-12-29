@@ -5,7 +5,14 @@ import { extendTailwindMerge } from 'tailwind-merge';
 // Tailwind classes are owned by the application and must survive unchanged.
 const merge = extendTailwindMerge({
   prefix: 'mp',
-  extend: { theme: { text: ['caption', 'label', 'body', 'title'] } },
+  extend: {
+    theme: {
+      spacing: ['control', 'control-sm', 'field', 'field-sm'],
+      text: ['caption', 'label', 'body', 'title', 'note', 'control-sm', 'copy', 'control'],
+      leading: ['control', 'label', 'copy'],
+      'font-weight': ['emphasis'],
+    },
+  },
 });
 
 /** Combine conditional classes, keeping the last conflicting Morphic utility. */

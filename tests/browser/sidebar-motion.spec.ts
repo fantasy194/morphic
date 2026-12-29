@@ -222,8 +222,10 @@ test('first and last entries remain visible in the scrollable sidebar at a short
   await open(page, 'Icon', { width: 900, height: 520 });
   const sidebar = page.locator('.sidebar');
   const button = sidebar.getByRole('link', { name: 'Button', exact: true });
+  const provider = sidebar.getByRole('link', { name: 'Morphic Provider', exact: true });
   const icon = sidebar.getByRole('link', { name: 'Icon', exact: true });
   await icon.focus();
+  await focusStep(page, provider, 'Shift+Tab');
   await focusStep(page, button, 'Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-current', 'page');

@@ -31,17 +31,17 @@ export function SectionHeader({
       data-slot="section-header"
       {...props}
       className={cn(
-        'mp-section-header mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-start mp:justify-between mp:gap-x-[24px] mp:gap-y-[12px] mp:font-sans mp:text-foreground',
+        'mp-section-header mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-start mp:justify-between mp:gap-x-6 mp:gap-y-3 mp:font-sans mp:text-foreground',
         className,
       )}
     >
       <div
         data-slot="section-header-leading"
-        className="mp-section-header__leading mp:flex mp:min-w-0 mp:max-w-full mp:flex-[1_1_18rem] mp:flex-wrap mp:items-center mp:gap-x-[16px] mp:gap-y-[8px]"
+        className="mp-section-header__leading mp:flex mp:min-w-0 mp:max-w-full mp:flex-[1_1_18rem] mp:flex-wrap mp:items-center mp:gap-x-4 mp:gap-y-2"
       >
         <div
           data-slot="section-header-copy"
-          className="mp-section-header__copy mp:min-w-0 mp:max-w-full mp:flex-[0_1_auto] mp:[overflow-wrap:anywhere]"
+          className="mp-section-header__copy mp:min-w-0 mp:max-w-full mp:flex-[0_1_auto] mp:wrap-anywhere"
         >
           <Heading
             data-slot="section-header-title"
@@ -52,7 +52,7 @@ export function SectionHeader({
           {description != null && (
             <div
               data-slot="section-header-description"
-              className="mp-section-header__description mp:mt-[6px] mp:text-[0.9375rem] mp:leading-[1.5] mp:text-muted-foreground"
+              className="mp-section-header__description mp:mt-1.5 mp:text-[0.9375rem] mp:leading-copy mp:text-muted-foreground"
             >
               {description}
             </div>
@@ -61,7 +61,7 @@ export function SectionHeader({
         {navigation != null && (
           <div
             data-slot="section-header-navigation"
-            className="mp-section-header__navigation mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-[8px] mp:[overflow-wrap:anywhere]"
+            className="mp-section-header__navigation mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-2 mp:wrap-anywhere"
           >
             {navigation}
           </div>
@@ -69,7 +69,7 @@ export function SectionHeader({
         {context != null && (
           <div
             data-slot="section-header-context"
-            className="mp-section-header__context mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-[8px] mp:text-[0.875rem] mp:text-muted-foreground mp:[overflow-wrap:anywhere]"
+            className="mp-section-header__context mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-2 mp:text-copy mp:text-muted-foreground mp:wrap-anywhere"
           >
             {context}
           </div>
@@ -78,7 +78,7 @@ export function SectionHeader({
       {actions != null && (
         <div
           data-slot="section-header-actions"
-          className="mp-section-header__actions mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-[8px] mp:self-center mp:[overflow-wrap:anywhere]"
+          className="mp-section-header__actions mp:flex mp:min-w-0 mp:max-w-full mp:flex-wrap mp:items-center mp:gap-2 mp:self-center mp:wrap-anywhere"
         >
           {actions}
         </div>

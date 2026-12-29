@@ -14,7 +14,7 @@ import type { ChatComposerProps } from './composer.js';
 import { cn } from '../../../lib/utils.js';
 
 const composerActionClasses =
-  'mp:relative mp:box-border mp:grid mp:flex-[0_0_44px] mp:w-[44px] mp:h-[44px] mp:place-items-center mp:p-0 mp:text-foreground mp:cursor-pointer';
+  'mp:relative mp:box-border mp:grid mp:flex-[0_0_44px] mp:w-control mp:h-control mp:place-items-center mp:p-0 mp:text-foreground mp:cursor-pointer';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const fmt = (value: number) => Number(value.toFixed(3));
@@ -402,7 +402,7 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
       <div
         ref={controlRef}
         data-slot="composer-control"
-        className="mp-composer__control mp:relative mp:isolate mp:box-border mp:flex mp:items-center mp:w-full mp:min-h-[56px] mp:p-[6px]"
+        className="mp-composer__control mp:relative mp:isolate mp:box-border mp:flex mp:items-center mp:w-full mp:min-h-[56px] mp:p-1.5"
         data-disabled={disabled ? '' : undefined}
       >
         <svg
@@ -451,7 +451,7 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
           {...textareaProps}
           style={{ ...textareaProps.style, height: inputHeight, overflowY: scroll ? 'auto' : 'hidden' }}
           ref={textareaRef}
-          className="mp-composer__input mp:box-border mp:block mp:flex-[1_1_0] mp:w-0 mp:min-w-0 mp:min-h-[44px] mp:max-h-[132px] mp:mx-[4px] mp:my-0 mp:px-[6px] mp:py-[10px] mp:bg-transparent mp:text-foreground"
+          className="mp-composer__input mp:box-border mp:block mp:flex-[1_1_0] mp:w-0 mp:min-w-0 mp:min-h-control mp:max-h-[132px] mp:mx-1 mp:my-0 mp:px-1.5 mp:py-2.5 mp:bg-transparent mp:text-foreground"
           aria-label={label}
           aria-describedby={description}
           disabled={disabled}
@@ -514,7 +514,7 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
         <div
           id={errorId}
           data-slot="composer-error"
-          className="mp-composer__error mp:mt-[0.45rem] mp:mx-[0.75rem] mp:mb-0 mp:text-destructive mp:text-[0.8125rem] mp:leading-[1.4]"
+          className="mp-composer__error mp:mt-[0.45rem] mp:mx-[0.75rem] mp:mb-0 mp:text-destructive mp:text-control-sm mp:leading-label"
           role="status"
         >
           {errorMessage}

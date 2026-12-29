@@ -160,14 +160,14 @@ export function RefreshControl({
       data-slot="refresh-control"
       {...props}
       className={cn(
-        'mp-refresh mp:inline-flex mp:min-w-0 mp:max-w-full mp:items-center mp:gap-[4px] mp:font-sans mp:text-[0.75rem] mp:leading-[1.4] mp:text-foreground',
+        'mp-refresh mp:inline-flex mp:min-w-0 mp:max-w-full mp:items-center mp:gap-1 mp:font-sans mp:text-note mp:leading-label mp:text-foreground',
         className,
       )}
       data-mp-refresh=""
     >
       <div
         data-slot="refresh-control-copy"
-        className="mp-refresh__copy mp:flex mp:min-w-0 mp:flex-col mp:items-end mp:text-right mp:[overflow-wrap:anywhere]"
+        className="mp-refresh__copy mp:flex mp:min-w-0 mp:flex-col mp:items-end mp:text-right mp:wrap-anywhere"
       >
         <span
           className="mp-refresh__status"

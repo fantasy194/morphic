@@ -106,7 +106,9 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             : page === 'docs'
               ? 'Docs'
               : page === 'showcase'
-                ? studio ? t('Component studio', '组件工作台') : 'Showcase'
+                ? studio
+                  ? t('Component studio', '组件工作台')
+                  : 'Showcase'
                 : 'Liquid Motion';
     const example = component?.example;
     document.title = [heading, example && t(example.en, example.zh), 'Morphic'].filter(Boolean).join(' · ');
@@ -119,7 +121,9 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             ? `./docs/components/${family.id}.md`
             : './llms.txt'
           : page === 'showcase'
-            ? studio ? './docs/registry.md' : './docs/composition.md'
+            ? studio
+              ? './docs/registry.md'
+              : './docs/composition.md'
             : page === 'docs'
               ? './docs/getting-started.md'
               : './index.md';
@@ -140,25 +144,34 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
       >
         {t('Skip to content', '跳到正文')}
       </Link>
-      <header className="mast">
-        <div className="shell mast-inner">
-          <Link variant="plain" href="#/playground" className="wordmark">
+      <header className="mast site:border-b site:border-b-border site:bg-card">
+        <div className="shell mast-inner site:mx-auto site:flex site:items-center">
+          <Link
+            variant="plain"
+            href="#/playground"
+            className="wordmark site:gap-2.5 site:text-[23px] site:font-extrabold site:tracking-[-0.04em]"
+          >
             <BrandMark size={36} />
             Morphic
-            <span className="version">v{version}</span><span className="preview-label">Next</span>
+            <span className="version site:text-muted-foreground site:text-caption site:font-[580] site:tracking-normal site:mt-1.25">
+              v{version}
+            </span>
+            <span className="preview-label site:text-brand site:text-caption site:font-bold site:tracking-normal site:mt-1.25">
+              Next
+            </span>
           </Link>
           <Navigation label={t('Main', '主导航')} value={page} items={nav} />
-          <div className="tools">
+          <div className="tools site:flex site:items-center site:ml-auto site:gap-0.75">
             <Tooltip content={zh ? 'English' : '简体中文'}>
               <Button size="compact" iconLabel={zh ? 'English' : '简体中文'} onClick={toggleLocale}>
                 <Icon name="languages" size={19} />
               </Button>
             </Tooltip>
             <Appearance />
-            <span className="divider" />
+            <span className="divider site:w-px site:h-4.5 site:my-0 site:mx-3.5 site:bg-border" />
             <Link
               variant="plain"
-              className="github"
+              className="github site:text-body site:font-[670] site:gap-1.25 site:min-h-10"
               endIcon={<Icon name="arrow-up-right" size={15} />}
               aria-label="GitHub"
               href={repo}
@@ -170,7 +183,11 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           </div>
         </div>
       </header>
-      <main id="content" className={collection ? 'shell shell-collection' : 'shell'} tabIndex={-1}>
+      <main
+        id="content"
+        className={collection ? 'shell shell-collection site:mx-auto' : 'shell site:mx-auto'}
+        tabIndex={-1}
+      >
         {page === 'playground' && (
           <Playground
             feedback={feedback}
@@ -183,7 +200,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         )}
         <Suspense
           fallback={
-            <div className="route-progress">
+            <div className="route-progress site:text-muted-foreground site:py-12.5 site:min-h-[55vh]">
               <LoadingIndicator label={t('Loading…', '加载中…')} />
             </div>
           }
@@ -200,8 +217,8 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           {page === 'showcase' && (studio ? <Studio /> : <Showcase />)}
         </Suspense>
       </main>
-      <footer className="shell foot">
-        <span>
+      <footer className="shell foot site:mx-auto site:flex site:items-center site:flex-wrap">
+        <span className="site:flex site:items-center site:mr-auto site:gap-1.5">
           <BrandMark size={23} />
           Morphic ·{' '}
           <Link variant="plain" href="./LICENSE.txt">

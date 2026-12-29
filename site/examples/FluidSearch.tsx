@@ -35,7 +35,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           closeLabel: zh ? '关闭筛选' : 'Close filters',
           content: (
             <fieldset className="mp:[border:0] mp:m-0 mp:p-0 mp:grid mp:gap-3">
-              <legend className="mp:font-[650] mp:mb-2.5">{zh ? '显示状态' : 'Show status'}</legend>
+              <legend className="mp:font-emphasis mp:mb-2.5">{zh ? '显示状态' : 'Show status'}</legend>
               {statuses.map((item) => (
                 <Checkbox
                   key={item.id}

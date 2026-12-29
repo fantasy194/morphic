@@ -13,11 +13,11 @@ import { cornerStyle } from '../../lib/geometry/corners.js';
 type CheckboxRootProps = React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>;
 
 const checkboxVariants = cva(
-  'mp-checkbox mp:inline-flex mp:items-center mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+  'mp-checkbox mp:inline-flex mp:items-center mp:text-foreground mp:cursor-pointer mp:text-control mp:leading-label mp:font-control',
   {
     variants: {
       size: {
-        default: 'mp:min-h-[44px] mp:gap-[0.2rem]',
+        default: 'mp:min-h-control mp:gap-[0.2rem]',
         compact: 'mp-checkbox--compact mp:min-h-[28px] mp:gap-2',
       },
     },
@@ -92,7 +92,7 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
         onCheckedChange={request}
         className={cn(
           'mp-checkbox__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]',
-          size === 'compact' ? 'mp:w-[28px] mp:h-[28px]' : 'mp:w-[44px] mp:h-[44px]',
+          size === 'compact' ? 'mp:w-[28px] mp:h-[28px]' : 'mp:w-control mp:h-control',
           className,
         )}
       >

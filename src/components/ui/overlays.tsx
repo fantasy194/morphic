@@ -507,7 +507,7 @@ export function Dialog({
         />
         <BaseDialog.Viewport
           className={cn(
-            'mp-dialog-viewport mp:fixed mp:inset-0 mp:z-[1001] mp:grid mp:place-items-center mp:box-border mp:overflow-y-auto mp:p-[20px]',
+            'mp-dialog-viewport mp:fixed mp:inset-0 mp:z-[1001] mp:grid mp:place-items-center mp:box-border mp:overflow-y-auto mp:p-5',
             classNames?.viewport,
           )}
           data-slot="dialog-viewport"
@@ -526,7 +526,7 @@ export function Dialog({
         >
           <BaseDialog.Popup
             className={cn(
-              'mp-dialog-popup mp:w-[min(100%,470px)] mp:max-h-[min(680px,calc(100vh-40px))] mp:overflow-y-auto mp:p-[24px]',
+              'mp-dialog-popup mp:w-[min(100%,470px)] mp:max-h-[min(680px,calc(100vh-40px))] mp:overflow-y-auto mp:p-6',
               classNames?.popup,
             )}
             data-slot="dialog-popup"
@@ -561,7 +561,7 @@ export function Dialog({
             {description && (
               <BaseDialog.Description
                 className={cn(
-                  'mp-dialog-description mp:mt-[8px] mp:mb-0 mp:mx-0 mp:text-muted-foreground mp:text-[14px] mp:leading-[1.5]',
+                  'mp-dialog-description mp:mt-2 mp:mb-0 mp:mx-0 mp:text-muted-foreground mp:text-body mp:leading-copy',
                   classNames?.description,
                 )}
                 data-slot="dialog-description"

@@ -139,7 +139,7 @@ function ColumnReveal({
         id={id}
         ref={controlsRef}
         data-slot="table-column-controls"
-        className="mp-table-column-controls mp:flex mp:items-center mp:flex-wrap mp:gap-[6px] mp:min-w-0 mp:pt-[6px]"
+        className="mp-table-column-controls mp:flex mp:items-center mp:flex-wrap mp:gap-1.5 mp:min-w-0 mp:pt-1.5"
       >
         {children}
       </div>
@@ -566,7 +566,7 @@ export function useTableColumns({
         />
         <div
           data-slot="table-column-inner"
-          className="mp-table-column-inner mp:flex mp:items-center mp:justify-between mp:gap-[4px] mp:min-w-0"
+          className="mp-table-column-inner mp:flex mp:items-center mp:justify-between mp:gap-1 mp:min-w-0"
         >
           {content}
           <Tooltip
@@ -576,7 +576,7 @@ export function useTableColumns({
               type="button"
               {...feedbackKeyboard}
               data-slot="table-column-grip"
-              className="mp-table-column-grip mp:relative mp:isolate mp:inline-grid mp:place-items-center mp:flex-none mp:w-[32px] mp:h-[34px] mp:p-0 mp:border-0 mp:bg-transparent mp:text-muted-foreground mp:cursor-grab mp:[touch-action:none]"
+              className="mp-table-column-grip mp:relative mp:isolate mp:inline-grid mp:place-items-center mp:flex-none mp:w-field-sm mp:h-[34px] mp:p-0 mp:border-0 mp:bg-transparent mp:text-muted-foreground mp:cursor-grab mp:[touch-action:none]"
               aria-label={chinese ? `移动${column.label}列` : `Move ${column.label} column`}
               aria-describedby={instructionsId}
               aria-controls={columns.length > 1 ? controlsId : undefined}
@@ -624,14 +624,14 @@ export function useTableColumns({
       {...feedbackKeyboard}
       ref={zoneRef}
       data-slot="table-group-controls"
-      className="mp-table-group-zone mp:relative mp:isolate mp:py-[6px] mp:px-[8px] mp:min-w-0 mp:text-foreground mp:font-control mp:text-[0.8rem]"
+      className="mp-table-group-zone mp:relative mp:isolate mp:py-1.5 mp:px-2 mp:min-w-0 mp:text-foreground mp:font-control mp:text-[0.8rem]"
       data-mp-group-near={drag?.anchor ? '' : undefined}
       data-mp-group-preview={drag?.drop?.kind === 'group' ? '' : undefined}
       data-mp-reduced-motion={motion.reducedMotion ? '' : undefined}
       style={style}
     >
       <span className="mp-table-group-material" style={{ transform: `scaleX(${1 + glow * 0.008})` }} />
-      <div className="mp-table-group-main mp:flex mp:items-center mp:flex-wrap mp:gap-[6px] mp:min-w-0">
+      <div className="mp-table-group-main mp:flex mp:items-center mp:flex-wrap mp:gap-1.5 mp:min-w-0">
         <span className="mp-table-group-label mp:flex-[1_1_140px] mp:text-muted-foreground">
           {groupBy && groupLabel ? (
             chinese ? (
@@ -666,7 +666,7 @@ export function useTableColumns({
         <button
           type="button"
           data-slot="table-column-options"
-          className="mp-table-column-options mp:inline-flex mp:items-center mp:gap-[6px]"
+          className="mp-table-column-options mp:inline-flex mp:items-center mp:gap-1.5"
           aria-expanded={open}
           aria-controls={controlsId}
           aria-label={chinese ? '调整列顺序' : 'Reorder columns'}

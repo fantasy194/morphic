@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Host theme boundary</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --primary: #136446;
+        --primary-foreground: #fafcfb;
+        --background: #e4efeb;
+        --foreground: #192313;
+        --popover: #f4f9f5;
+        --border: #99bbaa;
+        --ring: #00331a;
+      }
+      .custom {
+        --primary: #6b2649;
+        --popover: #f8edf2;
+      }
+      @layer utilities {
+        .wide-control { min-width: 155px; }
+      }
+    </style>
+  </head>
+  <body>
+    <button id="native">Host</button>
+    <div id="root"></div>
+    <script type="module" src="./theme-scope.tsx"></script>
+  </body>
+</html>

@@ -58,7 +58,7 @@ export function SkeletonGroup({ label = 'Loading', className, children, ...props
       </span>
       <div
         data-slot="skeleton-group-content"
-        className="mp-skeleton-group__content mp:grid mp:gap-[10px]"
+        className="mp-skeleton-group__content mp:grid mp:gap-2.5"
         aria-hidden="true"
       >
         {children}

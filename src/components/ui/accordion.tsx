@@ -101,7 +101,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
           >
             <BaseAccordion.Trigger
               data-slot="accordion-trigger"
-              className="mp-accordion__trigger mp:relative mp:box-border mp:flex mp:items-center mp:justify-between mp:gap-4 mp:w-full mp:min-h-[52px] mp:px-4 mp:py-[0.8rem] mp:border-0 mp:text-inherit mp:bg-transparent mp:cursor-pointer mp:[font-family:inherit] mp:[line-height:inherit] mp:text-[0.9rem] mp:font-[650] mp:text-start"
+              className="mp-accordion__trigger mp:relative mp:box-border mp:flex mp:items-center mp:justify-between mp:gap-4 mp:w-full mp:min-h-[52px] mp:px-4 mp:py-[0.8rem] mp:border-0 mp:text-inherit mp:bg-transparent mp:cursor-pointer mp:[font-family:inherit] mp:[line-height:inherit] mp:text-control mp:font-emphasis mp:text-start"
               render={(elementProps, state) => (
                 <button {...elementProps}>
                   <span>{item.title}</span>
@@ -113,7 +113,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
           <BaseAccordion.Panel data-slot="accordion-panel" className="mp-accordion__panel mp:overflow-hidden">
             <div
               data-slot="accordion-content"
-              className="mp-accordion__content mp:px-4 mp:pb-4 mp:pt-0 mp:text-muted-foreground mp:text-[0.875rem] mp:leading-[1.55]"
+              className="mp-accordion__content mp:px-4 mp:pb-4 mp:pt-0 mp:text-muted-foreground mp:text-copy mp:leading-[1.55]"
             >
               {item.content}
             </div>
