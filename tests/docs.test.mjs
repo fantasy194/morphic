@@ -25,6 +25,11 @@ test('both READMEs and the installation guide point to the current Git tag', asy
 
 test('LLM index links to every component and every linked document exists', () => {
   const text = output('llms.txt');
+  for (const guide of [text, output('llms-full.txt')]) {
+    assert.match(guide, /r\/examples\.json/);
+    assert.match(guide, /palette="shadcn"/);
+    assert.match(guide, /Next preview is based on v/);
+  }
   assert.match(text, /^# Morphic\n\n> /);
   assert.equal(output('site/public/llms.txt'), text);
   assert.equal(output('site/public/llms-full.txt'), output('llms-full.txt'));

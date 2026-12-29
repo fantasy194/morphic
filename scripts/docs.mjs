@@ -59,7 +59,8 @@ function componentDeclarations(name, modules) {
   if (name === 'Icon') queue.push('iconNames');
   if (name === 'MorphicProvider') queue.push('morphicPalettes');
   if (name === 'Button') queue.push('buttonVariants');
-  if (name === 'InputGroup') queue.push('InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton');
+  if (name === 'InputGroup')
+    queue.push('InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton');
   if (name === 'Calendar') queue.push('formatCalendarRange');
   if (name === 'ActivityProvider') queue.push('usePageActivity');
   if (name === 'MorphicSortButton') queue.push('getRowActivationProps');
@@ -163,7 +164,8 @@ function verifyCatalog(catalog, modules) {
   const covered = new Set(['MotionProvider']);
   if (roots.has('SharedElement')) covered.add('SharedLayout');
   if (catalog.some(({ name }) => name === 'InputGroup')) {
-    for (const name of ['InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton']) covered.add(name);
+    for (const name of ['InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton'])
+      covered.add(name);
   }
   for (const { examples } of roots.values()) {
     for (const item of examples) {
@@ -190,14 +192,21 @@ export async function prepareDocs(root = projectRoot) {
   const catalog = JSON.parse(await read(root, 'site/catalog.json'));
   // The public barrel determines which declarations are documented. Explicit
   // re-exports must not make private module helpers into documentation pages.
-  const barrel = ts.createSourceFile('index.d.ts', await read(root, 'dist/index.d.ts'), ts.ScriptTarget.Latest, true);
+  const barrel = ts.createSourceFile(
+    'index.d.ts',
+    await read(root, 'dist/index.d.ts'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
   const exports = new Map();
   for (const statement of barrel.statements) {
     if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
     const path = statement.moduleSpecifier.text.match(/^\.\/([\w/-]+)\.js$/)?.[1];
     if (!path || path.includes('..')) throw new Error('Unexpected module path in the public barrel');
-    const names = statement.exportClause && ts.isNamedExports(statement.exportClause)
-      ? new Set(statement.exportClause.elements.map((element) => element.name.text)) : null;
+    const names =
+      statement.exportClause && ts.isNamedExports(statement.exportClause)
+        ? new Set(statement.exportClause.elements.map((element) => element.name.text))
+        : null;
     exports.set(path, names);
   }
   const declarationFiles = [...exports.keys()];
@@ -341,6 +350,10 @@ export async function prepareDocs(root = projectRoot) {
   }
   outputs.set('site/generated/api.json', JSON.stringify(api) + '\n');
 
+  const preview =
+    'This Next preview is based on v' +
+    pkg.version +
+    '. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.';
   const index = [
     '# Morphic',
     '',
@@ -357,6 +370,10 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
+    preview,
+    '',
+    'MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.',
+    '',
     'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     'For a compact desktop form, set density="compact" on Input (32px tall, native numeric size preserved) and size="compact" on Switch, RadioGroup or SegmentedControl. A compact Switch has a 32×18px track inside a 44×32px pointer target that grows to 44×44px on touch devices.',
@@ -368,7 +385,9 @@ export async function prepareDocs(root = projectRoot) {
       ') — installation, theme and the first component.',
     '- [Browser example](' + link('cdn.html') + ') — audio controls loaded from a GitHub tag via jsDelivr.',
     '- [Motion](' + link('docs/motion.md') + ') — shared settings, springs, layout, stagger and geometry.',
-    '- [Registry](' + link('docs/registry.md') + ') — install editable components and their examples with shadcn.',
+    '- [Registry](' +
+      link('docs/registry.md') +
+      ') — install editable components and their examples with shadcn.',
     '- [Design language](' + link('docs/design-language.md') + ') — interaction principles and guardrails.',
     '- [Morphic Input](' + link('docs/inputs.md') + ') — six patterns with stable text and native editing.',
     '- [Morphic Data](' +
@@ -407,6 +426,8 @@ export async function prepareDocs(root = projectRoot) {
       ', version ' +
       pkg.version +
       '. Generated from the guides, runnable examples and TypeScript declaration files.',
+    '',
+    preview,
     '',
     'The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.',
     '',
