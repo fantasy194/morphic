@@ -4,6 +4,10 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
+This Next preview is based on v0.10.1. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.
+
+MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.
+
 Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
 
 For a compact desktop form, set density="compact" on Input (32px tall, native numeric size preserved) and size="compact" on Switch, RadioGroup or SegmentedControl. A compact Switch has a 32×18px track inside a 44×32px pointer target that grows to 44×44px on touch devices.
@@ -13,6 +17,7 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 - [Getting started](https://fantasy194.github.io/morphic/docs/getting-started.md) — installation, theme and the first component.
 - [Browser example](https://fantasy194.github.io/morphic/cdn.html) — audio controls loaded from a GitHub tag via jsDelivr.
 - [Motion](https://fantasy194.github.io/morphic/docs/motion.md) — shared settings, springs, layout, stagger and geometry.
+- [Registry](https://fantasy194.github.io/morphic/docs/registry.md) — install editable components and their examples with shadcn.
 - [Design language](https://fantasy194.github.io/morphic/docs/design-language.md) — interaction principles and guardrails.
 - [Morphic Input](https://fantasy194.github.io/morphic/docs/inputs.md) — six patterns with stable text and native editing.
 - [Morphic Data](https://fantasy194.github.io/morphic/docs/data.md) — table contracts, a project task table and a calendar with a linked chart and timeline.
@@ -37,7 +42,8 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 
 ## Foundations
 
-- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Icon, Copy, Loading.
+- [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Variants, Icon, Copy, Loading.
+- [MorphicProvider](https://fantasy194.github.io/morphic/docs/components/MorphicProvider.md) — Give part of a page its own palette, density and motion settings. Open the selector to check how the floating panel follows the same theme. Examples include Local theme, shadcn theme.
 - [Icon](https://fantasy194.github.io/morphic/docs/components/Icon.md) — Choose a Lucide icon and copy its JSX. Icons inherit the surrounding color. Give a standalone icon a label and name an icon-only button on the button itself.
 - [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
 - [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
@@ -58,7 +64,7 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 
 ## Inputs
 
-- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Loading, Search, Validate, Async suggestion, Compact.
+- [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Composition, Clear, Action, Loading, Search, Validate, Async suggestion, Compact.
 - [FieldLabel](https://fantasy194.github.io/morphic/docs/components/FieldLabel.md) — Connect FieldLabel to an Input with htmlFor. Give a group of checkboxes a shared label with id and aria-labelledby. Set required on the input itself.
 - [Calendar](https://fantasy194.github.io/morphic/docs/components/Calendar.md) — Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar. Examples include Date, Date range, Multiple, Date & time, Time range, Quick select, Inline.
 - [Composer](https://fantasy194.github.io/morphic/docs/components/Composer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft. Examples include Message, Suggestions.

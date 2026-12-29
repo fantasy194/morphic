@@ -2,6 +2,8 @@
 
 > Package @fantasy194/morphic, version 0.10.1. Generated from the guides, runnable examples and TypeScript declaration files.
 
+This Next preview is based on v0.10.1. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.
+
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
 ---
@@ -15,6 +17,45 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 ### Try a local build
 
 From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` to try the date pill, or `#/components/data` to explore a project table and a date-filtered timeline. To use a local build from another project, run `npm pack` in the library and install the resulting `.tgz` file in the consumer. Import `@fantasy194/morphic/styles.css` once.
+
+### Try the Next components
+
+Open `#/showcase/studio` for the live composition, or choose **Open in studio** on an example. **Copy preview link** includes the selected example, palette, mode, density, curve and motion preference. Draft text, form values and the page query string stay private. The link works wherever that preview server is reachable. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
+
+For an ESM app using this checkout's tarball, import the compiled stylesheet once. It includes the prefixed component utilities without Tailwind preflight. The published Git and browser commands below install the tagged baseline. Use this checkout's tarball or locally served registry for the Next additions.
+
+```tsx
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, MorphicProvider } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+
+export function ProjectField() {
+  return (
+    <MorphicProvider density="compact" palette="aqua" mode="system" motion={{ superellipse: 3.5 }}>
+      <InputGroup>
+        <InputGroupInput label="Project name" name="project" size={24} clearable clearLabel="Clear name" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>Draft</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </MorphicProvider>
+  );
+}
+```
+
+`size={24}` is the native input attribute. The scoped density selects the 32px field. Use `density="default"` on an individual input or `size="default"` on a Button to opt out. A nested provider inherits unspecified settings and respects reduced motion. Selects and menus carry the source colors when they open in a portal.
+
+### Use a host theme
+
+A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. In the local preview, open `#/components/MorphicProvider/shadcn`, pick a playback mode, then switch host colors and appearance. The same selection and popup follow the controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
+
+To use Morphic's colors in **your own** Tailwind v4 utilities instead, opt into the CSS input below. It maps standard names such as `bg-primary`, `text-foreground`, `bg-card` and `border-input` to Morphic roles, and adds `h-field-sm` and `min-h-control`. Only import the second line in a toolchain where you want these utility names to use Morphic's tokens.
+
+```css
+@import "tailwindcss";
+@import "@fantasy194/morphic/tailwind.css";
+```
+
+For one-off adjustments, pass host classes through `className`, or target a documented `data-slot`. `cn` resolves conflicting `mp:` utilities while preserving unprefixed host classes. The compiled sheet includes utilities used by the library and examples. Use the host's own utilities or CSS for new classes. A new class in application code cannot change a previously compiled file.
 
 ### Browser with jsDelivr
 
@@ -115,6 +156,8 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Use `--mp-primary` and `--mp-primary-ink` to give solid primary buttons a distinct fill and text color. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or select keeps its source color. Set `--mp-floating-border` on a container to customize the solid outline, including panels opened from that container. The default mixes 23% of the palette accent into the floating fill. This replaces the `--mp-elevation` shadow setting from v0.9.
+
+In Next, `--mp-floating-border` is an optional override. If you previously read the default border color, use `--mp-floating-outline` on the root, a palette boundary or an actual floating surface. It resolves from local colors at the point of use. Browsers without `color-mix()` use `--mp-line`. Forced colors use `CanvasText`. The computed custom property may contain a CSS expression. Apply it to a color property before reading a resolved color. For a custom surface that changes only the fill or accent below a palette boundary, compute `var(--mp-floating-border, color-mix(in srgb, var(--mp-accent) 23%, var(--mp-floating)))` on that surface.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -626,6 +669,14 @@ In [Morphic Data](https://fantasy194.github.io/morphic/#/components/data), keep 
 
 Draw a table divider only between unselected rows. Where a selection begins or ends, clear the divider without changing row height. Adjoining selected rows share one continuous surface with a leading rail. An editor, caption or action never stretches along with the rail.
 
+## Composition and density
+
+A feature belongs to the control that owns its meaning. Clearing, filtering and a moving pending contour can all decorate one editable value. Surround it with InputGroup slots only when the caller needs custom, independently focusable content. Keep the editor mounted through appearance, loading and density changes.
+
+Use the shared text, color and control roles in the Tailwind theme. Ordinary actions have a 44px minimum height, compact actions use 36px, and fields use 48px or 32px. A small switch can retain a larger hit area. Keep root-relative type for scalable control text and fixed-size caption roles for dense metadata. Use a component override for an exception and a provider for a whole region. Preserve the numerical geometry of the hit targets when styling the paint.
+
+Use a documented slot for styling, a prop for a semantic choice and a token for a value shared across controls. Host styles must leave keyboard focus, forced colors, reduced motion and the two rendering methods intact.
+
 ## Component boundaries
 
 Start with the state someone changes and the operation that commits it. A presentation belongs on that control when the accepted value, keyboard behavior and form contract stay the same. A different value, commit rule or focus model deserves its own control. Reuse the motion and geometry wherever the relationship is the same.
@@ -723,6 +774,84 @@ The input loading gesture follows the supplied Glide study in `morphic-flow.html
 - [NumberFlow](https://number-flow.barvian.me/) demonstrates the readability of digit-level transitions.
 
 Morphic implements its own spring loop, layout handoff, SVG geometry and number reels. The model is tuned for interface feedback and makes no claim of fluid simulation.
+
+# Source registry
+
+This preview includes an editable shadcn registry. Start the site with `npm run dev` and open `http://127.0.0.1:5173/r/registry.json` to browse it. Each item copies its React/TypeScript source, required modules and the compiled Morphic stylesheet. The host supplies React and React DOM. The CLI installs the other npm dependencies required by those files. Geometry, physics and scheduling are also available as a separate `core` entry.
+
+Run these commands in a separate shadcn project. If the site uses another origin, port or subpath, adjust the URLs to match.
+
+```sh
+npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json
+npx shadcn@4.24.1 add http://127.0.0.1:5173/r/input.json http://127.0.0.1:5173/r/switch.json
+```
+
+Alternatively, add the namespace to the consuming project's `components.json`:
+
+```json
+{
+  "registries": {
+    "@morphic": "http://127.0.0.1:5173/r/{name}.json"
+  }
+}
+```
+
+Merge this property into the existing `components.json`; do not replace its aliases or Tailwind configuration. Then run `npx shadcn@4.24.1 add @morphic/button @morphic/input @morphic/switch @morphic/input-group @morphic/provider`. See `registry.json` for all available entry names. Each exported runtime component or helper has a kebab-case entry; `provider`, `motion` and `core` are convenient shared entries. Catalog families and legacy exported names are retained.
+
+The generated `r/examples.json` maps each catalog example name to `{ items, source }`. `items` lists the registry entries used by that example; `source` is its TSX with the Morphic imports rewritten to the default `@/components/ui/morphic/` aliases. For example, `InputGroup` installs `button`, `icon`, `input-group` and `switch`, while the group's subcomponents share one entry. A host with a different `aliases.ui` value should adjust the import paths in the copied source. The generator rejects unknown or unsupported imports instead of emitting an incomplete example.
+
+The CLI uses the project's `aliases.ui` setting. With the usual `@/components/ui` alias, usage looks like:
+
+```tsx
+import { MorphicProvider } from '@/components/ui/morphic/provider';
+import { Input } from '@/components/ui/morphic/input';
+import { Button } from '@/components/ui/morphic/button';
+
+export default function Search() {
+  return (
+    <MorphicProvider palette="shadcn" density="compact">
+      <form role="search" className="flex items-end gap-2">
+        <Input name="q" type="search" label="Search" />
+        <Button type="submit">Search</Button>
+      </form>
+    </MorphicProvider>
+  );
+}
+```
+
+For geometry and motion math alone, install `@morphic/core` and import `fillet` from `@/components/ui/morphic/core`. This entry has no CSS or React dependency. Component entry files import the same local `morphic/styles.css`, so the host's build must handle CSS imports. This is the library's compiled stylesheet, including prefixed `mp:` utilities, without Tailwind preflight; it does not require the consumer to scan Morphic's source or compile Tailwind to obtain those styles. The registry does not edit the host's theme or global CSS configuration. Morphic tokens use `--mp-*` names, and `[data-mp-theme]` and `[data-mp-palette]` scope explicit appearance choices.
+
+Public entrypoints are under `morphic/`; the editable source modules they share are under `morphic/_src/`. The generator follows actual relative TypeScript imports and exports, including type-only dependencies. A Button does not copy the entire library. Each URL contains its complete dependency closure so it can be mirrored without rewriting dependency URLs. Common files have the same target and content across entries. When a shared file has been edited, the CLI asks whether to overwrite it; choose **No** to keep the edit. This prompt can still appear with `--yes`. Review changes before using `--overwrite`.
+
+## Check installed source consistency
+
+Every item includes `.registry/<entry>.json` and a read-only `.registry/audit.mjs`. The entry manifest records its source and stylesheet fingerprints and a shared snapshot identifier. `r/provenance.json` lists the inputs, declared package version, dependency ranges and entries for the whole generated snapshot. The declared version comes from the local package; it does not assert that a Git tag, CDN file or release exists. The fingerprints diagnose consistency and are not a signature or proof of origin. The audit checks copied files, not the consumer's installed npm or React versions; use the consumer's package manager and lockfile to check those.
+
+Run the installed auditor at the path selected by the host's `aliases.ui`:
+
+```sh
+node src/components/ui/morphic/.registry/audit.mjs
+# For aliases.ui = @/design-system/widgets:
+node src/design-system/widgets/morphic/.registry/audit.mjs
+```
+
+Use `--json` for a machine-readable report. The audit does not write or delete files. `consistent` means the recorded entries share one snapshot and their installed source matches. `review` lists local edits, unverified files or user-added files; these are not overwritten and do not cause a failure by default. `mixed` reports more than one snapshot or incompatible fingerprints for a shared path. `incomplete` identifies missing files or invalid manifests, `legacy` identifies entries from a registry without manifests, and `empty` means there is no installation to inspect. These last four statuses exit with code 1; `--strict` also makes `review` fail. An invalid command exits with code 2.
+
+shadcn can reformat installed code, so TypeScript and JavaScript are compared using a comment-free TypeScript syntax print rather than raw whitespace. Compiler directive text such as `@ts-ignore` and triple-slash references is checked separately; ordinary comments and formatting do not trigger an edit report. This is not a proof of semantic equivalence; review directive placement and local edits. An intentionally changed implementation is reported as an edit, not replaced. If TypeScript is unavailable, or the host's TypeScript version gives a different printer result, the audit reports an uncertain comparison instead of claiming a conflict. Raw hashes remain in the manifest. For an older installation without an audit tool, run this repository's copy with `node scripts/registry-audit.mjs --morphic-dir <path-to-installed-morphic>`.
+
+Before upgrading, save the host's edits and inspect the installed entry manifests. Select all needed entries from one saved registry snapshot, verify their `meta.morphic.snapshot` values agree, and add them together. Review each overwrite prompt rather than automatically replacing shared files. Then run the auditor again. Old entries or `_src` modules may remain after a directory move; check the host's imports before manually migrating or removing them. Installing a new component beside an old provider can otherwise create separate motion contexts. The tool only reports these conditions and never performs a migration.
+
+For example, after saving the selected JSON files from the same generated snapshot, install the group from those local files:
+
+```sh
+npx shadcn@4.24.1 add ./morphic-snapshot/button.json ./morphic-snapshot/input.json
+```
+
+## Build and verify
+
+From this repository, run `npm run build:lib` followed by `node scripts/registry.mjs`. This produces the generated, ignored `site/public/r/*.json`; the site build copies them to the served `r/` directory. Run `npm run dev` and add `http://127.0.0.1:5173/r/button.json` in a separate configured shadcn consumer to preview the generated item locally. The generated JSON is not a published endpoint until the site itself is deployed.
+
+`node --test tests/registry.test.mjs` checks the catalog, copied source, example imports, shared targets, and stylesheet without network access. `npm run test:registry` creates an isolated Vite/Tailwind project under `.local/`, obtains the pinned shadcn CLI, installs multiple entries from a local HTTP server under a nested path, and verifies compilation, interaction, shared-file edits and host styles. Its temporary configuration leaves shadcn's optional `baseColor` empty so the CLI does not fetch an unrelated color palette; Morphic's compiled CSS does not depend on that palette. This does not change a consumer's configuration. The test needs npm network access and a Playwright Chromium installation; it does not publish or modify another application.
 
 ---
 
@@ -999,6 +1128,7 @@ import {
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
 import './tasks.css';
 
 const statuses = {
@@ -1098,11 +1228,13 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
                 : 'Use 80 characters or fewer'
               : undefined,
         render: (row) => (
-          <span className="task-name">
+          <span className="task-name mp:grid mp:gap-0.5 mp:leading-[1.3]">
             <Tooltip content={row.title} overflowOnly>
-              <strong tabIndex={0}>{row.title}</strong>
+              <strong tabIndex={0} className="mp:font-emphasis mp:truncate">
+                {row.title}
+              </strong>
             </Tooltip>
-            <small>{row.id}</small>
+            <small className="mp:text-muted-foreground mp:text-[11px]">{row.id}</small>
           </span>
         ),
       },
@@ -1144,7 +1276,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         choices: choices(priorities),
         compare: (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority),
         render: (row) => (
-          <span className="task-priority">
+          <span className="task-priority mp:inline-flex mp:items-center mp:gap-1.75 mp:text-label">
             <Icon name={priorityIcons[row.priority]} size={14} />
             {priorities[row.priority][loc]}
           </span>
@@ -1225,13 +1357,18 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         if (title !== row.title) update([row], (zh ? '重命名为 ' : 'Renamed to ') + title, () => ({ title }));
       }}
       renderDetails={(row) => (
-        <div className="task-details">
-          <strong>
+        <div className="task-details mp:flex mp:gap-y-3 mp:gap-x-6 mp:flex-wrap mp:items-baseline mp:pt-2 mp:pr-0 mp:pb-2 mp:pl-0 mp:text-label">
+          <strong className="mp:font-emphasis">
             {zh ? '任务动态' : 'Activity'} · {row.id}
           </strong>
-          <ol>
+          <ol className="mp:flex mp:flex-wrap mp:gap-y-2 mp:gap-x-4.5 mp:m-0 mp:p-0 mp:list-none">
             {row.history.map((text, i) => (
-              <li key={i}>{text}</li>
+              <li
+                key={i}
+                className="mp:flex mp:items-baseline mp:gap-2 mp:wrap-anywhere mp:text-muted-foreground"
+              >
+                {text}
+              </li>
             ))}
           </ol>
         </div>
@@ -1244,55 +1381,10 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
 ## tasks.css
 
 ```css
-.task-name {
-  display: grid;
-  gap: 2px;
-  line-height: 1.3;
-}
-.task-name strong {
-  font-weight: 650;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
 .task-name small {
-  color: var(--mp-muted);
-  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.task-priority {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-}
 .task-priority svg {
-  color: var(--mp-muted);
-}
-.task-details {
-  display: flex;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-  align-items: baseline;
-  padding: 8px 0;
-  font-size: 13px;
-}
-.task-details strong {
-  font-weight: 650;
-}
-.task-details ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.task-details li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  overflow-wrap: anywhere;
   color: var(--mp-muted);
 }
 .task-details li::before {
@@ -1324,6 +1416,7 @@ import {
   type CalendarRange,
   type MorphicTimelineEvent,
 } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
 import './activity.css';
 
 // Each bucket is one local calendar day. Keep it stable across language changes.
@@ -1364,7 +1457,7 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
     title: zh ? cn : en,
   }));
   return (
-    <section className="activity-example" aria-label={zh ? '项目动态' : 'Project activity'}>
+    <section className="activity-example mp:mbs-9 mp:mbe-4" aria-label={zh ? '项目动态' : 'Project activity'}>
       <SectionHeader
         title={zh ? '项目动态' : 'Project activity'}
         description={
@@ -1392,7 +1485,7 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
           />
         }
       />
-      <Surface className="activity-summary" radius={16}>
+      <Surface className="activity-summary mp:grid mp:gap-6 mp:mt-4" radius={16}>
         <MorphicChart
           label={zh ? '每日动态' : 'Daily events'}
           variant="bar"
@@ -1413,8 +1506,12 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
               : { selectHint: 'Click a day, or use the arrow keys and press Enter.' }
           }
         />
-        <div className="activity-events">
-          <SectionHeader title={<time dateTime={point.id}>{point.label}</time>} headingLevel={3} />
+        <div className="activity-events mp:border-s mp:border-s-border mp:ps-6 mp:min-w-0">
+          <SectionHeader
+            className="mp:mb-4"
+            title={<time dateTime={point.id}>{point.label}</time>}
+            headingLevel={3}
+          />
           {events.length ? (
             <MorphicTimeline label={zh ? '当日动态' : 'Events on this day'} events={events} />
           ) : (
@@ -1432,26 +1529,12 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
 ```css
 .activity-example {
   container-type: inline-size;
-  margin-block: 36px 16px;
 }
 
 .activity-summary {
-  display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 24px;
   align-items: start;
-  margin-top: 16px;
   padding: clamp(16px, 3cqi, 32px);
-}
-
-.activity-events {
-  border-inline-start: 1px solid var(--mp-line);
-  padding-inline-start: 24px;
-  min-width: 0;
-}
-
-.activity-events .mp-section-header {
-  margin-bottom: 16px;
 }
 
 .activity-events .mp-section-header__title {
@@ -1589,13 +1672,20 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   const [current, setCurrent] = useState(mixes[0]);
   return (
     <SharedLayout>
-      <Surface radius={24} className="mixes">
-        <div className="mix-options" role="group" aria-label={zh ? '选择歌单' : 'Choose a mix'}>
+      <Surface
+        radius={24}
+        className="mixes mp:relative mp:isolate mp:grid mp:text-foreground mp:overflow-clip"
+      >
+        <div
+          className="mix-options mp:min-w-0 mp:flex mp:flex-col mp:bg-secondary mp:gap-2"
+          role="group"
+          aria-label={zh ? '选择歌单' : 'Choose a mix'}
+        >
           {mixes.map((mix) => {
             const active = mix.id === current.id;
             return (
               <Button key={mix.id} variant="ghost" aria-pressed={active} onClick={() => setCurrent(mix)}>
-                <span className="mix-thumb">
+                <span className="mix-thumb mp:grid mp:place-items-center mp:shrink-0">
                   {active ? <span className="mix-disc" aria-hidden /> : <Cover id={mix.id} />}
                 </span>
                 <span>
@@ -1606,14 +1696,14 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             );
           })}
         </div>
-        <div className="mix-detail">
-          <div className="mix-header">
+        <div className="mix-detail mp:min-w-0">
+          <div className="mix-header mp:grid mp:items-center mp:mb-6.5">
             <Cover key={current.id} id={current.id} />
             <div aria-live="polite" aria-atomic="true">
               <h2>{current.title}</h2>
-              <div className="mix-meta">
+              <div className="mix-meta mp:flex mp:items-baseline mp:flex-wrap mp:gap-y-0.75 mp:gap-x-4">
                 <small>{current.genre}</small>
-                <span className="mix-count">
+                <span className="mix-count mp:whitespace-nowrap">
                   <RollingNumber value={current.plays} stagger={30} locale={zh ? 'zh-CN' : 'en-US'} />
                   {zh ? ' 次播放' : ' plays'}
                 </span>
@@ -1628,7 +1718,11 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             aria-label={zh ? '曲目' : 'Tracks'}
           >
             {current.tracks.map(([title, time], index) => (
-              <div key={title} className="mix-track" role="listitem">
+              <div
+                key={title}
+                className="mix-track mp:grid mp:items-center mp:min-h-12 mp:border-t mp:border-t-border"
+                role="listitem"
+              >
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 {title}
                 <span>{time}</span>
@@ -1646,25 +1740,15 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
 
 ```css
 .mixes {
-  position: relative;
-  isolation: isolate;
-  display: grid;
   grid-template-columns: 35% 1fr;
   font: 600 1rem/1.4 var(--mp-font);
-  color: var(--mp-text);
-  overflow: clip;
 }
 .mix-options,
 .mix-detail {
   padding: clamp(20px, 3.2vw, 44px);
-  min-width: 0;
 }
 .mix-options {
-  display: flex;
-  flex-direction: column;
-  background: var(--mp-surface);
   border-radius: 24px 0 0 24px;
-  gap: 8px;
 }
 .mix-options .mp-button {
   min-width: 0;
@@ -1686,10 +1770,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   background: var(--mp-panel);
 }
 .mix-thumb {
-  display: grid;
-  place-items: center;
   width: 58px;
-  flex-shrink: 0;
   aspect-ratio: 1;
 }
 .mix-disc {
@@ -1718,23 +1799,11 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   border-radius: 15%;
 }
 .mix-header {
-  display: grid;
   grid-template-columns: min(36%, 178px) 1fr;
-  align-items: center;
   gap: clamp(16px, 3.2vw, 42px);
-  margin-bottom: 26px;
 }
 .mix-header .mix-cover {
   z-index: 3;
-}
-.mix-meta {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 3px 16px;
-}
-.mix-count {
-  white-space: nowrap;
 }
 .mix-header h2 {
   margin: 6px 0 15px;
@@ -1758,11 +1827,7 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   color: var(--mp-text);
 }
 .mix-track {
-  display: grid;
   grid-template-columns: 36px 1fr auto;
-  align-items: center;
-  min-height: 48px;
-  border-top: 1px solid var(--mp-line);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1832,7 +1897,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
   const [count, setCount] = useState(10240);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <div className="mp:flex mp:items-center mp:gap-3.5">
       <Button
         variant="secondary"
         iconLabel={zh ? '减去 125' : 'Subtract 125'}
@@ -1840,7 +1905,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         <Icon name="minus" size={18} />
       </Button>
-      <output style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 700 }}>
+      <output className="mp:font-bold" style={{ fontSize: 'clamp(26px, 4vw, 38px)' }}>
         <RollingNumber value={count} stagger={32} />
       </output>
       <Button
@@ -1881,13 +1946,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [amount, setAmount] = useState(1280.5);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-      <div style={{ display: 'grid', gap: 4 }}>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>{zh ? '示例预算' : 'Sample budget'}</span>
-        <output style={{ fontSize: 'clamp(24px, 4vw, 34px)', fontWeight: 700 }}>
+    <div className="mp:flex mp:items-center mp:flex-wrap mp:gap-4">
+      <div className="mp:grid mp:gap-1">
+        <span className="mp:text-muted-foreground mp:text-label">{zh ? '示例预算' : 'Sample budget'}</span>
+        <output className="mp:font-bold" style={{ fontSize: 'clamp(24px, 4vw, 34px)' }}>
           <Amount value={amount} locale={locale} />
         </output>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        <span className="mp:text-muted-foreground mp:text-label">
           {zh ? '待定预算：' : 'Pending budget: '}
           <Amount value={null} locale={locale} />
         </span>
@@ -2062,7 +2127,7 @@ function Print({ artwork, featured }: { artwork: (typeof prints)[number]; featur
       aria-hidden
       style={{ display: 'block', position: 'relative', pointerEvents: 'none', zIndex: featured ? 2 : 1 }}
     >
-      <svg viewBox="0 0 100 100" style={{ display: 'block', width: '100%', borderRadius: '16%' }}>
+      <svg viewBox="0 0 100 100" className="mp:block mp:w-full" style={{ borderRadius: '16%' }}>
         <rect width="100" height="100" fill={paper} />
         <circle cx="66" cy="29" r="19" fill="#fffae0" />
         {Array.from({ length: 8 }, (_, i) => (
@@ -2085,16 +2150,11 @@ export default function Example() {
   return (
     <SharedLayout>
       <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 144px) 118px',
-          gap: 24,
-          alignItems: 'center',
-          isolation: 'isolate',
-        }}
+        className="mp:grid mp:gap-6 mp:items-center mp:isolate"
+        style={{ gridTemplateColumns: 'minmax(0, 144px) 118px' }}
       >
         <Print key={current.name} artwork={current} featured />
-        <div role="group" aria-label="Choose a print" style={{ display: 'grid', gap: 4 }}>
+        <div role="group" aria-label="Choose a print" className="mp:grid mp:gap-1">
           {prints.map((print) => {
             const selected = current === print;
             return (
@@ -2107,15 +2167,8 @@ export default function Example() {
                 style={{ width: '100%', padding: 0 }}
               >
                 <span
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '32px 1fr',
-                    gridTemplateRows: '32px',
-                    alignItems: 'center',
-                    gap: 10,
-                    textAlign: 'start',
-                    width: 100,
-                  }}
+                  className="mp:grid mp:items-center mp:gap-2.5 mp:text-start mp:w-25"
+                  style={{ gridTemplateColumns: '32px 1fr', gridTemplateRows: '32px' }}
                 >
                   {selected ? (
                     <Icon name="check" size={24} style={{ justifySelf: 'center' }} />
@@ -2177,7 +2230,7 @@ import { Button, Stagger } from '@fantasy194/morphic';
 export default function Example() {
   const [version, replay] = useReducer((n) => n + 1, 0);
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-center mp:gap-4">
       <Stagger
         key={version}
         from="center"
@@ -2271,6 +2324,37 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Variants
+
+Choose a visual weight for each action. Destructive actions stay still. The command is only recorded locally.
+
+```tsx
+import { useState } from 'react';
+import { Button, Link, buttonVariants } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className="mp:flex mp:flex-wrap mp:items-center mp:justify-center mp:gap-3">
+      <Button
+        variant={saved ? 'destructive' : 'primary'}
+        aria-pressed={saved}
+        onClick={() => setSaved(!saved)}
+      >
+        {saved ? (zh ? '移除收藏' : 'Remove bookmark') : zh ? '收藏指南' : 'Bookmark guide'}
+      </Button>
+      <Link href="https://fantasy194.github.io/morphic/docs/motion.md" className={buttonVariants({ variant: 'outline' })}>
+        {zh ? '阅读指南' : 'Read guide'}
+      </Link>
+      <Button variant="ghost" disabled={!saved} onClick={() => setSaved(false)}>
+        {zh ? '重置' : 'Reset'}
+      </Button>
+    </div>
+  );
+}
+```
+
 ### Icon
 
 Set iconLabel to name an icon-only button. It keeps its circular shape when the saved state changes.
@@ -2283,7 +2367,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [saved, setSaved] = useState(false);
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div className="mp:flex mp:items-center mp:gap-2.5">
       <Button
         variant="secondary"
         iconLabel={zh ? '收藏任务' : 'Bookmark task'}
@@ -2300,7 +2384,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         <Icon name="x" size={17} />
       </Button>
-      <span aria-live="polite" style={{ fontSize: 13, color: 'var(--mp-muted)' }}>
+      <span aria-live="polite" className="mp:text-label mp:text-muted-foreground">
         <TextTransition>
           {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
         </TextTransition>
@@ -2320,7 +2404,7 @@ import { CopyButton } from '@fantasy194/morphic';
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <div className="mp:flex mp:items-center mp:gap-3">
       <span>{zh ? '任务链接' : 'Task link'}</span>
       <CopyButton text="https://example.org/tasks/42" language={zh ? 'zh' : 'en'} />
     </div>
@@ -2343,7 +2427,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3">
       <Button
         loading={loading}
         onClick={() => {
@@ -2369,7 +2453,21 @@ Declarations below are generated from the library build.
 ```ts
 import * as React from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+import { type VariantProps } from 'class-variance-authority';
+
+/**
+ * Button styling for a Button or a standalone native element, such as a Link.
+ * The internal material option paints the animated button-surface slot instead
+ * of the element. Standalone elements supply their own semantics and behavior.
+ */
+export declare const buttonVariants: (props?: ({
+    variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive" | null | undefined;
+    size?: "default" | "compact" | null | undefined;
+    icon?: boolean | null | undefined;
+    material?: boolean | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 /** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
 export type ButtonSize = 'default' | 'compact';
@@ -2397,13 +2495,15 @@ import * as React from 'react';
 export interface CopyButtonProps {
     /** The exact string to place on the clipboard. */
     text: string;
+    /** Override the code-selection hint when copying a URL or another value. */
+    errorLabel?: string;
     children?: React.ReactNode;
     className?: string;
     language?: 'en' | 'zh';
 }
 
 /** Copy a string and report whether clipboard access succeeded. */
-export declare function CopyButton({ text, children, className, language }: CopyButtonProps): React.JSX.Element;
+export declare function CopyButton({ text, children, className, language, errorLabel }: CopyButtonProps): React.JSX.Element;
 ```
 
 ### Earlier entry points
@@ -2413,7 +2513,21 @@ Existing imports can continue to use these names. The examples above use the sha
 ```ts
 import * as React from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+import { type VariantProps } from 'class-variance-authority';
+
+/**
+ * Button styling for a Button or a standalone native element, such as a Link.
+ * The internal material option paints the animated button-surface slot instead
+ * of the element. Standalone elements supply their own semantics and behavior.
+ */
+export declare const buttonVariants: (props?: ({
+    variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive" | null | undefined;
+    size?: "default" | "compact" | null | undefined;
+    icon?: boolean | null | undefined;
+    material?: boolean | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 /** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
 export type ButtonSize = 'default' | 'compact';
@@ -2441,7 +2555,21 @@ export declare const MagneticButton: React.ForwardRefExoticComponent<MagneticBut
 ```ts
 import * as React from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+import { type VariantProps } from 'class-variance-authority';
+
+/**
+ * Button styling for a Button or a standalone native element, such as a Link.
+ * The internal material option paints the animated button-surface slot instead
+ * of the element. Standalone elements supply their own semantics and behavior.
+ */
+export declare const buttonVariants: (props?: ({
+    variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive" | null | undefined;
+    size?: "default" | "compact" | null | undefined;
+    icon?: boolean | null | undefined;
+    material?: boolean | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 /** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
 export type ButtonSize = 'default' | 'compact';
@@ -2467,6 +2595,139 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-la
 
 /** An icon-only native button with an explicit accessible name. */
 export declare const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement>>;
+```
+
+---
+
+# MorphicProvider
+
+Give part of a page its own palette, density and motion settings. Open the selector to check how the floating panel follows the same theme.
+
+See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
+
+## Examples
+
+### Local theme
+
+```tsx
+import { useState } from 'react';
+import { Input, MorphicProvider, Select, Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [dark, setDark] = useState(false);
+  const [compact, setCompact] = useState(false);
+  return (
+    <MorphicProvider
+      palette="cyan"
+      mode={dark ? 'dark' : 'light'}
+      density={compact ? 'compact' : 'default'}
+      motion={{ superellipse: 3.5 }}
+      className="mp:grid mp:w-full mp:max-w-96 mp:gap-5 mp:rounded-2xl mp:bg-background mp:p-5"
+    >
+      <div className="mp:flex mp:flex-wrap mp:justify-between mp:gap-3">
+        <Switch size="compact" checked={dark} onCheckedChange={setDark} label={zh ? '深色' : 'Dark'} />
+        <Switch size="compact" checked={compact} onCheckedChange={setCompact} label={zh ? '紧凑' : 'Compact'} />
+      </div>
+      <Input label={zh ? '歌单名称' : 'Playlist name'} defaultValue={zh ? '午夜电台' : 'Midnight radio'} clearable />
+      <Select
+        label={zh ? '播放设备' : 'Audio output'}
+        defaultValue="studio"
+        items={[
+          { value: 'studio', label: zh ? '音箱' : 'Studio speakers' },
+          { value: 'headphones', label: zh ? '耳机' : 'Headphones' },
+        ]}
+      />
+    </MorphicProvider>
+  );
+}
+```
+
+### shadcn theme
+
+Use the host’s shadcn colors. Choose a playback mode, switch between host and built-in colors, then reopen the menu. Your selection stays in place.
+
+```tsx
+import { useState } from 'react';
+import { Button, MorphicProvider, Select, Switch } from '@fantasy194/morphic';
+
+// A shadcn app normally supplies these roles in its own stylesheet.
+const host = {
+  '--background': 'light-dark(#faf4f5, #24191e)',
+  '--foreground': 'light-dark(#331d27, #fff1f5)',
+  '--primary': 'light-dark(#8d3156, #ffabc7)',
+  '--primary-foreground': 'light-dark(#ffffff, #391524)',
+  '--secondary': 'light-dark(#f0dfe5, #462b36)',
+  '--accent': 'light-dark(#f2d5e0, #5c2940)',
+  '--popover': 'light-dark(#fffafb, #38232c)',
+  '--border': 'light-dark(#dfc5d0, #785162)',
+  '--muted-foreground': 'light-dark(#715160, #ddbdcb)',
+  '--input': 'light-dark(#ddc5d0, #795563)',
+  '--ring': 'var(--primary)',
+};
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [follow, setFollow] = useState(true);
+  const [dark, setDark] = useState(false);
+  return (
+    <MorphicProvider
+      style={host}
+      mode={dark ? 'dark' : 'light'}
+      palette={follow ? 'shadcn' : 'teal'}
+      className="mp:grid mp:w-full mp:max-w-96 mp:gap-5 mp:rounded-2xl mp:bg-background mp:p-5"
+    >
+      <Switch label={zh ? '沿用宿主配色' : 'Use host colors'} checked={follow} onCheckedChange={setFollow} />
+      <Select
+        label={zh ? '播放方式' : 'Playback mode'}
+        defaultValue="order"
+        items={[
+          { value: 'order', label: zh ? '顺序播放' : 'In order' },
+          { value: 'shuffle', label: zh ? '随机播放' : 'Shuffle' },
+          { value: 'repeat', label: zh ? '单曲循环' : 'Repeat one' },
+        ]}
+      />
+      <Button onClick={() => setDark(!dark)}>
+        {dark ? (zh ? '切换到浅色' : 'Use light mode') : zh ? '切换到深色' : 'Use dark mode'}
+      </Button>
+    </MorphicProvider>
+  );
+}
+```
+
+## TypeScript API
+
+Declarations below are generated from the library build.
+
+```ts
+import { type ComponentPropsWithoutRef, type CSSProperties } from 'react';
+
+import { type MotionSettings } from '@fantasy194/morphic';
+
+import { type MorphicDensity } from '@fantasy194/morphic';
+
+/** Named palettes in the same order as the appearance picker. */
+export declare const morphicPalettes: readonly ["violet", "blue", "teal", "aqua", "cyan", "amber", "rose", "slate"];
+
+export type MorphicPalette = (typeof morphicPalettes)[number];
+
+export type MorphicMode = 'light' | 'dark' | 'system';
+
+export interface MorphicProviderProps extends ComponentPropsWithoutRef<'div'> {
+    /** Inherit the enclosing palette if omitted. */
+    palette?: MorphicPalette | 'shadcn';
+    /** Set a default for controls without overriding their own density or size. */
+    density?: MorphicDensity;
+    /** System follows the local media query, without a script or storage. */
+    mode?: MorphicMode;
+    /** Override only the motion settings that differ in this subtree. */
+    motion?: Partial<MotionSettings>;
+    /** Override a Morphic role or pass host CSS variables to this scope. */
+    style?: CSSProperties & Partial<Record<`--${string}`, string | number>>;
+}
+
+/** Scope a palette, color scheme and motion preferences to one part of the page. */
+export declare const MorphicProvider: import("react").ForwardRefExoticComponent<MorphicProviderProps & import("react").RefAttributes<HTMLDivElement>>;
 ```
 
 ---
@@ -2537,8 +2798,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [wrap, setWrap] = useState(true);
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 12 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+    <div className="mp:grid mp:w-full mp:gap-3">
+      <div className="mp:flex mp:flex-wrap mp:gap-y-1 mp:gap-x-4">
         <Switch
           size="compact"
           label={zh ? '显示行号' : 'Line numbers'}
@@ -2609,7 +2870,7 @@ import { Checkbox } from '@fantasy194/morphic';
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ display: 'grid' }}>
+    <div className="mp:grid">
       <Checkbox name="updates" label={zh ? '更新说明' : 'Release notes'} defaultChecked />
       <Checkbox name="previews" label={zh ? '提前体验' : 'Early previews'} />
     </div>
@@ -2638,19 +2899,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const allLabel = zh ? '选择全部任务' : 'Select all tasks';
 
   return (
-    <fieldset
-      style={{ display: 'grid', gap: 10, width: 'min(100%, 320px)', margin: 0, padding: 0, border: 0 }}
-    >
-      <legend style={{ marginBottom: 10, fontWeight: 650 }}>{zh ? '选择任务' : 'Choose tasks'}</legend>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          borderBottom: '1px solid var(--mp-line)',
-          paddingBottom: 8,
-        }}
-      >
+    <fieldset className="mp:grid mp:gap-2.5 mp:w-full mp:max-w-80 mp:m-0 mp:p-0 mp:[border:0]">
+      <legend className="mp:mb-2.5 mp:font-emphasis">{zh ? '选择任务' : 'Choose tasks'}</legend>
+      <div className="mp:flex mp:items-center mp:gap-2 mp:border-b mp:border-b-border mp:pb-2">
         <Checkbox
           size="compact"
           label={allLabel}
@@ -2661,7 +2912,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       {tasks.map((task) => {
         const text = zh ? task.zh : task.en;
         return (
-          <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div key={task.id} className="mp:flex mp:items-center mp:gap-2">
             <Checkbox
               size="compact"
               label={text}
@@ -2679,7 +2930,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </div>
         );
       })}
-      <output style={{ marginTop: 4, color: 'var(--mp-muted)', fontSize: 13 }}>
+      <output className="mp:mt-1 mp:text-muted-foreground mp:text-label">
         {zh
           ? `已选择 ${selected.length} / ${tasks.length} 项`
           : `${selected.length} of ${tasks.length} selected`}
@@ -2805,7 +3056,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [segmented, setSegmented] = useState(true);
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+    <div className="mp:grid mp:w-full mp:gap-4">
       <Switch
         size="compact"
         label={zh ? '分段显示' : 'Show as segments'}
@@ -2952,6 +3203,131 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Composition
+
+Add a prefix, suffix or button to one native editor. Change density or loading state without losing the draft.
+
+```tsx
+import { useRef, useState } from 'react';
+import {
+  Button,
+  Icon,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  Switch,
+} from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState(zh ? '设计' : 'Design');
+  const [compact, setCompact] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState(false);
+  const [exact, setExact] = useState(false);
+  const [requested, setRequested] = useState('');
+
+  function request() {
+    setRequested(query);
+    input.current?.focus();
+  }
+
+  return (
+    <form
+      className="mp:grid mp:gap-4.5 mp:w-full mp:min-w-0"
+      onSubmit={(event) => {
+        event.preventDefault();
+        request();
+      }}
+      onReset={() => setRequested('')}
+    >
+      <InputGroup density={compact ? 'compact' : 'default'}>
+        <InputGroupInput
+          ref={input}
+          label={zh ? '搜索内容' : 'Search terms'}
+          type="search"
+          name="query"
+          size={18}
+          value={query}
+          onValueChange={setQuery}
+          clearable
+          clearLabel={zh ? '清空搜索' : 'Clear search'}
+          loading={loading}
+          filters={
+            filters
+              ? {
+                  label: zh ? '搜索筛选' : 'Search filters',
+                  title: zh ? '筛选' : 'Filters',
+                  closeLabel: zh ? '关闭筛选' : 'Close filters',
+                  content: (
+                    <Switch
+                      size="compact"
+                      label={zh ? '精确匹配' : 'Exact match'}
+                      checked={exact}
+                      onCheckedChange={setExact}
+                    />
+                  ),
+                }
+              : undefined
+          }
+        />
+        <InputGroupAddon>
+          <Icon name="search" size={16} aria-hidden="true" />
+        </InputGroupAddon>
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton type="submit" iconLabel={zh ? '搜索' : 'Search'}>
+            <Icon name="arrow-right" size={16} />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup density={compact ? 'compact' : 'default'}>
+        <InputGroupInput
+          label={zh ? '示例地址' : 'Example address'}
+          name="address"
+          defaultValue="morphic"
+          autoComplete="off"
+        />
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>.example</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <div className="mp:flex mp:flex-wrap mp:items-center mp:gap-y-2 mp:gap-x-4.5">
+        <Switch
+          size="compact"
+          label={zh ? '紧凑布局' : 'Compact layout'}
+          checked={compact}
+          onCheckedChange={setCompact}
+        />
+        <Switch
+          size="compact"
+          label={zh ? '加载中' : 'Loading'}
+          checked={loading}
+          onCheckedChange={setLoading}
+        />
+        <Switch
+          size="compact"
+          label={zh ? '筛选面板' : 'Filter panel'}
+          checked={filters}
+          onCheckedChange={setFilters}
+        />
+        <Button size="compact" variant="secondary" type="reset">
+          {zh ? '重置表单' : 'Reset form'}
+        </Button>
+      </div>
+      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere">
+        {requested ? (zh ? `已请求搜索：${requested}` : `Search requested: ${requested}`) : ''}
+      </output>
+    </form>
+  );
+}
+```
+
 ### Clear
 
 Set clearable on Input to reveal a clear action as you type. Clearing the field returns focus to it.
@@ -3003,7 +3379,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 
   return (
     <form
-      style={{ width: '100%', display: 'grid', gap: 12 }}
+      className="mp:w-full mp:grid mp:gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         addTask();
@@ -3029,11 +3405,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             : undefined
         }
       />
-      <div style={{ display: 'flex', gap: '0 20px', flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-y-0 mp:gap-x-5 mp:flex-wrap">
         <Switch label="clearable" checked={clearable} onCheckedChange={setClearable} />
         <Switch label="endAction" checked={action} onCheckedChange={setAction} />
       </div>
-      <output style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}>
+      <output className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere">
         {added && (zh ? `已添加「${added}」` : `Added “${added}”`)}
       </output>
     </form>
@@ -3065,12 +3441,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   }
 
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 52 }}>
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px' }}>
-        <span
-          role="status"
-          style={{ marginInlineEnd: 'auto', color: 'var(--mp-accent)', fontSize: 14, fontWeight: 650 }}
-        >
+    <div className="mp:w-full mp:grid mp:gap-13">
+      <div className="mp:flex mp:items-center mp:flex-wrap mp:gap-y-1 mp:gap-x-3">
+        <span role="status" className="mp:me-auto mp:text-brand mp:text-body mp:font-emphasis">
           {busy ? (zh ? '查询中' : 'Searching') : zh ? '待查询' : 'Ready'}
         </span>
         <Switch label={zh ? '点阵' : 'Dots'} checked={dots} onCheckedChange={setDots} />
@@ -3162,7 +3535,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       task.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full">
       <Input
         type="search"
         label={zh ? '搜索任务' : 'Search tasks'}
@@ -3175,8 +3548,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           title: zh ? '任务状态' : 'Task status',
           closeLabel: zh ? '关闭筛选' : 'Close filters',
           content: (
-            <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'grid', gap: 12 }}>
-              <legend style={{ fontWeight: 650, marginBottom: 10 }}>{zh ? '显示状态' : 'Show status'}</legend>
+            <fieldset className="mp:[border:0] mp:m-0 mp:p-0 mp:grid mp:gap-3">
+              <legend className="mp:font-emphasis mp:mb-2.5">{zh ? '显示状态' : 'Show status'}</legend>
               {statuses.map((item) => (
                 <Checkbox
                   key={item.id}
@@ -3193,19 +3566,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           ),
         }}
       />
-      <div aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+      <div aria-live="polite" className="mp:text-muted-foreground mp:text-label">
         {zh
           ? `找到 ${shown.length} 个任务`
           : `${shown.length} matching ${shown.length === 1 ? 'task' : 'tasks'}`}
       </div>
       {shown.length ? (
-        <ul style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 5, fontSize: 14 }}>
+        <ul className="mp:m-0 mp:ps-5 mp:grid mp:gap-1.25 mp:text-body">
           {shown.map((task) => (
             <li key={task.name}>{task.name}</li>
           ))}
         </ul>
       ) : (
-        <div style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        <div className="mp:text-muted-foreground mp:text-label">
           {zh
             ? '没有匹配的任务，试试其他关键词或筛选条件。'
             : 'No tasks match. Try another search or filter.'}
@@ -3329,7 +3702,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   }
 
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }} aria-busy={phase === 'working'}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3" aria-busy={phase === 'working'}>
       <Input
         label={zh ? '项目名称' : 'Project name'}
         name="project"
@@ -3357,7 +3730,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           icon: <Icon name="sparkles" size={18} />,
         }}
       />
-      <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-y-0 mp:gap-x-4 mp:flex-wrap">
         <Switch label={zh ? '接受建议' : 'Accept proposal'} checked={accept} onCheckedChange={setAccept} />
         <Switch
           label={zh ? '模拟失败' : 'Simulate failure'}
@@ -3368,7 +3741,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <div
         role="status"
         aria-live="polite"
-        style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}
+        className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere"
       >
         {phase === 'working' && (zh ? '正在生成建议…' : 'Generating a suggestion…')}
         {phase === 'error' && (zh ? '未能生成建议，请重试。' : 'Could not generate a suggestion. Try again.')}
@@ -3408,7 +3781,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const density = compact ? 'compact' : 'default';
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+    <div className="mp:grid mp:w-full mp:gap-4">
       <Switch
         size="compact"
         label={zh ? '紧凑布局' : 'Compact layout'}
@@ -3515,6 +3888,53 @@ export type ValidationStatus = 'idle' | 'validating' | 'valid' | 'invalid';
 
 /** A native input with shared shape, clear action and host-supplied validation. */
 export declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
+```
+
+```ts
+import * as React from 'react';
+
+import { type VariantProps } from 'class-variance-authority';
+
+import { type ButtonProps } from '@fantasy194/morphic';
+
+import { type InputProps } from '@fantasy194/morphic';
+
+/** A composed field surface. Its input keeps all the behavior of Input. */
+export interface InputGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Default density for the group's InputGroupInput. Native input size stays numeric. */
+    density?: 'default' | 'compact';
+}
+
+declare const addonVariants: (props?: ({
+    align?: "inline-end" | "inline-start" | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
+export interface InputGroupAddonProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof addonVariants> {
+}
+
+export interface InputGroupTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+}
+
+export interface InputGroupButtonProps extends ButtonProps {
+}
+
+/**
+ * Addons are positioned over the same material as Input, without wrapping the
+ * editor in a second input or filter. Measure in local CSS pixels so a scaled
+ * host and a custom native-input width keep their alignment.
+ */
+export declare const InputGroup: React.ForwardRefExoticComponent<InputGroupProps & React.RefAttributes<HTMLDivElement>>;
+
+/** The same native editor, value handling and material as Input. */
+export declare const InputGroupInput: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
+
+/** Supplement the editor with text, an icon, or an independently named action. */
+export declare const InputGroupAddon: React.ForwardRefExoticComponent<InputGroupAddonProps & React.RefAttributes<HTMLDivElement>>;
+
+export declare const InputGroupText: React.ForwardRefExoticComponent<InputGroupTextProps & React.RefAttributes<HTMLSpanElement>>;
+
+/** A compact Morphic Button for a group addon; its action remains independently focusable. */
+export declare const InputGroupButton: React.ForwardRefExoticComponent<InputGroupButtonProps & React.RefAttributes<HTMLButtonElement>>;
 ```
 
 ### Earlier entry points
@@ -3636,16 +4056,16 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const nameId = useId();
   const groupId = useId();
   return (
-    <div style={{ display: 'grid', gap: 16, width: 'min(100%, 420px)' }}>
-      <div style={{ display: 'grid', gap: 8 }}>
+    <div className="mp:grid mp:gap-4 mp:w-full mp:max-w-105">
+      <div className="mp:grid mp:gap-2">
         <FieldLabel htmlFor={nameId} required requiredIndicator={zh ? '必填' : 'Required'}>
           {zh ? '项目名称' : 'Project name'}
         </FieldLabel>
         <Input id={nameId} name="project" required />
       </div>
-      <div style={{ display: 'grid', gap: 8 }}>
+      <div className="mp:grid mp:gap-2">
         <FieldLabel id={groupId}>{zh ? '项目功能' : 'Project features'}</FieldLabel>
-        <div role="group" aria-labelledby={groupId} style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+        <div role="group" aria-labelledby={groupId} className="mp:flex mp:flex-wrap mp:gap-4">
           <Checkbox label={zh ? '搜索' : 'Search'} name="features" value="search" defaultChecked />
           <Checkbox label={zh ? '笔记' : 'Notes'} name="features" value="notes" />
         </div>
@@ -3900,6 +4320,25 @@ interface CalendarField<T> {
     quickSelect?: boolean | readonly CalendarPreset<NonNullable<T>>[];
 }
 
+/** Classes for the calendar field and its portalled or inline editor parts. */
+export interface CalendarClassNames {
+    root?: string;
+    trigger?: string;
+    positioner?: string;
+    popup?: string;
+    panel?: string;
+    heading?: string;
+    grid?: string;
+    day?: string;
+    month?: string;
+    presets?: string;
+    status?: string;
+    actions?: string;
+    clock?: string;
+    time?: string;
+    timeInput?: string;
+}
+
 interface CalendarBaseProps {
     /** Accessible name of this date or time field. */
     label: string;
@@ -3936,6 +4375,7 @@ interface CalendarBaseProps {
     /** Supply a stable local clock for tests and server rendering near a date boundary. */
     now?: () => Date;
     className?: string;
+    classNames?: CalendarClassNames;
 }
 
 export type CalendarProps = CalendarBaseProps & ((CalendarField<string | null> & {
@@ -3982,12 +4422,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<string[]>([]);
   return (
-    <div style={{ width: '100%', maxWidth: 430, display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-107.5 mp:grid mp:gap-3">
       <div
         role="log"
         aria-live="polite"
         aria-label={zh ? '本地消息' : 'Local messages'}
-        style={{ display: 'grid', gap: 6 }}
+        className="mp:grid mp:gap-1.5"
       >
         {messages.map((message, index) => (
           <Surface
@@ -4025,7 +4465,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         attachLabel={zh ? '添加示例提示词' : 'Add suggested prompt'}
         placeholder={zh ? '输入消息…' : 'Write a message…'}
       />
-      <small style={{ color: 'var(--mp-muted)', lineHeight: 1.4 }}>
+      <small className="mp:text-muted-foreground mp:leading-label">
         {zh
           ? '消息仅保存在当前示例中。按 Enter 发送，Shift+Enter 换行。'
           : 'Messages stay in this example. Enter sends, Shift+Enter adds a line.'}
@@ -4057,7 +4497,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         { id: 'summary', label: 'Draft a summary', text: 'Draft a summary of this iteration' },
       ];
   return (
-    <div style={{ width: '100%', maxWidth: 430 }}>
+    <div className="mp:w-full mp:max-w-107.5">
       <Composer
         label={zh ? '项目提示词' : 'Project prompt'}
         placeholder={zh ? '想了解项目的什么情况？' : 'What would you like to know about the project?'}
@@ -4086,7 +4526,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           return true;
         }}
       />
-      <p role="status" style={{ margin: '10px 2px 0', fontSize: 13, color: 'var(--mp-muted)' }}>
+      <p
+        role="status"
+        className="mp:mt-2.5 mp:mr-0.5 mp:mb-0 mp:ml-0.5 mp:text-label mp:text-muted-foreground"
+      >
         {captured
           ? zh
             ? '已记录在本地示例中。'
@@ -4431,6 +4874,22 @@ export interface SelectMessages {
     limit?: (maximum: number) => string;
 }
 
+/** Classes for the field and its portalled choice surface. */
+export interface SelectClassNames {
+    root?: string;
+    label?: string;
+    trigger?: string;
+    clear?: string;
+    positioner?: string;
+    popup?: string;
+    panel?: string;
+    search?: string;
+    list?: string;
+    item?: string;
+    status?: string;
+    actions?: string;
+}
+
 interface SelectCommonProps {
     label: string;
     items: SelectItem[];
@@ -4439,6 +4898,7 @@ interface SelectCommonProps {
     disabled?: boolean;
     placeholder?: string;
     className?: string;
+    classNames?: SelectClassNames;
     /** Compact keeps the same material and behavior in dense toolbars. */
     size?: 'default' | 'compact';
     searchable?: boolean;
@@ -4522,10 +4982,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const matches = samplePlaces.filter((place) => selected.every((filter) => place.tags.includes(filter)));
   return (
-    <div style={{ width: 'min(100%, 405px)', display: 'grid', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-101.25 mp:grid mp:gap-4">
+      <div className="mp:flex mp:justify-between mp:items-baseline mp:gap-3">
         <strong>{zh ? '寻找地点' : 'Find a place'}</strong>
-        <output aria-live="polite" style={{ color: 'var(--mp-muted)', whiteSpace: 'nowrap', fontSize: 13 }}>
+        <output aria-live="polite" className="mp:text-muted-foreground mp:whitespace-nowrap mp:text-label">
           <RollingNumber value={matches.length} />{' '}
           {zh ? '个结果' : matches.length === 1 ? 'match' : 'matches'}
         </output>
@@ -4536,16 +4996,16 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         value={selected}
         onValueChange={setSelected}
       />
-      <div style={{ borderTop: '1px solid var(--mp-line)', paddingTop: 12, fontSize: 13 }}>
-        <span style={{ color: 'var(--mp-muted)' }}>{zh ? '示例地点' : 'Sample places'}</span>
+      <div className="mp:border-t mp:border-t-border mp:pt-3 mp:text-label">
+        <span className="mp:text-muted-foreground">{zh ? '示例地点' : 'Sample places'}</span>
         {matches.length > 0 ? (
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+          <ul className="mp:mt-2 mp:mr-0 mp:mb-0 mp:ml-0 mp:pl-4.5 mp:leading-[1.8]">
             {matches.slice(0, 2).map((place) => (
               <li key={place.en}>{zh ? place.zh : place.en}</li>
             ))}
           </ul>
         ) : (
-          <p style={{ margin: '8px 0 0' }}>
+          <p className="mp:mt-2 mp:mr-0 mp:mb-0 mp:ml-0">
             {zh ? '没有符合所有条件的地点。' : 'No places match every filter.'}
           </p>
         )}
@@ -4574,7 +5034,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const addRef = useRef<HTMLButtonElement>(null);
   const next = choices.find((item) => !ids.includes(item.value));
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4">
       <FilterChips
         label={zh ? '已选条件' : 'Active filters'}
         variant="applied"
@@ -4758,7 +5218,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       ? '添加项目'
       : 'Add an item';
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
+    <div className="mp:grid mp:justify-items-center mp:gap-3.5">
       <Menu
         label={zh ? '快捷操作' : 'Quick actions'}
         onSelect={setSelected}
@@ -4794,9 +5254,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [complete, setComplete] = useState<Record<string, boolean>>({ 'TASK-02': true });
   const [notice, setNotice] = useState('');
   return (
-    <div style={{ width: '100%', maxWidth: 360 }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}>
-        <caption style={{ paddingBottom: 10, textAlign: 'start', fontWeight: 700, color: 'var(--mp-text)' }}>
+    <div className="mp:w-full mp:max-w-90">
+      <table className="mp:w-full mp:border-collapse mp:text-start">
+        <caption className="mp:pb-2.5 mp:text-start mp:font-bold mp:text-foreground">
           {zh ? '项目任务' : 'Project tasks'}
         </caption>
         <tbody>
@@ -4811,7 +5271,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               >
                 <td style={{ padding: '11px 8px', fontSize: 14, color: 'var(--mp-text)' }}>
                   {zh ? cn : en}
-                  <div style={{ color: 'var(--mp-muted)', fontSize: 12, marginTop: 3 }}>{id}</div>
+                  <div className="mp:text-muted-foreground mp:text-caption mp:mt-0.75">{id}</div>
                 </td>
                 <td
                   style={{ color: 'var(--mp-muted)', fontSize: 12, textAlign: 'end', whiteSpace: 'nowrap' }}
@@ -4844,7 +5304,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       </table>
       <p
         aria-live="polite"
-        style={{ minHeight: 18, margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}
+        className="mp:min-h-4.5 mp:mt-2.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-muted-foreground mp:text-caption"
       >
         {notice ||
           (zh
@@ -4873,6 +5333,15 @@ export interface MenuItem {
     destructive?: boolean;
 }
 
+/** Classes for the trigger and the current portalled menu presentation. */
+export interface MenuClassNames {
+    trigger?: string;
+    positioner?: string;
+    popup?: string;
+    item?: string;
+    content?: string;
+}
+
 /** Pick one action. Context menus also respond to their owning row or target. */
 export interface MenuProps {
     label: string;
@@ -4883,6 +5352,7 @@ export interface MenuProps {
     /** Element that responds to context menu and Shift+F10. Defaults to the closest table row. */
     contextTargetRef?: React.RefObject<HTMLElement | null>;
     className?: string;
+    classNames?: MenuClassNames;
 }
 
 /** A command menu with quick-action and contextual presentations. */
@@ -4974,18 +5444,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   };
   return (
     <div
-      style={{
-        display: 'grid',
-        alignContent: 'start',
-        justifyItems: 'end',
-        gap: 12,
-        width: '100%',
-        maxWidth: 300,
-        minHeight: 220,
-        boxSizing: 'border-box',
-        paddingBlockStart: 48,
-        marginInlineEnd: 'clamp(0px, calc(50vw - 200px), 80px)',
-      }}
+      className="mp:grid mp:[align-content:start] mp:justify-items-end mp:gap-3 mp:w-full mp:max-w-75 mp:min-h-55 mp:box-border mp:pbs-12"
+      style={{ marginInlineEnd: 'clamp(0px, calc(50vw - 200px), 80px)' }}
     >
       <SourceToast
         items={items}
@@ -5005,24 +5465,16 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         maxVisible={3}
       />
       {items.length > 0 && (
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {zh
             ? '点击铃铛添加提醒，可单独关闭或清除全部通知。'
             : 'Select the bell to add reminders. Dismiss one or clear the notifications.'}
         </span>
       )}
       {reminders.length > 0 && (
-        <div style={{ width: '100%', color: 'var(--mp-text)', fontSize: 12 }}>
+        <div className="mp:w-full mp:text-foreground mp:text-caption">
           <strong>{zh ? '提醒清单' : 'Reminders'}</strong>
-          <ul
-            style={{
-              maxHeight: 100,
-              overflowY: 'auto',
-              margin: '6px 0 0',
-              paddingInlineStart: 18,
-              color: 'var(--mp-muted)',
-            }}
-          >
+          <ul className="mp:max-h-25 mp:overflow-y-auto mp:mt-1.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:ps-4.5 mp:text-muted-foreground">
             {reminders.map((reminder) => (
               <li key={reminder.id}>{reminder.title}</li>
             ))}
@@ -5047,7 +5499,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [reminders, setReminders] = useState(0);
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ display: 'grid', justifyItems: 'end', gap: 12, width: '100%', maxWidth: 360 }}>
+    <div className="mp:grid mp:justify-items-end mp:gap-3 mp:w-full mp:max-w-90">
       <SourceToast
         title={
           reminders
@@ -5121,8 +5573,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     ]);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
+    <div className="mp:grid mp:justify-items-start mp:gap-3 mp:text-foreground">
+      <p className="mp:m-0">{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
       <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
       <ToastViewport
         items={items}
@@ -5165,8 +5617,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     announceAdded(store, () => setEntries((current) => current.filter((entry) => entry !== id)), zh);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3 mp:text-foreground">
+      <p className="mp:m-0">
         {zh ? `本地列表：${entries.length} 项` : `Local list: ${entries.length} items`}
       </p>
       <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
@@ -5360,7 +5812,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const field = useRef<HTMLInputElement>(null);
   const valid = !!draft.trim() && draft.trim().length <= 24;
   return (
-    <div style={{ display: 'grid', width: 'min(100%, 300px)', overflowWrap: 'anywhere' }}>
+    <div className="mp:grid mp:w-full mp:max-w-75 mp:wrap-anywhere">
       <MorphingPopover
         trigger={(zh ? '重命名 · ' : 'Rename · ') + name}
         title={zh ? '重命名视图' : 'Rename view'}
@@ -5377,7 +5829,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         }}
       >
         <form
-          style={{ display: 'grid', gap: 12 }}
+          className="mp:grid mp:gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (valid) {
@@ -5395,7 +5847,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             required
             clearable
           />
-          <div style={{ display: 'flex', justifyContent: 'end', gap: 8, flexWrap: 'wrap' }}>
+          <div className="mp:flex mp:[justify-content:end] mp:gap-2 mp:flex-wrap">
             <Button size="compact" variant="ghost" onClick={() => setOpen(false)}>
               {zh ? '取消' : 'Cancel'}
             </Button>
@@ -5416,6 +5868,22 @@ Declarations below are generated from the library build.
 
 ```ts
 import * as React from 'react';
+
+/** Classes for the visible parts of a popover or dialog, including portalled parts. */
+export interface OverlayClassNames {
+    trigger?: string;
+    positioner?: string;
+    backdrop?: string;
+    viewport?: string;
+    popup?: string;
+    surface?: string;
+    inner?: string;
+    heading?: string;
+    title?: string;
+    close?: string;
+    content?: string;
+    description?: string;
+}
 
 export interface MorphingPopoverProps {
     trigger: React.ReactNode;
@@ -5439,10 +5907,11 @@ export interface MorphingPopoverProps {
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
+    classNames?: OverlayClassNames;
 }
 
 /** A non-modal surface that grows from its trigger. */
-export declare function MorphingPopover({ trigger, triggerLabel, align, side, gap, width, minWidth, initialFocusRef, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
+export declare function MorphingPopover({ trigger, triggerLabel, align, side, gap, width, minWidth, initialFocusRef, title, children, closeLabel, open, defaultOpen, onOpenChange, classNames, }: MorphingPopoverProps): React.JSX.Element;
 ```
 
 ---
@@ -5483,7 +5952,7 @@ export default function Example() {
             setOpen(false);
           }
         }}
-        style={{ display: 'grid', gap: 16 }}
+        className="mp:grid mp:gap-4"
       >
         <Input
           label="Playlist name"
@@ -5515,7 +5984,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [confirmed, setConfirmed] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3">
       <Button ref={openerRef} onClick={() => setOpen(true)}>
         {zh ? '查看偏好' : 'Review preferences'}
       </Button>
@@ -5552,6 +6021,22 @@ Declarations below are generated from the library build.
 ```ts
 import * as React from 'react';
 
+/** Classes for the visible parts of a popover or dialog, including portalled parts. */
+export interface OverlayClassNames {
+    trigger?: string;
+    positioner?: string;
+    backdrop?: string;
+    viewport?: string;
+    popup?: string;
+    surface?: string;
+    inner?: string;
+    heading?: string;
+    title?: string;
+    close?: string;
+    content?: string;
+    description?: string;
+}
+
 export interface DialogProps {
     /** Omit when the owner opens the dialog with controlled state. */
     trigger?: React.ReactNode;
@@ -5574,10 +6059,11 @@ export interface DialogProps {
     onAfterClose?: () => void;
     /** Explicit focus target after closing, useful when an external trigger opens the dialog. */
     returnFocusRef?: React.RefObject<HTMLElement | null>;
+    classNames?: OverlayClassNames;
 }
 
 /** An accessible modal dialog with interruptible surface motion. */
-export declare function Dialog({ trigger, triggerLabel, title, description, children, closeLabel, open, defaultOpen, onOpenChange, showCloseButton, dismissOnOutsidePress, dismissOnEscape, onAfterClose, returnFocusRef, }: DialogProps): React.JSX.Element;
+export declare function Dialog({ trigger, triggerLabel, title, description, children, closeLabel, open, defaultOpen, onOpenChange, showCloseButton, dismissOnOutsidePress, dismissOnEscape, onAfterClose, returnFocusRef, classNames, }: DialogProps): React.JSX.Element;
 ```
 
 ---
@@ -5662,7 +6148,7 @@ export default function Example() {
   const steps = ['Queued', 'Mixing', 'Export', 'Ready'];
   const [active, setActive] = useState(0);
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 24 }}>
+    <div className="mp:grid mp:w-full mp:gap-6">
       <LiquidTransition label="Simulated export" steps={steps} active={active} />
       <Button variant="secondary" onClick={() => setActive((active + 1) % steps.length)}>
         {active === steps.length - 1 ? 'Restart' : 'Simulate next step'}
@@ -5685,7 +6171,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [active, setActive] = useState(1);
   const [completed, setCompleted] = useState<number[]>([0, 2]);
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 18 }}>
+    <div className="mp:w-full mp:grid mp:gap-4.5">
       <LiquidTransition
         label={zh ? '准备步骤' : 'Preparation steps'}
         steps={zh ? ['信息', '审核', '素材', '发布'] : ['Details', 'Review', 'Assets', 'Publish']}
@@ -5756,13 +6242,8 @@ export default function Example() {
   const [joined, setJoined] = useState(true);
   const distance = useSpring(joined ? 78 : 140);
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-      <svg
-        viewBox="0 0 240 100"
-        width="240"
-        aria-hidden="true"
-        style={{ color: 'var(--mp-accent)', maxWidth: '100%' }}
-      >
+    <div className="mp:grid mp:justify-items-center mp:gap-2.5">
+      <svg viewBox="0 0 240 100" width="240" aria-hidden="true" className="mp:text-brand mp:max-w-full">
         <FusionPair
           x1={120 - distance / 2}
           y1={50}
@@ -5793,7 +6274,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [distance, setDistance] = useState(102);
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 16 }}>
+    <div className="mp:w-full mp:grid mp:gap-4">
       <FusionField
         showFields
         label={zh ? '拖动双圆' : 'Drag the circles'}
@@ -5895,10 +6376,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [paused, setPaused] = useState(false);
   const label = paused ? (zh ? '同步已暂停' : 'Sync paused') : zh ? '正在同步项目' : 'Syncing projects';
   return (
-    <div
-      style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}
-    >
-      <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>
+    <div className="mp:flex mp:items-center mp:gap-4 mp:flex-wrap mp:justify-center">
+      <span className="mp:inline-flex mp:gap-2.5 mp:items-center">
         <LoadingIndicator size={18} label={label} paused={paused} />
         <span aria-hidden="true">{label}</span>
       </span>
@@ -5922,7 +6401,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [paused, setPaused] = useState(false);
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
+    <div className="mp:grid mp:justify-items-center mp:gap-2.5">
       <LoadingIndicator variant="liquid" label={zh ? '正在处理' : 'Processing'} size={104} paused={paused} />
       <Button variant="secondary" onClick={() => setPaused(!paused)}>
         {paused ? (zh ? '继续' : 'Resume') : zh ? '暂停' : 'Pause'}
@@ -5993,7 +6472,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [tags, setTags] = useState<string[]>(['Design', 'Web']);
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3">
       <LiquidTokens
         label={zh ? '任务标签' : 'Task labels'}
         value={tags}
@@ -6007,7 +6486,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         removeLabel={(tag) => (zh ? `移除 ${tag}` : `Remove ${tag}`)}
         suggestionsLabel={zh ? '标签建议' : 'Suggested labels'}
       />
-      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label">
         {zh ? `${tags.length} 个标签` : `${tags.length} ${tags.length === 1 ? 'label' : 'labels'}`}
       </output>
     </div>
@@ -6027,7 +6506,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [numbers, setNumbers] = useState<string[]>(['3', '8']);
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3">
       <LiquidTokens
         label={zh ? '编号' : 'Numbers'}
         required
@@ -6049,7 +6528,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         placeholder={zh ? '例如 12, 24' : 'e.g. 12, 24'}
         removeLabel={(number) => (zh ? `移除 ${number}` : `Remove ${number}`)}
       />
-      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}>
+      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere">
         {zh ? `已接受：${numbers.join(', ') || '无'}` : `Accepted: ${numbers.join(', ') || 'none'}`}
       </output>
     </div>
@@ -6115,7 +6594,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [estimate, setEstimate] = useState(8);
   return (
-    <div style={{ width: 'min(100%, 290px)' }}>
+    <div className="mp:w-full mp:max-w-72.5">
       <MagneticStepper
         label={zh ? '预估工时' : 'Estimate'}
         value={estimate}
@@ -6291,11 +6770,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     ['empty', 'Empty', '空状态'],
   ];
   return (
-    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
+    <div className="mp:grid mp:gap-2.5 mp:w-full">
       <div
         role="group"
         aria-label={zh ? '模拟状态' : 'Simulated state'}
-        style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+        className="mp:flex mp:gap-1.5 mp:flex-wrap"
       >
         {modes.map(([value, en, cn]) => (
           <Button
@@ -6432,8 +6911,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     };
   }, [view, size, zh]);
   return (
-    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 13 }}>
+    <div className="mp:grid mp:gap-2.5 mp:w-full">
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-label">
         {zh
           ? '用本地数据模拟服务端响应；请求状态由宿主控制。'
           : 'A local simulation of a server response; the host owns the request state.'}
@@ -6499,7 +6978,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 Declarations below are generated from the library build.
 
 ```ts
+import { type VariantProps } from 'class-variance-authority';
+
 import { type ReactNode } from 'react';
+
+declare const tableRowVariants: (props?: ({
+    density?: "default" | "compact" | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
 
 export interface MorphicColumn<Row> {
     id: string;
@@ -6586,7 +7071,7 @@ export interface MorphicTableProps<Row> {
     onPageSizeChange?: (size: number) => void;
     /** The host applies query, filters, sort, grouping and paging to rows. */
     manual?: MorphicTableManual;
-    density?: 'default' | 'compact';
+    density?: NonNullable<VariantProps<typeof tableRowVariants>['density']>;
     view?: MorphicTableView;
     defaultView?: Partial<MorphicTableView>;
     onViewChange?: (view: MorphicTableView) => void;
@@ -6621,7 +7106,7 @@ export interface MorphicTableProps<Row> {
 }
 
 /** A semantic table. Search, sort, filter and grouping are derived from the owner’s data. */
-export declare function MorphicTable<Row>({ label, rows, getRowId, columns, language, className, pageSize, defaultPageSize, pageSizes, onPageSizeChange, manual, density, quickFilter, searchPlaceholder, view, defaultView, onViewChange, selectable, selectedIds, selectedRows, defaultSelectedIds, onSelectionChange, actions, renderDetails, renderGroup, onRowActivate, onCellEdit, empty, error, errorTitle, loading, busy, onRetry, retryLabel, retryingLabel, footer, }: MorphicTableProps<Row>): import("react").JSX.Element;
+export declare function MorphicTable<Row>({ label, rows, getRowId, columns, language, className, pageSize, defaultPageSize, pageSizes, onPageSizeChange, manual, density: requestedDensity, quickFilter, searchPlaceholder, view, defaultView, onViewChange, selectable, selectedIds, selectedRows, defaultSelectedIds, onSelectionChange, actions, renderDetails, renderGroup, onRowActivate, onCellEdit, empty, error, errorTitle, loading, busy, onRetry, retryLabel, retryingLabel, footer, }: MorphicTableProps<Row>): import("react").JSX.Element;
 ```
 
 ---
@@ -6680,7 +7165,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const ariaSort = (column: 'label' | 'count') =>
     direction(column) === 'asc' ? 'ascending' : direction(column) === 'desc' ? 'descending' : undefined;
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full mp:max-w-120 mp:text-foreground">
       <Button
         size="compact"
         variant={refuse ? 'primary' : 'secondary'}
@@ -6690,16 +7175,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         {zh ? '拒绝排序更改' : 'Refuse sort changes'}
       </Button>
-      <table
-        aria-label={zh ? '收藏' : 'Collections'}
-        style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}
-      >
+      <table aria-label={zh ? '收藏' : 'Collections'} className="mp:w-full mp:border-collapse mp:text-start">
         <thead>
           <tr>
             <th
               scope="col"
               aria-sort={ariaSort('label')}
-              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+              className="mp:text-start mp:border-b mp:border-b-border"
             >
               <MorphicSortButton direction={direction('label')} onClick={() => sortBy('label')}>
                 {zh ? '名称' : 'Name'}
@@ -6708,13 +7190,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             <th
               scope="col"
               aria-sort={ariaSort('count')}
-              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+              className="mp:text-start mp:border-b mp:border-b-border"
             >
               <MorphicSortButton direction={direction('count')} onClick={() => sortBy('count')}>
                 {zh ? '数量' : 'Count'}
               </MorphicSortButton>
             </th>
-            <th scope="col" style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}>
+            <th scope="col" className="mp:text-start mp:border-b mp:border-b-border">
               {zh ? '预览' : 'Preview'}
             </th>
           </tr>
@@ -6730,13 +7212,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 },
                 { language: zh ? 'zh' : 'en' },
               )}
-              style={{ cursor: 'pointer' }}
+              className="mp:cursor-pointer"
             >
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
                 {zh ? item.labelZh : item.label}
               </td>
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>{item.count}</td>
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
+                {item.count}
+              </td>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
                 <Dialog
                   title={zh ? '收藏预览' : 'Collection preview'}
                   trigger={zh ? '查看' : 'Inspect'}
@@ -6824,12 +7308,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <table
       aria-label={zh ? '项目任务' : 'Project tasks'}
-      style={{ width: '100%', maxWidth: 440, borderCollapse: 'collapse', textAlign: 'left' }}
+      className="mp:w-full mp:max-w-110 mp:border-collapse mp:text-left"
     >
       <thead>
-        <tr style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <tr className="mp:text-muted-foreground mp:text-caption">
           <th scope="col">{zh ? '任务' : 'Task'}</th>
-          <th scope="col" style={{ width: 88 }}>
+          <th scope="col" className="mp:w-22">
             {zh ? '负责人' : 'Owner'}
           </th>
         </tr>
@@ -6845,7 +7329,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               validate={(next) => (next.trim() ? undefined : zh ? '请输入任务名称。' : 'Enter a task title.')}
             />
           </td>
-          <td style={{ color: 'var(--mp-muted)', paddingInline: 8 }}>{zh ? '林' : 'Lin'}</td>
+          <td className="mp:text-muted-foreground mp:px-2">{zh ? '林' : 'Lin'}</td>
         </tr>
       </tbody>
     </table>
@@ -6906,10 +7390,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const complete = progress === 100;
   return (
-    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 14, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-90 mp:grid mp:gap-3.5 mp:text-foreground">
+      <div className="mp:flex mp:items-baseline mp:justify-between mp:gap-3">
         <strong>{zh ? '准备发布说明' : 'Prepare release notes'}</strong>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
         </span>
       </div>
@@ -6919,7 +7403,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         status={complete ? 'complete' : 'normal'}
         statusLabel={complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2">
         <Button
           variant="secondary"
           disabled={complete}
@@ -6943,12 +7427,18 @@ Declarations below are generated from the library build.
 ```ts
 import * as React from 'react';
 
+import { type VariantProps } from 'class-variance-authority';
+
+declare const progressVariants: (props?: ({
+    status?: "normal" | "paused" | "complete" | "blocked" | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
 export interface MorphicProgressProps {
     /** Accessible name of the progress value. */
     label: string;
     /** Percentage, clamped to 0–100. A non-finite value is indeterminate. */
     value: number;
-    status?: 'normal' | 'complete' | 'blocked' | 'paused';
+    status?: NonNullable<VariantProps<typeof progressVariants>['status']>;
     /** Optional host-provided status text, announced alongside the percentage. */
     statusLabel?: string;
     className?: string;
@@ -6992,29 +7482,23 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const pageSize = 3;
   const offset = (page - 1) * pageSize;
   return (
-    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 12, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-90 mp:grid mp:gap-3 mp:text-foreground">
+      <div className="mp:flex mp:justify-between mp:gap-3">
         <strong>{zh ? '迭代任务' : 'Sprint tasks'}</strong>
-        <span style={{ fontSize: 13, color: 'var(--mp-muted)' }}>{zh ? '共 9 项' : '9 tasks'}</span>
+        <span className="mp:text-label mp:text-muted-foreground">{zh ? '共 9 项' : '9 tasks'}</span>
       </div>
       <ul
         aria-label={zh ? '本页任务' : 'Tasks on this page'}
-        style={{
-          listStyle: 'none',
-          margin: 0,
-          padding: 0,
-          borderTop: '1px solid var(--mp-line)',
-          borderBottom: '1px solid var(--mp-line)',
-        }}
+        className="mp:list-none mp:m-0 mp:p-0 mp:border-t mp:border-t-border mp:border-b mp:border-b-border"
       >
         {tasks.slice(offset, offset + pageSize).map((task) => (
-          <li key={task[0]} style={{ padding: '9px 0', fontSize: 14, color: 'var(--mp-text)' }}>
+          <li key={task[0]} className="mp:pt-2.25 mp:pr-0 mp:pb-2.25 mp:pl-0 mp:text-body mp:text-foreground">
             {task[zh ? 1 : 0]}
           </li>
         ))}
       </ul>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-        <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 12, whiteSpace: 'nowrap' }}>
+      <div className="mp:flex mp:items-center mp:justify-between mp:gap-1">
+        <output aria-live="polite" className="mp:text-muted-foreground mp:text-caption mp:whitespace-nowrap">
           {offset + 1}–{Math.min(offset + pageSize, tasks.length)} / {tasks.length}
         </output>
         <MorphicPagination page={page} pageCount={3} onPageChange={setPage} language={zh ? 'zh' : 'en'} />
@@ -7041,7 +7525,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [requests, setRequests] = useState(0);
   const total = 37;
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, justifyItems: 'start' }}>
+    <div className="mp:grid mp:grid-cols-1 mp:gap-3 mp:justify-items-start">
       <Button
         size="compact"
         variant={disabled ? 'primary' : 'secondary'}
@@ -7149,7 +7633,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const markup = `<Icon name="${selected}" size={18} />`;
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16, minWidth: 0 }}>
+    <div className="mp:grid mp:w-full mp:gap-4 mp:min-w-0">
       <Input
         type="search"
         label={zh ? '按英文名查找图标' : 'Search icons by name'}
@@ -7191,12 +7675,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               setSelected(matches[next]);
               buttons[next].focus();
             }}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
-              gap: 4,
-              justifyItems: 'center',
-            }}
+            className="mp:grid mp:gap-1 mp:justify-items-center"
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))' }}
           >
             {matches.map((name) => (
               <Tooltip key={name} content={name}>
@@ -7216,24 +7696,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         </ScrollArea>
       )}
       {!matches.length && <p role="status">{zh ? '没有匹配的图标。' : 'No matching icons.'}</p>}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-          borderTop: '1px solid var(--mp-line)',
-          paddingTop: 12,
-        }}
-      >
+      <div className="mp:flex mp:items-center mp:gap-3 mp:flex-wrap mp:border-t mp:border-t-border mp:pt-3">
         <Icon name={selected} size={24} />
         <code
-          style={{
-            fontFamily: 'var(--mp-code-font, monospace)',
-            fontSize: 13,
-            flex: '1 1 200px',
-            overflowWrap: 'anywhere',
-          }}
+          className="mp:text-label mp:wrap-anywhere"
+          style={{ fontFamily: 'var(--mp-code-font, monospace)', flex: '1 1 200px' }}
         >
           {markup}
         </code>
@@ -7253,7 +7720,7 @@ import * as React from 'react';
 
 import { type LucideIcon } from 'lucide-react';
 
-declare const glyphs: Record<"copy" | "play" | "search" | "link" | "image" | "x" | "activity" | "arrow-right" | "arrow-up" | "arrow-up-right" | "bell" | "bookmark" | "calendar-days" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-alert" | "circle-check" | "circle-x" | "clock" | "clock-3" | "code-xml" | "droplets" | "ellipsis" | "eye" | "eye-off" | "file-text" | "grip-vertical" | "headphones" | "house" | "infinity" | "languages" | "map-pin" | "mic" | "minus" | "monitor" | "moon" | "move-horizontal" | "palette" | "pencil" | "plus" | "refresh-cw" | "rotate-ccw" | "settings" | "shapes" | "signal-high" | "signal-low" | "signal-medium" | "sliders-horizontal" | "smartphone" | "sparkle" | "sparkles" | "sun" | "table-2" | "text-cursor-input" | "triangle-alert" | "volume-2", LucideIcon>;
+declare const glyphs: Record<"search" | "link" | "copy" | "image" | "palette" | "x" | "ellipsis" | "play" | "infinity" | "activity" | "arrow-right" | "arrow-up" | "arrow-up-right" | "bell" | "bookmark" | "calendar-days" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-alert" | "circle-check" | "circle-x" | "clock" | "clock-3" | "code-xml" | "droplets" | "eye" | "eye-off" | "file-text" | "grip-vertical" | "headphones" | "house" | "languages" | "map-pin" | "mic" | "minus" | "monitor" | "moon" | "move-horizontal" | "pencil" | "plus" | "refresh-cw" | "rotate-ccw" | "settings" | "shapes" | "signal-high" | "signal-low" | "signal-medium" | "sliders-horizontal" | "smartphone" | "sparkle" | "sparkles" | "sun" | "table-2" | "text-cursor-input" | "triangle-alert" | "volume-2", LucideIcon>;
 
 /** Lucide names included with Morphic. */
 export type IconName = keyof typeof glyphs;
@@ -7342,9 +7809,9 @@ import { Link } from '@fantasy194/morphic';
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
-    <p style={{ margin: 0, lineHeight: 1.7, color: 'var(--mp-text)' }}>
+    <p className="mp:m-0 mp:leading-[1.7] mp:text-foreground">
       {zh ? '了解材料参数与弹簧动画，阅读' : 'Learn how material settings and springs work in the '}
-      <Link href="./docs/motion.md">{zh ? '动效指南' : 'motion guide'}</Link>
+      <Link href="https://fantasy194.github.io/morphic/docs/motion.md">{zh ? '动效指南' : 'motion guide'}</Link>
       {zh ? '。' : '.'}
     </p>
   );
@@ -7412,7 +7879,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         { value: 'completed', label: 'Completed', href: '#completed' },
       ];
   return (
-    <div style={{ width: '100%', maxWidth: 370 }}>
+    <div className="mp:w-full mp:max-w-92.5">
       <Navigation
         label={zh ? '项目导航' : 'Project navigation'}
         items={views}
@@ -7423,7 +7890,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         }}
       />
       <div
-        style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 0.45fr) 1fr', gap: 20, marginTop: 22 }}
+        className="mp:grid mp:gap-5 mp:mt-5.5"
+        style={{ gridTemplateColumns: 'minmax(110px, 0.45fr) 1fr' }}
       >
         <Navigation
           label={zh ? '任务状态' : 'Task status'}
@@ -7435,7 +7903,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setSection(next);
           }}
         />
-        <p style={{ color: 'var(--mp-muted)', fontSize: 14, lineHeight: 1.5 }}>
+        <p className="mp:text-muted-foreground mp:text-body mp:leading-normal">
           {zh ? '切换位置，观察选中形状移动。' : 'Choose a destination to move the indicator.'}
         </p>
       </div>
@@ -7477,7 +7945,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 18, width: '100%' }}>
+    <div className="mp:flex mp:items-start mp:gap-4.5 mp:w-full">
       <Navigation
         label={zh ? '工作区' : 'Workspace'}
         orientation="vertical"
@@ -7554,7 +8022,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [threshold, setThreshold] = useState(65);
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ width: 'min(100%, 320px)' }}>
+    <div className="mp:w-full mp:max-w-80">
       <Slider
         label={zh ? '优先级阈值' : 'Priority threshold'}
         min={0}
@@ -7837,8 +8305,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ width: '100%', maxWidth: 440, display: 'grid', gap: 18 }}>
-      <div style={{ minHeight: 220, display: 'flex', alignItems: 'flex-end' }}>
+    <div className="mp:w-full mp:max-w-110 mp:grid mp:gap-4.5">
+      <div className="mp:min-h-55 mp:flex mp:items-end">
         <MorphicTimeline
           label={zh ? '活动时间线' : 'Activity timeline'}
           events={events}
@@ -7912,17 +8380,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const title = zh ? '带有很长名称的收藏夹' : 'A collection with a very long name';
   const hint = saved ? (zh ? '取消收藏' : 'Remove bookmark') : zh ? '收藏当前项目' : 'Bookmark this item';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+    <div className="mp:flex mp:items-center mp:gap-4">
       <Tooltip content={title} overflowOnly>
         <span
           tabIndex={0}
-          style={{
-            display: 'block',
-            width: 120,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
+          className="mp:block mp:w-30 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
         >
           {title}
         </span>
@@ -7977,7 +8439,8 @@ function Artwork({ size }: { size: number }) {
       height={size}
       viewBox="0 0 100 100"
       aria-hidden="true"
-      style={{ display: 'block', borderRadius: 12 }}
+      className="mp:block"
+      style={{ borderRadius: 12 }}
     >
       <rect width="100" height="100" fill="#6f4ce3" />
       <circle cx="37" cy="44" r="22" fill="#d9ceff" />
@@ -7992,7 +8455,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <Tooltip
       content={
-        <span style={{ display: 'grid', gap: 8 }}>
+        <span className="mp:grid mp:gap-2">
           <Artwork size={128} />
           <span>{zh ? '紫色抽象画预览' : 'Purple abstract artwork preview'}</span>
         </span>
@@ -8018,6 +8481,7 @@ export interface TooltipProps {
     /** A single focusable element. Custom components must forward their ref and props. */
     children: React.ReactElement<{
         'aria-describedby'?: string;
+        className?: string;
     }>;
     /** Supplemental, non-interactive information. The trigger still needs its own accessible name. */
     content: React.ReactNode;
@@ -8030,10 +8494,16 @@ export interface TooltipProps {
     delay?: number;
     /** Follow a hovering pointer. Keyboard focus uses the trigger as the anchor. */
     followCursor?: boolean;
+    /** Classes for the composed trigger and the portalled popup parts. */
+    classNames?: {
+        trigger?: string;
+        positioner?: string;
+        popup?: string;
+    };
 }
 
 /** A hover- and focus-accessible description, positioned outside clipping containers. */
-export declare function Tooltip({ children, content, side, align, overflowOnly, delay, followCursor, }: TooltipProps): React.JSX.Element;
+export declare function Tooltip({ children, content, side, align, overflowOnly, delay, followCursor, classNames, }: TooltipProps): React.JSX.Element;
 ```
 
 ---
@@ -8058,13 +8528,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const name = zh ? '云丘工作室' : 'Cloud Hill Studio';
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: '100%' }}>
+    <div className="mp:grid mp:gap-4 mp:max-w-full">
       <Avatar
         name={name}
         src={artwork}
         label={name}
         secondary={zh ? '视觉设计' : 'Visual design'}
-        trailing={<span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>{zh ? '团队' : 'Team'}</span>}
+        trailing={<span className="mp:text-muted-foreground mp:text-caption">{zh ? '团队' : 'Team'}</span>}
       />
       <Avatar name={zh ? '林' : 'Lena'} label={zh ? '林' : 'Lena'} secondary={zh ? '没有图片' : 'No image'} />
       <Dialog
@@ -8077,7 +8547,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           alt={name}
           width="160"
           height="160"
-          style={{ maxWidth: '100%', borderRadius: '22%' }}
+          className="mp:max-w-full"
+          style={{ borderRadius: '22%' }}
         />
       </Dialog>
     </div>
@@ -8131,8 +8602,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [ready, setReady] = useState(false);
   const [count, setCount] = useState(98);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 18, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4.5 mp:text-foreground">
+      <div className="mp:flex mp:items-center mp:gap-2.5 mp:flex-wrap">
         <Badge
           tone={ready ? 'success' : 'warning'}
           icon={<Icon name={ready ? 'circle-check' : 'circle-alert'} size={14} />}
@@ -8143,7 +8614,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           {zh ? '切换状态' : 'Change status'}
         </Button>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:items-center mp:gap-2.5 mp:flex-wrap">
         <Badge tone="accent" count={count}>
           {zh ? '消息' : 'Messages'}
         </Badge>
@@ -8168,7 +8639,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [count, setCount] = useState(98);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 18 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4.5">
       <BadgeAnchor
         badge={
           <Badge tone="accent" count={count} aria-label={zh ? `${count} 条消息` : `${count} messages`} />
@@ -8178,7 +8649,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           {zh ? '添加消息' : 'Add message'}
         </Button>
       </BadgeAnchor>
-      <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+      <span className="mp:text-muted-foreground mp:text-caption">
         {zh
           ? '角标显示上限 99，实际计数仍可读取。'
           : 'The visual count caps at 99; its full value remains available.'}
@@ -8245,18 +8716,9 @@ import { Skeleton } from '@fantasy194/morphic';
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   return (
-    <div
-      style={{
-        display: 'grid',
-        gap: 12,
-        width: '100%',
-        maxWidth: 320,
-        color: 'var(--mp-muted)',
-        fontSize: 13,
-      }}
-    >
+    <div className="mp:grid mp:gap-3 mp:w-full mp:max-w-80 mp:text-muted-foreground mp:text-label">
       <span>{zh ? '占位形状' : 'Placeholder shapes'}</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div className="mp:flex mp:items-center mp:gap-3">
         <Skeleton shape="circle" />
         <Skeleton style={{ width: '60%' }} />
       </div>
@@ -8278,12 +8740,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [loading, setLoading] = useState(true);
   return (
-    <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 320, color: 'var(--mp-text)' }}>
+    <div className="mp:grid mp:gap-4 mp:w-full mp:max-w-80 mp:text-foreground">
       {loading ? (
         <SkeletonGroup label={zh ? '正在加载示例' : 'Loading the example'}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="mp:flex mp:items-center mp:gap-3">
             <Skeleton shape="circle" />
-            <div style={{ display: 'grid', gap: 9, flex: 1 }}>
+            <div className="mp:grid mp:gap-2.25 mp:flex-1">
               <Skeleton style={{ width: '65%' }} />
               <Skeleton style={{ width: '90%' }} />
             </div>
@@ -8291,9 +8753,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           <Skeleton shape="rect" style={{ height: 74 }} />
         </SkeletonGroup>
       ) : (
-        <div style={{ minHeight: 124 }}>
+        <div className="mp:min-h-31">
           <strong>{zh ? '示例内容' : 'Example content'}</strong>
-          <p style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+          <p className="mp:text-muted-foreground mp:text-label">
             {zh
               ? '占位符由宿主在内容可用后替换。'
               : 'The host replaces placeholders when content is available.'}
@@ -8359,9 +8821,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [resolveNext, setResolveNext] = useState(false);
   const [attempts, setAttempts] = useState(0);
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full mp:max-w-120 mp:text-foreground">
       {recovered ? (
-        <p role="status" style={{ margin: 0 }}>
+        <p role="status" className="mp:m-0">
           {zh ? '宿主确认已恢复。' : 'The host confirmed recovery.'}
         </p>
       ) : (
@@ -8383,7 +8845,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           }}
         />
       )}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-2 mp:flex-wrap">
         <Button
           size="compact"
           variant={externalRetry ? 'primary' : 'secondary'}
@@ -8407,7 +8869,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <output aria-label={zh ? '重试次数' : 'Retry attempts'} aria-live="polite">
         {zh ? `已请求 ${attempts} 次` : `${attempts} ${attempts === 1 ? 'attempt' : 'attempts'} requested`}
       </output>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12 }}>
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-caption">
         {zh
           ? '重试结果由本地模拟；只有宿主确认后才切换状态。'
           : 'Attempts are simulated locally; only the host confirms recovery.'}
@@ -8440,7 +8902,7 @@ export interface ErrorStateProps {
 }
 
 /** A regional error with an optional retry. Only the owner can clear the error. */
-export declare function ErrorState({ title, message, onRetry, retrying, retryLabel, retryingLabel, language, size, className, }: ErrorStateProps): import("react").JSX.Element;
+export declare function ErrorState({ title, message, onRetry, retrying, retryLabel, retryingLabel, language, size: requestedSize, className, }: ErrorStateProps): import("react").JSX.Element;
 ```
 
 ---
@@ -8516,7 +8978,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <section
       aria-label={zh ? '任务工作区' : 'Tasks workspace'}
-      style={{ width: '100%', color: 'var(--mp-text)', fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
+      className="mp:w-full mp:text-foreground"
+      style={{ fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
       <SectionHeader
         title={zh ? '团队任务' : 'Team tasks'}
@@ -8554,25 +9017,18 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </>
         }
       />
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={pending}>
+      <ul className="mp:list-none mp:p-0 mp:m-0" aria-busy={pending}>
         {tasks.map((task) => (
           <li
             key={task.id}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '12px 0',
-              borderBottom: '1px solid var(--mp-line)',
-              fontSize: 14,
-            }}
+            className="mp:flex mp:items-center mp:gap-2.5 mp:pt-3 mp:pr-0 mp:pb-3 mp:pl-0 mp:border-b mp:border-b-border mp:text-body"
           >
             <Icon name="file-text" size={16} style={{ flex: 'none', color: 'var(--mp-muted)' }} />
             <span>{zh ? task.zh : task.en}</span>
           </li>
         ))}
       </ul>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 14 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2 mp:items-center mp:mt-3.5">
         <Button
           variant="secondary"
           size="compact"
@@ -8610,7 +9066,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </TextTransition>
         </Button>
       </div>
-      <p style={{ margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}>
+      <p className="mp:mt-2.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-muted-foreground mp:text-caption">
         {zh
           ? '请求与自动刷新由此示例在本地模拟。'
           : 'Requests and automatic refresh are simulated locally by this example.'}
@@ -8677,7 +9133,7 @@ function ActivityPanel({ zh }: { zh: boolean }) {
           />
         }
       />
-      <p style={{ margin: '14px 0 0', fontSize: 13 }}>
+      <p className="mp:mt-3.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-label">
         {zh ? `本地模拟检查：${checks}` : `Simulated checks: ${checks}`}
       </p>
     </Surface>
@@ -8690,15 +9146,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [panelActive, setPanelActive] = useState(true);
   return (
     <div
-      style={{
-        display: 'grid',
-        gap: 12,
-        width: '100%',
-        color: 'var(--mp-text)',
-        fontFamily: 'var(--mp-font, system-ui, sans-serif)',
-      }}
+      className="mp:grid mp:gap-3 mp:w-full mp:text-foreground"
+      style={{ fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2">
         <Button variant="secondary" size="compact" onClick={() => setWorkspaceActive((value) => !value)}>
           <TextTransition>
             {workspaceActive
@@ -8721,7 +9172,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           <ActivityPanel zh={zh} />
         </ActivityProvider>
       </ActivityProvider>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12, lineHeight: 1.5 }}>
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-caption mp:leading-normal">
         {zh
           ? '工作区、面板和浏览器标签均处于活动状态时，本地计时才运行；宿主决定如何暂停和恢复工作。'
           : 'The local timer runs while the workspace, panel and browser tab are active. The host decides how work pauses and resumes.'}
@@ -8832,26 +9283,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       label={zh ? '工作清单' : 'Work list'}
       style={{ width: '100%', maxWidth: 380, height: 220, border: '1px solid var(--mp-line)' }}
       header={
-        <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--mp-line)' }}>
+        <div className="mp:pt-2.5 mp:pr-3.5 mp:pb-2.5 mp:pl-3.5 mp:border-b mp:border-b-border">
           <strong>{zh ? '工作清单' : 'Work list'}</strong>
         </div>
       }
       footer={
-        <div
-          style={{
-            padding: '9px 14px',
-            borderTop: '1px solid var(--mp-line)',
-            color: 'var(--mp-muted)',
-            fontSize: 12,
-          }}
-        >
+        <div className="mp:pt-2.25 mp:pr-3.5 mp:pb-2.25 mp:pl-3.5 mp:border-t mp:border-t-border mp:text-muted-foreground mp:text-caption">
           {zh ? '6 项任务' : '6 tasks'}
         </div>
       }
     >
-      <ol style={{ margin: 0, padding: '4px 14px 4px 36px', color: 'var(--mp-text)', fontSize: 14 }}>
+      <ol className="mp:m-0 mp:pt-1 mp:pr-3.5 mp:pb-1 mp:pl-9 mp:text-foreground mp:text-body">
         {items.map(([en, cn]) => (
-          <li key={en} style={{ padding: '9px 0' }}>
+          <li key={en} className="mp:pt-2.25 mp:pr-0 mp:pb-2.25 mp:pl-0">
             {zh ? cn : en}
           </li>
         ))}
@@ -8889,26 +9333,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         role="region"
         aria-label={zh ? '已有表格滚动区' : 'Existing table viewport'}
         tabIndex={0}
-        style={{ height: 190, overflow: 'auto' }}
+        className="mp:h-47.5 mp:overflow-auto"
       >
-        <table
-          style={{
-            width: '100%',
-            borderSpacing: 0,
-            color: 'var(--mp-text)',
-            fontSize: 14,
-            textAlign: 'start',
-          }}
-        >
-          <thead
-            ref={setHeader}
-            style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mp-panel)' }}
-          >
+        <table className="mp:w-full mp:border-spacing-0 mp:text-foreground mp:text-body mp:text-start">
+          <thead ref={setHeader} className="mp:sticky mp:top-0 mp:z-1 mp:bg-card">
             <tr>
-              <th scope="col" style={{ padding: '10px 12px', textAlign: 'start' }}>
+              <th scope="col" className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-start">
                 {zh ? '阶段' : 'Stage'}
               </th>
-              <th scope="col" style={{ padding: '10px 12px', textAlign: 'end' }}>
+              <th scope="col" className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-end">
                 {zh ? '序号' : 'Order'}
               </th>
             </tr>
@@ -8916,8 +9349,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           <tbody>
             {rows.map(([en, cn], index) => (
               <tr key={en}>
-                <td style={{ padding: '10px 12px' }}>{zh ? cn : en}</td>
-                <td style={{ padding: '10px 12px', textAlign: 'end' }}>{index + 1}</td>
+                <td className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3">{zh ? cn : en}</td>
+                <td className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-end">{index + 1}</td>
               </tr>
             ))}
           </tbody>
@@ -9005,8 +9438,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const detailId = useId();
   const panel = { padding: 14, overflowWrap: 'anywhere' as const };
   return (
-    <div style={{ width: '100%', maxWidth: 460, color: 'var(--mp-text)', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-115 mp:text-foreground mp:grid mp:gap-3">
+      <div className="mp:flex mp:items-center mp:justify-between mp:gap-3">
         <Button
           variant="secondary"
           aria-expanded={detailOpen}
@@ -9015,7 +9448,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         >
           {detailOpen ? (zh ? '关闭详情' : 'Close detail') : zh ? '打开详情' : 'Open detail'}
         </Button>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {zh ? '主区域' : 'Primary'} {Math.round(size)}%
         </span>
       </div>
@@ -9031,7 +9464,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         primary={
           <div style={panel}>
             <strong>{zh ? '任务列表' : 'Task list'}</strong>
-            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <p className="mp:text-label mp:leading-normal">
               {zh ? '选择一项以查看详情。' : 'Choose an item to see its detail.'}
             </p>
           </div>
@@ -9039,7 +9472,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         secondary={
           <div style={panel}>
             <strong>{zh ? '详情' : 'Detail'}</strong>
-            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <p className="mp:text-label mp:leading-normal">
               {zh
                 ? '拖动或使用方向键调整宽度，收起后草稿仍在。'
                 : 'Drag or use arrow keys to resize. Your draft stays when closed.'}
@@ -9117,7 +9550,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const completed = [5, 8, 6, 8, 11, 9, 13];
   const planned = [7, 7, 8, 8, 10, 10, 12];
   return (
-    <div style={{ width: 'min(100%, 580px)' }}>
+    <div className="mp:w-full mp:max-w-145">
       <MorphicChart
         label={zh ? '项目任务趋势' : 'Project task trend'}
         points={labels.map((label, index) => ({
@@ -9168,7 +9601,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [range, setRange] = useState<MorphicChartRange>({ start: 'day-1', end: 'day-4' });
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   return (
-    <div style={{ width: 'min(100%, 580px)' }}>
+    <div className="mp:w-full mp:max-w-145">
       <MorphicChart
         label={zh ? '每日待办任务变化' : 'Daily open-task change'}
         variant="bar"
@@ -9228,11 +9661,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const values = [1, 3, 4, 7, 9, 10, 12];
   return (
     <Surface style={{ width: 'min(100%, 340px)', padding: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+      <div className="mp:flex mp:justify-between mp:items-baseline mp:gap-3">
         <strong>{zh ? '本周完成' : 'Completed this week'}</strong>
-        <span style={{ fontSize: 26, fontWeight: 700 }}>
+        <span className="mp:text-[26px] mp:font-bold">
           <RollingNumber value={12} />{' '}
-          <small style={{ fontSize: 12, color: 'var(--mp-muted)' }}>{zh ? '项' : 'tasks'}</small>
+          <small className="mp:text-caption mp:text-muted-foreground">{zh ? '项' : 'tasks'}</small>
         </span>
       </div>
       <MorphicChart
@@ -9270,6 +9703,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 Declarations below are generated from the library build.
 
 ```ts
+import { type VariantProps } from 'class-variance-authority';
+
 import { type HTMLAttributes } from 'react';
 
 /** One equally spaced observation. A null, undefined or non-finite value is a gap. */
@@ -9308,12 +9743,16 @@ export interface MorphicChartMessages {
     rangePreview: string;
 }
 
+declare const chartVariants: (props?: ({
+    variant?: "line" | "bar" | "sparkline" | null | undefined;
+} & import("class-variance-authority/types").ClassProp) | undefined) => string;
+
 export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
     label: string;
     points: readonly MorphicChartPoint[];
     series: readonly MorphicChartSeries[];
     /** Line, grouped zero-baseline bars, or a compact trend. */
-    variant?: 'line' | 'bar' | 'sparkline';
+    variant?: NonNullable<VariantProps<typeof chartVariants>['variant']>;
     /** Stack bar series separately above and below zero. Ignored for other variants. */
     stacked?: boolean;
     unit?: string;
@@ -9474,12 +9913,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 label={zh ? '笔记内容' : 'Notes content'}
                 style={{ height: 190, border: '1px solid var(--mp-line)' }}
               >
-                <div style={{ padding: 14, display: 'grid', gap: 14 }}>
+                <div className="mp:p-3.5 mp:grid mp:gap-3.5">
                   <Input
                     label={zh ? '草稿' : 'Draft'}
                     defaultValue={zh ? '保留这份草稿' : 'Keep this draft'}
                   />
-                  <p style={{ margin: 0, color: 'var(--mp-muted)', lineHeight: 1.5, fontSize: 14 }}>
+                  <p className="mp:m-0 mp:text-muted-foreground mp:leading-normal mp:text-body">
                     {zh ? '切换视图，再返回检查草稿。' : 'Switch views, then return to the draft.'}
                   </p>
                 </div>
@@ -9494,7 +9933,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 label={zh ? '动态内容' : 'Activity content'}
                 style={{ height: 190, border: '1px solid var(--mp-line)' }}
               >
-                <div style={{ padding: 14, color: 'var(--mp-text)', fontSize: 14, lineHeight: 1.6 }}>
+                <div className="mp:p-3.5 mp:text-foreground mp:text-body mp:leading-[1.6]">
                   <strong>{zh ? '最近更新' : 'Recent updates'}</strong>
                   <p>{zh ? '一份新笔记已加入列表。' : 'A new note was added to the list.'}</p>
                   <p>{zh ? '视图保持各自的滚动位置。' : 'Each view keeps its own scroll position.'}</p>
@@ -9528,11 +9967,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     setIndex((current) => (current + step + labels.length) % labels.length);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4">
       <Surface tone="accent" radius={12} bordered={false} style={{ padding: '10px 14px' }}>
         <TextTransition direction={direction}>{labels[index]}</TextTransition>
       </Surface>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-2 mp:flex-wrap">
         <Button variant="secondary" onClick={() => move(-1)}>
           {zh ? '上一状态' : 'Previous state'}
         </Button>
