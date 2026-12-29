@@ -14,6 +14,8 @@ const declarationFiles = [
   'liquid',
   'loading',
   'motion',
+  'theme',
+  'lib/utils',
   'overlays',
   'menu',
   'select',
@@ -25,6 +27,7 @@ const declarationFiles = [
   'rolling-number',
   'selection',
   'field-surfaces',
+  'input-group',
   'liquid-tokens',
   'magnetic-stepper',
   'ai-composer',
@@ -105,6 +108,9 @@ function componentDeclarations(name, modules) {
   const module = matching[0];
   const queue = [name, name + 'Props'];
   if (name === 'Icon') queue.push('iconNames');
+  if (name === 'MorphicProvider') queue.push('morphicPalettes');
+  if (name === 'Button') queue.push('buttonVariants');
+  if (name === 'InputGroup') queue.push('InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton');
   if (name === 'Calendar') queue.push('formatCalendarRange');
   if (name === 'ActivityProvider') queue.push('usePageActivity');
   if (name === 'MorphicSortButton') queue.push('getRowActivationProps');
@@ -148,7 +154,7 @@ function componentDeclarations(name, modules) {
     .map((node) =>
       node
         .getText(module.source)
-        .replace(/from ['"]\.\/(?:composer|menu|toast)\.js['"]/g, "from '@fantasy194/morphic'"),
+        .replace(/from ['"]\.\/(?:composer|menu|toast|motion|controls|field-surfaces)\.js['"]/g, "from '@fantasy194/morphic'"),
     );
   return [...imports, ...declarations].join('\n\n');
 }
@@ -207,6 +213,9 @@ function verifyCatalog(catalog, modules) {
   // MotionProvider is covered by the motion guide. SharedLayout is included on SharedElement.
   const covered = new Set(['MotionProvider']);
   if (roots.has('SharedElement')) covered.add('SharedLayout');
+  if (catalog.some(({ name }) => name === 'InputGroup')) {
+    for (const name of ['InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton']) covered.add(name);
+  }
   for (const { examples } of roots.values()) {
     for (const item of examples) {
       if (examples.length > 1 && !(item.example?.en && item.example.zh))
@@ -238,10 +247,11 @@ export async function prepareDocs(root = projectRoot) {
   );
   const families = verifyCatalog(catalog, modules);
 
-  const [start, motion, design, inputs, tableGuide, ...core] = await Promise.all([
+  const [start, motion, design, registry, inputs, tableGuide, ...core] = await Promise.all([
     read(root, 'docs/getting-started.md'),
     read(root, 'docs/motion.md'),
     read(root, 'docs/design-language.md'),
+    read(root, 'docs/registry.md'),
     read(root, 'docs/inputs.md'),
     read(root, 'docs/data.md'),
     ...coreFiles.map((file) => read(root, 'dist/core/' + file + '.d.ts')),
@@ -253,6 +263,7 @@ export async function prepareDocs(root = projectRoot) {
   outputs.set('site/public/docs/getting-started.md', start);
   outputs.set('site/public/docs/motion.md', motion);
   outputs.set('site/public/docs/design-language.md', design);
+  outputs.set('site/public/docs/registry.md', registry);
   outputs.set('site/public/docs/inputs.md', inputs);
   const data = clean(
     [
@@ -391,6 +402,7 @@ export async function prepareDocs(root = projectRoot) {
       ') — installation, theme and the first component.',
     '- [Browser example](' + link('cdn.html') + ') — audio controls loaded from a GitHub tag via jsDelivr.',
     '- [Motion](' + link('docs/motion.md') + ') — shared settings, springs, layout, stagger and geometry.',
+    '- [Registry](' + link('docs/registry.md') + ') — install editable components and their examples with shadcn.',
     '- [Design language](' + link('docs/design-language.md') + ') — interaction principles and guardrails.',
     '- [Morphic Input](' + link('docs/inputs.md') + ') — six patterns with stable text and native editing.',
     '- [Morphic Data](' +
@@ -447,6 +459,8 @@ export async function prepareDocs(root = projectRoot) {
     '---',
     '',
     design.trimEnd(),
+    '',
+    registry.trimEnd(),
     '',
     '---',
     '',

@@ -1,11 +1,5 @@
 /* This out-of-flow paint slot is a sibling of the content. It creates no
    containing block or stacking context for the caller's controls or popups. */
-.mp-content-transition__paint {
-  display: block;
-  position: absolute;
-  height: 0;
-  pointer-events: none;
-}
 .mp-content-transition__cue {
   position: absolute;
   inset-inline-start: 0;

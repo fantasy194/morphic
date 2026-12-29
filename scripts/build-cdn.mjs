@@ -76,7 +76,7 @@ async function bundle(entry, name, css = false) {
 const [component, core, styles] = await Promise.all([
   bundle('src/index.ts', 'morphic'),
   bundle('src/core/index.ts', 'core'),
-  bundle('src/styles.css', 'morphic', true),
+  bundle('dist/styles.css', 'morphic', true),
 ]);
 
 for (const chunk of [component, core]) {

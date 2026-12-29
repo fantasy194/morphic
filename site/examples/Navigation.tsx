@@ -26,7 +26,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         { value: 'completed', label: 'Completed', href: '#completed' },
       ];
   return (
-    <div style={{ width: '100%', maxWidth: 370 }}>
+    <div className="mp:w-full mp:max-w-92.5">
       <Navigation
         label={zh ? '项目导航' : 'Project navigation'}
         items={views}
@@ -37,7 +37,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         }}
       />
       <div
-        style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 0.45fr) 1fr', gap: 20, marginTop: 22 }}
+        className="mp:grid mp:gap-5 mp:mt-5.5"
+        style={{ gridTemplateColumns: 'minmax(110px, 0.45fr) 1fr' }}
       >
         <Navigation
           label={zh ? '任务状态' : 'Task status'}
@@ -49,7 +50,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             setSection(next);
           }}
         />
-        <p style={{ color: 'var(--mp-muted)', fontSize: 14, lineHeight: 1.5 }}>
+        <p className="mp:text-muted-foreground mp:text-body mp:leading-normal">
           {zh ? '切换位置，观察选中形状移动。' : 'Choose a destination to move the indicator.'}
         </p>
       </div>

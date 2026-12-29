@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { DirectionProvider, useDirection } from '@base-ui/react/direction-provider';
 import { Icon } from './icon.js';
@@ -264,7 +265,8 @@ export function MagneticSliderView({ options, range }: { options: SliderProps; r
     <BaseSlider.Root
       ref={rootRef}
       dir={direction}
-      className={['mp-liquid-slider', className].filter(Boolean).join(' ')}
+      data-slot="slider"
+      className={cn('mp-liquid-slider', className)}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       value={current}
@@ -413,12 +415,12 @@ export function MagneticSliderView({ options, range }: { options: SliderProps; r
       }}
       onTouchCancelCapture={cancelGesture}
     >
-      <div className="mp-liquid-slider-heading">
+      <div data-slot="slider-header" className="mp-liquid-slider-heading">
         <BaseSlider.Label className={hideLabel ? 'mp-liquid-sr-only' : 'mp-liquid-slider-label'}>
           {label}
         </BaseSlider.Label>
         {showValue && (
-          <output className="mp-liquid-slider-value" aria-hidden="true">
+          <output data-slot="slider-value" className="mp-liquid-slider-value" aria-hidden="true">
             {formattedValue}
           </output>
         )}
@@ -468,9 +470,10 @@ export function MagneticSliderView({ options, range }: { options: SliderProps; r
         >
           {maxIcon == null ? <Icon name="infinity" size={18} strokeWidth={2.25} /> : maxIcon}
         </span>
-        <BaseSlider.Control className="mp-liquid-slider-control">
-          <BaseSlider.Track className="mp-liquid-slider-track">
+        <BaseSlider.Control data-slot="slider-control" className="mp-liquid-slider-control">
+          <BaseSlider.Track data-slot="slider-track" className="mp-liquid-slider-track">
             <BaseSlider.Thumb
+              data-slot="slider-thumb"
               className="mp-liquid-slider-thumb"
               aria-valuetext={valueText}
               aria-label={options['aria-label']}

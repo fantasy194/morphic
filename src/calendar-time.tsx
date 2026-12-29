@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
+import type { CalendarClassNames } from './calendar.js';
 import { pad, validTime } from './calendar-model.js';
 
 interface ClockProps {
@@ -8,13 +10,22 @@ interface ClockProps {
   value: string;
   zh: boolean;
   disabled?: boolean;
+  classNames?: CalendarClassNames;
   onChange: (value: string) => void;
   onInvalidPaste: () => void;
 }
 
 // A whole clock is pasted atomically. The native two-character maxLength
 // would otherwise turn an invalid paste like "12:92" into a valid hour.
-export function CalendarTime({ label, value, zh, disabled, onChange, onInvalidPaste }: ClockProps) {
+export function CalendarTime({
+  label,
+  value,
+  zh,
+  disabled,
+  onChange,
+  onInvalidPaste,
+  classNames,
+}: ClockProps) {
   const refs = React.useRef<(HTMLInputElement | null)[]>([]);
   const parts = value.split(':');
   const seconds = parts.length === 3;
@@ -24,9 +35,21 @@ export function CalendarTime({ label, value, zh, disabled, onChange, onInvalidPa
     onChange(next.join(':'));
   }
   return (
-    <div className="mp-cal-clock" role="group" aria-label={label}>
+    <div
+      className={cn('mp-cal-clock mp:flex-1 mp:font-semibold mp:text-[0.8125rem]', classNames?.clock)}
+      data-slot="calendar-clock"
+      role="group"
+      aria-label={label}
+    >
       <span aria-hidden="true">{label}</span>
-      <div className="mp-cal-time" data-seconds={seconds || undefined}>
+      <div
+        className={cn(
+          'mp-cal-time mp:flex mp:items-center mp:justify-center mp:gap-[0.125rem] mp:p-[0.25rem] mp:bg-secondary mp:text-[0.9375rem]',
+          classNames?.time,
+        )}
+        data-slot="calendar-time"
+        data-seconds={seconds || undefined}
+      >
         {parts.map((text, i) => {
           const max = i === 0 ? 23 : 59;
           const part = (zh ? ['小时', '分钟', '秒'] : ['hours', 'minutes', 'seconds'])[i];
@@ -35,6 +58,8 @@ export function CalendarTime({ label, value, zh, disabled, onChange, onInvalidPa
             <React.Fragment key={part}>
               {i > 0 && <span aria-hidden="true">:</span>}
               <input
+                className={classNames?.timeInput}
+                data-slot="calendar-time-input"
                 type="text"
                 ref={(el) => {
                   refs.current[i] = el;

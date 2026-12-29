@@ -25,10 +25,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const matches = samplePlaces.filter((place) => selected.every((filter) => place.tags.includes(filter)));
   return (
-    <div style={{ width: 'min(100%, 405px)', display: 'grid', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-101.25 mp:grid mp:gap-4">
+      <div className="mp:flex mp:justify-between mp:items-baseline mp:gap-3">
         <strong>{zh ? '寻找地点' : 'Find a place'}</strong>
-        <output aria-live="polite" style={{ color: 'var(--mp-muted)', whiteSpace: 'nowrap', fontSize: 13 }}>
+        <output aria-live="polite" className="mp:text-muted-foreground mp:whitespace-nowrap mp:text-label">
           <RollingNumber value={matches.length} />{' '}
           {zh ? '个结果' : matches.length === 1 ? 'match' : 'matches'}
         </output>
@@ -39,16 +39,16 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         value={selected}
         onValueChange={setSelected}
       />
-      <div style={{ borderTop: '1px solid var(--mp-line)', paddingTop: 12, fontSize: 13 }}>
-        <span style={{ color: 'var(--mp-muted)' }}>{zh ? '示例地点' : 'Sample places'}</span>
+      <div className="mp:border-t mp:border-t-border mp:pt-3 mp:text-label">
+        <span className="mp:text-muted-foreground">{zh ? '示例地点' : 'Sample places'}</span>
         {matches.length > 0 ? (
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+          <ul className="mp:mt-2 mp:mr-0 mp:mb-0 mp:ml-0 mp:pl-4.5 mp:leading-[1.8]">
             {matches.slice(0, 2).map((place) => (
               <li key={place.en}>{zh ? place.zh : place.en}</li>
             ))}
           </ul>
         ) : (
-          <p style={{ margin: '8px 0 0' }}>
+          <p className="mp:mt-2 mp:mr-0 mp:mb-0 mp:ml-0">
             {zh ? '没有符合所有条件的地点。' : 'No places match every filter.'}
           </p>
         )}

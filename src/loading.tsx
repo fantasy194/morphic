@@ -4,6 +4,7 @@ import * as React from 'react';
 import { materialDefaults, onFrame } from './core/index.js';
 import { usePageActivity } from './activity.js';
 import { useMotion } from './motion.js';
+import { cn } from './lib/utils.js';
 
 export interface LoadingIndicatorProps {
   /** Ring for compact controls, separating drops for larger loading areas. */
@@ -33,7 +34,8 @@ export function LoadingIndicator({
   const named = label != null && label.trim().length > 0;
   return (
     <span
-      className={['mp-liquid-loader', className].filter(Boolean).join(' ')}
+      data-slot="loading-indicator"
+      className={cn('mp-liquid-loader', className)}
       aria-hidden={named ? undefined : true}
       role={named ? 'status' : undefined}
       aria-label={named ? label : undefined}
@@ -42,13 +44,18 @@ export function LoadingIndicator({
         <Drops paused={stopped} size={diameter ?? 100} />
       ) : (
         <span
+          data-slot="loading-indicator-ring"
           className="mp-loading"
           aria-hidden="true"
           data-still={reducedMotion || undefined}
           style={{ width: diameter, height: diameter, animationPlayState: stopped ? 'paused' : undefined }}
         />
       )}
-      {named && <span className="mp-liquid-sr-only">{label}</span>}
+      {named && (
+        <span data-slot="loading-indicator-label" className="mp-liquid-sr-only">
+          {label}
+        </span>
+      )}
     </span>
   );
 }
@@ -120,7 +127,15 @@ function Drops({ paused, size }: { paused: boolean; size: number }) {
     });
   }, [paused, reducedMotion, visible, stiffness]);
   return (
-    <svg ref={rootRef} width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <svg
+      data-slot="loading-indicator-liquid"
+      ref={rootRef}
+      width={size}
+      height={size}
+      viewBox="0 0 120 120"
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         <filter id={filterId} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />

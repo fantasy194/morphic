@@ -1,12 +1,8 @@
 .mp-shared {
-  display: inline-block;
   transform-origin: top left;
   transform: var(--mp-flip, none);
 }
 
-.mp-stagger-item {
-  min-width: 0;
-}
 .mp-stagger-item:focus-within {
   opacity: 1 !important;
   transform: none !important;

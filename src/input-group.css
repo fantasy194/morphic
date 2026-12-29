@@ -1,0 +1,68 @@
+.mp-input-group__addon {
+  position: absolute;
+  z-index: 1;
+  left: var(--mp-group-addon-x, 0px);
+  top: var(--mp-group-addon-y, 0px);
+  height: var(--mp-group-addon-height, 48px);
+  box-sizing: border-box;
+  padding-inline: 8px;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.mp-input-group__addon svg {
+  flex: none;
+}
+
+.mp-input-group__text {
+  font-family: var(--mp-control-font, var(--mp-font));
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mp-input-group:has(.mp-liquid-field__input:focus) > .mp-input-group__addon[data-align='inline-start'] {
+  color: var(--mp-focus);
+}
+
+.mp-input-group:has(.mp-liquid-field__input[aria-invalid='true']:focus)
+  > .mp-input-group__addon[data-align='inline-start'] {
+  color: var(--mp-danger);
+}
+
+.mp-input-group:has(.mp-liquid-field__input:focus)
+  > .mp-input-group__addon[data-align='inline-start']
+  .mp-input-group__text {
+  color: inherit;
+}
+
+@media (forced-colors: none) {
+  .mp-input-group:not([data-stacked]):has(.mp-liquid-field[data-mp-loading]:not([data-filter-connected]))
+    :is(.mp-input-group__addon, .mp-input-group__text, .mp-input-group__button) {
+    color: var(--mp-primary-ink, var(--mp-accent-ink));
+  }
+}
+
+/* A very narrow host keeps every adornment and action reachable. */
+.mp-input-group[data-stacked] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-input-group[data-stacked] > .mp-liquid-field {
+  order: 0;
+  flex: 1 0 100%;
+}
+
+.mp-input-group[data-stacked] > .mp-input-group__addon {
+  position: relative;
+  left: auto;
+  top: auto;
+  height: auto;
+  order: 1;
+  max-width: 100%;
+  padding-inline: 0;
+  flex-wrap: wrap;
+  white-space: normal;
+}

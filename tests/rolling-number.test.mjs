@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RollingNumber } from '../dist/rolling-number.js';
+import { attribute, contentsOf, elementsWithClass, elementWithClass } from './ssr-markup.mjs';
 
 const decode = (value) =>
   value
@@ -14,9 +15,10 @@ const decode = (value) =>
 
 function render(props) {
   const markup = renderToStaticMarkup(createElement(RollingNumber, props));
-  const accessibleText = markup.match(/<span class="mp-rolling-sr">(.*?)<\/span>/s)?.[1];
-  assert.notEqual(accessibleText, undefined, 'the number has one non-animated accessible value');
-  assert.match(markup, /class="mp-rolling-visual" aria-hidden="true"/);
+  const readable = elementWithClass(markup, 'mp-rolling-sr');
+  const accessibleText = contentsOf(markup, readable);
+  const visual = elementWithClass(markup, 'mp-rolling-visual');
+  assert.equal(attribute(visual, 'aria-hidden'), 'true');
   return { markup, accessibleText: decode(accessibleText) };
 }
 
@@ -28,9 +30,10 @@ test('server rendering exposes the current formatted value only once to assistiv
     className: 'balance',
   });
   assert.equal(accessibleText, 'Total 1,234.56 today');
-  assert.match(markup, /class="mp-rolling-number balance"/);
-  assert.equal((markup.match(/class="mp-rolling-digit"/g) ?? []).length, 6);
-  assert.equal((markup.match(/class="mp-rolling-sr"/g) ?? []).length, 1);
+  const root = elementWithClass(markup, 'mp-rolling-number');
+  assert.ok(attribute(root, 'class').split(/\s+/).includes('balance'));
+  assert.equal(elementsWithClass(markup, 'mp-rolling-digit').length, 6);
+  assert.equal(elementsWithClass(markup, 'mp-rolling-sr').length, 1);
 });
 
 test('keeps locale-specific formatting, grouping, sign and currency text', () => {
@@ -45,7 +48,7 @@ test('keeps locale-specific formatting, grouping, sign and currency text', () =>
   for (const props of cases) {
     const { accessibleText, markup } = render(props);
     assert.equal(accessibleText, new Intl.NumberFormat(props.locale, props.format).format(props.value));
-    assert.ok(markup.includes('class="mp-rolling-digit"'), `${props.locale} has animated numerals`);
+    assert.ok(elementsWithClass(markup, 'mp-rolling-digit').length, `${props.locale} has animated numerals`);
   }
 });
 
@@ -61,5 +64,5 @@ test('handles non-finite values and numeric notation without reading duplicated 
   };
   const { accessibleText, markup } = render(props);
   assert.equal(accessibleText, new Intl.NumberFormat(props.locale, props.format).format(props.value));
-  assert.equal((markup.match(/class="mp-rolling-digit"/g) ?? []).length, 4);
+  assert.equal(elementsWithClass(markup, 'mp-rolling-digit').length, 4);
 });

@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { cornerStyle } from './corners.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
 import { useMotion } from './motion.js';
 import { usePortalSettings } from './portal-settings.js';
 import { ToastAnnouncements, useToastCountdown } from './toast-shared.js';
@@ -197,8 +198,13 @@ function ToastCard({
 
   return (
     <li
+      data-slot="toast"
       ref={root}
-      className={`mp-toast mp-toast--${item.tone ?? 'neutral'}`}
+      className={cn(
+        'mp-toast',
+        `mp-toast--${item.tone ?? 'neutral'}`,
+        'mp:flex mp:box-border mp:[min-inline-size:0] mp:items-start mp:gap-[11px] mp:border mp:border-floating-border mp:bg-popover mp:p-[14px]',
+      )}
       onPointerEnter={(event) => {
         if (event.pointerType !== 'touch') setPause('hovered', true);
       }}
@@ -214,7 +220,11 @@ function ToastCard({
         onDismiss(item.id, 'escape');
       }}
     >
-      <span className="mp-toast__marker" aria-hidden="true">
+      <span
+        data-slot="toast-marker"
+        className="mp-toast__marker mp:[margin-block-start:1px] mp:size-[18px] mp:flex-none"
+        aria-hidden="true"
+      >
         {item.tone === 'success' ? (
           <Icon name="circle-check" size={18} />
         ) : item.tone === 'warning' ? (
@@ -225,11 +235,24 @@ function ToastCard({
           <Icon name="bell" size={18} />
         )}
       </span>
-      <div className="mp-toast__body">
-        <div className="mp-toast__title">{item.title}</div>
-        {item.description && <div className="mp-toast__description">{item.description}</div>}
+      <div
+        data-slot="toast-body"
+        className="mp-toast__body mp:[min-inline-size:0] mp:flex-1 mp:[overflow-wrap:anywhere]"
+      >
+        <div data-slot="toast-title" className="mp-toast__title mp:text-[14px] mp:leading-[1.4] mp:font-bold">
+          {item.title}
+        </div>
+        {item.description && (
+          <div
+            data-slot="toast-description"
+            className="mp-toast__description mp:[margin-block-start:3px] mp:text-[13px] mp:leading-[1.4] mp:text-muted-foreground"
+          >
+            {item.description}
+          </div>
+        )}
         {item.action && (
           <button
+            data-slot="toast-action"
             type="button"
             className="mp-toast__action"
             onClick={() => {
@@ -242,6 +265,7 @@ function ToastCard({
         )}
       </div>
       <button
+        data-slot="toast-close"
         type="button"
         className="mp-toast__close"
         aria-label={item.dismissLabel ?? dismissLabel}
@@ -278,9 +302,13 @@ function ToastContents({
 
   return (
     <div
-      className={['mp-toast-viewport', `mp-toast-viewport--${placement}`, className]
-        .filter(Boolean)
-        .join(' ')}
+      data-slot="toast-viewport"
+      className={cn(
+        'mp-toast-viewport',
+        `mp-toast-viewport--${placement}`,
+        'mp:pointer-events-none mp:fixed mp:z-[1000] mp:font-sans mp:text-foreground',
+        className,
+      )}
       data-mp-theme={settings.theme}
       data-mp-reduced-motion={reducedMotion ? '' : undefined}
       dir={dir}
@@ -290,10 +318,17 @@ function ToastContents({
         if (from instanceof HTMLElement && !event.currentTarget.contains(from)) previousFocus.current = from;
       }}
     >
-      <ToastAnnouncements items={items} className="mp-toast__sr" />
+      <ToastAnnouncements items={items} className="mp-toast__sr mp:sr-only" />
       {items.length > 0 && (
-        <section className="mp-toast-viewport__region" aria-label={label}>
-          <ol className="mp-toast-viewport__list">
+        <section
+          data-slot="toast-region"
+          className="mp-toast-viewport__region mp:block mp:[inline-size:100%]"
+          aria-label={label}
+        >
+          <ol
+            data-slot="toast-list"
+            className="mp-toast-viewport__list mp:pointer-events-auto mp:m-0 mp:grid mp:box-border mp:[inline-size:100%] mp:list-none mp:gap-[10px] mp:overflow-y-auto mp:p-[12px]"
+          >
             {items.map((item) => (
               <ToastCard
                 key={item.id}

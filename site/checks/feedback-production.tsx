@@ -5,9 +5,6 @@ import { MotionProvider } from '../../src/motion';
 import { Skeleton, SkeletonGroup } from '../../src/skeleton';
 import { ToastViewport, type ToastDismissReason, type ToastItem } from '../../src/toast';
 import '@fantasy194/morphic/styles.css';
-import '../../src/badge.css';
-import '../../src/skeleton.css';
-import '../../src/toast.css';
 
 function Fixture() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');

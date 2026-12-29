@@ -83,8 +83,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     };
   }, [view, size, zh]);
   return (
-    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 13 }}>
+    <div className="mp:grid mp:gap-2.5 mp:w-full">
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-label">
         {zh
           ? '用本地数据模拟服务端响应；请求状态由宿主控制。'
           : 'A local simulation of a server response; the host owns the request state.'}

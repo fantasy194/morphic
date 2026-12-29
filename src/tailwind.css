@@ -1,0 +1,38 @@
+/* Opt-in for apps that want Morphic roles in their own Tailwind v4 utilities.
+   Resolve inherited roles where a utility paints, including inside a portal. */
+@theme inline {
+  --text-caption: 12px;
+  --text-label: 13px;
+  --text-body: 14px;
+  --text-title: 16px;
+  --color-background: var(--mp-bg);
+  --color-foreground: var(--mp-text);
+  --color-card: var(--mp-panel);
+  --color-card-foreground: var(--mp-text);
+  --color-popover: var(--mp-floating);
+  --color-popover-foreground: var(--mp-text);
+  --color-primary: var(--mp-primary, var(--mp-accent));
+  --color-primary-foreground: var(--mp-primary-ink, var(--mp-accent-ink));
+  --color-secondary: var(--mp-surface);
+  --color-secondary-foreground: var(--mp-text);
+  --color-muted: var(--mp-surface);
+  --color-muted-foreground: var(--mp-muted);
+  --color-accent: var(--mp-soft);
+  --color-accent-foreground: var(--mp-text);
+  --color-brand: var(--mp-accent);
+  --color-brand-foreground: var(--mp-accent-ink);
+  --color-border: var(--mp-line);
+  --color-input: var(--mp-line);
+  --color-floating-border: var(--mp-floating-border);
+  --color-track: var(--mp-track);
+  --color-success: var(--mp-success);
+  --color-destructive: var(--mp-danger);
+  --color-ring: var(--mp-focus);
+  --color-motion: var(--mp-motion);
+  --color-motion-foreground: var(--mp-motion-ink);
+  --font-sans: var(--mp-font, inherit);
+  --font-heading: var(--mp-heading-font, var(--mp-font, inherit));
+  --font-control: var(--mp-control-font, var(--mp-font, inherit));
+  --font-number: var(--mp-number-font, inherit);
+  --font-mono: var(--mp-code-font, monospace);
+}

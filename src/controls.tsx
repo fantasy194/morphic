@@ -1,6 +1,9 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
 import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
 import { feedbackKeyboard } from './feedback.js';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
@@ -15,8 +18,6 @@ import { useIntrinsicSize } from './intrinsic-size.js';
 import { LoadingIndicator } from './loading.js';
 import { Icon } from './icon.js';
 import { TextTransition } from './text-transition.js';
-
-const join = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
 
 // One listener serves all magnetic controls. It runs only on pointer movement,
 // and the native button remains the sole interactive target.
@@ -59,7 +60,73 @@ function prepareCheckboxReset(label: HTMLLabelElement | null, target: boolean) {
   input.checked = previous;
 }
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+/**
+ * Button styling for a Button or a standalone native element, such as a Link.
+ * The internal material option paints the animated button-surface slot instead
+ * of the element. Standalone elements supply their own semantics and behavior.
+ */
+export const buttonVariants = cva(
+  'mp-button mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:border mp:border-solid mp:cursor-pointer mp:text-[0.9rem] mp:font-[650] mp:leading-[1.2] mp:text-center mp:no-underline mp:font-control',
+  {
+    variants: {
+      variant: {
+        primary: 'mp-button--primary mp:text-primary-foreground',
+        secondary: 'mp-button--secondary mp:text-foreground',
+        ghost: 'mp-button--ghost mp:text-foreground',
+        outline: 'mp-button--outline mp:text-foreground',
+        destructive: 'mp-button--destructive mp:text-destructive',
+      },
+      size: {
+        default: 'mp:min-h-[44px]',
+        compact: 'mp-button--compact mp:min-h-[36px] mp:text-[0.8125rem]',
+      },
+      icon: { true: 'mp-icon-button mp:p-0', false: '' },
+      material: { true: '', false: '' },
+    },
+    compoundVariants: [
+      { variant: 'primary', material: false, class: 'mp:bg-primary mp:border-transparent' },
+      { variant: 'secondary', material: false, class: 'mp:bg-secondary mp:border-border' },
+      { variant: 'ghost', material: false, class: 'mp:bg-transparent mp:border-transparent' },
+      { variant: 'outline', material: false, class: 'mp:bg-transparent mp:border-border' },
+      {
+        variant: 'destructive',
+        material: false,
+        class: 'mp:bg-[color-mix(in_srgb,var(--mp-danger)_12%,transparent)] mp:border-transparent',
+      },
+      { variant: 'primary', material: true, class: 'mp:[&_[data-slot=button-surface]]:bg-primary' },
+      {
+        variant: 'secondary',
+        material: true,
+        class:
+          'mp:[&_[data-slot=button-surface]]:bg-secondary mp:[&_[data-slot=button-surface]]:border-border',
+      },
+      { variant: 'outline', material: true, class: 'mp:[&_[data-slot=button-surface]]:border-border' },
+      {
+        variant: 'destructive',
+        material: true,
+        class: 'mp:[&_[data-slot=button-surface]]:bg-[color-mix(in_srgb,var(--mp-danger)_12%,transparent)]',
+      },
+      { size: 'default', icon: false, class: 'mp:px-[1.1rem] mp:py-[0.65rem]' },
+      { size: 'compact', icon: false, class: 'mp:px-3 mp:py-[0.4rem]' },
+      { size: 'default', icon: true, class: 'mp:w-[44px] mp:min-w-[44px] mp:h-[44px]' },
+      { size: 'compact', icon: true, class: 'mp:w-[36px] mp:min-w-[36px] mp:h-[36px]' },
+    ],
+    defaultVariants: { variant: 'primary', size: 'default', icon: false, material: false },
+  },
+);
+
+const buttonLayerVariants = cva(
+  'mp:[grid-area:1/1] mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:min-h-[44px] mp:px-[1.1rem] mp:py-[0.65rem] mp:pointer-events-none',
+  {
+    variants: {
+      size: { default: '', compact: 'mp:min-h-[36px] mp:px-3 mp:py-[0.4rem]' },
+      icon: { true: 'mp:w-full mp:min-h-0 mp:h-full mp:p-0', false: '' },
+    },
+    defaultVariants: { size: 'default', icon: false },
+  },
+);
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 /** Compact buttons suit dense toolbars. The default keeps a 44px minimum height. */
 export type ButtonSize = 'default' | 'compact';
@@ -94,7 +161,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     magnetic = false,
     iconLabel,
     variant: requestedVariant,
-    size = 'default',
+    size: requestedSize,
     strength,
     type = 'button',
     disabled,
@@ -114,6 +181,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   },
   ref,
 ) {
+  const size = useMorphicDensity(requestedSize);
   const inactive = Boolean(disabled || loading);
   const variant = requestedVariant ?? (iconLabel != null ? 'ghost' : 'primary');
   const { attraction, reducedMotion, superellipse, stiffness, damping } = useMotion();
@@ -122,7 +190,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   React.useImperativeHandle(ref, () => elementRef.current as HTMLButtonElement, []);
   const [pressed, setPressed] = React.useState(false);
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
-  const quiet = (props as Record<string, unknown>)['data-mp-feedback'] === 'off';
+  const destructive = variant === 'destructive';
+  const quiet = destructive || (props as Record<string, unknown>)['data-mp-feedback'] === 'off';
+  const activeMagnetic = magnetic && !destructive;
   const scale = useSpring(pressed && !inactive && !reducedMotion && !quiet ? 0.96 : 1);
   const x = useSpring(offset.x, { precision: 0.01 });
   const y = useSpring(offset.y, { precision: 0.01 });
@@ -135,7 +205,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       children,
       className,
       disabled: inactive,
-      reducedMotion,
+      reducedMotion: reducedMotion || destructive,
       stiffness,
       damping,
       style,
@@ -144,14 +214,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   );
 
   React.useEffect(() => {
-    if (inactive || reducedMotion || !magnetic) {
+    if (inactive || reducedMotion || !activeMagnetic) {
       setOffset({ x: 0, y: 0 });
       if (inactive) setPressed(false);
     }
-  }, [inactive, reducedMotion, magnetic]);
+  }, [inactive, reducedMotion, activeMagnetic]);
 
   React.useEffect(() => {
-    if (!magnetic || inactive || reducedMotion) return;
+    if (!activeMagnetic || inactive || reducedMotion) return;
     // Re-evaluate the first position after the attraction settings change.
     let previousX = Number.NaN;
     let previousY = Number.NaN;
@@ -173,11 +243,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       previousY = nextY;
       setOffset({ x: nextX, y: nextY });
     });
-  }, [magnetic, inactive, reducedMotion, strength, attraction]);
+  }, [activeMagnetic, inactive, reducedMotion, strength, attraction]);
 
   // Keep both layers together until the return spring finishes, even if
   // the host switches magnetic off while the surface is still displaced.
-  const translation = `translate(${x}px, ${y}px)`;
+  const translation = destructive ? 'translate(0px, 0px)' : `translate(${x}px, ${y}px)`;
   return (
     <button
       {...props}
@@ -187,6 +257,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       aria-busy={loading ? true : props['aria-busy']}
       aria-label={iconLabel ?? props['aria-label']}
       style={{ ...cornerStyle(superellipse), ...style }}
+      data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'button'}
+      data-mp-button-material=""
+      data-destructive={destructive ? '' : (props as { 'data-destructive'?: string })['data-destructive']}
+      data-mp-feedback={destructive ? 'off' : (props as { 'data-mp-feedback'?: string })['data-mp-feedback']}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       data-mp-pressed={pressed && !inactive ? '' : undefined}
       data-mp-loading={loading ? '' : undefined}
@@ -195,12 +269,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
           ? ''
           : undefined
       }
-      className={join(
-        'mp-button',
-        `mp-button--${variant}`,
-        size === 'compact' && 'mp-button--compact',
+      className={cn(
+        buttonVariants({ variant, size, icon: iconLabel != null, material: true }),
+        'mp:inline-grid mp:grid-cols-[minmax(0,1fr)] mp:grid-rows-[minmax(0,1fr)] mp:p-0 mp:border-0 mp:bg-transparent',
         magnetic && 'mp-button--magnetic',
-        iconLabel != null && 'mp-icon-button',
         className,
       )}
       onPointerDown={(event) => {
@@ -235,16 +307,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       }}
     >
       <span
-        className="mp-button__surface"
+        data-slot="button-surface"
+        className={cn(
+          'mp-button__surface mp:relative mp:z-[-1] mp:w-full mp:border mp:border-solid mp:border-transparent mp:rounded-[inherit]',
+          buttonLayerVariants({ size, icon: iconLabel != null }),
+        )}
         aria-hidden="true"
         style={{
-          transform: `${translation} scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
+          transform: destructive
+            ? translation
+            : `${translation} scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
         }}
       />
       <span
         ref={contentRef}
-        className="mp-button__content"
-        style={magnetic || x !== 0 || y !== 0 ? { transform: translation } : undefined}
+        data-slot="button-content"
+        className={cn('mp-button__content', buttonLayerVariants({ size, icon: iconLabel != null }))}
+        style={activeMagnetic || x !== 0 || y !== 0 ? { transform: translation } : undefined}
       >
         {typeof children === 'string' && !quiet && iconLabel == null ? (
           <TextTransition>{children}</TextTransition>
@@ -253,7 +332,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         )}
       </span>
       {loading && (
-        <span className="mp-button__loading">
+        <span
+          data-slot="button-loading"
+          className="mp-button__loading mp:[grid-area:1/1] mp:self-center mp:justify-self-center mp:grid mp:place-items-center mp:pointer-events-none"
+        >
           <LoadingIndicator label={null} />
         </span>
       )}
@@ -284,6 +366,16 @@ type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
 
 /** Compact switches fit 32px desktop rows, with a larger target on touch screens. */
 export type SwitchSize = 'default' | 'compact';
+
+const switchVariants = cva(
+  'mp-switch mp:inline-flex mp:items-center mp:min-h-[44px] mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+  {
+    variants: {
+      size: { default: 'mp:gap-[0.55rem]', compact: 'mp-switch--compact mp:gap-1 mp:text-[0.8125rem]' },
+    },
+    defaultVariants: { size: 'default' },
+  },
+);
 
 const switchGeometry = {
   default: { trackWidth: 48, trackHeight: 28, thumbSize: 20, inset: 4 },
@@ -339,7 +431,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
   {
     label,
     className,
-    size = 'default',
+    size: requestedSize,
     onCheckedChange,
     disabled,
     loading = false,
@@ -350,6 +442,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
   },
   ref,
 ) {
+  const size = useMorphicDensity(requestedSize);
   const { reducedMotion } = useMotion();
   const geometry = switchGeometry[size] ?? switchGeometry.default;
   const labelRef = React.useRef<HTMLLabelElement>(null);
@@ -371,14 +464,11 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
   return (
     <label
       ref={labelRef}
+      data-slot="switch-container"
       {...feedbackKeyboard}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       data-mp-loading={loading ? '' : undefined}
-      className={join(
-        'mp-switch',
-        size === 'compact' && 'mp-switch--compact',
-        inactive && 'mp-control--disabled',
-      )}
+      className={cn(switchVariants({ size }), inactive && 'mp-control--disabled')}
       style={
         {
           '--mp-switch-track-width': `${geometry.trackWidth}px`,
@@ -391,6 +481,7 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
       <BaseSwitch.Root
         {...props}
         ref={ref}
+        data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'switch'}
         disabled={inactive}
         aria-busy={loading ? true : props['aria-busy']}
         form={form}
@@ -399,9 +490,13 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
           if (checked === undefined) setUncontrolled(next);
           onCheckedChange?.(next);
         }}
-        className={join('mp-switch__root', className)}
+        className={cn(
+          'mp-switch__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:h-[44px] mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]',
+          className,
+        )}
       >
         <BaseSwitch.Thumb
+          data-slot="switch-thumb"
           className="mp-switch__thumb"
           render={(elementProps, state) => (
             <SwitchThumb
@@ -419,6 +514,19 @@ export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Sw
 });
 
 type CheckboxRootProps = React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>;
+
+const checkboxVariants = cva(
+  'mp-checkbox mp:inline-flex mp:items-center mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+  {
+    variants: {
+      size: {
+        default: 'mp:min-h-[44px] mp:gap-[0.2rem]',
+        compact: 'mp-checkbox--compact mp:min-h-[28px] mp:gap-2',
+      },
+    },
+    defaultVariants: { size: 'default' },
+  },
+);
 
 export interface CheckboxProps extends Omit<
   CheckboxRootProps,
@@ -440,7 +548,7 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
   {
     label,
     hideLabel = false,
-    size = 'default',
+    size: requestedSize,
     className,
     onCheckedChange,
     disabled,
@@ -453,6 +561,7 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
   },
   ref,
 ) {
+  const size = useMorphicDensity(requestedSize);
   const { superellipse, reducedMotion } = useMotion();
   const labelRef = React.useRef<HTMLLabelElement>(null);
   const { selected, mixed, request } = useCheckboxState(labelRef, {
@@ -465,17 +574,15 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
   return (
     <label
       ref={labelRef}
+      data-slot="checkbox-container"
       {...feedbackKeyboard}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
-      className={join(
-        'mp-checkbox',
-        size === 'compact' && 'mp-checkbox--compact',
-        disabled && 'mp-control--disabled',
-      )}
+      className={cn(checkboxVariants({ size }), disabled && 'mp-control--disabled')}
     >
       <BaseCheckbox.Root
         {...props}
         ref={ref}
+        data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'checkbox'}
         disabled={disabled}
         form={form}
         style={
@@ -486,10 +593,15 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
         checked={selected}
         indeterminate={mixed}
         onCheckedChange={request}
-        className={join('mp-checkbox__root', className)}
+        className={cn(
+          'mp-checkbox__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]',
+          size === 'compact' ? 'mp:w-[28px] mp:h-[28px]' : 'mp:w-[44px] mp:h-[44px]',
+          className,
+        )}
       >
         <BaseCheckbox.Indicator
           keepMounted
+          data-slot="checkbox-indicator"
           className="mp-checkbox__indicator"
           render={(elementProps, state) => (
             <span {...elementProps}>
@@ -499,7 +611,7 @@ export const Checkbox = React.forwardRef<HTMLSpanElement, CheckboxProps>(functio
         />
       </BaseCheckbox.Root>
       {label != null && (
-        <span className={join('mp-control__label', hideLabel && 'mp-checkbox__label--hidden')}>{label}</span>
+        <span className={cn('mp-control__label', hideLabel && 'mp-checkbox__label--hidden')}>{label}</span>
       )}
     </label>
   );
@@ -571,7 +683,11 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
     <BaseAccordion.Root
       {...props}
       ref={ref}
-      className={join('mp-accordion', className)}
+      data-slot="accordion"
+      className={cn(
+        'mp-accordion mp:text-foreground mp:border mp:border-solid mp:border-border mp:font-control',
+        className,
+      )}
       style={{ ...cornerStyle(superellipse), ...timing }}
       onValueChange={(value) => onValueChange?.(value as string[])}
       data-mp-reduced={reducedMotion ? '' : undefined}
@@ -583,11 +699,17 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
           key={item.value}
           value={item.value}
           disabled={item.disabled}
+          data-slot="accordion-item"
           className="mp-accordion__item"
         >
-          <BaseAccordion.Header className="mp-accordion__heading" render={<Heading />}>
+          <BaseAccordion.Header
+            data-slot="accordion-heading"
+            className="mp-accordion__heading mp:m-0 mp:[font:inherit]"
+            render={<Heading />}
+          >
             <BaseAccordion.Trigger
-              className="mp-accordion__trigger"
+              data-slot="accordion-trigger"
+              className="mp-accordion__trigger mp:relative mp:box-border mp:flex mp:items-center mp:justify-between mp:gap-4 mp:w-full mp:min-h-[52px] mp:px-4 mp:py-[0.8rem] mp:border-0 mp:text-inherit mp:bg-transparent mp:cursor-pointer mp:[font-family:inherit] mp:[line-height:inherit] mp:text-[0.9rem] mp:font-[650] mp:text-start"
               render={(elementProps, state) => (
                 <button {...elementProps}>
                   <span>{item.title}</span>
@@ -596,8 +718,13 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
               )}
             />
           </BaseAccordion.Header>
-          <BaseAccordion.Panel className="mp-accordion__panel">
-            <div className="mp-accordion__content">{item.content}</div>
+          <BaseAccordion.Panel data-slot="accordion-panel" className="mp-accordion__panel mp:overflow-hidden">
+            <div
+              data-slot="accordion-content"
+              className="mp-accordion__content mp:px-4 mp:pb-4 mp:pt-0 mp:text-muted-foreground mp:text-[0.875rem] mp:leading-[1.55]"
+            >
+              {item.content}
+            </div>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       ))}

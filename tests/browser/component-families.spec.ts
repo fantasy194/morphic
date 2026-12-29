@@ -8,7 +8,7 @@ test('the directory resolves names, props and translated tasks to a single compo
   await page.goto('/#/components');
   const directory = page.locator('.directory');
   const search = directory.getByRole('searchbox');
-  await expect(directory.getByRole('link', { name: 'Input', exact: true })).toContainText('8 examples');
+  await expect(directory.getByRole('link', { name: 'Input', exact: true })).toContainText('9 examples');
   await expect(directory.getByRole('link', { name: 'Calendar', exact: true })).toContainText('7 examples');
   await expect(directory.locator('a[href^="#/components/Input"]')).toHaveCount(1);
   for (const [term, path] of [
@@ -16,6 +16,8 @@ test('the directory resolves names, props and translated tasks to a single compo
     ['Input endAction', 'Input/endAction'],
     ['Input loading', 'Input/loading'],
     ['Input compact', 'Input/compact'],
+    ['InputGroup', 'Input/group'],
+    ['ButtonVariants', 'Button/variants'],
     ['Switch compact', 'Switch/compact'],
     ['RadioGroup compact', 'RadioGroup/compact'],
     ['Calendar multiple', 'Calendar/multiple'],

@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [saved, setSaved] = useState(false);
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div className="mp:flex mp:items-center mp:gap-2.5">
       <Button
         variant="secondary"
         iconLabel={zh ? '收藏任务' : 'Bookmark task'}
@@ -22,7 +22,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         <Icon name="x" size={17} />
       </Button>
-      <span aria-live="polite" style={{ fontSize: 13, color: 'var(--mp-muted)' }}>
+      <span aria-live="polite" className="mp:text-label mp:text-muted-foreground">
         <TextTransition>
           {saved ? (zh ? '已收藏' : 'Bookmarked') : zh ? '未收藏' : 'Not bookmarked'}
         </TextTransition>

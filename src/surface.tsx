@@ -1,8 +1,22 @@
 'use client';
 
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { cva } from 'class-variance-authority';
 import { cornerStyle } from './corners.js';
+import { cn } from './lib/utils.js';
 import { useMotion } from './motion.js';
+
+const surfaceVariants = cva('mp-surface mp:box-border mp:[min-inline-size:0] mp:text-foreground', {
+  variants: {
+    tone: {
+      panel: 'mp-surface--panel mp:bg-card',
+      muted: 'mp-surface--muted mp:bg-secondary',
+      accent: 'mp-surface--accent mp:bg-accent',
+      transparent: 'mp-surface--transparent mp:bg-transparent',
+    },
+    bordered: { true: 'mp-surface--bordered mp:border mp:border-border', false: '' },
+  },
+});
 
 export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   as?: 'div' | 'article' | 'section' | 'aside';
@@ -30,11 +44,10 @@ export function Surface({
   } as CSSProperties;
   return (
     <Root
+      data-slot="surface"
       {...props}
       style={variables}
-      className={['mp-surface', 'mp-surface--' + tone, bordered && 'mp-surface--bordered', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={cn(surfaceVariants({ tone, bordered }), className)}
     />
   );
 }

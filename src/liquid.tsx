@@ -7,9 +7,13 @@ import { Tooltip } from './tooltip.js';
 import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const cx = (...classes: Array<string | undefined | false>) => classes.filter(Boolean).join(' ');
+const transitionStepVariants = cva('mp:flex-[1_1_0] mp:min-w-0 mp:[overflow-wrap:anywhere] mp:text-center', {
+  variants: { active: { true: 'mp:text-foreground mp:font-[600]', false: '' } },
+});
 
 /** Measures the drawing area so circles remain circular at every container width. */
 function useWidth<T extends HTMLElement>(initial = 300, enabled = true): [React.RefObject<T | null>, number] {
@@ -163,12 +167,17 @@ export function GooeyDraggable({
       : text.separate;
   return (
     <div
-      className={cx('mp-liquid-drag', className)}
+      data-slot="liquid-draggable"
+      className={cn(
+        'mp-liquid-drag mp:box-border mp:w-full mp:min-w-0 mp:text-foreground mp:font-control',
+        className,
+      )}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
     >
       <div
-        className="mp-liquid-drag-area"
+        data-slot="liquid-draggable-area"
+        className="mp-liquid-drag-area mp:relative mp:w-full mp:h-[136px]"
         style={
           {
             '--mp-grab-x': x + 'px',
@@ -179,7 +188,13 @@ export function GooeyDraggable({
         ref={areaRef}
         data-mp-overlap={preview && distance < 28 ? '' : undefined}
       >
-        <svg viewBox={`0 0 ${width} 136`} className="mp-liquid-drag-art" aria-hidden="true" focusable="false">
+        <svg
+          viewBox={`0 0 ${width} 136`}
+          data-slot="liquid-draggable-paint"
+          className="mp-liquid-drag-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:relative mp:z-[2] mp:h-[136px]"
+          aria-hidden="true"
+          focusable="false"
+        >
           <circle
             cx={targetX}
             cy="68"
@@ -214,7 +229,8 @@ export function GooeyDraggable({
         <Tooltip content={selected ? text.detach : text.attach}>
           <button
             type="button"
-            className="mp-liquid-drag-hit"
+            data-slot="liquid-draggable-handle"
+            className="mp-liquid-drag-hit mp:absolute mp:z-[1] mp:box-border mp:w-[46px] mp:h-[46px] mp:p-0"
             style={{ left: `${x}px`, top: `${y}px` }}
             aria-label={selected ? text.detach : text.attach}
             aria-describedby={statusId}
@@ -308,11 +324,19 @@ export function GooeyDraggable({
           />
         </Tooltip>
       </div>
-      <div className="mp-liquid-drag-caption">
+      <div
+        data-slot="liquid-draggable-caption"
+        className="mp-liquid-drag-caption mp:flex mp:justify-between mp:gap-[16px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.4]"
+      >
         <span>{label}</span>
         <span>{targetLabel}</span>
       </div>
-      <p id={statusId} className="mp-liquid-drag-status" aria-live="polite">
+      <p
+        id={statusId}
+        data-slot="liquid-draggable-status"
+        className="mp-liquid-drag-status mp:mt-[8px] mp:mx-0 mp:mb-0 mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.5]"
+        aria-live="polite"
+      >
         {description}. {text.instructions}
       </p>
     </div>
@@ -355,10 +379,18 @@ export function LiquidTransition({
   const targetX = at(index);
   const isComplete = (i: number) => (completed ? completed.includes(i) : i < index);
   return (
-    <div className={cx('mp-liquid-transition', className)} ref={ref}>
+    <div
+      data-slot="liquid-transition"
+      className={cn(
+        'mp-liquid-transition mp:box-border mp:w-full mp:min-w-0 mp:text-foreground mp:font-control',
+        className,
+      )}
+      ref={ref}
+    >
       <svg
         viewBox={`0 0 ${width} 48`}
-        className="mp-liquid-transition-art"
+        data-slot="liquid-transition-paint"
+        className="mp-liquid-transition-art mp:block mp:w-full mp:overflow-visible mp:pointer-events-none mp:h-[48px]"
         aria-hidden="true"
         focusable="false"
       >
@@ -406,17 +438,26 @@ export function LiquidTransition({
             ),
         )}
       </svg>
-      <ol aria-label={label} className="mp-liquid-transition-labels">
+      <ol
+        data-slot="liquid-transition-steps"
+        aria-label={label}
+        className="mp-liquid-transition-labels mp:flex mp:justify-between mp:gap-[4px] mp:pt-[4px] mp:px-0 mp:pb-0 mp:m-0 mp:list-none mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.35]"
+      >
         {steps.map((stepName, i) => (
           <li
             key={i}
             aria-current={!onStepSelect && i === index ? 'step' : undefined}
-            className={i === index ? 'mp-liquid-transition-active' : undefined}
+            data-slot="liquid-transition-step"
+            className={cn(
+              transitionStepVariants({ active: i === index }),
+              i === index && 'mp-liquid-transition-active',
+            )}
           >
             {onStepSelect ? (
               <button
                 type="button"
-                className="mp-liquid-transition-step"
+                data-slot="liquid-transition-trigger"
+                className="mp-liquid-transition-step mp:relative mp:box-border mp:w-full mp:max-w-full mp:min-h-[32px] mp:p-[4px] mp:cursor-pointer"
                 disabled={disabledSteps.includes(i)}
                 aria-current={i === index ? 'step' : undefined}
                 onClick={(event) => onStepSelect(i, event)}

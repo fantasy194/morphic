@@ -15,7 +15,7 @@ function Print({ artwork, featured }: { artwork: (typeof prints)[number]; featur
       aria-hidden
       style={{ display: 'block', position: 'relative', pointerEvents: 'none', zIndex: featured ? 2 : 1 }}
     >
-      <svg viewBox="0 0 100 100" style={{ display: 'block', width: '100%', borderRadius: '16%' }}>
+      <svg viewBox="0 0 100 100" className="mp:block mp:w-full" style={{ borderRadius: '16%' }}>
         <rect width="100" height="100" fill={paper} />
         <circle cx="66" cy="29" r="19" fill="#fffae0" />
         {Array.from({ length: 8 }, (_, i) => (
@@ -38,16 +38,11 @@ export default function Example() {
   return (
     <SharedLayout>
       <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 144px) 118px',
-          gap: 24,
-          alignItems: 'center',
-          isolation: 'isolate',
-        }}
+        className="mp:grid mp:gap-6 mp:items-center mp:isolate"
+        style={{ gridTemplateColumns: 'minmax(0, 144px) 118px' }}
       >
         <Print key={current.name} artwork={current} featured />
-        <div role="group" aria-label="Choose a print" style={{ display: 'grid', gap: 4 }}>
+        <div role="group" aria-label="Choose a print" className="mp:grid mp:gap-1">
           {prints.map((print) => {
             const selected = current === print;
             return (
@@ -60,15 +55,8 @@ export default function Example() {
                 style={{ width: '100%', padding: 0 }}
               >
                 <span
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '32px 1fr',
-                    gridTemplateRows: '32px',
-                    alignItems: 'center',
-                    gap: 10,
-                    textAlign: 'start',
-                    width: 100,
-                  }}
+                  className="mp:grid mp:items-center mp:gap-2.5 mp:text-start mp:w-25"
+                  style={{ gridTemplateColumns: '32px 1fr', gridTemplateRows: '32px' }}
                 >
                   {selected ? (
                     <Icon name="check" size={24} style={{ justifySelf: 'center' }} />

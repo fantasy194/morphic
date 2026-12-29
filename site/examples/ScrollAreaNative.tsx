@@ -21,26 +21,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         role="region"
         aria-label={zh ? '已有表格滚动区' : 'Existing table viewport'}
         tabIndex={0}
-        style={{ height: 190, overflow: 'auto' }}
+        className="mp:h-47.5 mp:overflow-auto"
       >
-        <table
-          style={{
-            width: '100%',
-            borderSpacing: 0,
-            color: 'var(--mp-text)',
-            fontSize: 14,
-            textAlign: 'start',
-          }}
-        >
-          <thead
-            ref={setHeader}
-            style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mp-panel)' }}
-          >
+        <table className="mp:w-full mp:border-spacing-0 mp:text-foreground mp:text-body mp:text-start">
+          <thead ref={setHeader} className="mp:sticky mp:top-0 mp:z-1 mp:bg-card">
             <tr>
-              <th scope="col" style={{ padding: '10px 12px', textAlign: 'start' }}>
+              <th scope="col" className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-start">
                 {zh ? '阶段' : 'Stage'}
               </th>
-              <th scope="col" style={{ padding: '10px 12px', textAlign: 'end' }}>
+              <th scope="col" className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-end">
                 {zh ? '序号' : 'Order'}
               </th>
             </tr>
@@ -48,8 +37,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           <tbody>
             {rows.map(([en, cn], index) => (
               <tr key={en}>
-                <td style={{ padding: '10px 12px' }}>{zh ? cn : en}</td>
-                <td style={{ padding: '10px 12px', textAlign: 'end' }}>{index + 1}</td>
+                <td className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3">{zh ? cn : en}</td>
+                <td className="mp:pt-2.5 mp:pr-3 mp:pb-2.5 mp:pl-3 mp:text-end">{index + 1}</td>
               </tr>
             ))}
           </tbody>

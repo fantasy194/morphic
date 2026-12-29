@@ -10,7 +10,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [requests, setRequests] = useState(0);
   const total = 37;
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, justifyItems: 'start' }}>
+    <div className="mp:grid mp:grid-cols-1 mp:gap-3 mp:justify-items-start">
       <Button
         size="compact"
         variant={disabled ? 'primary' : 'secondary'}

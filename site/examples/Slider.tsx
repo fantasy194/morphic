@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [threshold, setThreshold] = useState(65);
   const zh = locale.startsWith('zh');
   return (
-    <div style={{ width: 'min(100%, 320px)' }}>
+    <div className="mp:w-full mp:max-w-80">
       <Slider
         label={zh ? '优先级阈值' : 'Priority threshold'}
         min={0}

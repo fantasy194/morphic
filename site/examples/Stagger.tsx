@@ -4,7 +4,7 @@ import { Button, Stagger } from '@fantasy194/morphic';
 export default function Example() {
   const [version, replay] = useReducer((n) => n + 1, 0);
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-center mp:gap-4">
       <Stagger
         key={version}
         from="center"

@@ -2,8 +2,7 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion';
 import { MorphicTimeline, type MorphicTimelineEvent } from '../../src/timeline';
-import '../../src/tokens.css';
-import '../../src/timeline.css';
+import '@fantasy194/morphic/styles.css';
 
 function Fixture() {
   const [added, setAdded] = React.useState(false);

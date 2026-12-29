@@ -1,5 +1,7 @@
 'use client';
 
+import { InputGroupContext } from './primitives/input-group-context.js';
+import { useMorphicDensity } from './primitives/density.js';
 import * as React from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { fillet } from './core/index.js';
@@ -16,6 +18,8 @@ import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
 import { ChoiceSourceOutline, ChoiceSurface, gap } from './select-surface.js';
 import { superellipsePath } from './superellipse.js';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
@@ -27,6 +31,15 @@ type TextInputAttributes = Omit<
 const present = (node: React.ReactNode) => node != null && node !== false && node !== '';
 
 type NativeInputValue = React.InputHTMLAttributes<HTMLInputElement>['value'];
+
+
+
+const fieldVariants = cva('mp-liquid-field mp:grid mp:min-w-0 mp:font-control mp:text-foreground', {
+  variants: {
+    density: { default: 'mp:gap-2', compact: 'mp:gap-[5px]' },
+  },
+  defaultVariants: { density: 'default' },
+});
 
 /** A single action beside the native input. */
 export interface InputAction {
@@ -424,9 +437,9 @@ const FieldMaterial = React.memo(function FieldMaterial({
 });
 
 interface FieldFrameProps {
-  root: React.RefObject<HTMLDivElement | null>;
-  control: React.RefObject<HTMLDivElement | null>;
-  input: React.RefObject<HTMLInputElement | null>;
+  root: React.MutableRefObject<HTMLDivElement | null>;
+  control: React.MutableRefObject<HTMLDivElement | null>;
+  input: React.MutableRefObject<HTMLInputElement | null>;
   label?: React.ReactNode;
   requiredIndicator?: React.ReactNode;
   hint?: React.ReactNode;
@@ -443,6 +456,8 @@ interface FieldFrameProps {
   amount: number;
   actionWidth: number;
   inputActionWidth?: number;
+  groupStart?: number;
+  searchInset?: number;
   controlSize: number;
   rootClassName?: string;
   rootStyle?: React.CSSProperties;
@@ -480,6 +495,8 @@ function FieldFrame({
   amount,
   actionWidth,
   inputActionWidth,
+  groupStart = 0,
+  searchInset,
   controlSize,
   rootClassName,
   rootStyle,
@@ -501,7 +518,8 @@ function FieldFrame({
   return (
     <div
       ref={root}
-      className={['mp-liquid-field', rootClassName].filter(Boolean).join(' ')}
+      className={cn(fieldVariants({ density: controlSize === 32 ? 'compact' : 'default' }), rootClassName)}
+      data-slot="input-field"
       data-disabled={disabled ? '' : undefined}
       data-readonly={inputProps.readOnly || undefined}
       data-mp-reduced-motion={reducedMotion ? '' : undefined}
@@ -521,7 +539,7 @@ function FieldFrame({
     >
       {label != null && (
         <FieldLabel
-          className={hideLabel ? 'mp-liquid-field__sr' : 'mp-liquid-field__label'}
+          className={hideLabel ? 'mp-liquid-field__sr' : 'mp-liquid-field__label mp:px-1'}
           htmlFor={inputId}
           required={inputProps.required}
           requiredIndicator={requiredIndicator}
@@ -529,7 +547,10 @@ function FieldFrame({
           {label}
         </FieldLabel>
       )}
-      <div ref={control} className="mp-liquid-field__control mp-field__surface">
+      <div
+        ref={control}
+        className="mp-liquid-field__control mp-field__surface mp:relative mp:isolate mp:w-full mp:min-w-0"
+      >
         <FieldMaterial
           controlSize={controlSize}
           amount={stacked ? 0 : amount}
@@ -547,10 +568,16 @@ function FieldFrame({
           {...inputProps}
           id={inputId}
           ref={input}
-          className={['mp-liquid-field__input', inputClassName].filter(Boolean).join(' ')}
+          className={cn(
+            'mp-liquid-field__input mp:relative mp:box-border mp:block mp:w-full mp:min-w-0 mp:border-0 mp:bg-transparent mp:text-foreground',
+            inputClassName,
+          )}
           style={
             {
               '--mp-action-width': `${inputActionWidth ?? actionWidth}px`,
+              '--mp-group-start': `${groupStart}px`,
+              '--mp-group-inset': groupStart ? '2px' : undefined,
+              '--mp-search-inset': searchInset === undefined ? undefined : `${searchInset}px`,
               ...inputStyle,
             } as React.CSSProperties
           }
@@ -563,6 +590,7 @@ function FieldFrame({
           aria-busy={loading ? true : inputProps['aria-busy']}
           aria-invalid={invalid || inputProps['aria-invalid']}
           data-mp-layer="interaction"
+          data-slot={(inputProps as { 'data-slot'?: string })['data-slot'] ?? 'input'}
           data-mp-custom-background={inputStyle?.background || inputStyle?.backgroundColor ? '' : undefined}
         />
         {leading}
@@ -745,7 +773,7 @@ interface InputFieldProps extends InputProps {
  */
 const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function InputField(
   {
-    density = 'default',
+    density: requestedDensity,
     label,
     hideLabel,
     requiredIndicator,
@@ -772,6 +800,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
   forwardedRef,
 ) {
   const root = React.useRef<HTMLDivElement>(null);
+  const group = React.useContext(InputGroupContext);
   const control = React.useRef<HTMLDivElement>(null);
   const input = React.useRef<HTMLInputElement>(null);
   const feedback = React.useRef<HTMLSpanElement>(null);
@@ -788,23 +817,30 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
   const hasStatus = validation !== 'idle';
   const amount = useSpring(hasClear || hasStatus || !!endAction || !!filters ? 1 : 0);
   const [filterProgress, setFilterProgress] = React.useState(0);
-  const compact = density === 'compact';
+  const compact = useMorphicDensity(requestedDensity ?? group?.density) === 'compact';
   const controlSize = compact ? 32 : 48;
+  const groupStart = group && !group.stacked ? group.start : 0;
+  const groupEnd = group && !group.stacked ? group.end : 0;
   const measured = useWidth(feedback, controlSize, status !== undefined);
   const controlWidth = useWidth(control, 320);
   const materialWidth = useInputPaintWidth(input, control);
   const statusWidth = hasStatus ? Math.max(controlSize, measured) : 0;
+  // The filter stays at the material's outer edge, where its panel joins.
+  // Composed end addons sit immediately inside it.
   const filterOffset = filters ? controlSize : 0;
-  const endOffset = filterOffset;
+  const endOffset = filterOffset + groupEnd;
   const clearOffset = endOffset + (endAction ? controlSize : 0);
   const statusOffset = clearOffset + (hasClear ? controlSize : 0);
-  const actionWidth = Math.max(statusOffset + statusWidth, clearable ? controlSize : 0);
+  const actionWidth = Math.max(
+    statusOffset + statusWidth,
+    filterOffset + groupEnd + (clearable ? controlSize : 0),
+  );
   const animatedActionWidth = useSpring(actionWidth);
   const hasVisibleAction = hasClear || hasStatus || !!endAction || !!filters;
   const type = inputProps.type || (filters ? 'search' : 'text');
   const search = type === 'search';
   const inputSpace = compact ? (search ? 88 : 64) : search ? 120 : 90;
-  const stacked = hasVisibleAction && actionWidth > (materialWidth ?? controlWidth) - inputSpace;
+  const stacked = hasVisibleAction && actionWidth > (materialWidth ?? controlWidth) - inputSpace - groupStart;
   const labels: Record<ValidationStatus, string> = {
     idle: '',
     validating: 'Checking',
@@ -868,7 +904,9 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
       status={status}
       amount={amount * (filters ? 1 - (12 / 52) * filterProgress : 1)}
       actionWidth={stacked ? 0 : animatedActionWidth}
-      inputActionWidth={stacked ? 0 : Math.max(actionWidth, animatedActionWidth)}
+      inputActionWidth={stacked ? groupEnd : Math.max(actionWidth, animatedActionWidth)}
+      groupStart={groupStart}
+      searchInset={groupStart ? 2 : undefined}
       fluid={fluid}
       stacked={stacked}
       materialWidth={materialWidth}
@@ -888,7 +926,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
       }
       rootStyle={presentation === 'input' ? undefined : style}
       leading={
-        search ? (
+        search && !groupStart ? (
           <span className="mp-fluid-search__icon" aria-hidden="true">
             <SearchIcon />
           </span>

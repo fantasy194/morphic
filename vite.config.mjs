@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
 const local = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -6,6 +7,7 @@ const local = (path) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
   root: local('./site/'),
   base: './',
+  plugins: [tailwindcss()],
   resolve: {
     alias: [
       { find: /^@fantasy194\/morphic\/styles\.css$/, replacement: local('./src/styles.css') },

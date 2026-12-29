@@ -1,17 +1,4 @@
-.mp-text-transition {
-  display: inline-grid;
-  position: relative;
-  box-sizing: content-box;
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  overflow: hidden;
-  vertical-align: baseline;
-}
-
 .mp-text-transition__layer {
-  grid-area: 1 / 1;
-  display: block;
-  min-inline-size: 0;
   transform-origin: center;
 }
 

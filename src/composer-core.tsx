@@ -11,6 +11,10 @@ import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 import { createSuperellipseCorner, superellipsePath, type SuperellipseCubic } from './superellipse.js';
 import type { ChatComposerProps } from './composer.js';
+import { cn } from './lib/utils.js';
+
+const composerActionClasses =
+  'mp:relative mp:box-border mp:grid mp:flex-[0_0_44px] mp:w-[44px] mp:h-[44px] mp:place-items-center mp:p-0 mp:text-foreground mp:cursor-pointer';
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const fmt = (value: number) => Number(value.toFixed(3));
@@ -389,12 +393,18 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
   return (
     <div
       ref={rootRef}
-      className={['mp-composer', className].filter(Boolean).join(' ')}
+      data-slot="composer-field"
+      className={cn('mp-composer mp:w-full mp:min-w-0 mp:text-foreground mp:font-control', className)}
       data-mp-feedback-reduced={settings.reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       style={cornerStyle(settings.superellipse)}
     >
-      <div ref={controlRef} className="mp-composer__control" data-disabled={disabled ? '' : undefined}>
+      <div
+        ref={controlRef}
+        data-slot="composer-control"
+        className="mp-composer__control mp:relative mp:isolate mp:box-border mp:flex mp:items-center mp:w-full mp:min-h-[56px] mp:p-[6px]"
+        data-disabled={disabled ? '' : undefined}
+      >
         <svg
           className="mp-composer__surface"
           viewBox={`0 0 ${width} ${height}`}
@@ -426,7 +436,8 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
         </svg>
         {onAttach && (
           <button
-            className="mp-composer__attach"
+            data-slot="composer-attach"
+            className={cn('mp-composer__attach', composerActionClasses)}
             type="button"
             disabled={disabled}
             aria-label={attachLabel}
@@ -436,10 +447,11 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
           </button>
         )}
         <textarea
+          data-slot="composer-input"
           {...textareaProps}
           style={{ ...textareaProps.style, height: inputHeight, overflowY: scroll ? 'auto' : 'hidden' }}
           ref={textareaRef}
-          className="mp-composer__input"
+          className="mp-composer__input mp:box-border mp:block mp:flex-[1_1_0] mp:w-0 mp:min-w-0 mp:min-h-[44px] mp:max-h-[132px] mp:mx-[4px] mp:my-0 mp:px-[6px] mp:py-[10px] mp:bg-transparent mp:text-foreground"
           aria-label={label}
           aria-describedby={description}
           disabled={disabled}
@@ -474,7 +486,8 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
         />
         <button
           ref={actionRef}
-          className="mp-composer__action"
+          data-slot="composer-action"
+          className={cn('mp-composer__action', composerActionClasses)}
           data-accented={accented ? '' : undefined}
           data-empty={!showSend && !onVoice ? '' : undefined}
           type="button"
@@ -487,7 +500,7 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
           }}
         >
           {pending ? (
-            <span className="mp-composer__pending" aria-hidden="true">
+            <span data-slot="composer-pending" className="mp-composer__pending" aria-hidden="true">
               ···
             </span>
           ) : hasText ? (
@@ -498,7 +511,12 @@ export const ComposerCore = React.forwardRef<HTMLTextAreaElement, ComposerCorePr
         </button>
       </div>
       {failed && (
-        <div id={errorId} className="mp-composer__error" role="status">
+        <div
+          id={errorId}
+          data-slot="composer-error"
+          className="mp-composer__error mp:mt-[0.45rem] mp:mx-[0.75rem] mp:mb-0 mp:text-destructive mp:text-[0.8125rem] mp:leading-[1.4]"
+          role="status"
+        >
           {errorMessage}
         </div>
       )}

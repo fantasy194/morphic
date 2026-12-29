@@ -36,8 +36,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ width: '100%', maxWidth: 440, display: 'grid', gap: 18 }}>
-      <div style={{ minHeight: 220, display: 'flex', alignItems: 'flex-end' }}>
+    <div className="mp:w-full mp:max-w-110 mp:grid mp:gap-4.5">
+      <div className="mp:min-h-55 mp:flex mp:items-end">
         <MorphicTimeline
           label={zh ? '活动时间线' : 'Activity timeline'}
           events={events}

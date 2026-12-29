@@ -5,8 +5,7 @@ import { Dialog, MorphingPopover } from '../../src/overlays';
 import { Tooltip } from '../../src/tooltip';
 import { MotionProvider } from '../../src/motion';
 import DialogControlledExample from '../examples/DialogControlled';
-import '../../src/styles.css';
-import '../../src/tooltip.css';
+import '@fantasy194/morphic/styles.css';
 
 function Checks() {
   const [busy, setBusy] = React.useState(false);

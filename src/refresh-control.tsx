@@ -4,6 +4,7 @@ import * as React from 'react';
 import { usePageActivity } from './activity.js';
 import { Button } from './controls.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
 import { TextTransition } from './text-transition.js';
 import { Tooltip } from './tooltip.js';
 
@@ -155,10 +156,22 @@ export function RefreshControl({
   const actionLabel = failed ? text.retry : text.refresh;
 
   return (
-    <div {...props} className={['mp-refresh', className].filter(Boolean).join(' ')} data-mp-refresh="">
-      <div className="mp-refresh__copy">
+    <div
+      data-slot="refresh-control"
+      {...props}
+      className={cn(
+        'mp-refresh mp:inline-flex mp:min-w-0 mp:max-w-full mp:items-center mp:gap-[4px] mp:font-sans mp:text-[0.75rem] mp:leading-[1.4] mp:text-foreground',
+        className,
+      )}
+      data-mp-refresh=""
+    >
+      <div
+        data-slot="refresh-control-copy"
+        className="mp-refresh__copy mp:flex mp:min-w-0 mp:flex-col mp:items-end mp:text-right mp:[overflow-wrap:anywhere]"
+      >
         <span
           className="mp-refresh__status"
+          data-slot="refresh-control-status"
           role="status"
           aria-atomic="true"
           data-error={failed && !pending ? '' : undefined}
@@ -167,18 +180,26 @@ export function RefreshControl({
           {!status && lastTime && <> {lastTime}</>}
         </span>
         {status && lastTime && (
-          <span className="mp-refresh__detail">
+          <span
+            data-slot="refresh-control-detail"
+            className="mp-refresh__detail mp:font-number mp:text-muted-foreground mp:tabular-nums"
+          >
             {text.lastSuccessful} {lastTime}
           </span>
         )}
         {schedule && (
-          <span className="mp-refresh__detail" aria-live="off">
+          <span
+            data-slot="refresh-control-detail"
+            className="mp-refresh__detail mp:font-number mp:text-muted-foreground mp:tabular-nums"
+            aria-live="off"
+          >
             {schedule}
           </span>
         )}
       </div>
       <Tooltip content={failed ? text.retryHint : text.refreshHint}>
         <Button
+          data-slot="refresh-control-action"
           iconLabel={actionLabel}
           size="compact"
           variant="ghost"

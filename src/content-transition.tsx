@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { onFrame, stepSpring, type SpringState } from './core/index.js';
+import { cn } from './lib/utils.js';
 import { useMotion } from './motion.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -135,10 +136,20 @@ export const ContentTransition = React.forwardRef<HTMLDivElement, ContentTransit
     }, [viewKey, order, motion.reducedMotion]);
 
     return (
-      <div {...props} ref={root} className={['mp-content-transition', className].filter(Boolean).join(' ')}>
+      <div
+        data-slot="content-transition"
+        {...props}
+        ref={root}
+        className={cn('mp-content-transition', className)}
+      >
         {children}
-        <span ref={paintLayer} className="mp-content-transition__paint" aria-hidden="true">
-          <span ref={cue} className="mp-content-transition__cue" />
+        <span
+          data-slot="content-transition-paint"
+          ref={paintLayer}
+          className="mp-content-transition__paint mp:pointer-events-none mp:absolute mp:block mp:h-0"
+          aria-hidden="true"
+        >
+          <span data-slot="content-transition-cue" ref={cue} className="mp-content-transition__cue" />
         </span>
       </div>
     );

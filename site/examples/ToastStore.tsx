@@ -23,8 +23,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     announceAdded(store, () => setEntries((current) => current.filter((entry) => entry !== id)), zh);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3 mp:text-foreground">
+      <p className="mp:m-0">
         {zh ? `本地列表：${entries.length} 项` : `Local list: ${entries.length} items`}
       </p>
       <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>

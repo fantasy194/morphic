@@ -8,7 +8,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const completed = [5, 8, 6, 8, 11, 9, 13];
   const planned = [7, 7, 8, 8, 10, 10, 12];
   return (
-    <div style={{ width: 'min(100%, 580px)' }}>
+    <div className="mp:w-full mp:max-w-145">
       <MorphicChart
         label={zh ? '项目任务趋势' : 'Project task trend'}
         points={labels.map((label, index) => ({

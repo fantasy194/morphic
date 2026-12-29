@@ -31,6 +31,10 @@
       "types": "./dist/styles.css.d.ts",
       "default": "./dist/styles.css"
     },
+    "./tailwind.css": {
+      "types": "./dist/tailwind.css.d.ts",
+      "default": "./dist/tailwind.css"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
@@ -44,19 +48,24 @@
   ],
   "scripts": {
     "prepare": "npm run build:lib",
-    "predev": "npm run build:lib && npm run build:docs",
+    "predev": "npm run build:lib && npm run build:docs && npm run build:registry",
     "dev": "vite --host 127.0.0.1 --strictPort",
     "dev:original": "node scripts/serve.mjs",
-    "build:lib": "tsc -p tsconfig.lib.json && node scripts/styles.mjs",
+    "build:lib": "tsc -p tsconfig.lib.json && npm run build:styles",
+    "build:styles": "tailwindcss -i ./src/styles.css -o ./dist/styles.css && node scripts/styles.mjs",
+    "build:registry": "node scripts/registry.mjs",
     "build:docs": "node scripts/docs.mjs && node scripts/assets.mjs",
     "build:cdn": "node scripts/build-cdn.mjs",
-    "build": "npm run build:lib && npm run build:docs && npm run typecheck && npm run build:cdn && vite build",
+    "build": "npm run build:lib && npm run build:docs && npm run typecheck && npm run build:cdn && npm run build:registry && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:baseline": "node --test tests/baseline.test.mjs",
     "test": "npm run build:lib && node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "test:browser:all": "playwright test --browser=all",
     "test:package": "node scripts/test-package.mjs",
+    "test:registry": "node scripts/registry-test.mjs",
+    "rsi": "node scripts/rsi/index.mjs",
+    "test:rsi": "node --test tests/rsi*.test.mjs",
     "check:cdn": "node scripts/check-cdn.mjs",
     "format": "prettier --write src site/*.tsx site/examples site/recipes site/checks/*.tsx tests/browser tests/core.test.mjs tests/docs.test.mjs tests/rolling-number.test.mjs scripts/assets.mjs scripts/check-site.mjs scripts/docs.mjs scripts/styles.mjs scripts/test-package.mjs vite.config.mjs playwright.config.ts",
     "preview": "vite preview --host 127.0.0.1",
@@ -68,18 +77,24 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "lucide-react": "^1.91.0"
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.91.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/noto-sans-sc": "^6.0.0",
     "@playwright/test": "^1.66.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "prettier": "3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
     "vite": "^8.4.2"
   }

@@ -30,6 +30,7 @@
   --mp-code-bg: color-mix(in srgb, var(--mp-bg) 28%, var(--mp-panel));
   --mp-code-focus: var(--mp-focus);
 }
+@layer base {
 * { box-sizing: border-box; }
 ::selection { background: var(--mp-accent); color: var(--mp-accent-ink); }
 body { margin: 0; position: relative; background: var(--mp-bg); color: var(--mp-text); font-size: 15px; }
@@ -50,6 +51,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 button, a, input { touch-action: manipulation; }
+}
 #content:focus { outline: none; }
 .skip { position: fixed; left: -120vw; top: 8px; z-index: 99; padding: 12px; }
 .skip:focus { left: 8px; background: var(--mp-panel); }
@@ -71,6 +73,7 @@ button, a, input { touch-action: manipulation; }
   --mp-logo-ink: light-dark(var(--mp-text), var(--mp-accent-ink));
   --mp-logo-body: light-dark(color-mix(in srgb, var(--mp-accent) 45%, white), var(--mp-accent));
 }
+.preview-label { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--mp-accent); margin-top: 5px; }
 .version { color: var(--mp-muted); font-size: 12px; font-weight: 580; letter-spacing: 0; margin-top: 5px; }
 /* Keep all four destinations on one rail, including while Manrope loads. */
 .mast nav { align-self: stretch; flex-wrap: nowrap; gap: clamp(18px, 2.3vw, 34px); }
@@ -192,7 +195,7 @@ button, a, input { touch-action: manipulation; }
 .examples-grid h3 a { min-height: 28px; }
 .examples-grid :is(h2,h3) a:not(:hover,:focus-visible) .mp-link__icon { color: var(--mp-muted); }
 .demo { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 174px; min-width: 0; }
-.demo > * { min-width: 0; max-width: 100%; }
+@layer base { .demo > * { min-width: 0; max-width: 100%; } }
 .demo .mp-tabs, .demo .mp-accordion, .demo .mp-field, .demo .mp-select-field { width: 100%; }
 .demo .mp-tab-panel { color: var(--mp-muted); text-align: center; font-size: 13px; }
 .demo .mp-tab { min-height: 40px; padding: 0 11px; font-size: 13px; }
@@ -246,7 +249,7 @@ button, a, input { touch-action: manipulation; }
   line-height: 1.45;
 }
 .example-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.preview-bar, .source-bar { gap: 12px; margin-top: 28px; margin-bottom: 12px; }
+.preview-bar, .source-bar { flex-wrap: wrap; gap: 12px; margin-top: 28px; margin-bottom: 12px; }
 .preview { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; padding:40px; }
 .preview .demo { width: min(100%, 370px); min-height: 198px; }
 .preview .demo[data-example="InputLoading"] { width: min(100%, 460px); }
@@ -294,7 +297,7 @@ button, a, input { touch-action: manipulation; }
 }
 @media (max-width: 940px) {
   .examples-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .version { display: none; }
+  .version, .preview-label { display: none; }
   .lab-tools { gap: 10px; }
   .lab-tools .mp-switch { font-size: 12px; }
   .reference { grid-template-columns: 200px minmax(0,1fr); gap: 30px; }

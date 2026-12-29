@@ -50,7 +50,11 @@ function audit(code, file, firstLine = 1, library = false) {
       report(node, `Use Morphic ${controls.get(name)} instead of <${name}>`);
   };
   const checkModule = (node, specifier) => {
-    if (!library && (!siteModules.test(specifier) || /(?:^|\/)src\//.test(specifier))) {
+    // Only the registry guide may demonstrate editable shadcn entry points.
+    // The site always consumes the same public API as a Git installation.
+    const registryEntry =
+      /(?:^|[\\/])registry\.md$/.test(file) && /^@\/components\/ui\/morphic\/[a-z][a-z0-9-]*$/.test(specifier);
+    if (!library && ((!siteModules.test(specifier) && !registryEntry) || /(?:^|\/)src\//.test(specifier))) {
       report(node, `Use the public Morphic API for site UI. Review import ${specifier}`);
     }
   };

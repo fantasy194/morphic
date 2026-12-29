@@ -7,17 +7,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const title = zh ? '带有很长名称的收藏夹' : 'A collection with a very long name';
   const hint = saved ? (zh ? '取消收藏' : 'Remove bookmark') : zh ? '收藏当前项目' : 'Bookmark this item';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+    <div className="mp:flex mp:items-center mp:gap-4">
       <Tooltip content={title} overflowOnly>
         <span
           tabIndex={0}
-          style={{
-            display: 'block',
-            width: 120,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
+          className="mp:block mp:w-30 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
         >
           {title}
         </span>

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { assertTableIds } from './table-model.js';
 import { feedbackKeyboard } from './feedback.js';
 import { cornerStyle } from './corners.js';
@@ -10,6 +11,27 @@ import { RollingNumber } from './rolling-number.js';
 import { Menu as MorphicMenu } from './menu.js';
 import { Select } from './select.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
+
+// These actions are shared by the table and its standalone sort control.
+export const dataButtonClassName =
+  'mp-data-button mp:[font:inherit] mp:[background:none] mp:border-0 mp:py-0 mp:px-[8px] mp:inline-flex mp:items-center mp:justify-center mp:gap-[6px] mp:min-w-0 mp:min-h-[32px] mp:text-inherit mp:cursor-pointer mp:relative mp:isolate mp:[touch-action:manipulation]';
+const pageClassName =
+  'mp-data-page mp:relative mp:isolate mp:flex-[0_0_32px] mp:grid mp:place-items-center mp:w-[32px] mp:h-[32px] mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer mp:[touch-action:manipulation]';
+const progressVariants = cva(
+  'mp-data-progress mp:flex mp:items-center mp:gap-[8px] mp:min-w-0 mp:w-full mp:text-muted-foreground mp:text-[12px] mp:font-[500] mp:leading-[1.2] mp:font-number mp:tabular-nums',
+  {
+    variants: {
+      status: {
+        normal: 'mp:[--mp-data-progress-color:var(--mp-accent)]',
+        complete: 'mp:[--mp-data-progress-color:var(--mp-success,#168253)]',
+        blocked: 'mp:[--mp-data-progress-color:var(--mp-danger)]',
+        paused: 'mp:[--mp-data-progress-color:var(--mp-muted)]',
+      },
+    },
+    defaultVariants: { status: 'normal' },
+  },
+);
 
 type Language = 'en' | 'zh';
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -146,10 +168,11 @@ export const MorphicSortButton = React.forwardRef<HTMLButtonElement, MorphicSort
     const { superellipse, reducedMotion } = useMotion();
     return (
       <button
+        data-slot="table-sort"
         {...props}
         ref={ref}
         type="button"
-        className={['mp-data-button', 'mp-data-sort', className].filter(Boolean).join(' ')}
+        className={cn(dataButtonClassName, 'mp-data-sort', className)}
         data-direction={direction ?? undefined}
         data-mp-reduced={reducedMotion || undefined}
         style={{ ...cornerStyle(superellipse), ...style }}
@@ -227,17 +250,25 @@ export function MorphicPagination({
     .sort((a, b) => a - b);
   return (
     <nav
+      data-slot="pagination"
       {...feedbackKeyboard}
       aria-label={chinese ? '分页' : 'Pagination'}
-      className={['mp-data-pagination', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-data-pagination mp:box-border mp:flex mp:flex-wrap mp:min-w-0 mp:items-center mp:gap-[2px] mp:w-fit mp:max-w-full mp:text-foreground mp:font-sans mp:font-[600] mp:text-[13px] mp:leading-none',
+        className,
+      )}
       style={cornerStyle(superellipse)}
       data-mp-reduced-motion={reducedMotion || undefined}
     >
-      <span className="mp-data-page-links">
+      <span
+        data-slot="pagination-links"
+        className="mp-data-page-links mp:box-border mp:flex mp:items-center mp:[gap:inherit] mp:p-[3px] mp:min-w-0 mp:max-w-full mp:overflow-x-auto mp:overflow-y-hidden"
+      >
         <SharedLayout>
           <button
             type="button"
-            className="mp-data-page mp-data-page-arrow"
+            data-slot="pagination-previous"
+            className={cn(pageClassName, 'mp-data-page-arrow')}
             aria-label={chinese ? '上一页' : 'Previous page'}
             disabled={disabled || current <= 1}
             onClick={() => onPageChange(current - 1)}
@@ -250,7 +281,8 @@ export function MorphicPagination({
                 <button
                   key={item}
                   type="button"
-                  className="mp-data-page"
+                  data-slot="pagination-page"
+                  className={pageClassName}
                   aria-label={pageText(item)}
                   aria-current={item === current ? 'page' : undefined}
                   disabled={disabled}
@@ -267,17 +299,23 @@ export function MorphicPagination({
                       <span className="mp-data-page-ink" />
                     </SharedElement>
                   )}
-                  <span className="mp-data-page-label">{item}</span>
+                  <span className="mp-data-page-label mp:relative mp:z-[1]">{item}</span>
                 </button>
               ) : (
-                <span key={item} aria-hidden="true" className="mp-data-page-gap">
+                <span
+                  key={item}
+                  data-slot="pagination-gap"
+                  aria-hidden="true"
+                  className="mp-data-page-gap mp:grid mp:place-items-center mp:flex-[0_0_14px] mp:w-[14px] mp:text-muted-foreground mp:text-center mp:select-none"
+                >
                   <Icon name="ellipsis" size={14} />
                 </span>
               ),
             )}
           <button
             type="button"
-            className="mp-data-page mp-data-page-arrow"
+            data-slot="pagination-next"
+            className={cn(pageClassName, 'mp-data-page-arrow')}
             aria-label={chinese ? '下一页' : 'Next page'}
             disabled={disabled || current === 0 || current >= count}
             onClick={() => onPageChange(current + 1)}
@@ -312,7 +350,7 @@ export interface MorphicProgressProps {
   label: string;
   /** Percentage, clamped to 0–100. A non-finite value is indeterminate. */
   value: number;
-  status?: 'normal' | 'complete' | 'blocked' | 'paused';
+  status?: NonNullable<VariantProps<typeof progressVariants>['status']>;
   /** Optional host-provided status text, announced alongside the percentage. */
   statusLabel?: string;
   className?: string;
@@ -336,7 +374,8 @@ export function MorphicProgress({
   useSpringEffect(amount, paint);
   return (
     <div
-      className={['mp-data-progress', className].filter(Boolean).join(' ')}
+      data-slot="progress"
+      className={cn(progressVariants({ status }), className)}
       data-status={status}
       data-indeterminate={!valid || undefined}
       data-mp-reduced-motion={reducedMotion || undefined}
@@ -347,14 +386,23 @@ export function MorphicProgress({
       aria-valuenow={valid ? amount : undefined}
       aria-valuetext={statusLabel ? (valid ? `${amount}%, ${statusLabel}` : statusLabel) : undefined}
     >
-      <span className="mp-data-progress-track" aria-hidden="true">
+      <span
+        data-slot="progress-track"
+        className="mp-data-progress-track mp:flex-[1_1_48px] mp:min-w-[32px] mp:h-[4px] mp:overflow-hidden mp:rounded-[999px] mp:bg-track"
+        aria-hidden="true"
+      >
         <span
-          className="mp-data-progress-fill"
+          data-slot="progress-indicator"
+          className="mp-data-progress-fill mp:block mp:w-full mp:h-full mp:[border-radius:inherit] mp:bg-[var(--mp-data-progress-color)]"
           ref={visual}
           style={{ transform: `scaleX(${amount / 100})` }}
         />
       </span>
-      <span className="mp-data-progress-number" aria-hidden="true">
+      <span
+        data-slot="progress-value"
+        className="mp-data-progress-number mp:flex-none mp:min-w-[35px] mp:whitespace-nowrap mp:text-end"
+        aria-hidden="true"
+      >
         {valid ? <RollingNumber value={amount} format={{ maximumFractionDigits: 1 }} suffix="%" /> : '—'}
       </span>
     </div>

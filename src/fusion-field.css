@@ -1,7 +1,4 @@
 .mp-fusion-field {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;

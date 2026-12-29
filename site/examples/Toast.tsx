@@ -26,8 +26,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     ]);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12, color: 'var(--mp-text)' }}>
-      <p style={{ margin: 0 }}>{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
+    <div className="mp:grid mp:justify-items-start mp:gap-3 mp:text-foreground">
+      <p className="mp:m-0">{zh ? `本地列表：${saved} 项` : `Local list: ${saved} items`}</p>
       <Button onClick={add}>{zh ? '添加一项' : 'Add an item'}</Button>
       <ToastViewport
         items={items}

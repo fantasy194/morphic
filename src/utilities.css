@@ -1,0 +1,12 @@
+/* Stay below the geometry/state styles and the host's own utilities. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(components.mp-theme) prefix(mp);
+@import 'tailwindcss/utilities.css' layer(components.mp-utilities) prefix(mp) source(none);
+@import './tailwind.css';
+@source './**/*.{ts,tsx}';
+@source '../site/examples/*.tsx';
+@source '../site/recipes/*.tsx';
+
+@theme {
+  --spacing: 4px;
+}

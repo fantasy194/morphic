@@ -8,9 +8,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [resolveNext, setResolveNext] = useState(false);
   const [attempts, setAttempts] = useState(0);
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full mp:max-w-120 mp:text-foreground">
       {recovered ? (
-        <p role="status" style={{ margin: 0 }}>
+        <p role="status" className="mp:m-0">
           {zh ? '宿主确认已恢复。' : 'The host confirmed recovery.'}
         </p>
       ) : (
@@ -32,7 +32,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           }}
         />
       )}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-2 mp:flex-wrap">
         <Button
           size="compact"
           variant={externalRetry ? 'primary' : 'secondary'}
@@ -56,7 +56,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <output aria-label={zh ? '重试次数' : 'Retry attempts'} aria-live="polite">
         {zh ? `已请求 ${attempts} 次` : `${attempts} ${attempts === 1 ? 'attempt' : 'attempts'} requested`}
       </output>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12 }}>
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-caption">
         {zh
           ? '重试结果由本地模拟；只有宿主确认后才切换状态。'
           : 'Attempts are simulated locally; only the host confirms recovery.'}

@@ -18,7 +18,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       ? '添加项目'
       : 'Add an item';
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
+    <div className="mp:grid mp:justify-items-center mp:gap-3.5">
       <Menu
         label={zh ? '快捷操作' : 'Quick actions'}
         onSelect={setSelected}

@@ -9,6 +9,7 @@ import { useMotion, useSpring } from './motion.js';
 import { Select } from './select.js';
 import { Icon } from './icon.js';
 import { Tooltip } from './tooltip.js';
+import { cn } from './lib/utils.js';
 
 export interface TableColumnControl {
   id: string;
@@ -78,7 +79,10 @@ function Arrow({ direction }: { direction: 'left' | 'right' | 'up' | 'down' }) {
 function ColumnChevron({ open }: { open: boolean }) {
   const progress = clamp(useSpring(open ? 1 : 0, { from: 0 }), 0, 1);
   return (
-    <span className="mp-table-column-chevron" style={{ transform: `rotate(${progress * 180}deg)` }}>
+    <span
+      className="mp-table-column-chevron mp:block mp:flex-none"
+      style={{ transform: `rotate(${progress * 180}deg)` }}
+    >
       <Arrow direction="down" />
     </span>
   );
@@ -126,11 +130,17 @@ function ColumnReveal({
   return (
     <div
       ref={viewportRef}
+      data-slot="table-column-viewport"
       className="mp-table-column-viewport"
       aria-hidden={!open}
       style={{ height, opacity, pointerEvents: open ? undefined : 'none' }}
     >
-      <div id={id} ref={controlsRef} className="mp-table-column-controls">
+      <div
+        id={id}
+        ref={controlsRef}
+        data-slot="table-column-controls"
+        className="mp-table-column-controls mp:flex mp:items-center mp:flex-wrap mp:gap-[6px] mp:min-w-0 mp:pt-[6px]"
+      >
         {children}
       </div>
     </div>
@@ -539,13 +549,14 @@ export function useTableColumns({
     const mark = drag?.drop?.kind === 'column' && drag.drop.marker === id ? drag.drop.side : undefined;
     return (
       <th
+        data-slot="table-head"
         {...props}
         scope={props.scope ?? 'col'}
         key={id}
         data-mp-column-id={id}
         data-mp-column-dragging={drag?.id === id ? '' : undefined}
         data-mp-reduced-motion={motion.reducedMotion ? '' : undefined}
-        className={['mp-table-column-head', props.className].filter(Boolean).join(' ')}
+        className={cn('mp-table-column-head mp:relative', props.className)}
       >
         <span
           aria-hidden="true"
@@ -553,7 +564,10 @@ export function useTableColumns({
           data-side={mark}
           style={{ transform: `scale(${mark ? 0.7 + glow * 0.3 : 0}, ${mark ? glow : 0})` }}
         />
-        <div className="mp-table-column-inner">
+        <div
+          data-slot="table-column-inner"
+          className="mp-table-column-inner mp:flex mp:items-center mp:justify-between mp:gap-[4px] mp:min-w-0"
+        >
           {content}
           <Tooltip
             content={chinese ? `拖动或点击移动${column.label}列` : `Drag or click to move ${column.label}`}
@@ -561,7 +575,8 @@ export function useTableColumns({
             <button
               type="button"
               {...feedbackKeyboard}
-              className="mp-table-column-grip"
+              data-slot="table-column-grip"
+              className="mp-table-column-grip mp:relative mp:isolate mp:inline-grid mp:place-items-center mp:flex-none mp:w-[32px] mp:h-[34px] mp:p-0 mp:border-0 mp:bg-transparent mp:text-muted-foreground mp:cursor-grab mp:[touch-action:none]"
               aria-label={chinese ? `移动${column.label}列` : `Move ${column.label} column`}
               aria-describedby={instructionsId}
               aria-controls={columns.length > 1 ? controlsId : undefined}
@@ -608,15 +623,16 @@ export function useTableColumns({
     <div
       {...feedbackKeyboard}
       ref={zoneRef}
-      className="mp-table-group-zone"
+      data-slot="table-group-controls"
+      className="mp-table-group-zone mp:relative mp:isolate mp:py-[6px] mp:px-[8px] mp:min-w-0 mp:text-foreground mp:font-control mp:text-[0.8rem]"
       data-mp-group-near={drag?.anchor ? '' : undefined}
       data-mp-group-preview={drag?.drop?.kind === 'group' ? '' : undefined}
       data-mp-reduced-motion={motion.reducedMotion ? '' : undefined}
       style={style}
     >
       <span className="mp-table-group-material" style={{ transform: `scaleX(${1 + glow * 0.008})` }} />
-      <div className="mp-table-group-main">
-        <span className="mp-table-group-label">
+      <div className="mp-table-group-main mp:flex mp:items-center mp:flex-wrap mp:gap-[6px] mp:min-w-0">
+        <span className="mp-table-group-label mp:flex-[1_1_140px] mp:text-muted-foreground">
           {groupBy && groupLabel ? (
             chinese ? (
               `按 ${groupLabel} 分组`
@@ -649,7 +665,8 @@ export function useTableColumns({
         />
         <button
           type="button"
-          className="mp-table-column-options"
+          data-slot="table-column-options"
+          className="mp-table-column-options mp:inline-flex mp:items-center mp:gap-[6px]"
           aria-expanded={open}
           aria-controls={controlsId}
           aria-label={chinese ? '调整列顺序' : 'Reorder columns'}
@@ -682,6 +699,7 @@ export function useTableColumns({
         <Tooltip content={chinese ? '向前移动列' : 'Move column earlier'}>
           <button
             type="button"
+            data-slot="table-column-move-earlier"
             className="mp-table-column-move"
             onClick={(event) => moveOne(-1, event.currentTarget)}
             disabled={selectedIndex <= 0}
@@ -693,6 +711,7 @@ export function useTableColumns({
         <Tooltip content={chinese ? '向后移动列' : 'Move column later'}>
           <button
             type="button"
+            data-slot="table-column-move-later"
             className="mp-table-column-move"
             onClick={(event) => moveOne(1, event.currentTarget)}
             disabled={selectedIndex < 0 || selectedIndex >= columns.length - 1}
@@ -703,6 +722,7 @@ export function useTableColumns({
         </Tooltip>
         <button
           type="button"
+          data-slot="table-column-done"
           className="mp-table-column-done"
           onClick={() => {
             restoreFocus.current = true;
@@ -712,12 +732,12 @@ export function useTableColumns({
           {chinese ? '完成' : 'Done'}
         </button>
       </ColumnReveal>
-      <span className="mp-table-sr" id={instructionsId}>
+      <span className="mp-table-sr mp:sr-only" id={instructionsId}>
         {chinese
           ? '拖动移动列。点击或按回车可打开列顺序控制。拖动时按 Escape 取消。'
           : 'Drag to move. Click or press Enter to open column order controls. Press Escape while dragging to cancel.'}
       </span>
-      <span className="mp-table-sr" role="status" aria-live="polite">
+      <span className="mp-table-sr mp:sr-only" role="status" aria-live="polite">
         {announcement}
       </span>
     </div>

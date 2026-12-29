@@ -12,6 +12,7 @@ import { FilletPaint, JointPaint } from './joint-paint.js';
 import { menuJoin } from './menu-geometry.js';
 import { superellipsePath } from './superellipse.js';
 import { useMotion, useSpring } from './motion.js';
+import { cn } from './lib/utils.js';
 
 /** An action chosen from a menu. Values must be stable and unique. */
 export interface MenuItem {
@@ -21,6 +22,15 @@ export interface MenuItem {
   disabled?: boolean;
   /** Destructive actions use danger color without press deformation. */
   destructive?: boolean;
+}
+
+/** Classes for the trigger and the current portalled menu presentation. */
+export interface MenuClassNames {
+  trigger?: string;
+  positioner?: string;
+  popup?: string;
+  item?: string;
+  content?: string;
 }
 
 /** Pick one action. Context menus also respond to their owning row or target. */
@@ -33,9 +43,10 @@ export interface MenuProps {
   /** Element that responds to context menu and Shift+F10. Defaults to the closest table row. */
   contextTargetRef?: React.RefObject<HTMLElement | null>;
   className?: string;
+  classNames?: MenuClassNames;
 }
 
-type MenuViewProps = Pick<MenuProps, 'label' | 'items' | 'className' | 'contextTargetRef'> & {
+type MenuViewProps = Pick<MenuProps, 'label' | 'items' | 'className' | 'classNames' | 'contextTargetRef'> & {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   select: (value: string) => void;
@@ -57,6 +68,7 @@ const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(function 
     <BaseMenu.Item
       {...props}
       ref={ref}
+      data-slot="menu-item"
       label={item.label}
       disabled={item.disabled}
       data-destructive={item.destructive || undefined}
@@ -78,6 +90,7 @@ function MenuController({
   items,
   onSelect,
   className,
+  classNames,
 }: MenuProps) {
   const [open, setOpen] = React.useState(false);
   const keys = new Set<string>();
@@ -90,7 +103,7 @@ function MenuController({
     const selected = items.find((item) => item.value === value);
     if (selected && !selected.disabled) onSelect?.(value);
   };
-  const view = { label, items, className, open, setOpen, select, contextTargetRef };
+  const view = { label, items, className, classNames, open, setOpen, select, contextTargetRef };
   return contextual ? <ContextMenuView {...view} /> : <QuickMenuView {...view} />;
 }
 
@@ -134,7 +147,7 @@ function fanFitsViewport(trigger: HTMLElement, count: number): boolean {
  * A compact radial action menu. Up to four actions emerge from the trigger.
  * Larger sets use a readable list instead of shrinking interactive targets.
  */
-function QuickMenuView({ label, items, select, className, open, setOpen }: MenuViewProps) {
+function QuickMenuView({ label, items, select, className, classNames, open, setOpen }: MenuViewProps) {
   const outlineId = 'mp-radial-outline-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [exiting, setExiting] = React.useState(false);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
@@ -392,7 +405,12 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
     <BaseMenu.Root open={open} onOpenChange={changeOpen} actionsRef={actionsRef} modal={false}>
       <BaseMenu.Trigger
         ref={triggerRef}
-        className={['mp-radial-trigger', className].filter(Boolean).join(' ')}
+        className={cn(
+          'mp-radial-trigger mp:inline-grid mp:place-items-center mp:flex-none mp:w-[48px] mp:h-[48px] mp:p-0 mp:border-0 mp:rounded-[50%] mp:bg-brand mp:text-brand-foreground',
+          classNames?.trigger,
+          className,
+        )}
+        data-slot="menu-trigger"
         data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         {...feedbackKeyboard}
         aria-label={label}
@@ -404,7 +422,8 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
         {radial ? (
           <BaseMenu.Positioner
             positionMethod="fixed"
-            className="mp-radial-positioner"
+            className={cn('mp-radial-positioner mp:z-[1000] mp:pointer-events-none', classNames?.positioner)}
+            data-slot="menu-positioner"
             side="top"
             align="start"
             sideOffset={-48}
@@ -412,7 +431,11 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
           >
             <BaseMenu.Popup
               ref={popupRef}
-              className="mp-radial-popup"
+              className={cn(
+                'mp-radial-popup mp:relative mp:w-[190px] mp:h-[190px] mp:max-w-[calc(100vw-16px)] mp:max-h-[calc(100vh-16px)] mp:outline-none mp:pointer-events-none mp:font-sans',
+                classNames?.popup,
+              )}
+              data-slot="menu-popup"
               style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
               data-mp-theme={portalSettings.theme}
               aria-label={label}
@@ -511,7 +534,10 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
                     key={item.value}
                     item={item}
                     select={select}
-                    className="mp-radial-item"
+                    className={cn(
+                      'mp-radial-item mp:absolute mp:grid mp:place-items-center mp:box-border mp:w-[44px] mp:h-[44px] mp:border-0 mp:rounded-[50%] mp:text-brand-foreground mp:bg-transparent mp:cursor-pointer mp:select-none',
+                      classNames?.item,
+                    )}
                     aria-label={item.label}
                     onFocus={() => setActiveItem(index)}
                     onBlur={() => setActiveItem(null)}
@@ -553,13 +579,18 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
         ) : (
           <BaseMenu.Positioner
             positionMethod="fixed"
-            className="mp-overlay-positioner"
+            className={cn('mp-overlay-positioner', classNames?.positioner)}
+            data-slot="menu-positioner"
             sideOffset={8}
             align="start"
             collisionPadding={8}
           >
             <BaseMenu.Popup
-              className="mp-menu-popup"
+              className={cn(
+                'mp-menu-popup mp:min-w-[175px] mp:max-w-[min(320px,calc(100vw-16px))] mp:max-h-[min(320px,var(--available-height,320px))] mp:p-[6px] mp:overflow-y-auto',
+                classNames?.popup,
+              )}
+              data-slot="menu-popup"
               aria-label={label}
               style={{
                 ...cornerStyle(superellipse),
@@ -572,7 +603,15 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
               {...feedbackKeyboard}
             >
               {items.map((item) => (
-                <CommandItem key={item.value} item={item} select={select} className="mp-menu-item">
+                <CommandItem
+                  key={item.value}
+                  item={item}
+                  select={select}
+                  className={cn(
+                    'mp-menu-item mp:flex mp:items-center mp:gap-[10px] mp:min-h-[44px] mp:box-border mp:px-[10px] mp:py-[8px] mp:text-foreground mp:text-[14px] mp:leading-[1.3] mp:outline-none mp:cursor-pointer mp:select-none',
+                    classNames?.item,
+                  )}
+                >
                   {item.icon && (
                     <span className="mp-menu-item-icon" aria-hidden="true">
                       {item.icon}
@@ -611,6 +650,7 @@ interface ContextPopupProps {
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   rowAnchor: HTMLElement | null;
   returnTo: HTMLElement | null;
+  classNames?: MenuClassNames;
 }
 
 /**
@@ -626,6 +666,7 @@ function ContextPopup({
   triggerRef,
   rowAnchor,
   returnTo,
+  classNames,
 }: ContextPopupProps) {
   const outlineId = 'mp-context-outline-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const { reducedMotion, fusionBlur, superellipse, radius } = useMotion();
@@ -844,7 +885,8 @@ function ContextPopup({
     <BaseMenu.Positioner
       positionMethod="fixed"
       ref={positionerRef}
-      className="mp-data-menu-positioner"
+      className={cn('mp-data-menu-positioner', classNames?.positioner)}
+      data-slot="menu-positioner"
       anchor={rowAnchor ?? undefined}
       sideOffset={0}
       align="end"
@@ -852,7 +894,8 @@ function ContextPopup({
     >
       <BaseMenu.Popup
         ref={popupRef}
-        className="mp-data-menu-popup"
+        className={cn('mp-data-menu-popup', classNames?.popup)}
+        data-slot="menu-popup"
         style={
           {
             ...cornerStyle(superellipse),
@@ -950,11 +993,17 @@ function ContextPopup({
           </svg>
         )}
         <div
-          className="mp-data-menu-items"
+          className={cn('mp-data-menu-items', classNames?.content)}
+          data-slot="menu-content"
           style={{ opacity: contentOpacity, pointerEvents: open && contentOpacity > 0.9 ? 'auto' : 'none' }}
         >
           {items.map((action) => (
-            <CommandItem key={action.value} item={action} select={select} className="mp-data-menu-item">
+            <CommandItem
+              key={action.value}
+              item={action}
+              select={select}
+              className={cn('mp-data-menu-item', classNames?.item)}
+            >
               {action.icon && (
                 <span className="mp-menu-item-icon" aria-hidden="true">
                   {action.icon}
@@ -975,6 +1024,7 @@ function ContextMenuView({
   items,
   select,
   className,
+  classNames,
   open,
   setOpen,
   contextTargetRef,
@@ -1092,7 +1142,8 @@ function ContextMenuView({
       </span>
       <BaseMenu.Trigger
         ref={triggerRef}
-        className={['mp-data-menu-trigger', className].filter(Boolean).join(' ')}
+        className={cn('mp-data-menu-trigger', classNames?.trigger, className)}
+        data-slot="menu-trigger"
         data-row-anchor={rowAnchor ? '' : undefined}
         aria-label={label}
         disabled={items.length === 0}
@@ -1129,6 +1180,7 @@ function ContextMenuView({
           triggerRef={triggerRef}
           rowAnchor={rowAnchor}
           returnTo={returnTo}
+          classNames={classNames}
         />
       </BaseMenu.Portal>
     </BaseMenu.Root>

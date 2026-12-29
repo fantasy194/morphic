@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
 import { useMotion, useSpring } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
 import { useRangeState, type RangeState } from './range-state.js';
@@ -182,21 +183,29 @@ function CompactSlider({ options, range }: { options: SliderProps; range: RangeS
   return (
     <div
       ref={root}
-      className={['mp-slider', className].filter(Boolean).join(' ')}
+      data-slot="slider"
+      className={cn('mp-slider mp:min-w-0 mp:w-full mp:text-foreground mp:font-control', className)}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
     >
-      <div className="mp-slider__header">
+      <div
+        data-slot="slider-header"
+        className="mp-slider__header mp:flex mp:items-center mp:justify-between mp:min-h-[22px] mp:gap-3 mp:text-[14px] mp:font-[630] mp:leading-[1.25]"
+      >
         <FieldLabel htmlFor={inputId} className={hideLabel ? 'mp-liquid-sr-only' : undefined}>
           {label}
         </FieldLabel>
         {showValue && (
-          <span className="mp-slider__value" aria-hidden="true">
+          <span
+            data-slot="slider-value"
+            className="mp-slider__value mp:flex-none mp:text-brand mp:text-[13px] mp:font-number mp:tabular-nums mp:font-[720]"
+            aria-hidden="true"
+          >
             {formatValue ? (
               formatValue(actual)
             ) : (
               <RollingNumber value={actual} locale={locale} format={numberFormat} stagger={10} />
             )}
-            {suffix && <span className="mp-slider__unit">{suffix}</span>}
+            {suffix && <span className="mp-slider__unit mp:ms-[3px]">{suffix}</span>}
           </span>
         )}
       </div>
@@ -206,7 +215,8 @@ function CompactSlider({ options, range }: { options: SliderProps; range: RangeS
         id={inputId}
         type="range"
         form={form}
-        className="mp-slider__input"
+        data-slot={(inputProps as { 'data-slot'?: string })['data-slot'] ?? 'slider-input'}
+        className="mp-slider__input mp:appearance-none mp:block mp:w-full mp:min-w-0 mp:h-[28px] mp:m-0 mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-pointer"
         min={low}
         max={high}
         step={increment}

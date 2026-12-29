@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Avatar } from '../dist/avatar.js';
 import { CodeBlock } from '../dist/code-block.js';
+import { attribute, contentsOf, elementsWithClass, elementWithClass } from './ssr-markup.mjs';
 
 const decode = (value) =>
   value
@@ -13,16 +14,25 @@ const decode = (value) =>
     .replaceAll('&#x27;', "'")
     .replaceAll('&amp;', '&');
 
-const codeText = (markup) => {
-  const html = markup.match(/<code>(.*?)<\/code>/s)?.[1];
+const codeHtml = (markup) => {
+  const html = markup.match(/<code\b[^>]*>(.*?)<\/code>/s)?.[1];
   assert.notEqual(html, undefined);
-  return decode(html.replace(/<\/?span(?: [^>]*)?>/g, ''));
+  return html;
 };
+const codeText = (markup) => decode(codeHtml(markup).replace(/<\/?span(?: [^>]*)?>/g, ''));
 
 test('avatar exposes one identity and an initial without a network lookup', () => {
   const bare = renderToStaticMarkup(createElement(Avatar, { name: '林' }));
-  assert.match(bare, /role="img" aria-label="林"/);
-  assert.match(bare, /data-state="fallback"><span aria-hidden="true">林<\/span>/);
+  const fallback = elementWithClass(bare, 'mp-avatar__image');
+  assert.equal(attribute(fallback, 'role'), 'img');
+  assert.equal(attribute(fallback, 'aria-label'), '林');
+  assert.equal(attribute(fallback, 'data-state'), 'fallback');
+  const fallbackBody = contentsOf(bare, fallback);
+  const initial = fallbackBody.match(/^<(span)\b[^>]*>/);
+  assert.ok(initial);
+  assert.equal(attribute(initial, 'aria-hidden'), 'true');
+  assert.equal(contentsOf(fallbackBody, initial), '林');
+  assert.equal(fallbackBody.slice(initial[0].length), '林</span>');
   assert.doesNotMatch(bare, /<img/);
 
   const labelled = renderToStaticMarkup(
@@ -34,7 +44,9 @@ test('avatar exposes one identity and an initial without a network lookup', () =
       trailing: createElement('button', { type: 'button' }, 'Details'),
     }),
   );
-  assert.match(labelled, /class="mp-avatar__image" aria-hidden="true" data-state="loading"/);
+  const image = elementWithClass(labelled, 'mp-avatar__image');
+  assert.equal(attribute(image, 'aria-hidden'), 'true');
+  assert.equal(attribute(image, 'data-state'), 'loading');
   assert.match(labelled, />Alder<\/span>/);
   assert.match(labelled, />Creative team<\/span>/);
   assert.match(labelled, /<button type="button">Details<\/button>/);
@@ -50,12 +62,13 @@ test('JSON and plain text preserve exact characters and never render supplied ma
   );
   assert.equal(codeText(json), source);
   assert.equal(codeText(plain), source);
-  assert.match(json, /class="mp-code-property"/);
-  assert.match(json, /class="mp-code-string"/);
-  assert.match(json, /class="mp-code-number"/);
-  assert.match(json, /class="mp-code-keyword"/);
+  for (const token of ['property', 'string', 'number', 'keyword']) {
+    const elements = elementsWithClass(codeHtml(json), `mp-code-${token}`);
+    assert.ok(elements.length, `${token} has a highlighting span`);
+    assert.ok(elements.every((element) => element[1] === 'span'));
+  }
   assert.doesNotMatch(json, /<img/);
-  assert.doesNotMatch(plain.match(/<code>(.*?)<\/code>/s)[1], /<span/);
+  assert.doesNotMatch(codeHtml(plain), /<span/);
   const terminal = renderToStaticMarkup(createElement(CodeBlock, { code: 'const true', label: 'Terminal' }));
-  assert.doesNotMatch(terminal.match(/<code>(.*?)<\/code>/s)[1], /<span/);
+  assert.doesNotMatch(codeHtml(terminal), /<span/);
 });

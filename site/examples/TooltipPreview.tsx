@@ -7,7 +7,8 @@ function Artwork({ size }: { size: number }) {
       height={size}
       viewBox="0 0 100 100"
       aria-hidden="true"
-      style={{ display: 'block', borderRadius: 12 }}
+      className="mp:block"
+      style={{ borderRadius: 12 }}
     >
       <rect width="100" height="100" fill="#6f4ce3" />
       <circle cx="37" cy="44" r="22" fill="#d9ceff" />
@@ -22,7 +23,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <Tooltip
       content={
-        <span style={{ display: 'grid', gap: 8 }}>
+        <span className="mp:grid mp:gap-2">
           <Artwork size={128} />
           <span>{zh ? '紫色抽象画预览' : 'Purple abstract artwork preview'}</span>
         </span>

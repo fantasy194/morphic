@@ -12,12 +12,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <table
       aria-label={zh ? '项目任务' : 'Project tasks'}
-      style={{ width: '100%', maxWidth: 440, borderCollapse: 'collapse', textAlign: 'left' }}
+      className="mp:w-full mp:max-w-110 mp:border-collapse mp:text-left"
     >
       <thead>
-        <tr style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <tr className="mp:text-muted-foreground mp:text-caption">
           <th scope="col">{zh ? '任务' : 'Task'}</th>
-          <th scope="col" style={{ width: 88 }}>
+          <th scope="col" className="mp:w-22">
             {zh ? '负责人' : 'Owner'}
           </th>
         </tr>
@@ -33,7 +33,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               validate={(next) => (next.trim() ? undefined : zh ? '请输入任务名称。' : 'Enter a task title.')}
             />
           </td>
-          <td style={{ color: 'var(--mp-muted)', paddingInline: 8 }}>{zh ? '林' : 'Lin'}</td>
+          <td className="mp:text-muted-foreground mp:px-2">{zh ? '林' : 'Lin'}</td>
         </tr>
       </tbody>
     </table>

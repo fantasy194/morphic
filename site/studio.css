@@ -1,0 +1,103 @@
+.studio-workbench {
+  grid-template-columns: minmax(0, 1fr) minmax(344px, 31%);
+}
+.studio-stage {
+  background-color: color-mix(in srgb, var(--mp-soft) 62%, var(--mp-bg));
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--mp-accent) 17%, transparent) 0.9px,
+    transparent 1px
+  );
+  background-size: 19px 19px;
+  background-position: center;
+  border-radius: 20px;
+  corner-shape: superellipse(var(--mp-corner-k, 1.58));
+}
+.studio-toolbar {
+  padding: 22px 26px 0;
+}
+.studio-toolbar .mp-select-field {
+  max-inline-size: min(100%, 325px);
+}
+.studio-canvas {
+  padding: 28px 34px 55px;
+}
+.studio-playlist {
+  max-inline-size: 444px;
+  padding: 30px;
+}
+.studio-example.preview {
+  margin: 0;
+  width: 100%;
+  padding: 24px;
+}
+.studio-inspector {
+  padding: 25px 28px;
+}
+.studio-inspector h2 {
+  font-size: 21px;
+}
+.studio-palette {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  justify-items: center;
+}
+.studio-palette .mp-button__content > [data-mp-palette] {
+  background: var(--mp-motion);
+  color: var(--mp-motion-ink);
+  block-size: 26px;
+  inline-size: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.studio-palette [aria-pressed='true'] [data-mp-palette] {
+  outline: 1.5px solid var(--mp-accent);
+  outline-offset: 3px;
+}
+.studio-density {
+  border-block-start: 1px solid var(--mp-line);
+  padding-block-start: 21px;
+}
+@media (max-width: 910px) {
+  .studio-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-inspector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .studio-inspector > :first-child,
+  .studio-inspector > :last-child {
+    grid-column: 1 / -1;
+  }
+  .studio-density {
+    padding: 0;
+    border: 0;
+  }
+  .studio-canvas {
+    padding-block-end: 32px;
+  }
+}
+@media (max-width: 750px) {
+  .studio-inspector {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-playlist,
+  .studio-inspector {
+    padding: clamp(16px, 5vw, 30px);
+  }
+  .studio-toolbar {
+    padding: 16px 16px 0;
+  }
+  .studio-canvas {
+    padding: 20px 12px 24px;
+  }
+  .studio-example.preview {
+    padding: 16px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .studio-palette {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 6px;
+  }
+}

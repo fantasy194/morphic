@@ -44,10 +44,21 @@
 
 /* The scheme picks a side of every pair, including on a nested subtree. */
 :root,
+[data-mp-theme='system'],
 [data-mp-theme='light'] {
-  color-scheme: light;
   --mp-danger: #af2645;
   --mp-success: #168253;
+}
+[data-mp-theme='light'],
+[data-mp-theme='system'] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  [data-mp-theme='system'] {
+    color-scheme: dark;
+    --mp-danger: #ff94a7;
+    --mp-success: #78d5a4;
+  }
 }
 [data-mp-theme='dark'] {
   color-scheme: dark;
@@ -226,6 +237,25 @@
   --mp-focus-pair: #273548, #dfe8f3;
   --mp-motion-pair: #47586f, #c3cfdf;
   --mp-motion-ink-pair: #ffffff, #212b3c;
+}
+
+/* Import a host's shadcn semantic roles only inside an explicit scope.
+   A nested named Morphic palette goes back to its own pairs. */
+[data-mp-palette='shadcn'] {
+  --mp-bg: var(--background, light-dark(var(--mp-bg-pair)));
+  --mp-panel: var(--card, var(--mp-bg));
+  --mp-floating: var(--popover, var(--mp-panel));
+  --mp-text: var(--foreground, light-dark(var(--mp-text-pair)));
+  --mp-surface: var(--secondary, light-dark(var(--mp-surface-pair)));
+  --mp-track: var(--input, light-dark(var(--mp-track-pair)));
+  --mp-line: var(--border, light-dark(var(--mp-line-pair)));
+  --mp-muted: var(--muted-foreground, light-dark(var(--mp-muted-pair)));
+  --mp-accent: var(--primary, light-dark(var(--mp-accent-pair)));
+  --mp-accent-ink: var(--primary-foreground, light-dark(var(--mp-accent-ink-pair)));
+  --mp-soft: var(--accent, light-dark(var(--mp-soft-pair)));
+  --mp-focus: var(--ring, var(--mp-accent));
+  --mp-motion: var(--mp-accent);
+  --mp-motion-ink: var(--mp-accent-ink);
 }
 
 /* Older engines retain the original two modes. */

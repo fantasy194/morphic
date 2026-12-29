@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+import { writeRegistry } from './registry.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const local = path.join(root, '.local');
+await mkdir(local, { recursive: true });
+const testRoot = await mkdtemp(path.join(local, 'registry-test-'));
+const consumer = path.join(testRoot, 'consumer');
+const registry = path.join(testRoot, 'registry');
+await mkdir(path.join(consumer, 'src'), { recursive: true });
+const generated = await writeRegistry({ outDir: registry, styles: path.join(root, 'dist/styles.css') });
+
+async function put(relative, content) {
+  const target = path.join(consumer, relative);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, content);
+}
+const packageFile = {
+  name: 'morphic-registry-consumer', private: true, type: 'module',
+  scripts: { build: 'tsc --noEmit && vite build', dev: 'vite --host 127.0.0.1 --strictPort' },
+  dependencies: { react: '19.3.1', 'react-dom': '19.3.1' },
+  devDependencies: { '@types/react': '^19.3.3', '@types/react-dom': '^19.3.0', '@tailwindcss/vite': '^4.0.0', tailwindcss: '^4.0.0', typescript: '^6.0.0', vite: '^8.4.2' },
+};
+await put('package.json', JSON.stringify(packageFile, null, 2));
+await put('components.json', JSON.stringify({
+  $schema: 'https://ui.shadcn.com/schema.json', style: 'new-york', rsc: false, tsx: true,
+  tailwind: { config: '', css: 'src/index.css', baseColor: 'neutral', cssVariables: true },
+  aliases: { components: '@/components', utils: '@/lib/utils', ui: '@/components/ui', lib: '@/lib', hooks: '@/hooks' },
+  iconLibrary: 'lucide',
+}, null, 2));
+await put('tsconfig.json', JSON.stringify({
+  compilerOptions: { target: 'ES2022', lib: ['DOM', 'DOM.Iterable', 'ES2022'], module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true, types: ['vite/client'], paths: { '@/*': ['./src/*'] } }, include: ['src'],
+}, null, 2));
+await put('vite.config.ts', `import { defineConfig } from 'vite';\nimport tailwindcss from '@tailwindcss/vite';\nimport { fileURLToPath, URL } from 'node:url';\nexport default defineConfig({ plugins: [tailwindcss()], resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } }, build: { rolldownOptions: { onLog(level, log, handler) { if (log.code !== 'MODULE_LEVEL_DIRECTIVE') handler(level, log); } } } });\n`);
+await put('index.html', '<!doctype html><html><head><title>Registry test</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n');
+await put('src/index.css', '@import "tailwindcss";\n:root { color-scheme: dark; }\n.host-check { color: rgb(1, 2, 3); }\n');
+await put('src/unrelated.ts', 'export const keep = "host-owned";\n');
+const exampleNames = ['InputGroup', 'ToastStore'];
+for (const name of exampleNames) await put(`src/examples/${name}.tsx`, generated.examples[name].source);
+await put('src/main.tsx', `import * as React from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import { Button, type ButtonProps } from '@/components/ui/morphic/button';
+import { Input } from '@/components/ui/morphic/input';
+import { Switch } from '@/components/ui/morphic/switch';
+import { InputGroup, InputGroupInput } from '@/components/ui/morphic/input-group';
+import { MorphicProvider, MotionProvider } from '@/components/ui/morphic/provider';
+import { fillet } from '@/components/ui/morphic/core';
+import InputGroupExample from './examples/InputGroup';
+import ToastStoreExample from './examples/ToastStore';
+
+const props: ButtonProps = { size: 'compact' };
+function App() {
+  const [value, setValue] = React.useState('');
+  const [checked, setChecked] = React.useState(false);
+  const [count, setCount] = React.useState(0);
+  const demo = new URLSearchParams(window.location.search).get('demo');
+  return <MorphicProvider><MotionProvider><main>
+    <div className="host-check">host</div>
+    <Button {...props} onClick={() => setCount(count + 1)}>Count {count}</Button>
+    <Input aria-label="Name" density="compact" value={value} onChange={(event) => setValue(event.target.value)} clearable />
+    <Switch aria-label="Compact" size="compact" checked={checked} onCheckedChange={setChecked} />
+    <InputGroup><InputGroupInput aria-label="Grouped" /></InputGroup>
+    <output>{typeof fillet}</output>
+    {demo === 'group' && <InputGroupExample />}
+    {demo === 'toast' && <ToastStoreExample />}
+  </main></MotionProvider></MorphicProvider>;
+}
+createRoot(document.getElementById('root')!).render(<App />);
+`);
+
+function run(command, args, cwd = consumer, answer) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, shell: process.platform === 'win32', stdio: [answer ? 'pipe' : 'ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1', NO_COLOR: '1' } });
+    let output = '';
+    child.stdout.on('data', (chunk) => { output += chunk; process.stdout.write(chunk); });
+    child.stderr.on('data', (chunk) => { output += chunk; process.stderr.write(chunk); });
+    if (answer) child.stdin.end(answer);
+    child.once('error', reject);
+    child.once('close', (code, signal) => code === 0 ? resolve(output) : reject(new Error(`${command} ${args.join(' ')} failed: ${signal || code}`)));
+  });
+}
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const server = createServer(async (request, response) => {
+  try {
+    const match = /^\/preview\/nested\/r\/([a-z0-9-]+\.json)$/.exec(new URL(request.url, 'http://localhost').pathname);
+    if (!match) { response.writeHead(404).end(); return; }
+    response.setHeader('content-type', 'application/json');
+    response.end(await readFile(path.join(registry, match[1])));
+  } catch { response.writeHead(404).end(); }
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const base = `http://127.0.0.1:${server.address().port}/preview/nested/r`;
+const componentsPath = path.join(consumer, 'components.json');
+const components = JSON.parse(await readFile(componentsPath, 'utf8'));
+components.registries = { '@morphic': `${base}/{name}.json` };
+await writeFile(componentsPath, JSON.stringify(components, null, 2));
+let dev;
+async function stopDev() {
+  if (!dev) return;
+  // npm shells can leave the Vite child behind on Windows; stop only this test's tree.
+  if (process.platform === 'win32' && dev.pid) await run('taskkill', ['/PID', String(dev.pid), '/T', '/F'], root).catch(() => {});
+  else dev.kill();
+  dev = undefined;
+}
+async function startDev(port) {
+  dev = spawn(npm, ['run', 'dev', '--', '--port', String(port)], { cwd: consumer, shell: process.platform === 'win32', stdio: 'inherit', env: { ...process.env, CI: '1' } });
+  let ready = false;
+  for (let attempt = 0; attempt < 100 && !ready; attempt++) {
+    try { ready = (await fetch(`http://127.0.0.1:${port}/`)).ok; } catch { await new Promise((resolve) => setTimeout(resolve, 200)); }
+  }
+  assert.ok(ready, 'Vite did not start');
+}
+async function checkBrowser(port, version) {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.getByRole('button', { name: 'Count 0' }).click();
+    await page.getByRole('button', { name: 'Count 1' }).waitFor();
+    await page.getByRole('textbox', { name: 'Name' }).fill('Registry');
+    assert.equal(await page.getByRole('textbox', { name: 'Name' }).inputValue(), 'Registry');
+    const toggle = page.getByRole('switch', { name: 'Compact' });
+    await toggle.focus(); await page.keyboard.press('Space');
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('.host-check').evaluate((element) => getComputedStyle(element).color), 'rgb(1, 2, 3)');
+    assert.equal(await page.locator('html').evaluate((element) => getComputedStyle(element).colorScheme), 'dark');
+    await page.goto(`http://127.0.0.1:${port}/?demo=group`);
+    await page.getByLabel('Search terms').fill('Copied example');
+    assert.equal(await page.getByLabel('Search terms').inputValue(), 'Copied example');
+    await page.goto(`http://127.0.0.1:${port}/?demo=toast`);
+    await page.getByRole('button', { name: 'Add an item' }).click();
+    await page.getByText('Added to the local list').first().waitFor();
+    console.log(`React ${version}: pointer, keyboard, text input and host styles passed.`);
+  } finally { await browser.close(); }
+}
+try {
+  await run(npm, ['install', '--no-audit', '--no-fund']);
+  const add = (names, answer) => run(npm, ['exec', '--yes', '--package=shadcn@4.24.1', '--', 'shadcn', 'add', ...names.map((name) => name.startsWith('@') ? name : `${base}/${name}.json`), '--yes'], consumer, answer);
+  const requested = [...new Set(['button', 'input', 'switch', 'input-group', 'provider', 'core', ...exampleNames.flatMap((name) => generated.examples[name].items)])];
+  await add(requested);
+  const buttonItem = generated.items.get('button');
+  const buttonRoot = buttonItem.files[0].content.match(/from ['"]\.\/_src\/(.+?)\.js['"]/)?.[1];
+  assert.ok(buttonRoot, 'Button entry must export its local source');
+  const buttonSource = buttonItem.files.find((file) => file.target.replace(/\.tsx?$/, '') === `@ui/morphic/_src/${buttonRoot}`);
+  assert.ok(buttonSource, 'Button source must be in its transitive closure');
+  const controls = path.join(consumer, 'src/components/ui', buttonSource.target.slice('@ui/'.length));
+  const edited = `${await readFile(controls, 'utf8')}\n// registry consumer local edit\n`;
+  await writeFile(controls, edited);
+  const secondInstall = await add(['@morphic/button', '@morphic/checkbox'], 'n\n');
+  assert.match(secondInstall, /\bno\b/i, 'CLI must actually decline overwriting the edited source');
+  assert.match(secondInstall, /(?:Skipped|Created|Updated) \d+ files?/i, 'CLI must complete the second installation');
+  assert.equal(await readFile(controls, 'utf8'), edited, 'Installing another entry must not overwrite edited shared source');
+  assert.match(await readFile(path.join(consumer, 'src/components/ui/morphic/checkbox.ts'), 'utf8'), /\bCheckbox\b/, 'Second entry must actually be installed');
+  assert.equal(await readFile(path.join(consumer, 'src/unrelated.ts'), 'utf8'), 'export const keep = "host-owned";\n');
+  await run(npm, ['run', 'build']);
+  const port = 5100 + Math.floor(Math.random() * 1000);
+  await startDev(port);
+  await checkBrowser(port, '19');
+  await stopDev();
+  await run(npm, ['install', '--no-audit', '--no-fund', 'react@18.2.0', 'react-dom@18.2.0', '@types/react@^18', '@types/react-dom@^18']);
+  await run(npm, ['run', 'build']);
+  await startDev(port);
+  await checkBrowser(port, '18');
+  console.log(`Registry consumer checks passed. Fixture: ${testRoot}`);
+} finally {
+  await stopDev();
+  await new Promise((resolve) => server.close(resolve));
+}

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Icon } from './icon.js';
 import { useMotion, useSpring } from './motion.js';
+import { cn } from './lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -56,41 +57,79 @@ function TimelineContents({
   return (
     <div
       ref={rowRef}
-      className="mp-timeline__row"
+      data-slot="timeline-row"
+      className="mp-timeline__row mp:grid mp:[grid-template-columns:var(--mp-timeline-time-width)_20px_minmax(0,1fr)] mp:gap-x-[10px] mp:min-w-0"
       style={
         shift
           ? ({ transform: `translateY(${shift}px)`, '--mp-timeline-reveal': reveal } as React.CSSProperties)
           : undefined
       }
     >
-      <time className="mp-timeline__time" dateTime={event.dateTime}>
+      <time
+        data-slot="timeline-time"
+        className="mp-timeline__time mp:font-number mp:tabular-nums mp:pt-[4px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.4] mp:text-end mp:[overflow-wrap:anywhere]"
+        dateTime={event.dateTime}
+      >
         {event.time}
       </time>
-      <span className="mp-timeline__rail" aria-hidden="true">
-        <span />
+      <span
+        data-slot="timeline-rail"
+        className="mp-timeline__rail mp:relative mp:flex mp:justify-center"
+        aria-hidden="true"
+      >
+        <span className="mp:relative mp:z-[1] mp:box-border mp:w-[12px] mp:h-[12px] mp:mt-[5px] mp:[border:2px_solid_var(--mp-accent)] mp:rounded-[50%] mp:bg-card" />
       </span>
-      <div className="mp-timeline__content">
+      <div data-slot="timeline-content" className="mp-timeline__content mp:min-w-0 mp:pb-[22px]">
         {hasDetails ? (
           <button
             type="button"
-            className="mp-timeline__heading"
+            data-slot="timeline-heading"
+            className="mp-timeline__heading mp:text-[0.875rem] mp:font-[650] mp:leading-[1.5] mp:inline-flex mp:items-center mp:gap-[8px] mp:max-w-full mp:p-0 mp:border-0 mp:rounded-[4px] mp:bg-transparent mp:text-inherit mp:text-start mp:cursor-pointer"
             aria-expanded={expanded}
             aria-controls={detailsId}
             onPointerDown={onHeadingPress}
             onClick={onToggle}
           >
-            <span>{event.title}</span>
-            <span className="mp-timeline__chevron" aria-hidden="true">
+            <span className="mp:min-w-0 mp:[overflow-wrap:anywhere]">{event.title}</span>
+            <span
+              data-slot="timeline-chevron"
+              className="mp-timeline__chevron mp:inline-flex mp:items-center mp:justify-center mp:text-brand mp:flex-none"
+              aria-hidden="true"
+            >
               <Icon name={expanded ? 'minus' : 'plus'} size={16} />
             </span>
           </button>
         ) : (
-          <div className="mp-timeline__title">{event.title}</div>
+          <div
+            data-slot="timeline-title"
+            className="mp-timeline__title mp:text-[0.875rem] mp:font-[650] mp:leading-[1.5]"
+          >
+            {event.title}
+          </div>
         )}
-        {event.status != null && <div className="mp-timeline__status">{event.status}</div>}
-        {event.description != null && <div className="mp-timeline__description">{event.description}</div>}
+        {event.status != null && (
+          <div
+            data-slot="timeline-status"
+            className="mp-timeline__status mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:text-muted-foreground"
+          >
+            {event.status}
+          </div>
+        )}
+        {event.description != null && (
+          <div
+            data-slot="timeline-description"
+            className="mp-timeline__description mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:text-muted-foreground"
+          >
+            {event.description}
+          </div>
+        )}
         {hasDetails && (
-          <div id={detailsId} className="mp-timeline__details" hidden={!expanded}>
+          <div
+            id={detailsId}
+            data-slot="timeline-details"
+            className="mp-timeline__details mp:mt-[4px] mp:text-[0.8125rem] mp:leading-[1.5] mp:[overflow-wrap:anywhere] mp:py-[10px] mp:px-[12px] mp:[border:1px_solid_var(--mp-line)] mp:rounded-[8px] mp:bg-secondary"
+            hidden={!expanded}
+          >
             {event.details}
           </div>
         )}
@@ -101,7 +140,11 @@ function TimelineContents({
 
 function StaticTimelineEvent(props: RowProps) {
   return (
-    <li className="mp-timeline__event" data-tone={props.event.tone ?? 'neutral'}>
+    <li
+      data-slot="timeline-event"
+      className="mp-timeline__event mp:min-w-0"
+      data-tone={props.event.tone ?? 'neutral'}
+    >
       <TimelineContents {...props} />
     </li>
   );
@@ -197,7 +240,8 @@ function AnimatedTimelineEvent({
   return (
     <li
       ref={item}
-      className="mp-timeline__event"
+      data-slot="timeline-event"
+      className="mp-timeline__event mp:min-w-0"
       data-tone={props.event.tone ?? 'neutral'}
       data-presence={present ? (phase === 'stable' ? 'entered' : 'entering') : 'exiting'}
       data-moving={settled ? undefined : ''}
@@ -291,7 +335,15 @@ export function MorphicTimeline({
     [],
   );
   return (
-    <ol {...props} aria-label={label} className={['mp-timeline', className].filter(Boolean).join(' ')}>
+    <ol
+      data-slot="timeline"
+      {...props}
+      aria-label={label}
+      className={cn(
+        'mp-timeline mp:grid mp:m-0 mp:p-0 mp:list-none mp:text-foreground mp:font-sans',
+        className,
+      )}
+    >
       {rows.map(({ event, present, animated }) => {
         const rowProps: RowProps = {
           event,

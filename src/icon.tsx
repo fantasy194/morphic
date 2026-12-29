@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
 import {
   type LucideIcon,
   Activity,
@@ -162,13 +163,14 @@ export const Icon = React.forwardRef<SVGSVGElement, IconProps>(function Icon(
     <Glyph
       ref={ref}
       size={size}
-      className={className ? `mp-icon ${className}` : 'mp-icon'}
+      className={cn('mp-icon', className)}
       strokeWidth={1.9}
       focusable="false"
       role={labelled ? 'img' : undefined}
       aria-hidden={labelled ? undefined : true}
       aria-label={ariaLabel}
       aria-labelledby={labelledBy}
+      data-slot="icon"
       {...props}
     />
   );

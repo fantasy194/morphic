@@ -11,6 +11,7 @@ import { createSpring, type SpringController } from './core/index.js';
 import { JointPaint } from './joint-paint.js';
 import { useMotion } from './motion.js';
 import { superellipsePath } from './superellipse.js';
+import { cn } from './lib/utils.js';
 
 type Phase = 'travel' | 'requested' | 'merge' | 'return';
 interface Flight {
@@ -540,6 +541,7 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
       return (
         <div
           key={`${current.token}-${exit ? 'exit' : 'active'}`}
+          data-slot="composer-flight"
           className={exit ? 'mp-ai-composer__moving mp-ai-composer__moving--exit' : 'mp-ai-composer__moving'}
           data-mp-prompt-exit={exit ? '' : undefined}
           aria-hidden="true"
@@ -612,7 +614,9 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
             <span style={{ color: current.source.iconInk }} className="mp-ai-composer__flight-icon">
               <SuggestionIcon />
             </span>
-            <span className="mp-ai-composer__suggestion-text">{current.suggestion.label}</span>
+            <span className="mp-ai-composer__suggestion-text mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap">
+              {current.suggestion.label}
+            </span>
           </span>
         </div>
       );
@@ -621,14 +625,19 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
     return (
       <div
         ref={rootRef}
-        className={['mp-ai-composer', !legacyClassName && className].filter(Boolean).join(' ')}
+        data-slot="composer"
+        className={cn(
+          'mp-ai-composer mp:relative mp:isolate mp:min-w-0 mp:w-full mp:text-foreground mp:font-control',
+          !legacyClassName && className,
+        )}
         style={cornerStyle(motion.superellipse)}
         data-mp-feedback-reduced={motion.reducedMotion ? '' : undefined}
       >
         {suggestions.length > 0 && (
           <div
             {...feedbackKeyboard}
-            className="mp-ai-composer__suggestions"
+            data-slot="composer-suggestions"
+            className="mp-ai-composer__suggestions mp:relative mp:z-[4] mp:flex mp:flex-wrap mp:items-center mp:gap-[8px] mp:mb-[12px]"
             role="group"
             aria-label={suggestionsLabel}
           >
@@ -636,7 +645,8 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
               <button
                 key={suggestion.id}
                 type="button"
-                className="mp-ai-composer__suggestion"
+                data-slot="composer-suggestion"
+                className="mp-ai-composer__suggestion mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[7px] mp:min-w-0 mp:max-w-full mp:h-[44px] mp:px-[15px] mp:py-0 mp:text-foreground mp:cursor-pointer"
                 data-mp-in-flight={
                   flight?.suggestion.id === suggestion.id && !motion.reducedMotion ? '' : undefined
                 }
@@ -650,7 +660,12 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
                 onClick={(event) => start(suggestion, event.currentTarget)}
               >
                 <SuggestionIcon />
-                <span className="mp-ai-composer__suggestion-text">{suggestion.label}</span>
+                <span
+                  data-slot="composer-suggestion-label"
+                  className="mp-ai-composer__suggestion-text mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
+                >
+                  {suggestion.label}
+                </span>
               </button>
             ))}
           </div>
@@ -715,7 +730,13 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
         {exits.map((exit) => renderFlight(exit.flight, exit.progress, exit))}
         {flight && !motion.reducedMotion && renderFlight(flight, progress)}
         {suggestionsProp !== undefined && (
-          <span className="mp-ai-composer__announcement" role="status" aria-live="polite" aria-atomic="true">
+          <span
+            data-slot="composer-announcement"
+            className="mp-ai-composer__announcement"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <span key={announcement.token}>{announcement.text}</span>
           </span>
         )}

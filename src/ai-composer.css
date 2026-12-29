@@ -1,46 +1,14 @@
-.mp-ai-composer {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  width: 100%;
-  color: var(--mp-text, #201e2c);
-  font-family: var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
-}
-
-.mp-ai-composer__suggestions {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
 .mp-ai-composer__suggestion {
   --mp-ai-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  max-width: 100%;
-  height: 44px;
-  padding: 0 15px;
   border: 0;
   border-radius: calc(22px * var(--mp-corner-scale, 0.6667));
   background: transparent;
-  color: var(--mp-text, #201e2c);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 650;
   line-height: 1.2;
   opacity: 1;
   transition: opacity 220ms ease-out;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -86,13 +54,6 @@
 
 .mp-ai-composer__flight-icon svg {
   color: inherit;
-}
-
-.mp-ai-composer__suggestion-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .mp-ai-composer__suggestion:disabled {

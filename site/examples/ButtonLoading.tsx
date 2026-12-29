@@ -8,7 +8,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3">
       <Button
         loading={loading}
         onClick={() => {

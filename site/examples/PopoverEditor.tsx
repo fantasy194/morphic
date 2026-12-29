@@ -9,7 +9,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const field = useRef<HTMLInputElement>(null);
   const valid = !!draft.trim() && draft.trim().length <= 24;
   return (
-    <div style={{ display: 'grid', width: 'min(100%, 300px)', overflowWrap: 'anywhere' }}>
+    <div className="mp:grid mp:w-full mp:max-w-75 mp:wrap-anywhere">
       <MorphingPopover
         trigger={(zh ? '重命名 · ' : 'Rename · ') + name}
         title={zh ? '重命名视图' : 'Rename view'}
@@ -26,7 +26,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         }}
       >
         <form
-          style={{ display: 'grid', gap: 12 }}
+          className="mp:grid mp:gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (valid) {
@@ -44,7 +44,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             required
             clearable
           />
-          <div style={{ display: 'flex', justifyContent: 'end', gap: 8, flexWrap: 'wrap' }}>
+          <div className="mp:flex mp:[justify-content:end] mp:gap-2 mp:flex-wrap">
             <Button size="compact" variant="ghost" onClick={() => setOpen(false)}>
               {zh ? '取消' : 'Cancel'}
             </Button>

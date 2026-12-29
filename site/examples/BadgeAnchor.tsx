@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [count, setCount] = useState(98);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 18 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4.5">
       <BadgeAnchor
         badge={
           <Badge tone="accent" count={count} aria-label={zh ? `${count} 条消息` : `${count} messages`} />
@@ -15,7 +15,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           {zh ? '添加消息' : 'Add message'}
         </Button>
       </BadgeAnchor>
-      <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+      <span className="mp:text-muted-foreground mp:text-caption">
         {zh
           ? '角标显示上限 99，实际计数仍可读取。'
           : 'The visual count caps at 99; its full value remains available.'}

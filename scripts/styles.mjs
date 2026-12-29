@@ -1,9 +1,12 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 
-const input = new URL('../src/styles.css', import.meta.url);
-const sheet = await readFile(input, 'utf8');
-const files = [...sheet.matchAll(/@import ['"](.+?)['"];/g)].map(([, path]) => new URL(path, input));
-if (!files.length) throw new Error('Missing stylesheet imports');
-const contents = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-await writeFile(new URL('../dist/styles.css', import.meta.url), contents.join('\n'));
-await writeFile(new URL('../dist/styles.css.d.ts', import.meta.url), 'export {};\n');
+const file = (name) => new URL('../' + name, import.meta.url);
+const css = await readFile(file('dist/styles.css'), 'utf8');
+if (/@(import|theme|source|tailwind)\b/.test(css) || !css.includes('.mp\\:text-foreground')) {
+  throw new Error('Expected a standalone stylesheet with compiled Morphic utilities');
+}
+// The opt-in host integration is a Tailwind input, never loaded by styles.css.
+await copyFile(file('src/tailwind.css'), file('dist/tailwind.css'));
+for (const sheet of ['styles', 'tailwind']) {
+  await writeFile(file('dist/' + sheet + '.css.d.ts'), 'export {};\n');
+}

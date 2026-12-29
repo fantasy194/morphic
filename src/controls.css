@@ -3,64 +3,14 @@
   vertical-align: middle;
 }
 
-.mp-button,
-.mp-switch,
-.mp-checkbox,
-.mp-radio,
-.mp-input,
-.mp-accordion {
+.mp-input {
   font-family: var(--mp-control-font, var(--mp-font, system-ui, sans-serif));
 }
 
 .mp-button {
-  position: relative;
-  isolation: isolate;
-  display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 44px;
-  padding: 0;
-  border: 0;
   border-radius: calc(14px * var(--mp-corner-scale, 0.6666667));
-  color: var(--mp-text, #f4f1fa);
-  background: transparent;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.2;
-  text-align: center;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-.mp-button__surface {
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: -1;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.65rem 1.1rem;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* Magnetic content follows the painted surface without scaling the text. */
-.mp-button__content {
-  grid-area: 1 / 1;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.65rem 1.1rem;
-  pointer-events: none;
 }
 
 .mp-button[data-mp-resizing] .mp-button__content {
@@ -79,14 +29,6 @@
 .mp-button[data-mp-loading] .mp-button__content {
   opacity: 0;
 }
-.mp-button__loading {
-  grid-area: 1 / 1;
-  align-self: center;
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
 .mp-loading {
   box-sizing: border-box;
   display: block;
@@ -103,58 +45,35 @@
   }
 }
 .mp-button--compact {
-  min-height: 36px;
   border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
-  font-size: 0.8125rem;
-}
-
-.mp-button--compact :is(.mp-button__surface, .mp-button__content) {
-  min-height: 36px;
-  padding: 0.4rem 0.75rem;
 }
 
 .mp-icon-button {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
   border-radius: 50%;
 }
 
-.mp-icon-button.mp-button--compact {
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
+/* A Link using the standalone recipe keeps the button contour and focus mark. */
+.mp-link.mp-button {
+  border-radius: calc(14px * var(--mp-corner-scale, 0.6666667));
 }
-
-.mp-icon-button :is(.mp-button__surface, .mp-button__content) {
-  width: 100%;
-  min-height: 0;
-  height: 100%;
-  padding: 0;
+.mp-link.mp-button--compact {
+  border-radius: calc(12px * var(--mp-corner-scale, 0.6666667));
 }
-
-.mp-button--primary {
-  color: var(--mp-primary-ink, var(--mp-accent-ink, #19132e));
+.mp-link.mp-icon-button {
+  border-radius: 50%;
 }
-.mp-button--secondary,
-.mp-button--ghost {
-  color: var(--mp-text, #f4f1fa);
+.mp-link.mp-button:focus-visible {
+  text-decoration: none;
 }
-
-.mp-button--primary .mp-button__surface {
-  color: inherit;
-  background: var(--mp-primary, var(--mp-accent, #b99eff));
+.mp-button--destructive {
+  --mp-focus-time: 0ms;
 }
-
-.mp-button--secondary .mp-button__surface {
-  color: var(--mp-text, #f4f1fa);
-  background: var(--mp-surface, #26232d);
-  border-color: var(--mp-line, #46414f);
+.mp-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
-
-.mp-button--ghost .mp-button__surface {
-  color: var(--mp-text, #f4f1fa);
-  background: transparent;
+.mp-button--ghost:not([data-mp-button-material]):is(:active, [aria-pressed='true']) {
+  background: var(--mp-soft, #a888ff22);
 }
 
 .mp-button--ghost[data-mp-pressed]:not(:disabled) .mp-button__surface,
@@ -171,6 +90,27 @@
   }
   .mp-button--ghost:hover:not(:disabled) .mp-button__surface {
     background: var(--mp-soft, #a888ff22);
+  }
+  .mp-button--outline:hover:not(:disabled) .mp-button__surface {
+    border-color: var(--mp-accent);
+  }
+  .mp-button--destructive:hover:not(:disabled) .mp-button__surface {
+    background: color-mix(in srgb, var(--mp-danger) 18%, transparent);
+  }
+  .mp-button--primary:not([data-mp-button-material]):hover:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(1.08);
+  }
+  :is(.mp-button--secondary, .mp-button--outline):not([data-mp-button-material]):hover:not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    border-color: var(--mp-accent);
+  }
+  .mp-button--ghost:not([data-mp-button-material]):hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--mp-soft, #a888ff22);
+  }
+  .mp-button--destructive:not([data-mp-button-material]):hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--mp-danger) 18%, transparent);
   }
 }
 
@@ -190,14 +130,6 @@
 .mp-switch,
 .mp-checkbox,
 .mp-radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-height: 44px;
-  color: var(--mp-text, #f4f1fa);
-  cursor: pointer;
-  font-size: 0.9rem;
-  line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -222,14 +154,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.mp-checkbox--compact {
-  min-height: 28px;
-  gap: 0.5rem;
-}
-.mp-checkbox--compact .mp-checkbox__root {
-  width: 28px;
-  height: 28px;
-}
 .mp-checkbox--compact .mp-checkbox__root::before {
   width: 18px;
   height: 18px;
@@ -243,36 +167,15 @@
   border-color: var(--mp-accent);
   background: var(--mp-accent);
 }
-.mp-switch {
-  gap: 0.55rem;
-}
-
 .mp-switch__root,
 .mp-checkbox__root,
 .mp-radio__root {
-  position: relative;
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   border-radius: 10px;
-  cursor: inherit;
 }
 
 .mp-switch__root {
   width: max(44px, var(--mp-switch-track-width, 48px));
   border-radius: 24px;
-}
-
-.mp-switch--compact {
-  gap: 0.25rem;
-  font-size: 0.8125rem;
 }
 
 /* Match a compact input row on a desktop without overlapping adjacent
@@ -396,9 +299,6 @@
 }
 
 .mp-radio-group__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.8rem;
   margin-inline-start: -11px;
 }
 
@@ -427,38 +327,14 @@
 }
 
 .mp-accordion {
-  color: var(--mp-text, #f4f1fa);
-  border: 1px solid var(--mp-line, #46414f);
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));
 }
 
 .mp-accordion__item + .mp-accordion__item {
   border-top: 1px solid var(--mp-line, #46414f);
 }
-.mp-accordion__heading {
-  margin: 0;
-  font: inherit;
-}
-
 .mp-accordion__trigger {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-height: 52px;
-  padding: 0.8rem 1rem;
-  border: 0;
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-align: start;
 }
 
 .mp-accordion__trigger:disabled {
@@ -469,7 +345,6 @@
   flex: 0 0 auto;
 }
 .mp-accordion__panel {
-  overflow: hidden;
   height: var(--accordion-panel-height);
   transition: height var(--mp-panel-time, 240ms) ease-out;
 }
@@ -481,12 +356,6 @@
 .mp-accordion__panel[data-starting-style],
 .mp-accordion__panel[data-ending-style] {
   height: 0;
-}
-.mp-accordion__content {
-  padding: 0 1rem 1rem;
-  color: var(--mp-muted, #aaa4b5);
-  font-size: 0.875rem;
-  line-height: 1.55;
 }
 .mp-accordion[data-mp-reduced] .mp-accordion__panel {
   transition: none;
@@ -505,6 +374,16 @@
   }
   .mp-button__surface {
     corner-shape: inherit;
+  }
+  .mp-link.mp-button {
+    border-radius: 14px;
+  }
+  .mp-link.mp-button--compact {
+    border-radius: 12px;
+  }
+  .mp-button.mp-icon-button {
+    border-radius: 50%;
+    corner-shape: round;
   }
   .mp-checkbox__root::before {
     border-radius: 7px;

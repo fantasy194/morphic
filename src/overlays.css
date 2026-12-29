@@ -7,19 +7,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.mp-radial-trigger {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--mp-accent);
-  color: var(--mp-accent-ink);
-}
-
 .mp-radial-trigger:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -36,21 +23,8 @@
   stroke-linejoin: round;
 }
 
-.mp-radial-positioner {
-  z-index: 1000;
-  pointer-events: none;
-}
-
 .mp-radial-popup {
-  position: relative;
-  width: 190px;
-  height: 190px;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
   opacity: 1;
-  outline: none;
-  pointer-events: none;
-  font-family: var(--mp-font, system-ui, sans-serif);
 }
 
 .mp-radial-shapes {
@@ -71,19 +45,7 @@
 
 .mp-radial-item {
   --mp-contact-opacity: 0;
-  position: absolute;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--mp-accent-ink);
-  background: transparent;
-  cursor: pointer;
   transform: translate(-50%, -50%);
-  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -190,29 +152,12 @@
 }
 
 .mp-menu-popup {
-  min-width: 175px;
-  max-width: min(320px, calc(100vw - 16px));
-  max-height: min(320px, var(--available-height, 320px));
-  padding: 6px;
-  overflow-y: auto;
   transform-origin: var(--transform-origin, top left);
 }
 
 .mp-menu-item {
   --mp-contact-opacity: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px 10px;
   border-radius: calc(9px * var(--mp-corner-scale, 1));
-  color: var(--mp-text);
-  font-size: 14px;
-  line-height: 1.3;
-  outline: none;
-  cursor: pointer;
-  user-select: none;
 }
 
 .mp-menu-item[data-highlighted] {
@@ -388,9 +333,6 @@
 }
 
 .mp-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
   background: rgb(13 10 23 / 0.55);
   opacity: 1;
   transition: opacity 160ms ease-out;
@@ -399,31 +341,6 @@
 .mp-dialog-backdrop[data-starting-style],
 .mp-dialog-backdrop[data-ending-style] {
   opacity: 0;
-}
-
-.mp-dialog-viewport {
-  position: fixed;
-  inset: 0;
-  z-index: 1001;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-.mp-dialog-popup {
-  width: min(100%, 470px);
-  max-height: min(680px, calc(100vh - 40px));
-  overflow-y: auto;
-  padding: 24px;
-}
-
-.mp-dialog-description {
-  margin: 8px 0 0;
-  color: var(--mp-muted);
-  font-size: 14px;
-  line-height: 1.5;
 }
 
 .mp-radial-popup[data-mp-reduced-motion],

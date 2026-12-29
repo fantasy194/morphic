@@ -6,10 +6,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [paused, setPaused] = useState(false);
   const label = paused ? (zh ? '同步已暂停' : 'Sync paused') : zh ? '正在同步项目' : 'Syncing projects';
   return (
-    <div
-      style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}
-    >
-      <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}>
+    <div className="mp:flex mp:items-center mp:gap-4 mp:flex-wrap mp:justify-center">
+      <span className="mp:inline-flex mp:gap-2.5 mp:items-center">
         <LoadingIndicator size={18} label={label} paused={paused} />
         <span aria-hidden="true">{label}</span>
       </span>

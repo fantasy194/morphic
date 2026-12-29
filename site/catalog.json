@@ -51,6 +51,22 @@
     "zh": "点击收藏，再取消收藏。按钮会随文字宽度弹性伸缩。提交表单时请设置 type=\"submit\"。"
   },
   {
+    "name": "ButtonVariants",
+    "family": "Button",
+    "component": "Button",
+    "exampleKey": "variants",
+    "example": {"en": "Variants", "zh": "操作层级"},
+    "description": "Choose a visual weight for each action. Destructive actions stay still. The command is only recorded locally.",
+    "zh": "用不同的视觉层级区分主操作、辅助操作和危险操作。危险操作保持静止。此示例只记录所选操作。"
+  },
+  {
+    "name": "MorphicProvider",
+    "title": "Morphic Provider",
+    "group": "Foundations",
+    "description": "Give part of a page its own palette, density and motion settings. Open the selector to check how the floating panel follows the same theme.",
+    "zh": "给页面中的一块区域单独设置色板、密度和动效。打开下拉框，观察浮层如何跟随局部主题。"
+  },
+  {
     "name": "Switch",
     "group": "Selection",
     "description": "Change a setting immediately. The thumb swells as it moves and settles into its new position. Use checked for a controlled value or defaultChecked for an initial value.",
@@ -77,6 +93,14 @@
     "example": {"en": "Basic", "zh": "基础"},
     "description": "Type a collection name to try the length check. The field follows the corner shape set by MotionProvider.",
     "zh": "输入收藏夹名称，试试长度校验。输入框的轮廓跟随 MotionProvider 的全局超椭圆设置。"
+  },
+  {
+    "name": "InputGroup",
+    "family": "Input",
+    "exampleKey": "group",
+    "example": {"en": "Composition", "zh": "自由组合"},
+    "description": "Add a prefix, suffix or button to one native editor. Change density or loading state without losing the draft.",
+    "zh": "在同一输入框前后放图标、文字或操作按钮。切换密度或加载状态时，保留正在编辑的内容。"
   },
   {
     "name": "FieldLabel",

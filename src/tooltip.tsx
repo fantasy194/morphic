@@ -5,10 +5,11 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { cornerStyle } from './corners.js';
 import { useMotion } from './motion.js';
 import { usePortalSettings } from './portal-settings.js';
+import { cn } from './lib/utils.js';
 
 export interface TooltipProps {
   /** A single focusable element. Custom components must forward their ref and props. */
-  children: React.ReactElement<{ 'aria-describedby'?: string }>;
+  children: React.ReactElement<{ 'aria-describedby'?: string; className?: string }>;
   /** Supplemental, non-interactive information. The trigger still needs its own accessible name. */
   content: React.ReactNode;
   /** Preferred side; the popup can flip to fit the viewport. */
@@ -20,6 +21,8 @@ export interface TooltipProps {
   delay?: number;
   /** Follow a hovering pointer. Keyboard focus uses the trigger as the anchor. */
   followCursor?: boolean;
+  /** Classes for the composed trigger and the portalled popup parts. */
+  classNames?: { trigger?: string; positioner?: string; popup?: string };
 }
 
 type CursorPoint = { x: number; y: number };
@@ -46,6 +49,7 @@ export function Tooltip({
   overflowOnly = false,
   delay = 400,
   followCursor = false,
+  classNames,
 }: TooltipProps) {
   const [open, setOpen] = React.useState(false);
   const openRef = React.useRef(false);
@@ -60,7 +64,7 @@ export function Tooltip({
   const hoverTimer = React.useRef<number | null>(null);
   const removePendingListeners = React.useRef<(() => void) | null>(null);
   const tooltipId = React.useId();
-  const triggerRef = React.useRef<HTMLElement>(null);
+  const triggerRef = React.useRef<HTMLElement | null>(null);
   const setTriggerRef = React.useCallback((element: HTMLElement | null) => {
     triggerRef.current = element;
   }, []);
@@ -295,7 +299,10 @@ export function Tooltip({
     >
       <BaseTooltip.Trigger
         ref={setTriggerRef}
-        render={React.cloneElement(children, { 'aria-describedby': description })}
+        render={React.cloneElement(children, {
+          'aria-describedby': description,
+          ...(classNames?.trigger ? { className: cn(children.props.className, classNames.trigger) } : {}),
+        })}
         delay={delay}
         closeDelay={120}
         data-mp-tooltip-trigger={hasContent ? '' : undefined}
@@ -338,7 +345,8 @@ export function Tooltip({
       />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner
-          className="mp-tooltip-positioner"
+          className={cn('mp-tooltip-positioner mp:z-[1100]', classNames?.positioner)}
+          data-slot="tooltip-positioner"
           anchor={cursorAnchor ?? triggerRef}
           side={side}
           align={align}
@@ -349,7 +357,11 @@ export function Tooltip({
           <BaseTooltip.Popup
             id={tooltipId}
             role="tooltip"
-            className="mp-tooltip-popup"
+            className={cn(
+              'mp-tooltip-popup mp:box-border mp:max-w-[min(280px,calc(100vw-16px))] mp:max-h-[min(calc(100vh-16px),var(--available-height,calc(100vh-16px)))] mp:overflow-auto mp:px-[10px] mp:py-[8px] mp:border mp:border-solid mp:border-floating-border mp:bg-popover mp:text-foreground mp:font-sans mp:text-[0.8125rem] mp:leading-[1.45] mp:font-normal mp:not-italic mp:[overflow-wrap:anywhere]',
+              classNames?.popup,
+            )}
+            data-slot="tooltip-popup"
             style={{ ...cornerStyle(superellipse), ...portalSettings.style }}
             data-mp-theme={portalSettings.theme}
             data-mp-reduced-motion={reducedMotion || undefined}

@@ -16,26 +16,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       label={zh ? '工作清单' : 'Work list'}
       style={{ width: '100%', maxWidth: 380, height: 220, border: '1px solid var(--mp-line)' }}
       header={
-        <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--mp-line)' }}>
+        <div className="mp:pt-2.5 mp:pr-3.5 mp:pb-2.5 mp:pl-3.5 mp:border-b mp:border-b-border">
           <strong>{zh ? '工作清单' : 'Work list'}</strong>
         </div>
       }
       footer={
-        <div
-          style={{
-            padding: '9px 14px',
-            borderTop: '1px solid var(--mp-line)',
-            color: 'var(--mp-muted)',
-            fontSize: 12,
-          }}
-        >
+        <div className="mp:pt-2.25 mp:pr-3.5 mp:pb-2.25 mp:pl-3.5 mp:border-t mp:border-t-border mp:text-muted-foreground mp:text-caption">
           {zh ? '6 项任务' : '6 tasks'}
         </div>
       }
     >
-      <ol style={{ margin: 0, padding: '4px 14px 4px 36px', color: 'var(--mp-text)', fontSize: 14 }}>
+      <ol className="mp:m-0 mp:pt-1 mp:pr-3.5 mp:pb-1 mp:pl-9 mp:text-foreground mp:text-body">
         {items.map(([en, cn]) => (
-          <li key={en} style={{ padding: '9px 0' }}>
+          <li key={en} className="mp:pt-2.25 mp:pr-0 mp:pb-2.25 mp:pl-0">
             {zh ? cn : en}
           </li>
         ))}

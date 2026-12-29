@@ -15,7 +15,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         { id: 'summary', label: 'Draft a summary', text: 'Draft a summary of this iteration' },
       ];
   return (
-    <div style={{ width: '100%', maxWidth: 430 }}>
+    <div className="mp:w-full mp:max-w-107.5">
       <Composer
         label={zh ? '项目提示词' : 'Project prompt'}
         placeholder={zh ? '想了解项目的什么情况？' : 'What would you like to know about the project?'}
@@ -44,7 +44,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           return true;
         }}
       />
-      <p role="status" style={{ margin: '10px 2px 0', fontSize: 13, color: 'var(--mp-muted)' }}>
+      <p
+        role="status"
+        className="mp:mt-2.5 mp:mr-0.5 mp:mb-0 mp:ml-0.5 mp:text-label mp:text-muted-foreground"
+      >
         {captured
           ? zh
             ? '已记录在本地示例中。'

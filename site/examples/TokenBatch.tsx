@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [numbers, setNumbers] = useState<string[]>(['3', '8']);
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3">
       <LiquidTokens
         label={zh ? '编号' : 'Numbers'}
         required
@@ -27,7 +27,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         placeholder={zh ? '例如 12, 24' : 'e.g. 12, 24'}
         removeLabel={(number) => (zh ? `移除 ${number}` : `Remove ${number}`)}
       />
-      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}>
+      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere">
         {zh ? `已接受：${numbers.join(', ') || '无'}` : `Accepted: ${numbers.join(', ') || 'none'}`}
       </output>
     </div>

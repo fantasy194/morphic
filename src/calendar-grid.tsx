@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
+import type { CalendarClassNames } from './calendar.js';
 import { Button } from './controls.js';
 import { Icon } from './icon.js';
 import { SharedElement, SharedLayout } from './layout.js';
@@ -33,6 +35,7 @@ interface GridProps {
   onPick: (date: string) => void;
   rules: Rules;
   disabled?: boolean;
+  classNames?: CalendarClassNames;
 }
 
 function Caret({ direction }: { direction: 'back' | 'next' | 'down' }) {
@@ -59,6 +62,7 @@ export function CalendarGrid({
   onPick,
   rules,
   disabled,
+  classNames,
 }: GridProps) {
   const zh = locale.startsWith('zh');
   const t = (en: string, cn: string) => (zh ? cn : en);
@@ -175,8 +179,14 @@ export function CalendarGrid({
     : formatDay(day, locale, { month: 'long', year: 'numeric' });
   const description = yearly ? t('Show month', '返回月历') : t('Show year', '查看全年');
   return (
-    <div className="mp-cal-browser" ref={root}>
-      <div className="mp-cal-heading">
+    <div className="mp-cal-browser" data-slot="calendar-browser" ref={root}>
+      <div
+        className={cn(
+          'mp-cal-heading mp:flex mp:items-center mp:justify-between mp:gap-[0.375rem] mp:mb-[0.25rem]',
+          classNames?.heading,
+        )}
+        data-slot="calendar-heading"
+      >
         <Button
           size="compact"
           iconLabel={prevLabel}
@@ -213,7 +223,13 @@ export function CalendarGrid({
         {slide && <CalendarSlide key={slide.id} stage={stage} direction={slide.direction} />}
         <CalendarFlight yearly={yearly} cells={days} month={m - 1} stage={stage} />
         {yearly ? (
-          <div className="mp-cal-year" role="grid" aria-labelledby={title} data-year={y}>
+          <div
+            className={cn('mp-cal-year', classNames?.grid)}
+            data-slot="calendar-grid"
+            role="grid"
+            aria-labelledby={title}
+            data-year={y}
+          >
             {[0, 1, 2].map((row) => (
               <div key={row} role="row">
                 {months.slice(row * 4, row * 4 + 4).map(({ start, cells, label, full }, index) => {
@@ -223,7 +239,8 @@ export function CalendarGrid({
                     <div role="gridcell" key={start} aria-selected={active}>
                       <button
                         type="button"
-                        className="mp-cal-month mp-feedback-target"
+                        className={cn('mp-cal-month mp-feedback-target', classNames?.month)}
+                        data-slot="calendar-month"
                         data-month={start.slice(0, 7)}
                         aria-label={zh ? full : label + ' ' + y}
                         aria-disabled={unavailable || undefined}
@@ -261,7 +278,8 @@ export function CalendarGrid({
           </div>
         ) : (
           <div
-            className="mp-cal-grid"
+            className={cn('mp-cal-grid', classNames?.grid)}
+            data-slot="calendar-grid"
             role="grid"
             aria-labelledby={title}
             aria-multiselectable={rules.mode !== 'single' || undefined}
@@ -304,7 +322,8 @@ export function CalendarGrid({
                           <button
                             type="button"
                             aria-label={formatters.label.format(dateUTC(date))}
-                            className="mp-cal-day mp-feedback-target"
+                            className={cn('mp-cal-day mp-feedback-target', classNames?.day)}
+                            data-slot="calendar-day"
                             data-date={date}
                             data-cal-current={active ? '' : undefined}
                             data-endpoint={ends[index] || undefined}

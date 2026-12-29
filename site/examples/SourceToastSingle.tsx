@@ -6,7 +6,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [reminders, setReminders] = useState(0);
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ display: 'grid', justifyItems: 'end', gap: 12, width: '100%', maxWidth: 360 }}>
+    <div className="mp:grid mp:justify-items-end mp:gap-3 mp:w-full mp:max-w-90">
       <SourceToast
         title={
           reminders

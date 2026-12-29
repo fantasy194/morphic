@@ -40,6 +40,7 @@ export function FusionPair({
   const d = Math.hypot(x2 - x1, y2 - y1);
   return (
     <g
+      data-slot="fusion-pair"
       className={className}
       aria-hidden="true"
       pointerEvents="none"

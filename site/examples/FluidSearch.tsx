@@ -21,7 +21,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       task.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full">
       <Input
         type="search"
         label={zh ? '搜索任务' : 'Search tasks'}
@@ -34,8 +34,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           title: zh ? '任务状态' : 'Task status',
           closeLabel: zh ? '关闭筛选' : 'Close filters',
           content: (
-            <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'grid', gap: 12 }}>
-              <legend style={{ fontWeight: 650, marginBottom: 10 }}>{zh ? '显示状态' : 'Show status'}</legend>
+            <fieldset className="mp:[border:0] mp:m-0 mp:p-0 mp:grid mp:gap-3">
+              <legend className="mp:font-[650] mp:mb-2.5">{zh ? '显示状态' : 'Show status'}</legend>
               {statuses.map((item) => (
                 <Checkbox
                   key={item.id}
@@ -52,19 +52,19 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           ),
         }}
       />
-      <div aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+      <div aria-live="polite" className="mp:text-muted-foreground mp:text-label">
         {zh
           ? `找到 ${shown.length} 个任务`
           : `${shown.length} matching ${shown.length === 1 ? 'task' : 'tasks'}`}
       </div>
       {shown.length ? (
-        <ul style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 5, fontSize: 14 }}>
+        <ul className="mp:m-0 mp:ps-5 mp:grid mp:gap-1.25 mp:text-body">
           {shown.map((task) => (
             <li key={task.name}>{task.name}</li>
           ))}
         </ul>
       ) : (
-        <div style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        <div className="mp:text-muted-foreground mp:text-label">
           {zh
             ? '没有匹配的任务，试试其他关键词或筛选条件。'
             : 'No tasks match. Try another search or filter.'}

@@ -8,6 +8,7 @@ import {
   type CalendarRange,
   type MorphicTimelineEvent,
 } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
 import './activity.css';
 
 // Each bucket is one local calendar day. Keep it stable across language changes.
@@ -48,7 +49,7 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
     title: zh ? cn : en,
   }));
   return (
-    <section className="activity-example" aria-label={zh ? '项目动态' : 'Project activity'}>
+    <section className="activity-example mp:mbs-9 mp:mbe-4" aria-label={zh ? '项目动态' : 'Project activity'}>
       <SectionHeader
         title={zh ? '项目动态' : 'Project activity'}
         description={
@@ -76,7 +77,7 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
           />
         }
       />
-      <Surface className="activity-summary" radius={16}>
+      <Surface className="activity-summary mp:grid mp:gap-6 mp:mt-4" radius={16}>
         <MorphicChart
           label={zh ? '每日动态' : 'Daily events'}
           variant="bar"
@@ -97,8 +98,12 @@ export default function Activity({ locale = 'en' }: { locale?: string }) {
               : { selectHint: 'Click a day, or use the arrow keys and press Enter.' }
           }
         />
-        <div className="activity-events">
-          <SectionHeader title={<time dateTime={point.id}>{point.label}</time>} headingLevel={3} />
+        <div className="activity-events mp:border-s mp:border-s-border mp:ps-6 mp:min-w-0">
+          <SectionHeader
+            className="mp:mb-4"
+            title={<time dateTime={point.id}>{point.label}</time>}
+            headingLevel={3}
+          />
           {events.length ? (
             <MorphicTimeline label={zh ? '当日动态' : 'Events on this day'} events={events} />
           ) : (

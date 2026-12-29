@@ -18,9 +18,11 @@ import { Playground, type Material } from './playground';
 import { preference, save } from './preferences';
 import { Appearance } from './appearance';
 import './site.css';
+import './utilities.css';
 
 const Reference = lazy(() => import('./reference'));
 const Showcase = lazy(() => import('./showcase'));
+const Studio = lazy(() => import('./studio'));
 
 function usePage() {
   const current = () => window.location.hash.slice(2).split('/');
@@ -53,6 +55,7 @@ function BrandMark({ size }: { size: number }) {
 function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
   const t = useText();
   const { page, slug, exampleKey } = usePage();
+  const studio = page === 'showcase' && slug === 'studio';
   const [reduce, setReduce] = useState(() => preference('reduce') === 'true');
   function updateReduce(value: boolean) {
     setReduce(value);
@@ -103,7 +106,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             : page === 'docs'
               ? 'Docs'
               : page === 'showcase'
-                ? 'Showcase'
+                ? studio ? t('Component studio', '组件工作台') : 'Showcase'
                 : 'Liquid Motion';
     const example = component?.example;
     document.title = [heading, example && t(example.en, example.zh), 'Morphic'].filter(Boolean).join(' · ');
@@ -116,14 +119,14 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             ? `./docs/components/${family.id}.md`
             : './llms.txt'
           : page === 'showcase'
-            ? './docs/composition.md'
+            ? studio ? './docs/registry.md' : './docs/composition.md'
             : page === 'docs'
               ? './docs/getting-started.md'
               : './index.md';
-  }, [page, family, component, collection, zh]);
+  }, [page, family, component, collection, zh, studio]);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [page, family, collection]);
+  }, [page, family, collection, studio]);
   return (
     <MotionProvider {...material} reducedMotion={reduce}>
       <Link
@@ -142,7 +145,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           <Link variant="plain" href="#/playground" className="wordmark">
             <BrandMark size={36} />
             Morphic
-            <span className="version">v{version}</span>
+            <span className="version">v{version}</span><span className="preview-label">Next</span>
           </Link>
           <Navigation label={t('Main', '主导航')} value={page} items={nav} />
           <div className="tools">
@@ -194,7 +197,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               setReduce={updateReduce}
             />
           )}
-          {page === 'showcase' && <Showcase />}
+          {page === 'showcase' && (studio ? <Studio /> : <Showcase />)}
         </Suspense>
       </main>
       <footer className="shell foot">

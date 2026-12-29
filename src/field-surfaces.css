@@ -1,25 +1,9 @@
 .mp-liquid-field {
   --mp-liquid-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  font-family: var(--mp-control-font, var(--mp-font));
-  color: var(--mp-text);
-}
-
-.mp-liquid-field__label {
-  padding-inline: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .mp-liquid-field__control {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
   min-height: min(44px, var(--mp-input-size));
-  min-width: 0;
 }
 
 /* A stand-alone input has the same shared curvature as the liquid field,
@@ -87,20 +71,12 @@
 }
 
 .mp-liquid-field__input {
-  position: relative;
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
   height: var(--mp-input-size);
-  min-width: 0;
   min-height: min(44px, var(--mp-input-size));
   padding: 0 16px;
   padding-inline-end: min(max(16px, calc(var(--mp-action-width, 0px) + 10px)), max(16px, calc(100% - 72px)));
-  padding-inline-start: 16px;
-  border: 0;
+  padding-inline-start: calc(var(--mp-group-inset, 16px) + var(--mp-group-start, 0px));
   border-radius: calc(var(--mp-input-size) / 2 * var(--mp-corner-scale, 0.6666667));
-  background: transparent;
-  color: var(--mp-text);
   caret-color: var(--mp-accent);
   font: inherit;
   font-size: 14px;
@@ -319,24 +295,23 @@
 }
 
 .mp-fluid-search .mp-liquid-field__input {
-  padding-inline-start: 43px;
+  padding-inline-start: calc(var(--mp-search-inset, 43px) + var(--mp-group-start, 0px));
 }
 
 /* The native character count stays independent of the visual density.
    All controls share the same CSS-pixel unit used by the SVG and sheet. */
 .mp-liquid-field[data-density='compact'] {
   --mp-input-icon: 16px;
-  gap: 5px;
 }
 
 .mp-liquid-field[data-density='compact'] .mp-liquid-field__input {
-  padding-inline-start: 10px;
+  padding-inline-start: calc(var(--mp-group-inset, 10px) + var(--mp-group-start, 0px));
   padding-inline-end: min(max(10px, calc(var(--mp-action-width, 0px) + 6px)), max(10px, calc(100% - 52px)));
   font-size: 13px;
 }
 
 .mp-fluid-search[data-density='compact'] .mp-liquid-field__input {
-  padding-inline-start: 32px;
+  padding-inline-start: calc(var(--mp-search-inset, 32px) + var(--mp-group-start, 0px));
 }
 
 .mp-fluid-search[data-density='compact'] .mp-fluid-search__icon {

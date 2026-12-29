@@ -5,13 +5,8 @@ export default function Example() {
   const [joined, setJoined] = useState(true);
   const distance = useSpring(joined ? 78 : 140);
   return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-      <svg
-        viewBox="0 0 240 100"
-        width="240"
-        aria-hidden="true"
-        style={{ color: 'var(--mp-accent)', maxWidth: '100%' }}
-      >
+    <div className="mp:grid mp:justify-items-center mp:gap-2.5">
+      <svg viewBox="0 0 240 100" width="240" aria-hidden="true" className="mp:text-brand mp:max-w-full">
         <FusionPair
           x1={120 - distance / 2}
           y1={50}

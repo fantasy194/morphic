@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [distance, setDistance] = useState(102);
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 16 }}>
+    <div className="mp:w-full mp:grid mp:gap-4">
       <FusionField
         showFields
         label={zh ? '拖动双圆' : 'Drag the circles'}

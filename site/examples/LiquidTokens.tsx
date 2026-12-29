@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [tags, setTags] = useState<string[]>(['Design', 'Web']);
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3">
       <LiquidTokens
         label={zh ? '任务标签' : 'Task labels'}
         value={tags}
@@ -19,7 +19,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         removeLabel={(tag) => (zh ? `移除 ${tag}` : `Remove ${tag}`)}
         suggestionsLabel={zh ? '标签建议' : 'Suggested labels'}
       />
-      <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label">
         {zh ? `${tags.length} 个标签` : `${tags.length} ${tags.length === 1 ? 'label' : 'labels'}`}
       </output>
     </div>

@@ -11,11 +11,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     setIndex((current) => (current + step + labels.length) % labels.length);
   };
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4">
       <Surface tone="accent" radius={12} bordered={false} style={{ padding: '10px 14px' }}>
         <TextTransition direction={direction}>{labels[index]}</TextTransition>
       </Surface>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-2 mp:flex-wrap">
         <Button variant="secondary" onClick={() => move(-1)}>
           {zh ? '上一状态' : 'Previous state'}
         </Button>

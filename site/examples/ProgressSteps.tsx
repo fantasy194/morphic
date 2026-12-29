@@ -6,7 +6,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [active, setActive] = useState(1);
   const [completed, setCompleted] = useState<number[]>([0, 2]);
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 18 }}>
+    <div className="mp:w-full mp:grid mp:gap-4.5">
       <LiquidTransition
         label={zh ? '准备步骤' : 'Preparation steps'}
         steps={zh ? ['信息', '审核', '素材', '发布'] : ['Details', 'Review', 'Assets', 'Publish']}

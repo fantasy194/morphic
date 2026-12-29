@@ -6,8 +6,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [ready, setReady] = useState(false);
   const [count, setCount] = useState(98);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 18, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4.5 mp:text-foreground">
+      <div className="mp:flex mp:items-center mp:gap-2.5 mp:flex-wrap">
         <Badge
           tone={ready ? 'success' : 'warning'}
           icon={<Icon name={ready ? 'circle-check' : 'circle-alert'} size={14} />}
@@ -18,7 +18,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           {zh ? '切换状态' : 'Change status'}
         </Button>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:items-center mp:gap-2.5 mp:flex-wrap">
         <Badge tone="accent" count={count}>
           {zh ? '消息' : 'Messages'}
         </Badge>

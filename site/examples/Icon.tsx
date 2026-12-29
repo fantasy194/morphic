@@ -20,7 +20,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const markup = `<Icon name="${selected}" size={18} />`;
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16, minWidth: 0 }}>
+    <div className="mp:grid mp:w-full mp:gap-4 mp:min-w-0">
       <Input
         type="search"
         label={zh ? '按英文名查找图标' : 'Search icons by name'}
@@ -62,12 +62,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               setSelected(matches[next]);
               buttons[next].focus();
             }}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
-              gap: 4,
-              justifyItems: 'center',
-            }}
+            className="mp:grid mp:gap-1 mp:justify-items-center"
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))' }}
           >
             {matches.map((name) => (
               <Tooltip key={name} content={name}>
@@ -87,24 +83,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         </ScrollArea>
       )}
       {!matches.length && <p role="status">{zh ? '没有匹配的图标。' : 'No matching icons.'}</p>}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-          borderTop: '1px solid var(--mp-line)',
-          paddingTop: 12,
-        }}
-      >
+      <div className="mp:flex mp:items-center mp:gap-3 mp:flex-wrap mp:border-t mp:border-t-border mp:pt-3">
         <Icon name={selected} size={24} />
         <code
-          style={{
-            fontFamily: 'var(--mp-code-font, monospace)',
-            fontSize: 13,
-            flex: '1 1 200px',
-            overflowWrap: 'anywhere',
-          }}
+          className="mp:text-label mp:wrap-anywhere"
+          style={{ fontFamily: 'var(--mp-code-font, monospace)', flex: '1 1 200px' }}
         >
           {markup}
         </code>

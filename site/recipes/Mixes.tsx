@@ -96,13 +96,20 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
   const [current, setCurrent] = useState(mixes[0]);
   return (
     <SharedLayout>
-      <Surface radius={24} className="mixes">
-        <div className="mix-options" role="group" aria-label={zh ? '选择歌单' : 'Choose a mix'}>
+      <Surface
+        radius={24}
+        className="mixes mp:relative mp:isolate mp:grid mp:text-foreground mp:overflow-clip"
+      >
+        <div
+          className="mix-options mp:min-w-0 mp:flex mp:flex-col mp:bg-secondary mp:gap-2"
+          role="group"
+          aria-label={zh ? '选择歌单' : 'Choose a mix'}
+        >
           {mixes.map((mix) => {
             const active = mix.id === current.id;
             return (
               <Button key={mix.id} variant="ghost" aria-pressed={active} onClick={() => setCurrent(mix)}>
-                <span className="mix-thumb">
+                <span className="mix-thumb mp:grid mp:place-items-center mp:shrink-0">
                   {active ? <span className="mix-disc" aria-hidden /> : <Cover id={mix.id} />}
                 </span>
                 <span>
@@ -113,14 +120,14 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             );
           })}
         </div>
-        <div className="mix-detail">
-          <div className="mix-header">
+        <div className="mix-detail mp:min-w-0">
+          <div className="mix-header mp:grid mp:items-center mp:mb-6.5">
             <Cover key={current.id} id={current.id} />
             <div aria-live="polite" aria-atomic="true">
               <h2>{current.title}</h2>
-              <div className="mix-meta">
+              <div className="mix-meta mp:flex mp:items-baseline mp:flex-wrap mp:gap-y-0.75 mp:gap-x-4">
                 <small>{current.genre}</small>
-                <span className="mix-count">
+                <span className="mix-count mp:whitespace-nowrap">
                   <RollingNumber value={current.plays} stagger={30} locale={zh ? 'zh-CN' : 'en-US'} />
                   {zh ? ' 次播放' : ' plays'}
                 </span>
@@ -135,7 +142,11 @@ export default function Mixes({ zh = false }: { zh?: boolean }) {
             aria-label={zh ? '曲目' : 'Tracks'}
           >
             {current.tracks.map(([title, time], index) => (
-              <div key={title} className="mix-track" role="listitem">
+              <div
+                key={title}
+                className="mix-track mp:grid mp:items-center mp:min-h-12 mp:border-t mp:border-t-border"
+                role="listitem"
+              >
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 {title}
                 <span>{time}</span>

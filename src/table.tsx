@@ -1,5 +1,7 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
+import { cva, type VariantProps } from 'class-variance-authority';
 import {
   Fragment,
   useEffect,
@@ -23,11 +25,17 @@ import { DraftSlot, useTableDrafts } from './table-drafts.js';
 import { MorphicCell } from './table-cell.js';
 import { FilterChips } from './filter-chips.js';
 import { Menu } from './menu.js';
-import { getRowActivationProps, MorphicPagination, MorphicSortButton } from './table-parts.js';
+import {
+  dataButtonClassName,
+  getRowActivationProps,
+  MorphicPagination,
+  MorphicSortButton,
+} from './table-parts.js';
 import { ErrorState } from './error-state.js';
 import { Icon } from './icon.js';
 import { useTableColumns } from './table-columns.js';
 import { MorphicCheckbox, SelectionDock, SelectionRail } from './table-selection.js';
+import { cn } from './lib/utils.js';
 import {
   assertTableIds,
   indexTable,
@@ -38,6 +46,16 @@ import {
   viewTable,
   viewManualTable,
 } from './table-model.js';
+
+const tableRowVariants = cva('mp-data-row', {
+  variants: {
+    density: {
+      default: 'mp:[&>td]:h-[54px]',
+      compact: 'mp:[&>td]:h-[42px]',
+    },
+  },
+  defaultVariants: { density: 'default' },
+});
 
 export interface MorphicColumn<Row> {
   id: string;
@@ -118,7 +136,7 @@ export interface MorphicTableProps<Row> {
   onPageSizeChange?: (size: number) => void;
   /** The host applies query, filters, sort, grouping and paging to rows. */
   manual?: MorphicTableManual;
-  density?: 'default' | 'compact';
+  density?: NonNullable<VariantProps<typeof tableRowVariants>['density']>;
   view?: MorphicTableView;
   defaultView?: Partial<MorphicTableView>;
   onViewChange?: (view: MorphicTableView) => void;
@@ -185,15 +203,18 @@ function Disclosure({
   const p = useSpring(open ? 1 : 0, { from: 0 });
   if (!open && p === 0) return null;
   return (
-    <tr className="mp-data-detail" aria-hidden={!open || undefined}>
+    <tr data-slot="table-detail" className="mp-data-detail" aria-hidden={!open || undefined}>
       <td colSpan={columns}>
         <div
+          data-slot="table-disclosure"
           className="mp-data-disclosure"
           id={id}
           style={{ gridTemplateRows: Math.max(0, Math.min(p, 1)) + 'fr' }}
         >
           <div style={{ visibility: open ? undefined : 'hidden' }}>
-            <div className="mp-data-detail-body">{children()}</div>
+            <div data-slot="table-detail-body" className="mp-data-detail-body">
+              {children()}
+            </div>
           </div>
         </div>
       </td>
@@ -226,14 +247,21 @@ function Filters<Row>({
   language: 'en' | 'zh';
 }) {
   return (
-    <div className="mp-data-facets">
+    <div
+      data-slot="table-filters"
+      className="mp-data-facets mp:font-sans mp:text-foreground mp:text-[0.875rem] mp:text-start mp:leading-[1.45] mp:grid mp:gap-[14px] mp:max-h-[min(380px,45dvh)] mp:overflow-y-auto mp:py-[2px] mp:px-[4px] mp:[overscroll-behavior:contain]"
+    >
       {columns.map(({ id, label }) => {
         const values = visibleValues(filters, id);
         return (
           <fieldset key={id}>
             <legend>{label}</legend>
             {Array.from(options.get(id) ?? [], ([value, text]) => (
-              <div key={value} className="mp-data-option">
+              <div
+                key={value}
+                data-slot="table-filter-option"
+                className="mp-data-option mp:flex mp:items-center mp:gap-[4px] mp:[overflow-wrap:anywhere] mp:rounded-[9px]"
+              >
                 <Checkbox
                   size="compact"
                   label={text}
@@ -274,7 +302,7 @@ export function MorphicTable<Row>({
   pageSizes,
   onPageSizeChange,
   manual,
-  density = 'default',
+  density: requestedDensity,
   quickFilter,
   searchPlaceholder,
   view,
@@ -300,6 +328,7 @@ export function MorphicTable<Row>({
   retryingLabel,
   footer,
 }: MorphicTableProps<Row>) {
+  const density = useMorphicDensity(requestedDensity);
   assertTableIds(actions, 'action');
   const zh = language === 'zh';
   const t = (en: string, cn: string) => (zh ? cn : en);
@@ -482,7 +511,11 @@ export function MorphicTable<Row>({
 
   return (
     <div
-      className={['mp-data', className].filter(Boolean).join(' ')}
+      data-slot="table-container"
+      className={cn(
+        'mp-data mp:font-sans mp:text-foreground mp:text-[0.875rem] mp:text-start mp:leading-[1.45] mp:w-full mp:min-w-0 mp:bg-card mp:[border:1px_solid_var(--mp-line)] mp:py-0 mp:px-[16px]',
+        className,
+      )}
       data-density={density}
       data-mp-reduced={reducedMotion || undefined}
       style={cornerStyle(superellipse)}
@@ -505,7 +538,10 @@ export function MorphicTable<Row>({
         search.current?.focus();
       }}
     >
-      <div className="mp-data-toolbar">
+      <div
+        data-slot="table-toolbar"
+        className="mp-data-toolbar mp:flex mp:gap-[12px] mp:items-center mp:flex-wrap mp:py-[16px]"
+      >
         {quickProps && (
           <>
             <RadioGroup
@@ -531,7 +567,10 @@ export function MorphicTable<Row>({
             />
           </>
         )}
-        <div className="mp-data-search">
+        <div
+          data-slot="table-search"
+          className="mp-data-search mp:min-w-0 mp:flex-[1_1_255px] mp:max-w-[340px] mp:ms-auto"
+        >
           <Input
             {...searchProps}
             type="search"
@@ -583,14 +622,25 @@ export function MorphicTable<Row>({
       />
       {groupZone}
       {busy && !blocked && (
-        <div className="mp-data-busy" role="status">
+        <div
+          data-slot="table-busy"
+          className="mp-data-busy mp:pt-0 mp:px-[4px] mp:pb-[8px] mp:text-[13px] mp:text-muted-foreground"
+          role="status"
+        >
           {t('Updating rows…', '正在更新记录…')}
         </div>
       )}
-      <div className="mp-data-scroll" tabIndex={0} role="region" aria-label={t('Table columns', '表格列')}>
+      <div
+        data-slot="table-scroll"
+        className="mp-data-scroll mp:relative mp:min-w-0 mp:max-w-full mp:overflow-x-auto mp:[overscroll-behavior-inline:contain]"
+        tabIndex={0}
+        role="region"
+        aria-label={t('Table columns', '表格列')}
+      >
         <table
           ref={tableRef}
-          className="mp-data-table"
+          data-slot="table"
+          className="mp-data-table mp:w-full mp:table-fixed mp:[border-collapse:separate] mp:[border-spacing:0] mp:text-inherit"
           aria-label={label}
           aria-busy={loading || busy || undefined}
           style={{ minWidth: width }}
@@ -603,10 +653,10 @@ export function MorphicTable<Row>({
             {!!perRow.length && <col style={{ width: 44 }} />}
             {renderDetails && <col style={{ width: 36 }} />}
           </colgroup>
-          <thead>
-            <tr>
+          <thead data-slot="table-header">
+            <tr data-slot="table-row">
               {selectable && (
-                <th scope="col" className="mp-data-selection">
+                <th data-slot="table-head" scope="col" className="mp-data-selection">
                   <MorphicCheckbox
                     ref={selectAll}
                     label={t('Select visible rows', '全选可见行')}
@@ -621,7 +671,7 @@ export function MorphicTable<Row>({
                 return header(
                   column.id,
                   column.sortable === false ? (
-                    <span className="mp-data-header-label">{column.label}</span>
+                    <span className="mp-data-header-label mp:ps-[4px] mp:min-w-0">{column.label}</span>
                   ) : (
                     <MorphicSortButton direction={direction} onClick={() => sortBy(column.id)}>
                       {column.label}
@@ -635,22 +685,30 @@ export function MorphicTable<Row>({
                 );
               })}
               {!!perRow.length && (
-                <th scope="col">
-                  <span className="mp-data-sr">{t('Actions', '操作')}</span>
+                <th data-slot="table-head" scope="col">
+                  <span className="mp-data-sr mp:absolute mp:overflow-hidden mp:whitespace-nowrap mp:[clip-path:inset(50%)] mp:[inline-size:1px] mp:[block-size:1px]">
+                    {t('Actions', '操作')}
+                  </span>
                 </th>
               )}
               {renderDetails && (
-                <th scope="col">
-                  <span className="mp-data-sr">{t('Details', '详情')}</span>
+                <th data-slot="table-head" scope="col">
+                  <span className="mp-data-sr mp:absolute mp:overflow-hidden mp:whitespace-nowrap mp:[clip-path:inset(50%)] mp:[inline-size:1px] mp:[block-size:1px]">
+                    {t('Details', '详情')}
+                  </span>
                 </th>
               )}
             </tr>
           </thead>
           {blocked || !result.groups.length ? (
-            <tbody>
-              <tr>
-                <td colSpan={span} className="mp-data-empty">
-                  <div className="mp-data-empty-content">
+            <tbody data-slot="table-body">
+              <tr data-slot="table-row">
+                <td
+                  data-slot="table-empty"
+                  colSpan={span}
+                  className="mp-data-empty mp:h-[160px] mp:text-start mp:text-muted-foreground mp:p-0"
+                >
+                  <div className="mp-data-empty-content mp:py-[20px] mp:px-[10px] mp:text-center">
                     {error ? (
                       <ErrorState
                         size="compact"
@@ -663,7 +721,7 @@ export function MorphicTable<Row>({
                         retryingLabel={retryingLabel}
                       />
                     ) : loading ? (
-                      <div className="mp-data-loading" role="status">
+                      <div className="mp-data-loading mp:inline-flex mp:items-center mp:gap-2" data-slot="table-loading" role="status">
                         <LoadingIndicator label={null} />
                         {t('Loading rows…', '正在加载…')}
                       </div>
@@ -690,13 +748,13 @@ export function MorphicTable<Row>({
               const groupId = keyFor(group.key);
               const open = !hidden(group.key);
               return (
-                <tbody key={groupId}>
+                <tbody data-slot="table-body" key={groupId}>
                   {groupKey && (
-                    <tr className="mp-data-group">
-                      <th scope="rowgroup" colSpan={span}>
+                    <tr data-slot="table-group" className="mp-data-group">
+                      <th data-slot="table-head" scope="rowgroup" colSpan={span}>
                         <button
                           type="button"
-                          className="mp-data-button"
+                          className={dataButtonClassName}
                           aria-expanded={open}
                           onClick={() => setCollapsed((prev) => setMembership(prev, groupId))}
                         >
@@ -730,7 +788,8 @@ export function MorphicTable<Row>({
                       return (
                         <Fragment key={id}>
                           <tr
-                            className="mp-data-row"
+                            data-slot="table-row"
+                            className={tableRowVariants({ density })}
                             data-row-id={id}
                             {...(onRowActivate
                               ? getRowActivationProps(() => onRowActivate(row), { language })
@@ -740,7 +799,7 @@ export function MorphicTable<Row>({
                             data-join-next={joinNext || undefined}
                           >
                             {selectable && (
-                              <td className="mp-data-selection">
+                              <td data-slot="table-cell" className="mp-data-selection">
                                 <SelectionRail selected={checked} joinPrev={!!joinPrev} joinNext={joinNext} />
                                 <MorphicCheckbox
                                   label={t('Select ', '选择 ') + id}
@@ -758,6 +817,7 @@ export function MorphicTable<Row>({
                                   : column.editable;
                               return (
                                 <td
+                                  data-slot="table-cell"
                                   key={column.id}
                                   data-column={column.id}
                                   style={{ textAlign: column.align }}
@@ -788,7 +848,7 @@ export function MorphicTable<Row>({
                               );
                             })}
                             {!!perRow.length && (
-                              <td className="mp-data-utility">
+                              <td data-slot="table-cell" className="mp-data-utility">
                                 <Menu
                                   contextual
                                   label={t('Actions for ', '操作 ') + id}
@@ -806,10 +866,10 @@ export function MorphicTable<Row>({
                               </td>
                             )}
                             {renderDetails && (
-                              <td className="mp-data-utility">
+                              <td data-slot="table-cell" className="mp-data-utility">
                                 <button
                                   type="button"
-                                  className="mp-data-button mp-data-expand"
+                                  className={cn(dataButtonClassName, 'mp-data-expand')}
                                   onClick={() => setExpanded((prev) => setMembership(prev, id))}
                                   aria-expanded={isExpanded}
                                   aria-label={rowLabel(id)}
@@ -835,8 +895,14 @@ export function MorphicTable<Row>({
         </table>
       </div>
       {!blocked && (
-        <footer className="mp-data-footer">
-          <div className="mp-data-count">
+        <footer
+          data-slot="table-footer"
+          className="mp-data-footer mp:grid mp:gap-[10px] mp:items-center mp:min-h-[72px] mp:py-[12px] mp:px-0"
+        >
+          <div
+            data-slot="table-count"
+            className="mp-data-count mp:text-[13px] mp:text-muted-foreground mp:font-number mp:tabular-nums mp:grid mp:gap-[2px]"
+          >
             <div role="status" aria-atomic="true">
               <span>
                 {result.groups.length && end > start ? start + 1 + '–' + end : '0'}
@@ -860,7 +926,11 @@ export function MorphicTable<Row>({
                 </span>
               )}
             </div>
-            {footer != null && <div className="mp-data-summary">{footer}</div>}
+            {footer != null && (
+              <div data-slot="table-summary" className="mp-data-summary mp:[overflow-wrap:anywhere]">
+                {footer}
+              </div>
+            )}
           </div>
           {selectable && (
             <SelectionDock

@@ -23,9 +23,12 @@ import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring, useSpringEffect } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
 import { superellipsePath } from './superellipse.js';
+import { cn } from './lib/utils.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const dockControlClassName =
+  'mp:relative mp:isolate mp:inline-flex mp:box-border mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-[36px] mp:max-w-full mp:min-h-[36px] mp:py-[5px] mp:px-[9px] mp:border-0 mp:rounded-[12px] mp:bg-transparent mp:text-inherit mp:cursor-pointer';
 
 export interface MorphicCheckboxProps extends Omit<
   ComponentPropsWithoutRef<'input'>,
@@ -56,17 +59,22 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
     <label
       ref={root}
       {...feedbackKeyboard}
-      className={['mp-data-checkbox', disabled && 'mp-data-checkbox--disabled', className]
-        .filter(Boolean)
-        .join(' ')}
+      data-slot="checkbox-container"
+      className={cn(
+        'mp-data-checkbox',
+        disabled && 'mp-data-checkbox--disabled',
+        'mp:relative mp:z-[2] mp:inline-grid mp:place-items-center mp:w-[28px] mp:h-[28px] mp:align-middle mp:cursor-pointer',
+        className,
+      )}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       style={cornerStyle(superellipse)}
     >
       <input
+        data-slot="checkbox"
         {...inputProps}
         ref={input}
         type="checkbox"
-        className="mp-data-checkbox__input"
+        className="mp-data-checkbox__input mp:absolute mp:inset-0 mp:z-[1] mp:w-full mp:h-full mp:m-0 mp:opacity-0 mp:[cursor:inherit]"
         form={form}
         checked={selected}
         aria-checked={mixed ? 'mixed' : selected}
@@ -90,7 +98,11 @@ export const MorphicCheckbox = forwardRef<HTMLInputElement, MorphicCheckboxProps
           });
         }}
       />
-      <span className="mp-data-checkbox__box" aria-hidden="true">
+      <span
+        data-slot="checkbox-indicator"
+        className="mp-data-checkbox__box mp:relative mp:grid mp:box-border mp:w-[18px] mp:h-[18px] mp:place-items-center mp:text-brand-foreground mp:pointer-events-none"
+        aria-hidden="true"
+      >
         <CheckboxGlyph selected={selected} mixed={mixed} />
       </span>
     </label>
@@ -117,6 +129,7 @@ function SelectionRail({ selected, joinPrev, joinNext }: SelectionRailProps) {
     <span
       ref={rail}
       aria-hidden="true"
+      data-slot="table-selection-rail"
       className="mp-data-rail"
       data-selected={selected || undefined}
       data-join-prev={selected && joinPrev ? '' : undefined}
@@ -261,6 +274,7 @@ function DockPaint({
   );
   return (
     <svg
+      data-slot="table-selection-paint"
       className="mp-data-dock__paint"
       aria-hidden="true"
       focusable="false"
@@ -338,7 +352,8 @@ function SelectionDock({
     <div
       {...feedbackKeyboard}
       ref={outer}
-      className="mp-data-dock"
+      data-slot="table-selection-dock"
+      className="mp-data-dock mp:relative mp:isolate mp:box-border mp:inline-flex mp:flex-wrap mp:items-center mp:justify-center mp:max-w-full mp:text-foreground mp:font-control mp:text-[0.8rem] mp:leading-[1.2]"
       role="group"
       aria-label={language === 'zh' ? '批量操作' : 'Batch actions'}
       aria-hidden={!active || undefined}
@@ -368,7 +383,12 @@ function SelectionDock({
       }}
     >
       {layout && <DockPaint layout={layout} progress={fraction} impulse={impulse} />}
-      <div ref={countRef} className="mp-data-dock__count" style={{ opacity: visible }}>
+      <div
+        ref={countRef}
+        data-slot="table-selection-count"
+        className="mp-data-dock__count mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_0_auto] mp:gap-[7px] mp:px-[14px] mp:font-[650] mp:whitespace-nowrap"
+        style={{ opacity: visible }}
+      >
         <Icon name="check" size={15} />
         <span role="status" aria-live="polite" dir="ltr">
           {language === 'zh' ? '已选择 ' : ''}
@@ -380,12 +400,18 @@ function SelectionDock({
           {language === 'zh' ? ' 项' : ' selected'}
         </span>
       </div>
-      <div ref={actionsRef} className="mp-data-dock__actions" style={{ opacity: visible }}>
+      <div
+        ref={actionsRef}
+        data-slot="table-selection-actions"
+        className="mp-data-dock__actions mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:min-h-[40px] mp:max-w-full mp:bg-accent mp:flex-[0_1_auto] mp:flex-wrap mp:justify-center mp:px-[4px]"
+        style={{ opacity: visible }}
+      >
         {actions.map((action) => (
           <button
             key={action.id}
             type="button"
-            className="mp-data-dock__action"
+            data-slot="table-selection-action"
+            className={cn('mp-data-dock__action', dockControlClassName)}
             data-destructive={action.destructive || undefined}
             disabled={!active || action.disabled}
             tabIndex={active ? undefined : -1}
@@ -394,7 +420,7 @@ function SelectionDock({
             }}
           >
             {action.icon && (
-              <span className="mp-data-dock__icon" aria-hidden="true">
+              <span className="mp-data-dock__icon mp:inline-flex mp:flex-[0_0_auto]" aria-hidden="true">
                 {action.icon}
               </span>
             )}
@@ -405,7 +431,8 @@ function SelectionDock({
         <Tooltip content={language === 'zh' ? '清除选择' : 'Clear selection'}>
           <button
             type="button"
-            className="mp-data-dock__clear"
+            data-slot="table-selection-clear"
+            className={cn('mp-data-dock__clear', dockControlClassName)}
             aria-label={language === 'zh' ? '清除选择' : 'Clear selection'}
             disabled={!active}
             tabIndex={active ? undefined : -1}

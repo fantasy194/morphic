@@ -4,8 +4,7 @@ import { Navigation } from '../../src/navigation';
 import { LiquidTransition } from '../../src/liquid';
 import { GooeyTabs } from '../../src/selection';
 import { MorphicTimeline, type MorphicTimelineEvent } from '../../src/timeline';
-import '../../src/styles.css';
-import '../../src/timeline.css';
+import '@fantasy194/morphic/styles.css';
 
 function Fixture() {
   const [compact, setCompact] = React.useState(false);

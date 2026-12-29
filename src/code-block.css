@@ -1,27 +1,12 @@
 .mp-code-block {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
   border-radius: calc(15px * var(--mp-corner-scale, 0.6667));
-  background: var(--mp-code-bg, #21202c);
-  color: var(--mp-code-ink, #f0ecfc);
-  font-size: 14px;
 }
 
 .mp-code-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 7px 12px 7px 19px;
   border-bottom: 1px solid rgb(255 255 255 / 9%);
   color: var(--mp-code-label, #c3bcd5);
   font: 13px var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
-}
-
-.mp-copy-button {
-  white-space: nowrap;
 }
 
 .mp-copy-button .mp-button__content {
@@ -42,12 +27,8 @@
 }
 
 .mp-code-block pre {
-  max-width: 100%;
   max-height: 650px;
   max-height: min(60svh, 650px);
-  margin: 0;
-  padding: 20px;
-  overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #8a849c transparent;
 }

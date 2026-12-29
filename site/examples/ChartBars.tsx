@@ -12,7 +12,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [range, setRange] = useState<MorphicChartRange>({ start: 'day-1', end: 'day-4' });
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   return (
-    <div style={{ width: 'min(100%, 580px)' }}>
+    <div className="mp:w-full mp:max-w-145">
       <MorphicChart
         label={zh ? '每日待办任务变化' : 'Daily open-task change'}
         variant="bar"

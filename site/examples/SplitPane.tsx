@@ -13,8 +13,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const detailId = useId();
   const panel = { padding: 14, overflowWrap: 'anywhere' as const };
   return (
-    <div style={{ width: '100%', maxWidth: 460, color: 'var(--mp-text)', display: 'grid', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-115 mp:text-foreground mp:grid mp:gap-3">
+      <div className="mp:flex mp:items-center mp:justify-between mp:gap-3">
         <Button
           variant="secondary"
           aria-expanded={detailOpen}
@@ -23,7 +23,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         >
           {detailOpen ? (zh ? '关闭详情' : 'Close detail') : zh ? '打开详情' : 'Open detail'}
         </Button>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {zh ? '主区域' : 'Primary'} {Math.round(size)}%
         </span>
       </div>
@@ -39,7 +39,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         primary={
           <div style={panel}>
             <strong>{zh ? '任务列表' : 'Task list'}</strong>
-            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <p className="mp:text-label mp:leading-normal">
               {zh ? '选择一项以查看详情。' : 'Choose an item to see its detail.'}
             </p>
           </div>
@@ -47,7 +47,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         secondary={
           <div style={panel}>
             <strong>{zh ? '详情' : 'Detail'}</strong>
-            <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <p className="mp:text-label mp:leading-normal">
               {zh
                 ? '拖动或使用方向键调整宽度，收起后草稿仍在。'
                 : 'Drag or use arrow keys to resize. Your draft stays when closed.'}

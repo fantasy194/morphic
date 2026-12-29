@@ -1,6 +1,9 @@
 'use client';
 
 export * from './motion.js';
+export * from './theme.js';
+export { useMorphicDensity, type MorphicDensity } from './primitives/density.js';
+export * from './lib/utils.js';
 export * from './layout.js';
 export * from './selection.js';
 export * from './rolling-number.js';
@@ -18,6 +21,7 @@ export * from './composer.js';
 export * from './filter-chips.js';
 export * from './source-toast.js';
 export * from './field-surfaces.js';
+export * from './input-group.js';
 export * from './liquid-tokens.js';
 export * from './magnetic-stepper.js';
 export * from './ai-composer.js';

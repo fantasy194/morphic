@@ -8,23 +8,15 @@ import {
   RadioGroup,
   Tooltip,
   useMotion,
+  type MorphicMode,
 } from '@fantasy194/morphic';
 import { useLocale, useText } from './commons';
 import { preference, save } from './preferences';
 import './appearance.css';
 
-const palettes = [
-  ['violet', 'Violet', '紫罗兰'],
-  ['blue', 'Blue', '海蓝'],
-  ['teal', 'Teal', '青绿'],
-  ['aqua', 'Aqua', '水青'],
-  ['cyan', 'Cyan', '青蓝'],
-  ['amber', 'Amber', '琥珀'],
-  ['rose', 'Rose', '玫瑰'],
-  ['slate', 'Slate', '石板灰'],
-] as const;
+import { palettes } from './palettes';
 
-type Mode = 'light' | 'dark' | 'system';
+type Mode = MorphicMode;
 interface Theme {
   palette: (typeof palettes)[number][0];
   mode: Mode;

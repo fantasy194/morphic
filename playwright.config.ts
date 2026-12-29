@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:5183';
+const port = Number(process.env.MORPHIC_TEST_PORT ?? 5183);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid MORPHIC_TEST_PORT');
+const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -15,7 +17,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 850 },
   },
   webServer: {
-    command: 'npm run dev -- --port 5183',
+    command: `npm run dev -- --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

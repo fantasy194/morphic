@@ -1,15 +1,3 @@
-.mp-source-toast {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 430px;
-  min-width: 0;
-  height: 80px;
-  color: var(--mp-accent-ink);
-  font-family: var(--mp-font, system-ui, sans-serif);
-  pointer-events: none;
-}
-
 .mp-source-toast > .mp-ripple {
   position: absolute;
   left: 0;
@@ -39,49 +27,10 @@
 .mp-source-toast-content {
   position: absolute;
   top: 50%;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 3px;
-  line-height: 1.2;
-  pointer-events: none;
   transform: translateY(-50%);
 }
 
-.mp-source-toast-title,
-.mp-source-toast-description {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.mp-source-toast-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.mp-source-toast-description {
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.82;
-}
-
 .mp-source-toast-button {
-  position: absolute;
-  top: 18px;
-  right: 10px;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--mp-accent-ink);
-  cursor: pointer;
-  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -99,19 +48,6 @@
   .mp-source-toast-button:hover {
     background: color-mix(in srgb, var(--mp-accent-ink) 12%, transparent);
   }
-}
-
-.mp-source-toast-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
 }
 
 @media (forced-colors: active) {
@@ -139,16 +75,6 @@
 
 /* A stack keeps one fixed source. Each capsule's paint travels from that
    source; its own text and controls remain outside the liquid geometry. */
-.mp-source-toast-stack {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 430px;
-  min-width: 0;
-  color: var(--mp-accent-ink);
-  font-family: var(--mp-font, system-ui, sans-serif);
-  pointer-events: none;
-}
 .mp-source-toast-stack > .mp-ripple {
   position: absolute;
   inset: -70px 0 auto;
@@ -271,24 +197,10 @@
 .mp-source-stack-content {
   position: absolute;
   top: 50%;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 6px;
-  line-height: 1.25;
-  pointer-events: none;
   transform: translateY(-50%);
 }
 .mp-source-stack-content > svg {
   flex: none;
-}
-.mp-source-stack-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  gap: 3px;
 }
 .mp-source-stack-copy > span {
   display: block;

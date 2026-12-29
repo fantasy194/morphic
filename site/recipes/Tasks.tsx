@@ -8,6 +8,7 @@ import {
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
 import './tasks.css';
 
 const statuses = {
@@ -107,11 +108,13 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
                 : 'Use 80 characters or fewer'
               : undefined,
         render: (row) => (
-          <span className="task-name">
+          <span className="task-name mp:grid mp:gap-0.5 mp:leading-[1.3]">
             <Tooltip content={row.title} overflowOnly>
-              <strong tabIndex={0}>{row.title}</strong>
+              <strong tabIndex={0} className="mp:font-[650] mp:truncate">
+                {row.title}
+              </strong>
             </Tooltip>
-            <small>{row.id}</small>
+            <small className="mp:text-muted-foreground mp:text-[11px]">{row.id}</small>
           </span>
         ),
       },
@@ -153,7 +156,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         choices: choices(priorities),
         compare: (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority),
         render: (row) => (
-          <span className="task-priority">
+          <span className="task-priority mp:inline-flex mp:items-center mp:gap-1.75 mp:text-label">
             <Icon name={priorityIcons[row.priority]} size={14} />
             {priorities[row.priority][loc]}
           </span>
@@ -234,13 +237,18 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         if (title !== row.title) update([row], (zh ? '重命名为 ' : 'Renamed to ') + title, () => ({ title }));
       }}
       renderDetails={(row) => (
-        <div className="task-details">
-          <strong>
+        <div className="task-details mp:flex mp:gap-y-3 mp:gap-x-6 mp:flex-wrap mp:items-baseline mp:pt-2 mp:pr-0 mp:pb-2 mp:pl-0 mp:text-label">
+          <strong className="mp:font-[650]">
             {zh ? '任务动态' : 'Activity'} · {row.id}
           </strong>
-          <ol>
+          <ol className="mp:flex mp:flex-wrap mp:gap-y-2 mp:gap-x-4.5 mp:m-0 mp:p-0 mp:list-none">
             {row.history.map((text, i) => (
-              <li key={i}>{text}</li>
+              <li
+                key={i}
+                className="mp:flex mp:items-baseline mp:gap-2 mp:wrap-anywhere mp:text-muted-foreground"
+              >
+                {text}
+              </li>
             ))}
           </ol>
         </div>

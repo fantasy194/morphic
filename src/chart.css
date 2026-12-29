@@ -10,10 +10,6 @@
   --mp-chart-series-2: #a44700;
   --mp-chart-series-3: #007268;
   --mp-chart-series-4: #7936ad;
-  min-width: 0;
-  width: 100%;
-  color: var(--mp-text);
-  font: inherit;
 }
 
 @supports (color: light-dark(white, black)) {
@@ -38,21 +34,6 @@
   --mp-chart-height: 88px;
 }
 
-.mp-chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  padding: 0;
-  margin: 0 0 12px;
-  list-style: none;
-  color: var(--mp-muted);
-  font-size: 12px;
-}
-.mp-chart-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 .mp-chart-legend-mark {
   width: 18px;
   border-top: 3px solid var(--mp-chart-series);
@@ -74,25 +55,8 @@
   background: var(--mp-chart-series);
 }
 
-.mp-chart-readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  min-height: 2.3em;
-  color: var(--mp-muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.mp-chart-readout strong {
-  color: var(--mp-text);
-  font-size: 13px;
-}
 .mp-chart-area {
-  display: grid;
   grid-template-columns: minmax(2.5rem, max-content) minmax(0, 1fr);
-  column-gap: 12px;
-  min-width: 0;
 }
 .mp-chart--sparkline .mp-chart-area {
   grid-template-columns: minmax(0, 1fr);
@@ -100,40 +64,18 @@
 .mp-chart-scale {
   /* Overlay all ticks in one grid cell so its intrinsic width follows the
      widest rendered label, even as the locale or font changes. */
-  display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: start end;
   grid-column: 1;
   grid-row: 1;
-  width: max-content;
-  max-width: 6rem;
-  min-width: 2.5rem;
-  height: var(--mp-chart-height);
-  color: var(--mp-muted);
-  font-size: 11px;
-  text-align: end;
-  font-family: var(--mp-number-font, inherit);
-  font-variant-numeric: tabular-nums;
 }
 .mp-chart-scale-tick {
   grid-area: 1 / 1;
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transform: translateY(-50%);
-  white-space: nowrap;
 }
 .mp-chart-plot {
-  position: relative;
   grid-column: 2;
   grid-row: 1;
   margin-inline: var(--mp-chart-edge);
-  min-width: 0;
-  height: var(--mp-chart-height);
-  touch-action: pan-y;
-  outline: none;
 }
 .mp-chart--sparkline .mp-chart-plot {
   grid-column: 1;
@@ -149,14 +91,6 @@
   outline: 2px solid var(--mp-focus);
   outline-offset: 3px;
   border-radius: 4px;
-}
-.mp-chart-plot svg {
-  display: block;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 .mp-chart-grid,
 .mp-chart-zero,
@@ -261,49 +195,14 @@
 .mp-chart-axis {
   grid-column: 2;
   grid-row: 2;
-  position: relative;
-  height: 1.4em;
   margin: 6px var(--mp-chart-edge) 0;
-  color: var(--mp-muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
-.mp-chart-axis span {
-  position: absolute;
-  max-width: 30%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mp-chart-empty {
-  display: grid;
-  place-items: center;
-  min-height: var(--mp-chart-height);
-  padding: 12px;
-  color: var(--mp-muted);
-  background: var(--mp-surface);
-  border: 1px solid var(--mp-line);
-  border-radius: 10px;
-  font-size: 13px;
-  text-align: center;
 }
 .mp-chart-range {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
 }
 .mp-chart-range-hint,
 .mp-chart-range-preview-label {
   grid-column: 1 / -1;
-  margin: 0;
-  color: var(--mp-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-.mp-chart-range-preview-label {
-  color: var(--mp-text);
-  font-weight: 600;
 }
 .mp-chart-range .mp-slider__header {
   gap: 8px;
@@ -325,25 +224,12 @@
   outline: 2px solid var(--mp-focus);
   outline-offset: 3px;
 }
-.mp-chart-selection-info {
-  display: grid;
-  gap: 3px;
-  margin-top: 14px;
-  color: var(--mp-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
 .mp-chart-selection-info p {
   margin: 0;
 }
 .mp-chart-selection-info [role='status'] {
   color: var(--mp-text);
   font-weight: 600;
-}
-.mp-chart-table {
-  margin-top: 14px;
-  color: var(--mp-muted);
-  font-size: 12px;
 }
 .mp-chart-table summary {
   display: inline-flex;
@@ -368,10 +254,6 @@
 }
 .mp-chart-table summary:hover {
   background: var(--mp-surface);
-}
-.mp-chart-table-scroll {
-  overflow-x: auto;
-  margin-top: 10px;
 }
 .mp-chart-table table {
   border-collapse: collapse;

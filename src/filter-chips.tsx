@@ -14,6 +14,18 @@ import { Icon } from './icon.js';
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
+
+const filterChipsVariants = cva('mp:flex mp:flex-wrap mp:min-w-0 mp:font-control', {
+  variants: {
+    variant: {
+      toggle: 'mp:relative mp:isolate mp:items-center mp:gap-x-[8px] mp:gap-y-[10px] mp:w-full',
+      applied:
+        'mp:gap-[6px] mp:max-w-full mp:text-foreground mp:text-[0.875rem] mp:leading-[1.45] mp:text-start',
+    },
+  },
+});
 
 export interface FilterChipItem {
   /** Unique within this group. */
@@ -66,19 +78,22 @@ function AppliedChip({
 
   return (
     <div
-      className="mp-condition"
+      data-slot="filter-chip-applied"
+      className="mp-condition mp:grid mp:isolate mp:max-w-full mp:min-w-0"
       data-removing={present ? undefined : ''}
       aria-hidden={present ? undefined : true}
       style={{ '--mp-condition-p': amount } as CSSProperties}
     >
       <button
         {...feedbackKeyboard}
+        data-slot="filter-chip-remove"
+        className="mp:relative mp:isolate mp:inline-flex mp:items-center mp:justify-center mp:gap-[6px] mp:min-w-0 mp:min-h-[30px] mp:px-[10px] mp:pl-[13px] mp:py-[5px] mp:cursor-pointer"
         type="button"
         aria-label={removeLabel}
         disabled={disabled || !present}
         onClick={(event) => onRemove(item, event.currentTarget)}
       >
-        <span>{item.label}</span>
+        <span className="mp:min-w-0 mp:[overflow-wrap:anywhere] mp:text-start">{item.label}</span>
         <Icon name="x" size={14} strokeWidth={2.5} />
       </button>
     </div>
@@ -155,7 +170,8 @@ function AppliedFilters({
   return (
     <div
       ref={container}
-      className={['mp-conditions', className].filter(Boolean).join(' ')}
+      data-slot="filter-chips"
+      className={cn('mp-conditions', filterChipsVariants({ variant: 'applied' }), className)}
       role="group"
       tabIndex={-1}
       aria-label={label}
@@ -198,13 +214,18 @@ function ChipButton({
   return (
     <button
       type="button"
-      className="mp-filter-chip"
+      data-slot="filter-chip"
+      className="mp-filter-chip mp:relative mp:z-[1] mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[5px] mp:min-w-[44px] mp:max-w-full mp:min-h-[42px] mp:pr-[14px] mp:pl-[12px] mp:py-0 mp:text-foreground mp:bg-card mp:text-center mp:whitespace-nowrap mp:cursor-pointer"
       disabled={disabled}
       aria-pressed={selected}
       aria-label={item.ariaLabel}
       onClick={onToggle}
     >
-      <span className="mp-filter-chip-mark" aria-hidden="true">
+      <span
+        data-slot="filter-chip-mark"
+        className="mp-filter-chip-mark mp:inline-flex mp:flex-[0_0_13px] mp:w-[13px] mp:h-[13px]"
+        aria-hidden="true"
+      >
         {selected && (
           <Icon
             name="check"
@@ -213,7 +234,12 @@ function ChipButton({
           />
         )}
       </span>
-      <span className="mp-filter-chip-label">{item.label}</span>
+      <span
+        data-slot="filter-chip-label"
+        className="mp-filter-chip-label mp:overflow-hidden mp:text-ellipsis"
+      >
+        {item.label}
+      </span>
     </button>
   );
 }
@@ -254,7 +280,8 @@ function ToggleFilters({
       ref={groupRef}
       role="group"
       aria-label={label}
-      className={['mp-filter-chips', className].filter(Boolean).join(' ')}
+      data-slot="filter-chips"
+      className={cn('mp-filter-chips', filterChipsVariants({ variant: 'toggle' }), className)}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       style={{ columnGap: `${gap}px` }}
@@ -262,7 +289,8 @@ function ToggleFilters({
     >
       {ready && (
         <svg
-          className="mp-filter-chip-paint"
+          data-slot="filter-chips-paint"
+          className="mp-filter-chip-paint mp:absolute mp:inset-0 mp:z-0 mp:w-full mp:h-full mp:overflow-visible mp:pointer-events-none"
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           preserveAspectRatio="none"
           aria-hidden="true"

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button } from './controls.js';
 import { cornerStyle } from './corners.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
 import { useMotion } from './motion.js';
 import { TextTransition } from './text-transition.js';
 
@@ -77,10 +78,11 @@ export function CopyButton({ text, children, className, language = 'en' }: CopyB
           : (children ?? (zh ? '复制' : 'Copy'));
   return (
     <Button
+      data-slot="copy-button"
       variant="ghost"
       size="compact"
       onClick={copy}
-      className={['mp-copy-button', className].filter(Boolean).join(' ')}
+      className={cn('mp-copy-button mp:whitespace-nowrap', className)}
       aria-live="polite"
     >
       <Icon name={status === 'copied' ? 'check' : 'copy'} size={16} />
@@ -248,7 +250,7 @@ function renderSource(code: string, mode: NonNullable<CodeBlockProps['syntax']>,
       const to = Math.min(end, token.end);
       if (position < from) parts.push(code.slice(position, from));
       parts.push(
-        <span className={`mp-code-${token.kind}`} key={from}>
+        <span data-slot="code-token" className={`mp-code-${token.kind}`} key={from}>
           {code.slice(from, to)}
         </span>,
       );
@@ -272,6 +274,7 @@ function renderSource(code: string, mode: NonNullable<CodeBlockProps['syntax']>,
       // selection. It has no source text, so hide the line number from AT.
       lines.push(
         <span
+          data-slot="code-line"
           className="mp-code-line mp-code-line--empty"
           data-line={number}
           aria-hidden="true"
@@ -280,8 +283,13 @@ function renderSource(code: string, mode: NonNullable<CodeBlockProps['syntax']>,
       );
     } else {
       lines.push(
-        <span className="mp-code-line" key={start}>
-          <span className="mp-code-line-number" data-line={number} aria-hidden="true" />
+        <span data-slot="code-line" className="mp-code-line" key={start}>
+          <span
+            data-slot="code-line-number"
+            className="mp-code-line-number"
+            data-line={number}
+            aria-hidden="true"
+          />
           {renderRange(start, end)}
         </span>,
       );
@@ -306,17 +314,27 @@ export function CodeBlock({
   const mode = syntax ?? (label === 'Terminal' ? 'text' : 'tsx');
   const source = React.useMemo(() => renderSource(code, mode, lineNumbers), [code, mode, lineNumbers]);
   return (
-    <div className="mp-code-block" style={cornerStyle(superellipse)}>
-      <div className="mp-code-label">
-        <span>{label}</span>
+    <div
+      data-slot="code-block"
+      className="mp-code-block mp:box-border mp:w-full mp:min-w-0 mp:overflow-hidden mp:text-[14px] mp:bg-[var(--mp-code-bg,#21202c)] mp:text-[color:var(--mp-code-ink,#f0ecfc)]"
+      style={cornerStyle(superellipse)}
+    >
+      <div
+        data-slot="code-block-header"
+        className="mp-code-label mp:flex mp:items-center mp:justify-between mp:gap-[12px]"
+      >
+        <span data-slot="code-block-label">{label}</span>
         <CopyButton text={code} key={code} language={language} />
       </div>
       <pre
+        data-slot="code-block-viewport"
+        className="mp:m-0 mp:max-w-full mp:overflow-auto mp:p-[20px]"
         tabIndex={0}
         aria-label={language === 'zh' ? label + ' 代码' : label + ' code'}
         data-mp-code-wrap={wrap ? '' : undefined}
       >
         <code
+          data-slot="code-block-code"
           data-mp-code-lines={lineNumbers ? '' : undefined}
           style={
             lineNumbers

@@ -6,10 +6,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const complete = progress === 100;
   return (
-    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 14, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-90 mp:grid mp:gap-3.5 mp:text-foreground">
+      <div className="mp:flex mp:items-baseline mp:justify-between mp:gap-3">
         <strong>{zh ? '准备发布说明' : 'Prepare release notes'}</strong>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
         </span>
       </div>
@@ -19,7 +19,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         status={complete ? 'complete' : 'normal'}
         statusLabel={complete ? (zh ? '已完成' : 'Complete') : zh ? '进行中' : 'In progress'}
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2">
         <Button
           variant="secondary"
           disabled={complete}

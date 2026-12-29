@@ -17,12 +17,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   }
 
   return (
-    <div style={{ width: '100%', display: 'grid', gap: 52 }}>
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 12px' }}>
-        <span
-          role="status"
-          style={{ marginInlineEnd: 'auto', color: 'var(--mp-accent)', fontSize: 14, fontWeight: 650 }}
-        >
+    <div className="mp:w-full mp:grid mp:gap-13">
+      <div className="mp:flex mp:items-center mp:flex-wrap mp:gap-y-1 mp:gap-x-3">
+        <span role="status" className="mp:me-auto mp:text-brand mp:text-body mp:font-[650]">
           {busy ? (zh ? '查询中' : 'Searching') : zh ? '待查询' : 'Ready'}
         </span>
         <Switch label={zh ? '点阵' : 'Dots'} checked={dots} onCheckedChange={setDots} />

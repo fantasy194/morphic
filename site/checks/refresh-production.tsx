@@ -3,8 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '../../src/motion';
 import { RefreshControl } from '../../src/refresh-control';
 import Example from '../examples/RefreshControl';
-import '../../src/styles.css';
-import '../../src/refresh-control.css';
+import '@fantasy194/morphic/styles.css';
 
 document.body.style.background = 'var(--mp-bg)';
 

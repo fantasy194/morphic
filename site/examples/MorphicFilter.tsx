@@ -12,7 +12,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const addRef = useRef<HTMLButtonElement>(null);
   const next = choices.find((item) => !ids.includes(item.value));
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 16 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-4">
       <FilterChips
         label={zh ? '已选条件' : 'Active filters'}
         variant="applied"

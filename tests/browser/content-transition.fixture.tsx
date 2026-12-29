@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ContentTransition } from '../../src/content-transition';
 import { MotionProvider } from '../../src/motion';
-import '../../src/tokens.css';
-import '../../src/content-transition.css';
+import '@fantasy194/morphic/styles.css';
 
 function Fixture() {
   const [view, setView] = useState('a');

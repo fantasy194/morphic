@@ -23,7 +23,7 @@ export default function Example() {
             setOpen(false);
           }
         }}
-        style={{ display: 'grid', gap: 16 }}
+        className="mp:grid mp:gap-4"
       >
         <Input
           label="Playlist name"

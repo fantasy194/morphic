@@ -26,18 +26,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   };
   return (
     <div
-      style={{
-        display: 'grid',
-        alignContent: 'start',
-        justifyItems: 'end',
-        gap: 12,
-        width: '100%',
-        maxWidth: 300,
-        minHeight: 220,
-        boxSizing: 'border-box',
-        paddingBlockStart: 48,
-        marginInlineEnd: 'clamp(0px, calc(50vw - 200px), 80px)',
-      }}
+      className="mp:grid mp:[align-content:start] mp:justify-items-end mp:gap-3 mp:w-full mp:max-w-75 mp:min-h-55 mp:box-border mp:pbs-12"
+      style={{ marginInlineEnd: 'clamp(0px, calc(50vw - 200px), 80px)' }}
     >
       <SourceToast
         items={items}
@@ -57,24 +47,16 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         maxVisible={3}
       />
       {items.length > 0 && (
-        <span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>
+        <span className="mp:text-muted-foreground mp:text-caption">
           {zh
             ? '点击铃铛添加提醒，可单独关闭或清除全部通知。'
             : 'Select the bell to add reminders. Dismiss one or clear the notifications.'}
         </span>
       )}
       {reminders.length > 0 && (
-        <div style={{ width: '100%', color: 'var(--mp-text)', fontSize: 12 }}>
+        <div className="mp:w-full mp:text-foreground mp:text-caption">
           <strong>{zh ? '提醒清单' : 'Reminders'}</strong>
-          <ul
-            style={{
-              maxHeight: 100,
-              overflowY: 'auto',
-              margin: '6px 0 0',
-              paddingInlineStart: 18,
-              color: 'var(--mp-muted)',
-            }}
-          >
+          <ul className="mp:max-h-25 mp:overflow-y-auto mp:mt-1.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:ps-4.5 mp:text-muted-foreground">
             {reminders.map((reminder) => (
               <li key={reminder.id}>{reminder.title}</li>
             ))}

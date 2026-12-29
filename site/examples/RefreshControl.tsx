@@ -58,7 +58,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <section
       aria-label={zh ? '任务工作区' : 'Tasks workspace'}
-      style={{ width: '100%', color: 'var(--mp-text)', fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
+      className="mp:w-full mp:text-foreground"
+      style={{ fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
       <SectionHeader
         title={zh ? '团队任务' : 'Team tasks'}
@@ -96,25 +97,18 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </>
         }
       />
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={pending}>
+      <ul className="mp:list-none mp:p-0 mp:m-0" aria-busy={pending}>
         {tasks.map((task) => (
           <li
             key={task.id}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '12px 0',
-              borderBottom: '1px solid var(--mp-line)',
-              fontSize: 14,
-            }}
+            className="mp:flex mp:items-center mp:gap-2.5 mp:pt-3 mp:pr-0 mp:pb-3 mp:pl-0 mp:border-b mp:border-b-border mp:text-body"
           >
             <Icon name="file-text" size={16} style={{ flex: 'none', color: 'var(--mp-muted)' }} />
             <span>{zh ? task.zh : task.en}</span>
           </li>
         ))}
       </ul>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 14 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2 mp:items-center mp:mt-3.5">
         <Button
           variant="secondary"
           size="compact"
@@ -152,7 +146,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </TextTransition>
         </Button>
       </div>
-      <p style={{ margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}>
+      <p className="mp:mt-2.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-muted-foreground mp:text-caption">
         {zh
           ? '请求与自动刷新由此示例在本地模拟。'
           : 'Requests and automatic refresh are simulated locally by this example.'}

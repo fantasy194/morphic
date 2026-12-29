@@ -1,19 +1,5 @@
-.mp-tooltip-positioner {
-  z-index: 1100;
-}
-
 .mp-tooltip-popup {
-  box-sizing: border-box;
-  max-width: min(280px, calc(100vw - 16px));
-  max-height: min(calc(100vh - 16px), var(--available-height, calc(100vh - 16px)));
-  overflow: auto;
-  padding: 8px 10px;
-  border: 1px solid var(--mp-floating-border);
   border-radius: calc(10px * var(--mp-corner-scale, 0.6666667));
-  background: var(--mp-floating);
-  color: var(--mp-text);
-  font: 0.8125rem/1.45 var(--mp-font, system-ui, sans-serif);
-  overflow-wrap: anywhere;
   opacity: 1;
   transition: opacity 120ms ease-out;
 }

@@ -19,29 +19,23 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const pageSize = 3;
   const offset = (page - 1) * pageSize;
   return (
-    <div style={{ width: '100%', maxWidth: 360, display: 'grid', gap: 12, color: 'var(--mp-text)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-90 mp:grid mp:gap-3 mp:text-foreground">
+      <div className="mp:flex mp:justify-between mp:gap-3">
         <strong>{zh ? '迭代任务' : 'Sprint tasks'}</strong>
-        <span style={{ fontSize: 13, color: 'var(--mp-muted)' }}>{zh ? '共 9 项' : '9 tasks'}</span>
+        <span className="mp:text-label mp:text-muted-foreground">{zh ? '共 9 项' : '9 tasks'}</span>
       </div>
       <ul
         aria-label={zh ? '本页任务' : 'Tasks on this page'}
-        style={{
-          listStyle: 'none',
-          margin: 0,
-          padding: 0,
-          borderTop: '1px solid var(--mp-line)',
-          borderBottom: '1px solid var(--mp-line)',
-        }}
+        className="mp:list-none mp:m-0 mp:p-0 mp:border-t mp:border-t-border mp:border-b mp:border-b-border"
       >
         {tasks.slice(offset, offset + pageSize).map((task) => (
-          <li key={task[0]} style={{ padding: '9px 0', fontSize: 14, color: 'var(--mp-text)' }}>
+          <li key={task[0]} className="mp:pt-2.25 mp:pr-0 mp:pb-2.25 mp:pl-0 mp:text-body mp:text-foreground">
             {task[zh ? 1 : 0]}
           </li>
         ))}
       </ul>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-        <output aria-live="polite" style={{ color: 'var(--mp-muted)', fontSize: 12, whiteSpace: 'nowrap' }}>
+      <div className="mp:flex mp:items-center mp:justify-between mp:gap-1">
+        <output aria-live="polite" className="mp:text-muted-foreground mp:text-caption mp:whitespace-nowrap">
           {offset + 1}–{Math.min(offset + pageSize, tasks.length)} / {tasks.length}
         </output>
         <MorphicPagination page={page} pageCount={3} onPageChange={setPage} language={zh ? 'zh' : 'en'} />

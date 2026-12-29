@@ -43,7 +43,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const ariaSort = (column: 'label' | 'count') =>
     direction(column) === 'asc' ? 'ascending' : direction(column) === 'desc' ? 'descending' : undefined;
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 480, color: 'var(--mp-text)' }}>
+    <div className="mp:grid mp:gap-3 mp:w-full mp:max-w-120 mp:text-foreground">
       <Button
         size="compact"
         variant={refuse ? 'primary' : 'secondary'}
@@ -53,16 +53,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         {zh ? '拒绝排序更改' : 'Refuse sort changes'}
       </Button>
-      <table
-        aria-label={zh ? '收藏' : 'Collections'}
-        style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}
-      >
+      <table aria-label={zh ? '收藏' : 'Collections'} className="mp:w-full mp:border-collapse mp:text-start">
         <thead>
           <tr>
             <th
               scope="col"
               aria-sort={ariaSort('label')}
-              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+              className="mp:text-start mp:border-b mp:border-b-border"
             >
               <MorphicSortButton direction={direction('label')} onClick={() => sortBy('label')}>
                 {zh ? '名称' : 'Name'}
@@ -71,13 +68,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             <th
               scope="col"
               aria-sort={ariaSort('count')}
-              style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}
+              className="mp:text-start mp:border-b mp:border-b-border"
             >
               <MorphicSortButton direction={direction('count')} onClick={() => sortBy('count')}>
                 {zh ? '数量' : 'Count'}
               </MorphicSortButton>
             </th>
-            <th scope="col" style={{ textAlign: 'start', borderBottom: '1px solid var(--mp-line)' }}>
+            <th scope="col" className="mp:text-start mp:border-b mp:border-b-border">
               {zh ? '预览' : 'Preview'}
             </th>
           </tr>
@@ -93,13 +90,15 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 },
                 { language: zh ? 'zh' : 'en' },
               )}
-              style={{ cursor: 'pointer' }}
+              className="mp:cursor-pointer"
             >
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
                 {zh ? item.labelZh : item.label}
               </td>
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>{item.count}</td>
-              <td style={{ padding: '10px 4px', borderBottom: '1px solid var(--mp-line)' }}>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
+                {item.count}
+              </td>
+              <td className="mp:pt-2.5 mp:pr-1 mp:pb-2.5 mp:pl-1 mp:border-b mp:border-b-border">
                 <Dialog
                   title={zh ? '收藏预览' : 'Collection preview'}
                   trigger={zh ? '查看' : 'Inspect'}

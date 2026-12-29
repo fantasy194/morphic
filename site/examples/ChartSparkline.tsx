@@ -5,11 +5,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const values = [1, 3, 4, 7, 9, 10, 12];
   return (
     <Surface style={{ width: 'min(100%, 340px)', padding: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+      <div className="mp:flex mp:justify-between mp:items-baseline mp:gap-3">
         <strong>{zh ? '本周完成' : 'Completed this week'}</strong>
-        <span style={{ fontSize: 26, fontWeight: 700 }}>
+        <span className="mp:text-[26px] mp:font-bold">
           <RollingNumber value={12} />{' '}
-          <small style={{ fontSize: 12, color: 'var(--mp-muted)' }}>{zh ? '项' : 'tasks'}</small>
+          <small className="mp:text-caption mp:text-muted-foreground">{zh ? '项' : 'tasks'}</small>
         </span>
       </div>
       <MorphicChart

@@ -1,11 +1,35 @@
 'use client';
 
 import * as React from 'react';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
 import { cornerStyle } from './corners.js';
 import { feedbackKeyboard } from './feedback.js';
 import { SharedElement, SharedLayout } from './layout.js';
 import { useMotion } from './motion.js';
 import { Tooltip } from './tooltip.js';
+
+const linkVariants = cva('mp-link mp-feedback-target mp:relative mp:isolate mp:[font-family:inherit]', {
+  variants: {
+    variant: {
+      text: 'mp-link--text mp:text-brand mp:underline mp:decoration-[1px] mp:underline-offset-[0.22em]',
+      plain: 'mp-link--plain mp:text-inherit mp:no-underline',
+    },
+    withIcon: { true: 'mp-link--with-icon mp:inline-flex mp:items-center mp:gap-[0.4em]', false: '' },
+  },
+  defaultVariants: { variant: 'text', withIcon: false },
+});
+
+const navigationVariants = cva('mp-navigation mp:flex mp:min-w-0 mp:font-control', {
+  variants: {
+    orientation: {
+      horizontal: 'mp-navigation--horizontal mp:flex-row mp:flex-wrap mp:items-stretch mp:gap-x-6 mp:gap-y-1',
+      vertical: 'mp-navigation--vertical mp:flex-col mp:items-stretch mp:gap-[2px]',
+    },
+    compact: { true: 'mp-navigation--compact', false: '' },
+  },
+  defaultVariants: { orientation: 'horizontal', compact: false },
+});
 
 export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
   /** Text links carry an underline. Plain links inherit the surrounding color. */
@@ -19,7 +43,11 @@ export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
 function linkIcon(icon: React.ReactNode) {
   if (icon == null || typeof icon === 'boolean') return null;
   return (
-    <span className="mp-link__icon mp-feedback-material" aria-hidden="true">
+    <span
+      data-slot="link-icon"
+      className="mp-link__icon mp-feedback-material mp:relative mp:isolate mp:flex-none mp:inline-grid mp:place-items-center mp:w-[1.8em] mp:h-[1.8em]"
+      aria-hidden="true"
+    >
       {icon}
     </span>
   );
@@ -48,15 +76,8 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
     <a
       {...props}
       ref={ref}
-      className={[
-        'mp-link',
-        `mp-link--${variant}`,
-        'mp-feedback-target',
-        (leading || trailing) && 'mp-link--with-icon',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'link'}
+      className={cn(linkVariants({ variant, withIcon: Boolean(leading || trailing) }), className)}
       style={{ ...cornerStyle(superellipse), ...style }}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       onKeyDownCapture={(event) => {
@@ -127,14 +148,8 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
       {...props}
       ref={ref}
       aria-label={label}
-      className={[
-        'mp-navigation',
-        `mp-navigation--${orientation}`,
-        compact && 'mp-navigation--compact',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'navigation'}
+      className={cn(navigationVariants({ orientation, compact }), className)}
       style={{ ...cornerStyle(superellipse), ...style }}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
     >
@@ -146,19 +161,24 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
               key={item.value}
               href={item.href}
               variant="plain"
-              className="mp-navigation__link"
+              data-slot="navigation-link"
+              className="mp-navigation__link mp:box-border mp:inline-flex mp:items-center mp:min-w-0 mp:min-h-[40px] mp:text-muted-foreground mp:text-[0.875rem] mp:font-[600] mp:leading-[1.35]"
               aria-current={item.value === value ? 'page' : undefined}
               onClick={(event) => onNavigate?.(item.value, event)}
             >
               <span
-                className={
-                  orientation === 'horizontal'
-                    ? 'mp-navigation__label mp-feedback-material'
-                    : 'mp-navigation__label'
-                }
+                data-slot="navigation-label"
+                className={cn(
+                  'mp-navigation__label mp:relative mp:z-[1] mp:inline-flex mp:items-center mp:gap-2',
+                  orientation === 'horizontal' && 'mp-feedback-material',
+                )}
               >
                 {hasIcon && (
-                  <span className="mp-navigation__icon" aria-hidden="true">
+                  <span
+                    data-slot="navigation-icon"
+                    className="mp-navigation__icon mp:inline-grid mp:place-items-center mp:flex-none mp:w-[20px] mp:h-[20px]"
+                    aria-hidden="true"
+                  >
                     {item.icon}
                   </span>
                 )}

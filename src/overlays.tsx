@@ -12,6 +12,7 @@ import { useIntrinsicHeight } from './height-spring.js';
 import { useSheetWidth } from './sheet-width.js';
 import { Menu as MorphicMenu, type MenuItem, type MenuProps } from './menu.js';
 import { joinedPopoverPath, popoverBoxPath, type ContourBox } from './popover-contour.js';
+import { cn } from './lib/utils.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
 export interface LiquidMenuItem extends MenuItem {}
@@ -41,15 +42,39 @@ function useControllableOpen(
   return [current, change] as const;
 }
 
-function OverlayBody({ className, children }: { className: string; children: React.ReactNode }) {
+function OverlayBody({
+  className,
+  slot,
+  children,
+}: {
+  className: string;
+  slot: string;
+  children: React.ReactNode;
+}) {
   const { ref, viewport, revealFocus } = useIntrinsicHeight();
   return (
-    <div className={className} ref={viewport} onFocusCapture={revealFocus}>
+    <div className={className} data-slot={slot} ref={viewport} onFocusCapture={revealFocus}>
       <div className="mp-overlay-layout" ref={ref}>
         {children}
       </div>
     </div>
   );
+}
+
+/** Classes for the visible parts of a popover or dialog, including portalled parts. */
+export interface OverlayClassNames {
+  trigger?: string;
+  positioner?: string;
+  backdrop?: string;
+  viewport?: string;
+  popup?: string;
+  surface?: string;
+  inner?: string;
+  heading?: string;
+  title?: string;
+  close?: string;
+  content?: string;
+  description?: string;
 }
 
 export interface MorphingPopoverProps {
@@ -74,6 +99,7 @@ export interface MorphingPopoverProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  classNames?: OverlayClassNames;
 }
 
 interface PopoverAnchorBox {
@@ -124,6 +150,7 @@ export function MorphingPopover({
   open,
   defaultOpen,
   onOpenChange,
+  classNames,
 }: MorphingPopoverProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
   const { reducedMotion, superellipse } = useMotion();
@@ -284,7 +311,8 @@ export function MorphingPopover({
     >
       <Popover.Trigger
         ref={triggerRef}
-        className="mp-overlay-trigger mp-popover-trigger"
+        className={cn('mp-overlay-trigger mp-popover-trigger', classNames?.trigger)}
+        data-slot="popover-trigger"
         data-mp-popover-painted={(isOpen || p > 0) && anchorBox ? '' : undefined}
         data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         {...feedbackKeyboard}
@@ -296,7 +324,8 @@ export function MorphingPopover({
       <Popover.Portal>
         <Popover.Positioner
           positionMethod="fixed"
-          className="mp-overlay-positioner"
+          className={cn('mp-overlay-positioner', classNames?.positioner)}
+          data-slot="popover-positioner"
           side={side}
           sideOffset={offset}
           align={align}
@@ -304,7 +333,8 @@ export function MorphingPopover({
         >
           <Popover.Popup
             ref={popupRef}
-            className="mp-popover-popup"
+            className={cn('mp-popover-popup', classNames?.popup)}
+            data-slot="popover-popup"
             dir={portalSettings.dir}
             initialFocus={initialFocusRef}
             data-detached={offset > 0 || undefined}
@@ -331,7 +361,8 @@ export function MorphingPopover({
           >
             <span
               ref={surfaceRef}
-              className="mp-popover-surface"
+              className={cn('mp-popover-surface', classNames?.surface)}
+              data-slot="popover-surface"
               data-mp-outlined={contour ? '' : undefined}
               aria-hidden="true"
               style={surfaceStyle}
@@ -355,19 +386,31 @@ export function MorphingPopover({
               </svg>
             )}
             <div
-              className="mp-popover-inner"
+              className={cn('mp-popover-inner', classNames?.inner)}
+              data-slot="popover-inner"
               style={{
                 opacity: contentOpacity,
                 pointerEvents: isOpen && contentOpacity > 0.9 ? 'auto' : 'none',
               }}
             >
-              <div className="mp-overlay-heading">
-                <Popover.Title className="mp-overlay-title">{title}</Popover.Title>
-                <Popover.Close className="mp-overlay-close" aria-label={closeLabel}>
+              <div className={cn('mp-overlay-heading', classNames?.heading)} data-slot="popover-heading">
+                <Popover.Title
+                  className={cn('mp-overlay-title', classNames?.title)}
+                  data-slot="popover-title"
+                >
+                  {title}
+                </Popover.Title>
+                <Popover.Close
+                  className={cn('mp-overlay-close', classNames?.close)}
+                  data-slot="popover-close"
+                  aria-label={closeLabel}
+                >
                   <Icon name="x" size={20} />
                 </Popover.Close>
               </div>
-              <OverlayBody className="mp-popover-content">{children}</OverlayBody>
+              <OverlayBody className={cn('mp-popover-content', classNames?.content)} slot="popover-content">
+                {children}
+              </OverlayBody>
             </div>
           </Popover.Popup>
         </Popover.Positioner>
@@ -398,6 +441,7 @@ export interface DialogProps {
   onAfterClose?: () => void;
   /** Explicit focus target after closing, useful when an external trigger opens the dialog. */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
+  classNames?: OverlayClassNames;
 }
 
 /** An accessible modal dialog with interruptible surface motion. */
@@ -416,6 +460,7 @@ export function Dialog({
   dismissOnEscape = true,
   onAfterClose,
   returnFocusRef,
+  classNames,
 }: DialogProps) {
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
   const { reducedMotion, superellipse } = useMotion();
@@ -444,7 +489,8 @@ export function Dialog({
       ) : (
         <BaseDialog.Trigger
           ref={triggerRef}
-          className="mp-overlay-trigger"
+          className={cn('mp-overlay-trigger', classNames?.trigger)}
+          data-slot="dialog-trigger"
           data-mp-feedback-reduced={reducedMotion ? '' : undefined}
           {...feedbackKeyboard}
           style={cornerStyle(superellipse)}
@@ -455,11 +501,16 @@ export function Dialog({
       )}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop
-          className="mp-dialog-backdrop"
+          className={cn('mp-dialog-backdrop mp:fixed mp:inset-0 mp:z-[1000]', classNames?.backdrop)}
+          data-slot="dialog-backdrop"
           data-mp-reduced-motion={reducedMotion || undefined}
         />
         <BaseDialog.Viewport
-          className="mp-dialog-viewport"
+          className={cn(
+            'mp-dialog-viewport mp:fixed mp:inset-0 mp:z-[1001] mp:grid mp:place-items-center mp:box-border mp:overflow-y-auto mp:p-[20px]',
+            classNames?.viewport,
+          )}
+          data-slot="dialog-viewport"
           onPointerDown={(event) => {
             if (dismissOnOutsidePress || event.target !== event.currentTarget || event.button !== 0) return;
             const viewport = event.currentTarget;
@@ -474,7 +525,11 @@ export function Dialog({
           }}
         >
           <BaseDialog.Popup
-            className="mp-dialog-popup"
+            className={cn(
+              'mp-dialog-popup mp:w-[min(100%,470px)] mp:max-h-[min(680px,calc(100vh-40px))] mp:overflow-y-auto mp:p-[24px]',
+              classNames?.popup,
+            )}
+            data-slot="dialog-popup"
             finalFocus={returnFocusRef}
             style={{
               ...cornerStyle(superellipse),
@@ -486,18 +541,37 @@ export function Dialog({
             data-mp-feedback-reduced={reducedMotion ? '' : undefined}
             {...feedbackKeyboard}
           >
-            <div className="mp-overlay-heading">
-              <BaseDialog.Title className="mp-overlay-title">{title}</BaseDialog.Title>
+            <div className={cn('mp-overlay-heading', classNames?.heading)} data-slot="dialog-heading">
+              <BaseDialog.Title
+                className={cn('mp-overlay-title', classNames?.title)}
+                data-slot="dialog-title"
+              >
+                {title}
+              </BaseDialog.Title>
               {showCloseButton && (
-                <BaseDialog.Close className="mp-overlay-close" aria-label={closeLabel}>
+                <BaseDialog.Close
+                  className={cn('mp-overlay-close', classNames?.close)}
+                  data-slot="dialog-close"
+                  aria-label={closeLabel}
+                >
                   <Icon name="x" size={20} />
                 </BaseDialog.Close>
               )}
             </div>
             {description && (
-              <BaseDialog.Description className="mp-dialog-description">{description}</BaseDialog.Description>
+              <BaseDialog.Description
+                className={cn(
+                  'mp-dialog-description mp:mt-[8px] mp:mb-0 mp:mx-0 mp:text-muted-foreground mp:text-[14px] mp:leading-[1.5]',
+                  classNames?.description,
+                )}
+                data-slot="dialog-description"
+              >
+                {description}
+              </BaseDialog.Description>
             )}
-            <OverlayBody className="mp-dialog-content">{children}</OverlayBody>
+            <OverlayBody className={cn('mp-dialog-content', classNames?.content)} slot="dialog-content">
+              {children}
+            </OverlayBody>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { cn } from './lib/utils.js';
 
 /** A label for a native control or an accessible name for a composite control. */
 export interface FieldLabelProps extends React.HTMLAttributes<HTMLElement> {
@@ -21,13 +22,23 @@ export const FieldLabel = React.forwardRef<HTMLElement, FieldLabelProps>(functio
     <>
       {children}
       {required && requiredIndicator != null && requiredIndicator !== false && requiredIndicator !== '' && (
-        <span className="mp-field__required-indicator" aria-hidden="true">
+        <span
+          className="mp-field__required-indicator mp:ms-[0.5em] mp:text-brand mp:text-[0.9em]"
+          aria-hidden="true"
+        >
           {requiredIndicator}
         </span>
       )}
     </>
   );
-  const attributes = { ...props, className: ['mp-field-label', className].filter(Boolean).join(' ') };
+  const attributes = {
+    ...props,
+    'data-slot': (props as { 'data-slot'?: string })['data-slot'] ?? 'field-label',
+    className: cn(
+      'mp-field-label mp:text-foreground mp:font-control mp:text-[13px] mp:font-semibold mp:leading-[1.4]',
+      className,
+    ),
+  };
   return htmlFor !== undefined ? (
     <label {...attributes} htmlFor={htmlFor} ref={ref as React.Ref<HTMLLabelElement>}>
       {content}

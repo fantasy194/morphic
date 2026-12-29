@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { attribute, elementWithClass } from './ssr-markup.mjs';
 
 const dist = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
@@ -53,7 +54,9 @@ test('the table composes the same error state and forwards custom copy and busy 
       retryingLabel: 'Reloading',
     }),
   );
-  assert.match(html, /class="mp-error-state" data-size="compact"/);
+  const error = elementWithClass(html, 'mp-error-state', 'div');
+  assert.equal(attribute(error, 'data-size'), 'compact');
+  assert.equal(attribute(error, 'data-slot'), 'error-state');
   assert.match(html, /List unavailable/);
   assert.match(html, /Offline/);
   assert.match(html, /Reloading/);

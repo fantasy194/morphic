@@ -1,5 +1,6 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
 import * as React from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Button } from './controls.js';
@@ -15,6 +16,27 @@ import { SharedElement, SharedLayout } from './layout.js';
 import { ChoiceSurface, FieldSurface, gap, ramp } from './select-surface.js';
 import { cursorError, useSelectOptions } from './select-options.js';
 import { useSheetWidth } from './sheet-width.js';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
+
+const selectTriggerVariants = cva(
+  'mp-select-trigger mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-[10px] mp:cursor-pointer mp:select-none mp:w-full mp:py-0 mp:pe-0',
+  {
+    variants: {
+      size: {
+        default: 'mp:h-[48px] mp:ps-[17px] mp:text-[14px]',
+        compact: 'mp:h-[36px] mp:ps-[12px] mp:text-[13px]',
+      },
+    },
+    defaultVariants: { size: 'default' },
+  },
+);
+const selectItemClass =
+  'mp-select-item mp:relative mp:box-border mp:flex mp:items-center mp:text-start mp:gap-[10px] mp:cursor-pointer mp:select-none mp:min-h-[44px] mp:px-[11px] mp:py-[8px] mp:text-[14px]';
+const selectNameClass = 'mp-select-name mp:relative mp:whitespace-nowrap mp:overflow-hidden mp:text-ellipsis';
+const selectListClass = 'mp-select-list mp:relative mp:isolate mp:box-border mp:overflow-y-auto mp:p-[6px]';
+const selectStatusClass =
+  'mp-select-status mp:flex mp:items-center mp:justify-between mp:gap-[8px] mp:px-[14px] mp:py-[9px] mp:text-[13px]';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -108,6 +130,22 @@ export interface SelectMessages {
   limit?: (maximum: number) => string;
 }
 
+/** Classes for the field and its portalled choice surface. */
+export interface SelectClassNames {
+  root?: string;
+  label?: string;
+  trigger?: string;
+  clear?: string;
+  positioner?: string;
+  popup?: string;
+  panel?: string;
+  search?: string;
+  list?: string;
+  item?: string;
+  status?: string;
+  actions?: string;
+}
+
 interface SelectCommonProps {
   label: string;
   items: SelectItem[];
@@ -116,6 +154,7 @@ interface SelectCommonProps {
   disabled?: boolean;
   placeholder?: string;
   className?: string;
+  classNames?: SelectClassNames;
   /** Compact keeps the same material and behavior in dense toolbars. */
   size?: 'default' | 'compact';
   searchable?: boolean;
@@ -167,8 +206,9 @@ export function Select(props: SelectProps | MultipleSelectProps) {
     form,
     disabled,
     className,
+    classNames,
     placeholder = 'Select an option',
-    size = 'default',
+    size: requestedSize,
     searchable = false,
     clearable = false,
     allowCustomValue = false,
@@ -182,6 +222,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
     renderValue,
     messages = {},
   } = props;
+  const size = useMorphicDensity(requestedSize);
   const multiple = props.multiple === true;
   const applyMode = multiple && props.selectionMode === 'apply';
   const maximum =
@@ -406,7 +447,8 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               activeValues.length >= maximum &&
               !activeValues.includes(item.value))
           }
-          className="mp-select-item"
+          className={cn(selectItemClass, classNames?.item)}
+          data-slot="select-item"
           style={
             {
               '--mp-row': Math.min(index, 5),
@@ -427,15 +469,15 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               {item.icon}
             </span>
           )}
-          <BaseSelect.ItemText className="mp-select-name">
+          <BaseSelect.ItemText className={selectNameClass} data-slot="select-item-text">
             {renderOption && !(canCreate && item.value === custom) ? renderOption(item) : item.label}
           </BaseSelect.ItemText>
-          <BaseSelect.ItemIndicator className="mp-select-check">
+          <BaseSelect.ItemIndicator className="mp-select-check" data-slot="select-item-indicator">
             <CheckIcon />
           </BaseSelect.ItemIndicator>
         </BaseSelect.Item>
       )),
-    [displayedItems, multiple, maximum, activeValues, renderOption, canCreate, custom],
+    [displayedItems, multiple, maximum, activeValues, renderOption, canCreate, custom, classNames?.item],
   );
   return (
     <BaseSelect.Root<string, boolean>
@@ -479,15 +521,26 @@ export function Select(props: SelectProps | MultipleSelectProps) {
     >
       <div
         ref={field}
-        className={['mp-select-field', className].filter(Boolean).join(' ')}
+        className={cn(
+          'mp-select-field mp:font-control mp:text-foreground mp:min-w-0 mp:relative mp:flex mp:flex-col mp:gap-[8px]',
+          classNames?.root,
+          className,
+        )}
+        data-slot="select"
         data-mp-select-size={size}
         data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         style={{ ...cornerStyle(superellipse), '--mp-open': p } as React.CSSProperties}
       >
-        <BaseSelect.Label className="mp-select-label">{label}</BaseSelect.Label>
+        <BaseSelect.Label
+          className={cn('mp-select-label mp:px-[5px] mp:text-[13px] mp:font-semibold', classNames?.label)}
+          data-slot="select-label"
+        >
+          {label}
+        </BaseSelect.Label>
         <BaseSelect.Trigger
           ref={trigger}
-          className="mp-select-trigger"
+          className={cn(selectTriggerVariants({ size }), classNames?.trigger)}
+          data-slot="select-trigger"
           data-clearable={clearable && selectedValues.length > 0 ? '' : undefined}
           {...feedbackKeyboard}
           onMouseDownCapture={(event) => {
@@ -520,7 +573,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               {choice.icon}
             </span>
           )}
-          <BaseSelect.Value className="mp-select-name" placeholder={placeholder}>
+          <BaseSelect.Value className={selectNameClass} data-slot="select-value" placeholder={placeholder}>
             {enhanced || renderValue
               ? selectedItems.length
                 ? selectedItems.map((item, index) => (
@@ -532,7 +585,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                 : placeholder
               : undefined}
           </BaseSelect.Value>
-          <BaseSelect.Icon className="mp-select-chevron">
+          <BaseSelect.Icon className="mp-select-chevron" data-slot="select-icon">
             <ChevronIcon progress={progress} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
@@ -540,7 +593,8 @@ export function Select(props: SelectProps | MultipleSelectProps) {
           <Button
             size="compact"
             variant="ghost"
-            className="mp-select-clear"
+            className={cn('mp-select-clear', classNames?.clear)}
+            data-slot="select-clear"
             iconLabel={`${clearLabel}: ${label}`}
             onClick={() => {
               if (applyMode && open) setDraft([]);
@@ -567,7 +621,8 @@ export function Select(props: SelectProps | MultipleSelectProps) {
         <BaseSelect.Positioner
           ref={setPositioner}
           positionMethod="fixed"
-          className="mp-select-positioner"
+          className={cn('mp-select-positioner mp:z-[1000]', classNames?.positioner)}
+          data-slot="select-positioner"
           style={sheetWidth ? { width: sheetWidth } : undefined}
           alignItemWithTrigger={false}
           sideOffset={offset}
@@ -576,7 +631,11 @@ export function Select(props: SelectProps | MultipleSelectProps) {
         >
           <BaseSelect.Popup
             ref={popup}
-            className="mp-select-popup"
+            className={cn(
+              'mp-select-popup mp:font-control mp:text-foreground mp:min-w-0 mp:relative mp:p-0 mp:overflow-visible',
+              classNames?.popup,
+            )}
+            data-slot="select-popup"
             data-mp-select-size={size}
             data-mp-theme={portalSettings.theme}
             data-mp-feedback-reduced={reducedMotion ? '' : undefined}
@@ -602,9 +661,18 @@ export function Select(props: SelectProps | MultipleSelectProps) {
           >
             <ChoiceSurface progress={progress} size={controlSize} sourceRef={trigger} />
             {enhanced ? (
-              <div className="mp-select-panel">
+              <div
+                className={cn(
+                  'mp-select-panel mp:relative mp:isolate mp:flex mp:flex-col mp:overflow-hidden',
+                  classNames?.panel,
+                )}
+                data-slot="select-panel"
+              >
                 {searchEnabled && (
-                  <div className="mp-select-search">
+                  <div
+                    className={cn('mp-select-search mp:px-[10px] mp:pt-[10px] mp:pb-0', classNames?.search)}
+                    data-slot="select-search"
+                  >
                     <Input
                       ref={searchRef}
                       type="search"
@@ -639,21 +707,37 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                     />
                   </div>
                 )}
-                <BaseSelect.List ref={listRef} className="mp-select-list">
+                <BaseSelect.List
+                  ref={listRef}
+                  className={cn(selectListClass, classNames?.list)}
+                  data-slot="select-list"
+                >
                   <SharedLayout>{options}</SharedLayout>
                 </BaseSelect.List>
                 {isLoading && (
-                  <div className="mp-select-status" role="status">
+                  <div
+                    className={cn(selectStatusClass, classNames?.status)}
+                    data-slot="select-status"
+                    role="status"
+                  >
                     {messages.loading ?? 'Loading options…'}
                   </div>
                 )}
                 {!isLoading && !failure && displayedItems.length === 0 && (
-                  <div className="mp-select-status" role="status">
+                  <div
+                    className={cn(selectStatusClass, classNames?.status)}
+                    data-slot="select-status"
+                    role="status"
+                  >
                     {messages.empty ?? 'No options found.'}
                   </div>
                 )}
                 {failure && (
-                  <div className="mp-select-status" role="alert">
+                  <div
+                    className={cn(selectStatusClass, classNames?.status)}
+                    data-slot="select-status"
+                    role="alert"
+                  >
                     <span>{failure}</span>
                     {(onRetry || loadOptions) && (
                       <Button
@@ -678,12 +762,22 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                   </Button>
                 )}
                 {multiple && maximum !== undefined && activeValues.length >= maximum && (
-                  <div className="mp-select-status" role="status">
+                  <div
+                    className={cn(selectStatusClass, classNames?.status)}
+                    data-slot="select-status"
+                    role="status"
+                  >
                     {messages.limit?.(maximum) ?? `Choose up to ${maximum}.`}
                   </div>
                 )}
                 {applyMode && (
-                  <div className="mp-select-actions">
+                  <div
+                    className={cn(
+                      'mp-select-actions mp:flex mp:justify-end mp:gap-[4px] mp:pt-[4px] mp:px-[6px] mp:pb-[8px]',
+                      classNames?.actions,
+                    )}
+                    data-slot="select-actions"
+                  >
                     <Button size="compact" variant="ghost" onClick={() => actions.current?.close()}>
                       {messages.cancel ?? 'Cancel'}
                     </Button>
@@ -701,7 +795,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                 )}
               </div>
             ) : (
-              <BaseSelect.List className="mp-select-list">
+              <BaseSelect.List className={cn(selectListClass, classNames?.list)} data-slot="select-list">
                 <SharedLayout>{options}</SharedLayout>
               </BaseSelect.List>
             )}

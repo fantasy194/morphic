@@ -7,7 +7,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [confirmed, setConfirmed] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   return (
-    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+    <div className="mp:grid mp:justify-items-start mp:gap-3">
       <Button ref={openerRef} onClick={() => setOpen(true)}>
         {zh ? '查看偏好' : 'Review preferences'}
       </Button>

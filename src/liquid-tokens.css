@@ -1,23 +1,11 @@
 .mp-liquid-tokens {
   --mp-token-material: color-mix(in srgb, var(--mp-accent) 36%, var(--mp-panel));
   --mp-input-focus-ink: var(--mp-focus);
-  position: relative;
-  display: grid;
-  gap: 0.45rem;
-  width: 100%;
-  min-width: 0;
-  color: var(--mp-text);
-  font-family: var(--mp-control-font, var(--mp-font));
 }
 
 .mp-liquid-tokens__field {
-  position: relative;
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 7px;
   border: 1px solid var(--mp-line);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
-  background: var(--mp-surface);
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -44,12 +32,6 @@
   cursor: not-allowed;
 }
 
-.mp-liquid-tokens__error {
-  padding-inline: 4px;
-  color: var(--mp-danger);
-  font-size: 13px;
-}
-
 .mp-liquid-tokens > .mp-field__hint {
   padding-inline: 4px;
   color: var(--mp-muted);
@@ -70,16 +52,6 @@
   }
 }
 
-.mp-liquid-tokens__row {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-
 .mp-liquid-tokens__bridges {
   position: absolute;
   z-index: 0;
@@ -90,43 +62,9 @@
   pointer-events: none;
 }
 
-.mp-liquid-token {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  min-height: 36px;
-  color: var(--mp-text);
-  font-size: 0.875rem;
-  line-height: 1.2;
-}
-
 .mp-liquid-token__paint {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
   border-radius: 999px;
   background: var(--mp-token-material, var(--mp-soft));
-  pointer-events: none;
-}
-
-.mp-liquid-token__content {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 36px;
-  padding-left: 12px;
-}
-
-.mp-liquid-token__label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .mp-liquid-token__content:not(:has(button)) {
@@ -134,18 +72,10 @@
 }
 
 .mp-liquid-token button {
-  position: relative;
-  display: grid;
-  flex: 0 0 36px;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  cursor: pointer;
 }
 
 .mp-liquid-token button::before {
@@ -198,19 +128,10 @@
 }
 
 .mp-liquid-tokens__input {
-  position: relative;
-  z-index: 1;
   flex: 1 1 7rem;
-  box-sizing: border-box;
-  width: 0;
   min-width: min(100%, 7rem);
-  min-height: 36px;
-  margin: 0;
-  padding: 6px 8px;
   border: 0;
   outline: none;
-  background: transparent;
-  color: var(--mp-text);
   caret-color: var(--mp-input-focus-ink);
   font: inherit;
   font-size: 0.9375rem;
@@ -229,28 +150,14 @@
 }
 
 .mp-liquid-tokens__options {
-  position: absolute;
-  z-index: 5;
   top: calc(100% + 6px);
-  left: 0;
-  box-sizing: border-box;
-  width: 100%;
-  max-height: 12rem;
-  overflow: auto;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
   border: 1px solid var(--mp-floating-border);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
-  background: var(--mp-floating);
 }
 
 .mp-liquid-tokens__options li {
-  min-height: 36px;
-  padding: 8px 10px;
   border-radius: calc(8px * var(--mp-corner-scale, 0.6667));
   font-size: 0.875rem;
-  cursor: pointer;
 }
 
 @supports (corner-shape: superellipse(1)) {

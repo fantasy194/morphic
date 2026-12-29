@@ -8,7 +8,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const density = compact ? 'compact' : 'default';
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+    <div className="mp:grid mp:w-full mp:gap-4">
       <Switch
         size="compact"
         label={zh ? '紧凑布局' : 'Compact layout'}

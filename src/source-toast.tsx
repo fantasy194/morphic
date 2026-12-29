@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { fillet, onFrame } from './core/index.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
 import { Ripple, useImpulse, type Impulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
@@ -68,6 +69,12 @@ export interface SourceToastStackProps {
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const openToastStack: symbol[] = [];
+const sourceButtonClass =
+  'mp-source-toast-button mp:pointer-events-auto mp:absolute mp:top-[18px] mp:right-[10px] mp:grid mp:h-[44px] mp:w-[44px] mp:box-border mp:cursor-pointer mp:place-items-center mp:rounded-full mp:border-0 mp:bg-transparent mp:p-0 mp:text-brand-foreground';
+const sourceTitleClass =
+  'mp-source-toast-title mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[14px] mp:font-bold';
+const sourceDescriptionClass =
+  'mp-source-toast-description mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap mp:text-[12px] mp:font-medium mp:opacity-[0.82]';
 
 /**
  * Form the two flexible sides of the capsule. Each sample is delayed from
@@ -213,6 +220,7 @@ function SourceCapsule({
     <>
       {sourceJoint && (
         <svg
+          data-slot="source-toast-joint"
           className="mp-source-stack-joint"
           viewBox={`0 0 ${width} 80`}
           aria-hidden="true"
@@ -228,7 +236,13 @@ function SourceCapsule({
           </g>
         </svg>
       )}
-      <svg className="mp-source-toast-art" viewBox={`0 0 ${width} 80`} aria-hidden="true" focusable="false">
+      <svg
+        data-slot="source-toast-art"
+        className="mp-source-toast-art"
+        viewBox={`0 0 ${width} 80`}
+        aria-hidden="true"
+        focusable="false"
+      >
         <g fill="var(--mp-accent)">
           {bridge ? (
             <FilletPaint
@@ -248,6 +262,7 @@ function SourceCapsule({
         </g>
       </svg>
       <span
+        data-slot="source-toast-hover-area"
         className="mp-source-toast-hover-area"
         aria-hidden="true"
         style={{
@@ -324,8 +339,12 @@ function SingleSourceToast({
 
   return (
     <div
+      data-slot="source-toast"
       ref={root}
-      className={['mp-source-toast', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-source-toast mp:pointer-events-none mp:relative mp:h-[80px] mp:w-full mp:min-w-0 mp:max-w-[430px] mp:box-border mp:font-sans mp:text-brand-foreground',
+        className,
+      )}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       data-state={isOpen ? 'open' : 'closed'}
@@ -344,21 +363,27 @@ function SingleSourceToast({
       {ripple && pulse.active && <Ripple pulse={pulse} />}
       <SourceCapsule width={width} progress={progress} pulse={pulse} interactive={isOpen} />
       <div
-        className="mp-source-toast-content"
+        data-slot="source-toast-content"
+        className="mp-source-toast-content mp:pointer-events-none mp:flex mp:min-w-0 mp:flex-col mp:gap-[3px] mp:leading-[1.2]"
         aria-hidden="true"
         style={{ left: `calc(${capsuleEdge(progress)} + 15px)`, right: 62 }}
       >
-        <span className="mp-source-toast-title" style={{ opacity: titleOpacity }}>
+        <span data-slot="source-toast-title" className={sourceTitleClass} style={{ opacity: titleOpacity }}>
           {title}
         </span>
         {description && (
-          <span className="mp-source-toast-description" style={{ opacity: descriptionOpacity }}>
+          <span
+            data-slot="source-toast-description"
+            className={sourceDescriptionClass}
+            style={{ opacity: descriptionOpacity }}
+          >
             {description}
           </span>
         )}
       </div>
       <button
-        className="mp-source-toast-button"
+        data-slot="source-toast-trigger"
+        className={sourceButtonClass}
         type="button"
         aria-label={isOpen ? dismissLabel : sourceLabel}
         aria-expanded={isOpen}
@@ -367,7 +392,14 @@ function SingleSourceToast({
       >
         {isOpen ? <Icon name="x" size={20} /> : <Icon name="bell" size={20} />}
       </button>
-      <span id={contentId} className="mp-source-toast-sr" role="status" aria-live="polite" aria-atomic="true">
+      <span
+        data-slot="source-toast-announcement"
+        id={contentId}
+        className="mp-source-toast-sr mp:sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {isOpen && (
           <span key={revision}>
             {title}
@@ -518,6 +550,7 @@ function StackToastRow({
   };
   return (
     <li
+      data-slot="source-toast-item"
       ref={root}
       className="mp-source-stack-row"
       data-state={present ? 'open' : 'closing'}
@@ -552,18 +585,29 @@ function StackToastRow({
         interactive={present && progress > 0.45}
       />
       <div
-        className="mp-source-stack-content"
+        data-slot="source-toast-content"
+        className="mp-source-stack-content mp:pointer-events-none mp:flex mp:min-w-0 mp:items-center mp:gap-[6px] mp:leading-[1.25]"
         style={{ left: `calc(${capsuleEdge(progress)} + 18px)`, right: 56, opacity: contentOpacity }}
       >
         {item.tone === 'success' && <Icon name="check" size={16} />}
         {item.tone === 'warning' && <Icon name="triangle-alert" size={16} />}
         {item.tone === 'danger' && <Icon name="circle-x" size={16} />}
-        <div className="mp-source-stack-copy">
-          <span className="mp-source-toast-title">{item.title}</span>
-          {item.description && <span className="mp-source-toast-description">{item.description}</span>}
+        <div
+          data-slot="source-toast-copy"
+          className="mp-source-stack-copy mp:flex mp:min-w-0 mp:flex-1 mp:flex-col mp:items-start mp:gap-[3px]"
+        >
+          <span data-slot="source-toast-title" className={sourceTitleClass}>
+            {item.title}
+          </span>
+          {item.description && (
+            <span data-slot="source-toast-description" className={sourceDescriptionClass}>
+              {item.description}
+            </span>
+          )}
         </div>
         {item.action && (
           <button
+            data-slot="source-toast-action"
             type="button"
             className="mp-source-stack-action"
             tabIndex={present ? undefined : -1}
@@ -578,8 +622,9 @@ function StackToastRow({
         )}
       </div>
       <button
+        data-slot="source-toast-close"
         type="button"
-        className="mp-source-toast-button mp-source-stack-close"
+        className={cn(sourceButtonClass, 'mp-source-stack-close')}
         aria-label={item.dismissLabel ?? `${dismissLabel}: ${item.title}`}
         tabIndex={present ? undefined : -1}
         style={{ opacity: contentOpacity, pointerEvents: present && progress > 0.45 ? 'auto' : 'none' }}
@@ -716,8 +761,12 @@ function SourceToastStack({
   const height = Math.max(stackBase, animatedHeight);
   return (
     <div
+      data-slot="source-toast-stack"
       ref={root}
-      className={['mp-source-toast-stack', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-source-toast-stack mp:pointer-events-none mp:relative mp:w-full mp:min-w-0 mp:max-w-[430px] mp:box-border mp:font-sans mp:text-brand-foreground',
+        className,
+      )}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       data-placement={direction}
       data-visible-count={visibleItems.length}
@@ -739,8 +788,8 @@ function SourceToastStack({
       }}
     >
       {ripple && pulse.active && <Ripple pulse={pulse} />}
-      <ToastAnnouncements items={visibleItems} className="mp-source-toast-sr" />
-      <ol id={listId} className="mp-source-stack-list" aria-label={label}>
+      <ToastAnnouncements items={visibleItems} className="mp-source-toast-sr mp:sr-only" />
+      <ol data-slot="source-toast-list" id={listId} className="mp-source-stack-list" aria-label={label}>
         {rows.map((row) => (
           <StackToastRow
             key={row.item.id}
@@ -756,11 +805,18 @@ function SourceToastStack({
           />
         ))}
       </ol>
-      <svg className="mp-source-stack-source-paint" viewBox="0 0 64 80" aria-hidden="true" focusable="false">
+      <svg
+        data-slot="source-toast-source-paint"
+        className="mp-source-stack-source-paint"
+        viewBox="0 0 64 80"
+        aria-hidden="true"
+        focusable="false"
+      >
         <circle cx="32" cy="40" r="22" fill="var(--mp-accent)" />
       </svg>
       {hasItems && (
         <button
+          data-slot="source-toast-clear"
           ref={clear}
           type="button"
           className="mp-source-stack-clear"
@@ -784,15 +840,14 @@ function SourceToastStack({
         </button>
       )}
       <button
+        data-slot="source-toast-trigger"
         ref={source}
         type="button"
-        className={[
-          'mp-source-toast-button',
+        className={cn(
+          sourceButtonClass,
           'mp-source-stack-source',
           !hasItems && onSourcePress && 'mp-source-stack-source--labeled',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        )}
         aria-label={sourceLabel}
         aria-disabled={hasItems || onSourcePress ? undefined : 'true'}
         aria-expanded={hasItems}
@@ -819,21 +874,33 @@ function SourceToastStack({
           nearest?.querySelector<HTMLButtonElement>('.mp-source-stack-close')?.focus();
         }}
       >
-        {!hasItems && onSourcePress && <span className="mp-source-stack-source-label">{sourceLabel}</span>}
+        {!hasItems && onSourcePress && (
+          <span data-slot="source-toast-source-label" className="mp-source-stack-source-label">
+            {sourceLabel}
+          </span>
+        )}
         <Icon name="bell" size={20} />
       </button>
       {hasItems && (
-        <span className="mp-source-stack-count" aria-hidden="true">
+        <span data-slot="source-toast-count" className="mp-source-stack-count" aria-hidden="true">
           {items.length > 99 ? '99+' : items.length}
         </span>
       )}
       {hasItems && (
-        <span id={countId} className="mp-source-toast-sr">
+        <span
+          data-slot="source-toast-accessible-count"
+          id={countId}
+          className="mp-source-toast-sr mp:sr-only"
+        >
           {countLabel(items.length)}
         </span>
       )}
       {pending > 0 && (
-        <span id={pendingId} className="mp-source-toast-sr">
+        <span
+          data-slot="source-toast-accessible-pending"
+          id={pendingId}
+          className="mp-source-toast-sr mp:sr-only"
+        >
           {pendingLabel(pending)}
         </span>
       )}

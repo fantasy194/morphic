@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { createSpring, type SpringController } from './core/index.js';
 import { useMotion } from './motion.js';
+import { cn } from './lib/utils.js';
 
 /**
  * A formatted number whose individual digits roll when the value changes.
@@ -208,15 +209,25 @@ function DigitWheel({ digit, glyphs, direction, delay }: DigitWheelProps) {
       : 0;
 
   return (
-    <span className="mp-rolling-digit">
-      <span className="mp-rolling-measure">
+    <span
+      className="mp-rolling-digit mp:relative mp:inline-block mp:h-[1em] mp:leading-none mp:align-[-0.06em]"
+      data-slot="rolling-number-digit"
+    >
+      <span
+        data-slot="rolling-number-measure"
+        className="mp-rolling-measure mp:inline-grid mp:invisible mp:h-[1em] mp:leading-[1em] mp:select-none"
+      >
         {glyphs.map((glyph, index) => (
           <span key={index}>{glyph}</span>
         ))}
       </span>
-      <span className="mp-rolling-viewport">
+      <span
+        data-slot="rolling-number-viewport"
+        className="mp-rolling-viewport mp:absolute mp:inset-0 mp:overflow-hidden"
+      >
         <span
-          className="mp-rolling-track"
+          data-slot="rolling-number-track"
+          className="mp-rolling-track mp:block mp:absolute mp:text-center mp:leading-[1em]"
           style={{
             transform: `translateY(-${1 + offset}em)`,
             filter: blur > 0.0005 ? `blur(${blur.toFixed(4)}em)` : undefined,
@@ -317,13 +328,24 @@ export function RollingNumber({
     );
 
   return (
-    <span {...spanProps} className={['mp-rolling-number', className].filter(Boolean).join(' ')}>
-      <span className="mp-rolling-sr">
+    <span
+      data-slot="rolling-number"
+      {...spanProps}
+      className={cn(
+        'mp-rolling-number mp:inline-block mp:relative mp:font-number mp:whitespace-nowrap',
+        className,
+      )}
+    >
+      <span className="mp-rolling-sr" data-slot="rolling-number-accessible">
         {prefix}
         {formatted}
         {suffix}
       </span>
-      <span className="mp-rolling-visual" aria-hidden="true">
+      <span
+        data-slot="rolling-number-visual"
+        className="mp-rolling-visual mp:inline mp:select-none"
+        aria-hidden="true"
+      >
         {prefix}
         {firstDigit < 0 ? (
           tokens.map(renderToken)
@@ -331,7 +353,11 @@ export function RollingNumber({
           <>
             {tokens.slice(0, groupStart).map(renderToken)}
             <span className="mp-rolling-bidi-marker">{glyphs[0]}</span>
-            <span className="mp-rolling-digits" dir="ltr">
+            <span
+              data-slot="rolling-number-digits"
+              className="mp-rolling-digits mp:inline-flex mp:items-baseline"
+              dir="ltr"
+            >
               {tokens.slice(groupStart, groupEnd + 1).map(renderToken)}
             </span>
             <span className="mp-rolling-bidi-marker">{glyphs[0]}</span>
@@ -340,7 +366,7 @@ export function RollingNumber({
         )}
         {suffix}
       </span>
-      <span className="mp-rolling-selectable" aria-hidden="true">
+      <span data-slot="rolling-number-selectable" className="mp-rolling-selectable" aria-hidden="true">
         {prefix}
         {formatted}
         {suffix}

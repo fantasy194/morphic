@@ -42,11 +42,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     ['empty', 'Empty', '空状态'],
   ];
   return (
-    <div style={{ display: 'grid', gap: 10, width: '100%' }}>
+    <div className="mp:grid mp:gap-2.5 mp:w-full">
       <div
         role="group"
         aria-label={zh ? '模拟状态' : 'Simulated state'}
-        style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+        className="mp:flex mp:gap-1.5 mp:flex-wrap"
       >
         {modes.map(([value, en, cn]) => (
           <Button

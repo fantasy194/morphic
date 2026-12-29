@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MorphicChart, type MorphicChartPoint, type MorphicChartRange } from '../../src/chart.js';
-import '../../src/tokens.css';
-import '../../src/chart.css';
+import '@fantasy194/morphic/styles.css';
 
 const data: MorphicChartPoint[] = [
   { id: 'a', label: 'Mon', values: { tasks: -2 } },

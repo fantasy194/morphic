@@ -9,13 +9,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const name = zh ? '云丘工作室' : 'Cloud Hill Studio';
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: '100%' }}>
+    <div className="mp:grid mp:gap-4 mp:max-w-full">
       <Avatar
         name={name}
         src={artwork}
         label={name}
         secondary={zh ? '视觉设计' : 'Visual design'}
-        trailing={<span style={{ color: 'var(--mp-muted)', fontSize: 12 }}>{zh ? '团队' : 'Team'}</span>}
+        trailing={<span className="mp:text-muted-foreground mp:text-caption">{zh ? '团队' : 'Team'}</span>}
       />
       <Avatar name={zh ? '林' : 'Lena'} label={zh ? '林' : 'Lena'} secondary={zh ? '没有图片' : 'No image'} />
       <Dialog
@@ -28,7 +28,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           alt={name}
           width="160"
           height="160"
-          style={{ maxWidth: '100%', borderRadius: '22%' }}
+          className="mp:max-w-full"
+          style={{ borderRadius: '22%' }}
         />
       </Dialog>
     </div>

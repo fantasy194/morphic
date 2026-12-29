@@ -52,7 +52,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   }
 
   return (
-    <div style={{ width: 'min(100%, 420px)', display: 'grid', gap: 12 }} aria-busy={phase === 'working'}>
+    <div className="mp:w-full mp:max-w-105 mp:grid mp:gap-3" aria-busy={phase === 'working'}>
       <Input
         label={zh ? '项目名称' : 'Project name'}
         name="project"
@@ -80,7 +80,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           icon: <Icon name="sparkles" size={18} />,
         }}
       />
-      <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-y-0 mp:gap-x-4 mp:flex-wrap">
         <Switch label={zh ? '接受建议' : 'Accept proposal'} checked={accept} onCheckedChange={setAccept} />
         <Switch
           label={zh ? '模拟失败' : 'Simulate failure'}
@@ -91,7 +91,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <div
         role="status"
         aria-live="polite"
-        style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}
+        className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere"
       >
         {phase === 'working' && (zh ? '正在生成建议…' : 'Generating a suggestion…')}
         {phase === 'error' && (zh ? '未能生成建议，请重试。' : 'Could not generate a suggestion. Try again.')}

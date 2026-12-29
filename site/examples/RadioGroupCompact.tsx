@@ -6,7 +6,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [segmented, setSegmented] = useState(true);
 
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 16 }}>
+    <div className="mp:grid mp:w-full mp:gap-4">
       <Switch
         size="compact"
         label={zh ? '分段显示' : 'Show as segments'}

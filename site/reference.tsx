@@ -50,6 +50,9 @@ const slowable = new Set([
   'InputActions',
   'InputLoading',
   'InputCompact',
+  'InputGroup',
+  'ButtonVariants',
+  'MorphicProvider',
   'FluidSearch',
   'LiquidTokens',
   'MagneticStepper',
@@ -235,7 +238,12 @@ function Directory() {
     <div className="directory">
       <header className="page-heading">
         <h1>{t('Components', '组件')}</h1>
-        {searchField}
+        <div className="site:flex site:min-w-0 site:flex-wrap site:items-center site:gap-x-6 site:gap-y-3">
+          <Link variant="plain" href="#/showcase/studio" endIcon={<Icon name="arrow-right" size={16} />}>
+            {t('Component studio', '组件工作台')}
+          </Link>
+          {searchField}
+        </div>
       </header>
       {families.length > 0 && (
         <section className="collections" aria-label={t('Collections', '组件系列')}>
@@ -454,6 +462,7 @@ export function Components({ current }: { current: Entry }) {
             items={[
               { value: 'example', label: t('Example', '示例代码') },
               { value: 'api', label: 'API' },
+              { value: 'registry', label: t('Install', '安装') },
             ]}
           />
           <Link
@@ -467,7 +476,7 @@ export function Components({ current }: { current: Entry }) {
           </Link>
         </div>
         <Suspense fallback={<Skeleton shape="rect" style={{ width: '100%', height: 220 }} />}>
-          {mode === 'example' ? <ExampleCode file={file} /> : <ApiCode name={apiName} />}
+          {mode === 'api' ? <ApiCode name={apiName} /> : <ExampleCode file={file} install={mode === 'registry'} />}
         </Suspense>
         <div className="next-prev">
           <Link

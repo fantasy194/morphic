@@ -1,23 +1,13 @@
 .mixes {
-  position: relative;
-  isolation: isolate;
-  display: grid;
   grid-template-columns: 35% 1fr;
   font: 600 1rem/1.4 var(--mp-font);
-  color: var(--mp-text);
-  overflow: clip;
 }
 .mix-options,
 .mix-detail {
   padding: clamp(20px, 3.2vw, 44px);
-  min-width: 0;
 }
 .mix-options {
-  display: flex;
-  flex-direction: column;
-  background: var(--mp-surface);
   border-radius: 24px 0 0 24px;
-  gap: 8px;
 }
 .mix-options .mp-button {
   min-width: 0;
@@ -39,10 +29,7 @@
   background: var(--mp-panel);
 }
 .mix-thumb {
-  display: grid;
-  place-items: center;
   width: 58px;
-  flex-shrink: 0;
   aspect-ratio: 1;
 }
 .mix-disc {
@@ -71,23 +58,11 @@
   border-radius: 15%;
 }
 .mix-header {
-  display: grid;
   grid-template-columns: min(36%, 178px) 1fr;
-  align-items: center;
   gap: clamp(16px, 3.2vw, 42px);
-  margin-bottom: 26px;
 }
 .mix-header .mix-cover {
   z-index: 3;
-}
-.mix-meta {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 3px 16px;
-}
-.mix-count {
-  white-space: nowrap;
 }
 .mix-header h2 {
   margin: 6px 0 15px;
@@ -111,11 +86,7 @@
   color: var(--mp-text);
 }
 .mix-track {
-  display: grid;
   grid-template-columns: 36px 1fr auto;
-  align-items: center;
-  min-height: 48px;
-  border-top: 1px solid var(--mp-line);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }

@@ -11,6 +11,7 @@ import {
   type Ref,
 } from 'react';
 import { useMotion } from './motion.js';
+import { cn } from './lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 type Edges = { top: boolean; bottom: boolean; start: boolean; end: boolean };
@@ -163,15 +164,20 @@ export function ScrollEdges({
 
   return (
     <div
+      data-slot="scroll-edges"
       ref={overlay}
-      className={['mp-scroll-area__edges', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-scroll-area__edges mp:pointer-events-none mp:absolute mp:inset-0 mp:z-[2]',
+        className,
+      )}
       aria-hidden="true"
       data-mp-reduced={motion.reducedMotion || undefined}
     >
       {(['top', 'bottom', 'start', 'end'] as const).map((edge) => (
         <span
           key={edge}
-          className={`mp-scroll-area__edge mp-scroll-area__edge--${edge}`}
+          data-slot="scroll-edge"
+          className={`mp-scroll-area__edge mp-scroll-area__edge--${edge} mp:absolute mp:opacity-0`}
           data-visible={edges[edge]}
         />
       ))}
@@ -236,29 +242,48 @@ export function ScrollArea({
   const { className: viewportClassName, tabIndex = 0, ...restViewport } = viewportProps ?? {};
   return (
     <div
+      data-slot="scroll-area"
       {...props}
       ref={root}
       data-mp-reduced={motion.reducedMotion || undefined}
-      className={['mp-scroll-area', className].filter(Boolean).join(' ')}
+      className={cn('mp-scroll-area mp:relative mp:box-border mp:flex mp:min-h-0 mp:min-w-0', className)}
     >
       <div
+        data-slot="scroll-area-viewport"
         {...restViewport}
         ref={captureViewport}
-        className={['mp-scroll-area__viewport', viewportClassName].filter(Boolean).join(' ')}
+        className={cn(
+          'mp-scroll-area__viewport mp:min-h-0 mp:min-w-0 mp:flex-[1_1_auto] mp:overflow-auto mp:overscroll-contain',
+          viewportClassName,
+        )}
         role="region"
         aria-label={label}
         tabIndex={tabIndex}
         data-orientation={orientation}
       >
-        <div className="mp-scroll-area__content" data-orientation={orientation}>
+        <div
+          data-slot="scroll-area-content"
+          className="mp-scroll-area__content mp:flex mp:min-h-full mp:min-w-full mp:flex-col"
+          data-orientation={orientation}
+        >
           {header != null && (
-            <div ref={setHead} className="mp-scroll-area__header">
+            <div
+              data-slot="scroll-area-header"
+              ref={setHead}
+              className="mp-scroll-area__header mp:sticky mp:top-0 mp:z-[1] mp:flex-none mp:bg-card"
+            >
               {header}
             </div>
           )}
-          <div className="mp-scroll-area__body">{children}</div>
+          <div data-slot="scroll-area-body" className="mp-scroll-area__body mp:min-w-0 mp:flex-[1_0_auto]">
+            {children}
+          </div>
           {footer != null && (
-            <div ref={setFoot} className="mp-scroll-area__footer">
+            <div
+              data-slot="scroll-area-footer"
+              ref={setFoot}
+              className="mp-scroll-area__footer mp:sticky mp:bottom-0 mp:z-[1] mp:flex-none mp:bg-card"
+            >
               {footer}
             </div>
           )}

@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { useMotion, useSpring } from './motion.js';
 import { ActivityProvider } from './activity.js';
+import { cn } from './lib/utils.js';
 
 type PaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'id'>;
 type SecondaryPaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'>;
@@ -303,9 +304,10 @@ export function SplitPane({
   };
   return (
     <div
+      data-slot="split-pane"
       {...props}
       ref={root}
-      className={['mp-split-pane', className].filter(Boolean).join(' ')}
+      className={cn('mp-split-pane mp:grid mp:box-border mp:min-h-0 mp:min-w-0', className)}
       data-orientation={orientation}
       data-mp-reduced={motion.reducedMotion || undefined}
       data-single={!hasSecondary || undefined}
@@ -314,6 +316,7 @@ export function SplitPane({
       style={rootStyle}
     >
       <div
+        data-slot="split-pane-primary"
         {...restPrimary}
         ref={primaryPane}
         id={primaryId}
@@ -323,16 +326,15 @@ export function SplitPane({
         }
         tabIndex={restPrimary.tabIndex ?? -1}
         hidden={showingSecondary && current === 0 && !transitioning}
-        className={['mp-split-pane__pane', 'mp-split-pane__primary', primaryClassName]
-          .filter(Boolean)
-          .join(' ')}
+        className={cn('mp-split-pane__pane mp-split-pane__primary mp:min-h-0 mp:min-w-0', primaryClassName)}
       >
         {primary}
       </div>
       {hasSecondary && (
         <div
+          data-slot="split-pane-handle"
           ref={handle}
-          className="mp-split-pane__handle"
+          className="mp-split-pane__handle mp:relative mp:flex mp:h-full mp:min-h-0 mp:w-full mp:min-w-0 mp:cursor-col-resize mp:touch-none mp:select-none mp:items-center mp:justify-center mp:overflow-clip"
           role="separator"
           tabIndex={disabled || !interactive ? -1 : 0}
           aria-hidden={!interactive || undefined}
@@ -373,17 +375,28 @@ export function SplitPane({
           }}
           onKeyDown={onKeyDown}
         >
-          <span ref={handleMeasure} className="mp-split-pane__measure" aria-hidden="true" />
-          <span className="mp-split-pane__line" aria-hidden="true" />
+          <span
+            data-slot="split-pane-measure"
+            ref={handleMeasure}
+            className="mp-split-pane__measure mp:pointer-events-none mp:invisible mp:absolute"
+            aria-hidden="true"
+          />
+          <span
+            data-slot="split-pane-line"
+            className="mp-split-pane__line mp:h-full mp:w-[2px] mp:bg-[var(--mp-line)]"
+            aria-hidden="true"
+          />
         </div>
       )}
       {hasSecondary && (
         <div
-          className="mp-split-pane__detail"
+          data-slot="split-pane-detail"
+          className="mp-split-pane__detail mp:min-h-0 mp:min-w-0"
           data-transitioning={transitioning || undefined}
           data-inactive={!interactive || undefined}
         >
           <div
+            data-slot="split-pane-secondary"
             {...restSecondary}
             ref={secondaryPane}
             style={detailStyle}
@@ -393,7 +406,7 @@ export function SplitPane({
               if (showingSecondary && transitioning) setFocusedWhileOpening(true);
               onSecondaryFocusCapture?.(event);
             }}
-            className={['mp-split-pane__pane', secondaryClassName].filter(Boolean).join(' ')}
+            className={cn('mp-split-pane__pane mp:min-h-0 mp:min-w-0', secondaryClassName)}
           >
             <ActivityProvider active={showingSecondary}>{secondary}</ActivityProvider>
           </div>

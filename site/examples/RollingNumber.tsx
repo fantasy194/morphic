@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale === 'zh';
   const [count, setCount] = useState(10240);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <div className="mp:flex mp:items-center mp:gap-3.5">
       <Button
         variant="secondary"
         iconLabel={zh ? '减去 125' : 'Subtract 125'}
@@ -13,7 +13,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         <Icon name="minus" size={18} />
       </Button>
-      <output style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 700 }}>
+      <output className="mp:font-bold" style={{ fontSize: 'clamp(26px, 4vw, 38px)' }}>
         <RollingNumber value={count} stagger={32} />
       </output>
       <Button

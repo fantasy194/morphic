@@ -1,24 +1,10 @@
 .mp-data-cell {
   --mp-cell-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
   --mp-cell-shape: 0;
-  display: block;
-  min-width: 0;
-  color: var(--mp-text);
-  font-family: var(--mp-font);
-  font-size: 0.875rem;
 }
 
 .mp-data-cell[data-mp-reduced] {
   --mp-cell-feedback: 0;
-}
-
-.mp-data-cell__control {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 38px;
 }
 
 .mp-data-cell__surface {
@@ -45,29 +31,12 @@
 
 .mp-data-cell__value,
 .mp-data-cell__input {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline: 6px;
-  color: inherit;
   font: inherit;
   line-height: 1.25;
 }
 
-.mp-data-cell__value {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .mp-data-cell__input {
-  display: block;
-  width: 0;
-  height: 34px;
-  margin: 0;
-  border: 0;
   border-radius: calc(10px * var(--mp-corner-scale, 0.6667));
-  background: transparent;
   caret-color: var(--mp-field-ink, var(--mp-focus));
 }
 
@@ -90,20 +59,7 @@
 }
 
 .mp-data-cell__action {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  flex: 0 0 32px;
-  place-items: center;
-  width: 32px;
-  height: 34px;
-  margin: 0;
-  padding: 0;
-  border: 0;
   border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
-  color: var(--mp-muted);
-  background: transparent;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -168,28 +124,8 @@
   opacity: 0.48;
 }
 
-.mp-data-cell__message {
-  display: block;
-  padding: 2px 6px 4px;
-  color: var(--mp-muted);
-  font-size: 0.75rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
 .mp-data-cell__error {
   color: var(--mp-danger);
-}
-
-.mp-data-cell__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 @supports (corner-shape: superellipse(1)) {

@@ -5,7 +5,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [estimate, setEstimate] = useState(8);
   return (
-    <div style={{ width: 'min(100%, 290px)' }}>
+    <div className="mp:w-full mp:max-w-72.5">
       <MagneticStepper
         label={zh ? '预估工时' : 'Estimate'}
         value={estimate}

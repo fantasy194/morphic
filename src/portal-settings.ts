@@ -3,6 +3,9 @@ import * as React from 'react';
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 const tokens = [
+  '--mp-corner-k',
+  '--mp-corner-scale',
+  '--mp-radius',
   '--mp-font',
   '--mp-heading-font',
   '--mp-control-font',
@@ -109,6 +112,7 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
       typeof window.matchMedia === 'function'
         ? [
             window.matchMedia('(prefers-reduced-motion: reduce)'),
+            window.matchMedia('(prefers-color-scheme: dark)'),
             window.matchMedia('(forced-colors: active)'),
           ]
         : [];

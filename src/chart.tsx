@@ -1,5 +1,6 @@
 'use client';
 
+import { cva, type VariantProps } from 'class-variance-authority';
 import {
   useEffect,
   useId,
@@ -15,6 +16,7 @@ import { useSpring } from './motion.js';
 import { Icon } from './icon.js';
 import { Slider } from './slider.js';
 import { Tooltip } from './tooltip.js';
+import { cn } from './lib/utils.js';
 import { chartAxisTicks } from './chart-axis.js';
 import {
   chartIndexAtPosition,
@@ -61,12 +63,19 @@ export interface MorphicChartMessages {
   rangePreview: string;
 }
 
+const chartVariants = cva('mp-chart', {
+  variants: {
+    variant: { line: 'mp-chart--line', bar: 'mp-chart--bar', sparkline: 'mp-chart--sparkline' },
+  },
+  defaultVariants: { variant: 'line' },
+});
+
 export interface MorphicChartProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
   label: string;
   points: readonly MorphicChartPoint[];
   series: readonly MorphicChartSeries[];
   /** Line, grouped zero-baseline bars, or a compact trend. */
-  variant?: 'line' | 'bar' | 'sparkline';
+  variant?: NonNullable<VariantProps<typeof chartVariants>['variant']>;
   /** Stack bar series separately above and below zero. Ignored for other variants. */
   stacked?: boolean;
   unit?: string;
@@ -350,34 +359,58 @@ export function MorphicChart({
 
   return (
     <section
+      data-slot="chart"
       {...props}
       aria-label={label}
       style={{ ...style, '--mp-chart-edge': `${axisMeasurement?.edge ?? 14}px` } as CSSProperties}
-      className={['mp-chart', `mp-chart--${variant}`, className].filter(Boolean).join(' ')}
+      className={cn(
+        chartVariants({ variant }),
+        'mp:min-w-0 mp:w-full mp:text-foreground mp:[font:inherit]',
+        className,
+      )}
     >
       {series.length > 1 && (
-        <ul className="mp-chart-legend" aria-label={label}>
+        <ul
+          data-slot="chart-legend"
+          className="mp-chart-legend mp:flex mp:flex-wrap mp:gap-x-[18px] mp:gap-y-[6px] mp:p-0 mp:mt-0 mp:mb-[12px] mp:mx-0 mp:list-none mp:text-muted-foreground mp:text-[12px]"
+          aria-label={label}
+        >
           {series.map((item, index) => (
             <li
               key={item.id}
+              data-slot="chart-legend-item"
+              className="mp:inline-flex mp:items-center mp:gap-[6px]"
               style={
                 {
                   '--mp-chart-series': seriesColor(item, index),
                 } as CSSProperties
               }
             >
-              <span className={`mp-chart-legend-mark mp-chart-pattern-${index % 4}`} aria-hidden="true" />
+              <span
+                data-slot="chart-legend-mark"
+                className={`mp-chart-legend-mark mp-chart-pattern-${index % 4}`}
+                aria-hidden="true"
+              />
               {item.label}
             </li>
           ))}
         </ul>
       )}
       {layout.empty ? (
-        <div className="mp-chart-empty">{text.empty}</div>
+        <div
+          data-slot="chart-empty"
+          className="mp-chart-empty mp:grid mp:place-items-center mp:min-h-[var(--mp-chart-height)] mp:p-[12px] mp:text-muted-foreground mp:bg-secondary mp:[border:1px_solid_var(--mp-line)] mp:rounded-[10px] mp:text-[13px] mp:text-center"
+        >
+          {text.empty}
+        </div>
       ) : (
         <>
-          <div className="mp-chart-readout" aria-hidden="true">
-            <strong>{active?.label}</strong>
+          <div
+            data-slot="chart-readout"
+            className="mp-chart-readout mp:flex mp:flex-wrap mp:items-baseline mp:gap-x-[12px] mp:gap-y-[4px] mp:min-h-[2.3em] mp:text-muted-foreground mp:text-[12px] mp:leading-[1.45]"
+            aria-hidden="true"
+          >
+            <strong className="mp:text-foreground mp:text-[13px]">{active?.label}</strong>
             <span>
               {series
                 .map(
@@ -387,9 +420,13 @@ export function MorphicChart({
                 .join(' · ')}
             </span>
           </div>
-          <div className="mp-chart-area">
+          <div data-slot="chart-area" className="mp-chart-area mp:grid mp:gap-x-[12px] mp:min-w-0">
             {variant !== 'sparkline' && (
-              <div className="mp-chart-scale" aria-hidden="true">
+              <div
+                data-slot="chart-scale"
+                className="mp-chart-scale mp:grid mp:[place-items:start_end] mp:w-max mp:max-w-[6rem] mp:min-w-[2.5rem] mp:h-[var(--mp-chart-height)] mp:text-muted-foreground mp:text-[11px] mp:text-end mp:font-number mp:tabular-nums"
+                aria-hidden="true"
+              >
                 {[...tickLabels].reverse().map((tick) => (
                   <Tooltip
                     key={`${tick.overflow}:${tick.value}`}
@@ -398,7 +435,8 @@ export function MorphicChart({
                     side="right"
                   >
                     <span
-                      className="mp-chart-scale-tick"
+                      data-slot="chart-scale-tick"
+                      className="mp-chart-scale-tick mp:relative mp:min-w-0 mp:max-w-full mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
                       data-chart-tick={`${tick.overflow}:${tick.value}`}
                       style={{ top: `${tick.y / 1.8}%` }}
                     >
@@ -410,7 +448,8 @@ export function MorphicChart({
             )}
             <div
               ref={plotRef}
-              className="mp-chart-plot"
+              data-slot="chart-plot"
+              className="mp-chart-plot mp:relative mp:min-w-0 mp:h-[var(--mp-chart-height)] mp:[touch-action:pan-y] mp:[outline:none]"
               role={points.length > 1 ? 'slider' : canSelectPoint ? 'button' : undefined}
               tabIndex={points.length > 1 || canSelectPoint ? 0 : undefined}
               aria-label={
@@ -613,7 +652,14 @@ export function MorphicChart({
                   />
                 </>
               )}
-              <svg viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <svg
+                data-slot="chart-graphic"
+                className="mp:block mp:relative mp:z-[1] mp:w-full mp:h-full mp:overflow-visible"
+                viewBox="0 0 1000 180"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
                 {variant === 'bar' && stacked && layout.stacks && (
                   <defs>
                     {layout.stacks.map((stack, index) => {
@@ -791,7 +837,12 @@ export function MorphicChart({
               })}
             </div>
             {variant !== 'sparkline' && (
-              <div ref={axisRef} className="mp-chart-axis" aria-hidden="true">
+              <div
+                ref={axisRef}
+                data-slot="chart-axis"
+                className="mp-chart-axis mp:relative mp:h-[1.4em] mp:text-muted-foreground mp:text-[11px] mp:leading-[1.4]"
+                aria-hidden="true"
+              >
                 {axisIndices.map((index) => {
                   const position = layout.x(index) / 10;
                   const edge = 2 * Math.min(position, 100 - position);
@@ -805,7 +856,12 @@ export function MorphicChart({
                   };
                   return (
                     <Tooltip key={points[index].id} content={points[index].label} overflowOnly>
-                      <span data-chart-index={index} style={placement}>
+                      <span
+                        data-slot="chart-axis-tick"
+                        className="mp:absolute mp:max-w-[30%] mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
+                        data-chart-index={index}
+                        style={placement}
+                      >
                         {points[index].label}
                       </span>
                     </Tooltip>
@@ -817,9 +873,13 @@ export function MorphicChart({
         </>
       )}
       {showRange && (
-        <div className="mp-chart-range">
+        <div data-slot="chart-range" className="mp-chart-range mp:grid mp:gap-[14px] mp:mt-[16px]">
           {dragRangeEnabled && !layout.empty && (
-            <p id={rangeHintId} className="mp-chart-range-hint">
+            <p
+              id={rangeHintId}
+              data-slot="chart-range-hint"
+              className="mp-chart-range-hint mp:m-0 mp:text-muted-foreground mp:text-[12px] mp:leading-[1.4]"
+            >
               {text.dragRangeHint}
             </p>
           )}
@@ -842,26 +902,36 @@ export function MorphicChart({
             onValueChange={(end) => changeRange(selected.start, end)}
           />
           {preview && (
-            <p className="mp-chart-range-preview-label" aria-hidden="true">
+            <p
+              data-slot="chart-range-preview"
+              className="mp-chart-range-preview-label mp:m-0 mp:text-[12px] mp:leading-[1.4] mp:text-foreground mp:font-[600]"
+              aria-hidden="true"
+            >
               {text.rangePreview}: {points[preview.start].label} – {points[preview.end].label}
             </p>
           )}
         </div>
       )}
       {selectionEnabled && points.length > 0 && (
-        <div className="mp-chart-selection-info">
+        <div
+          data-slot="chart-selection-info"
+          className="mp-chart-selection-info mp:grid mp:gap-[3px] mp:mt-[14px] mp:text-muted-foreground mp:text-[12px] mp:leading-[1.4]"
+        >
           {canSelectPoint && <p id={hintId}>{text.selectHint}</p>}
           <p role="status" aria-atomic="true">
             {acceptedPoint ? `${text.selected}: ${acceptedPoint.label}` : text.noSelection}
           </p>
         </div>
       )}
-      <details className="mp-chart-table">
+      <details
+        data-slot="chart-table"
+        className="mp-chart-table mp:mt-[14px] mp:text-muted-foreground mp:text-[12px]"
+      >
         <summary>
           <Icon name="chevron-right" size={16} />
           {text.table}
         </summary>
-        <div className="mp-chart-table-scroll">
+        <div data-slot="chart-table-scroll" className="mp-chart-table-scroll mp:overflow-x-auto mp:mt-[10px]">
           <table>
             <caption>{label}</caption>
             <thead>

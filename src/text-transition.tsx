@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useIntrinsicSize } from './intrinsic-size.js';
 import { useMotion, useSpring } from './motion.js';
+import { cn } from './lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -51,7 +52,8 @@ function TextLayer({
   const softness = Math.max(0, Math.min(1.5, blur / 4));
   return (
     <span
-      className="mp-text-transition__layer"
+      data-slot="text-transition-layer"
+      className="mp-text-transition__layer mp:[grid-area:1/1] mp:block mp:[min-inline-size:0]"
       data-current={active ? '' : undefined}
       aria-hidden={active ? undefined : true}
       style={{
@@ -122,9 +124,13 @@ export const TextTransition = React.forwardRef<HTMLSpanElement, TextTransitionPr
   useIntrinsicSize(rootRef, { children, className, style, reducedMotion, stiffness, damping });
   return (
     <span
+      data-slot="text-transition"
       {...props}
       ref={rootRef}
-      className={['mp-text-transition', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-text-transition mp:inline-grid mp:relative mp:box-content mp:[max-inline-size:100%] mp:[min-inline-size:0] mp:overflow-hidden mp:align-baseline',
+        className,
+      )}
       style={style}
       data-mp-reduced-motion={reducedMotion ? '' : undefined}
     >

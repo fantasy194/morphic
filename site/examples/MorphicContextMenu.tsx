@@ -11,9 +11,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [complete, setComplete] = useState<Record<string, boolean>>({ 'TASK-02': true });
   const [notice, setNotice] = useState('');
   return (
-    <div style={{ width: '100%', maxWidth: 360 }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'start' }}>
-        <caption style={{ paddingBottom: 10, textAlign: 'start', fontWeight: 700, color: 'var(--mp-text)' }}>
+    <div className="mp:w-full mp:max-w-90">
+      <table className="mp:w-full mp:border-collapse mp:text-start">
+        <caption className="mp:pb-2.5 mp:text-start mp:font-bold mp:text-foreground">
           {zh ? '项目任务' : 'Project tasks'}
         </caption>
         <tbody>
@@ -28,7 +28,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               >
                 <td style={{ padding: '11px 8px', fontSize: 14, color: 'var(--mp-text)' }}>
                   {zh ? cn : en}
-                  <div style={{ color: 'var(--mp-muted)', fontSize: 12, marginTop: 3 }}>{id}</div>
+                  <div className="mp:text-muted-foreground mp:text-caption mp:mt-0.75">{id}</div>
                 </td>
                 <td
                   style={{ color: 'var(--mp-muted)', fontSize: 12, textAlign: 'end', whiteSpace: 'nowrap' }}
@@ -61,7 +61,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       </table>
       <p
         aria-live="polite"
-        style={{ minHeight: 18, margin: '10px 0 0', color: 'var(--mp-muted)', fontSize: 12 }}
+        className="mp:min-h-4.5 mp:mt-2.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-muted-foreground mp:text-caption"
       >
         {notice ||
           (zh

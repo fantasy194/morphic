@@ -50,7 +50,7 @@ function ActivityPanel({ zh }: { zh: boolean }) {
           />
         }
       />
-      <p style={{ margin: '14px 0 0', fontSize: 13 }}>
+      <p className="mp:mt-3.5 mp:mr-0 mp:mb-0 mp:ml-0 mp:text-label">
         {zh ? `本地模拟检查：${checks}` : `Simulated checks: ${checks}`}
       </p>
     </Surface>
@@ -63,15 +63,10 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [panelActive, setPanelActive] = useState(true);
   return (
     <div
-      style={{
-        display: 'grid',
-        gap: 12,
-        width: '100%',
-        color: 'var(--mp-text)',
-        fontFamily: 'var(--mp-font, system-ui, sans-serif)',
-      }}
+      className="mp:grid mp:gap-3 mp:w-full mp:text-foreground"
+      style={{ fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="mp:flex mp:flex-wrap mp:gap-2">
         <Button variant="secondary" size="compact" onClick={() => setWorkspaceActive((value) => !value)}>
           <TextTransition>
             {workspaceActive
@@ -94,7 +89,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           <ActivityPanel zh={zh} />
         </ActivityProvider>
       </ActivityProvider>
-      <p style={{ margin: 0, color: 'var(--mp-muted)', fontSize: 12, lineHeight: 1.5 }}>
+      <p className="mp:m-0 mp:text-muted-foreground mp:text-caption mp:leading-normal">
         {zh
           ? '工作区、面板和浏览器标签均处于活动状态时，本地计时才运行；宿主决定如何暂停和恢复工作。'
           : 'The local timer runs while the workspace, panel and browser tab are active. The host decides how work pauses and resumes.'}

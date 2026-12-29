@@ -1,48 +1,10 @@
-.mp-filter-chips {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 8px;
-  min-width: 0;
-  width: 100%;
-  font-family: var(--mp-control-font, var(--mp-font));
-}
-
-.mp-filter-chip-paint {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
 .mp-filter-chip {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 44px;
-  max-width: 100%;
-  min-height: 42px;
-  padding: 0 14px 0 12px;
   border: 1px solid var(--mp-line);
   border-radius: 999px;
-  color: var(--mp-text);
-  background: var(--mp-panel);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -85,13 +47,6 @@
   opacity: 0.8;
 }
 
-.mp-filter-chip-mark {
-  display: inline-flex;
-  flex: 0 0 13px;
-  width: 13px;
-  height: 13px;
-}
-
 .mp-filter-chip-mark svg {
   width: 100%;
   height: 100%;
@@ -102,45 +57,17 @@
   stroke-width: 3;
 }
 
-.mp-filter-chip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Applied filters share the same selection state but expose a remove action. */
 .mp-conditions {
   --mp-condition-pressure: clamp(0, var(--mp-feedback, 1), 1.5);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: 100%;
-  min-width: 0;
-  color: var(--mp-text);
-  font-family: var(--mp-control-font, var(--mp-font));
-  font-size: 0.875rem;
-  line-height: 1.45;
-  text-align: start;
 }
 .mp-conditions * {
   box-sizing: border-box;
 }
 .mp-condition {
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  isolation: isolate;
-  max-width: 100%;
-  min-width: 0;
 }
 .mp-condition button {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 5px 10px 5px 13px;
   border: none;
   border-radius: 15px;
   background: none;
@@ -149,7 +76,6 @@
   font-size: 0.795rem;
   line-height: 1.35;
   font-weight: 620;
-  cursor: pointer;
   touch-action: manipulation;
 }
 .mp-condition button::before {
@@ -167,11 +93,6 @@
 }
 .mp-condition button > * {
   opacity: clamp(0, calc(var(--mp-condition-p) * 2 - 1), 1);
-}
-.mp-condition button span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: start;
 }
 .mp-condition svg {
   flex-shrink: 0;

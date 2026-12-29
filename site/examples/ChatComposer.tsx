@@ -6,12 +6,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<string[]>([]);
   return (
-    <div style={{ width: '100%', maxWidth: 430, display: 'grid', gap: 12 }}>
+    <div className="mp:w-full mp:max-w-107.5 mp:grid mp:gap-3">
       <div
         role="log"
         aria-live="polite"
         aria-label={zh ? '本地消息' : 'Local messages'}
-        style={{ display: 'grid', gap: 6 }}
+        className="mp:grid mp:gap-1.5"
       >
         {messages.map((message, index) => (
           <Surface
@@ -49,7 +49,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         attachLabel={zh ? '添加示例提示词' : 'Add suggested prompt'}
         placeholder={zh ? '输入消息…' : 'Write a message…'}
       />
-      <small style={{ color: 'var(--mp-muted)', lineHeight: 1.4 }}>
+      <small className="mp:text-muted-foreground mp:leading-[1.4]">
         {zh
           ? '消息仅保存在当前示例中。按 Enter 发送，Shift+Enter 换行。'
           : 'Messages stay in this example. Enter sends, Shift+Enter adds a line.'}

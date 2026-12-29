@@ -1,5 +1,6 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
 import {
   forwardRef,
   useEffect,
@@ -12,6 +13,8 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { cva } from 'class-variance-authority';
+import { cn } from './lib/utils.js';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
@@ -24,6 +27,36 @@ import { cornerStyle } from './corners.js';
 import { selectionOutline } from './selection-outline.js';
 import { useRadioState } from './form-state.js';
 import { feedbackKeyboard } from './feedback.js';
+
+const selectionRailVariants = cva(
+  'mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-stretch mp:min-w-0 mp:max-w-full mp:overflow-x-auto mp:gap-[2px] mp:bg-secondary mp:text-muted-foreground mp:font-control mp:align-middle',
+  { variants: { size: { default: 'mp:p-1', compact: 'mp:p-[3px]' } }, defaultVariants: { size: 'default' } },
+);
+
+const selectionItemVariants = cva(
+  'mp:relative mp:z-[1] mp:inline-grid mp:place-items-center mp:box-border mp:flex-[1_0_auto] mp:bg-transparent mp:text-inherit mp:font-control mp:leading-[1.2] mp:font-[600] mp:border-0 mp:cursor-pointer mp:select-none',
+  {
+    variants: {
+      presentation: { segment: 'mp-segment', tab: 'mp-tab' },
+      size: {
+        default: 'mp:min-w-[42px] mp:min-h-[36px] mp:px-[14px] mp:py-0 mp:text-[0.875rem]',
+        compact: 'mp:min-w-[36px] mp:min-h-[26px] mp:px-[10px] mp:py-0 mp:text-[0.8125rem]',
+      },
+    },
+    compoundVariants: [{ presentation: 'tab', class: 'mp:min-h-[42px]' }],
+    defaultVariants: { presentation: 'segment', size: 'default' },
+  },
+);
+
+const tabsVariants = cva('mp-tabs mp:min-w-0 mp:text-foreground mp:font-control', {
+  variants: {
+    orientation: {
+      horizontal: 'mp-tabs--horizontal',
+      vertical: 'mp-tabs--vertical mp:flex mp:flex-wrap mp:items-start mp:gap-4',
+    },
+  },
+  defaultVariants: { orientation: 'horizontal' },
+});
 
 export interface Choice {
   value: string;
@@ -313,7 +346,8 @@ function SelectionSurface({ left, width, height, className }: Omit<Bounds, 'top'
       height={drawHeight}
       aria-hidden="true"
       focusable="false"
-      className={['mp-selection-surface', className].join(' ')}
+      data-slot="selection-surface"
+      className={cn('mp-selection-surface', className)}
       data-moving={frame.phase === 'rest' ? 'false' : 'true'}
       data-phase={frame.phase}
       data-swell={frame.swell}
@@ -366,10 +400,11 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
     className,
     dir,
     segmented = false,
-    size = 'default',
+    size: requestedSize,
   },
   ref,
 ) {
+  const size = useMorphicDensity(requestedSize);
   const { superellipse, reducedMotion } = useMotion();
   const labelId = useId();
   const { groupRef, actualValue, select } = useRadioState(value, defaultValue, onValueChange, form);
@@ -393,13 +428,16 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
       {...feedbackKeyboard}
       value={actualValue}
       onValueChange={(next) => select(next as string)}
-      className={[
-        segmented ? 'mp-segments' : 'mp-radio-group mp-radio-group__items',
-        size === 'compact' && (segmented ? 'mp-segments--compact' : 'mp-radio-group--compact'),
+      data-slot={segmented ? 'segmented-control' : 'radio-group'}
+      className={cn(
+        segmented
+          ? cn('mp-segments', selectionRailVariants({ size }), size === 'compact' && 'mp-segments--compact')
+          : cn(
+              'mp-radio-group mp-radio-group__items mp:flex mp:flex-wrap mp:gap-x-[0.8rem] mp:gap-y-0',
+              size === 'compact' && 'mp-radio-group--compact',
+            ),
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
     >
       {!segmented && (
         <FieldLabel id={labelId} className="mp-radio-group__label">
@@ -412,25 +450,37 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
           key={item.value}
           value={item.value}
           disabled={item.disabled}
+          data-slot={segmented ? 'segmented-item' : 'radio'}
           className={
             segmented
-              ? 'mp-segment'
-              : disabled || item.disabled
-                ? 'mp-radio mp-control--disabled'
-                : 'mp-radio'
+              ? cn(selectionItemVariants({ presentation: 'segment', size }))
+              : cn(
+                  'mp-radio mp:inline-flex mp:items-center mp:gap-[0.2rem] mp:min-h-[44px] mp:text-foreground mp:cursor-pointer mp:text-[0.9rem] mp:leading-[1.4] mp:font-control',
+                  (disabled || item.disabled) && 'mp-control--disabled',
+                )
           }
           render={(props, state) => (
             <span {...props}>
               {segmented ? (
                 <>
                   {state.checked && !bounds && <span className="mp-segment-fill" aria-hidden="true" />}
-                  <span className="mp-selection-label">{item.label}</span>
+                  <span
+                    data-slot="selection-label"
+                    className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-[1]"
+                  >
+                    {item.label}
+                  </span>
                 </>
               ) : (
                 <>
-                  <span className="mp-radio__root" aria-hidden="true">
+                  <span
+                    data-slot="radio-control"
+                    className="mp-radio__root mp:relative mp:box-border mp:inline-flex mp:flex-none mp:items-center mp:justify-center mp:w-[44px] mp:h-[44px] mp:p-0 mp:border-0 mp:bg-transparent mp:cursor-[inherit]"
+                    aria-hidden="true"
+                  >
                     <Radio.Indicator
                       keepMounted
+                      data-slot="radio-indicator"
                       className="mp-radio__indicator"
                       render={(elementProps, indicator) => (
                         <RadioIndicator elementProps={elementProps} checked={indicator.checked} />
@@ -509,7 +559,8 @@ export function GooeyTabs({
   useTrackOutline(orientation === 'horizontal' ? listRef : null, items);
   const control = (
     <Tabs.Root
-      className={`mp-tabs mp-tabs--${orientation} ${className ?? ''}`.trim()}
+      data-slot="tabs"
+      className={cn(tabsVariants({ orientation }), className)}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
       dir={dir}
@@ -521,10 +572,25 @@ export function GooeyTabs({
         if (typeof next === 'string') onValueChange?.(next);
       }}
     >
-      <Tabs.List ref={listRef} aria-label={label} className="mp-tab-list" activateOnFocus={activateOnFocus}>
+      <Tabs.List
+        ref={listRef}
+        aria-label={label}
+        data-slot="tabs-list"
+        className={cn(selectionRailVariants(), 'mp-tab-list mp:w-full mp:bg-accent')}
+        activateOnFocus={activateOnFocus}
+      >
         {items.map((item) => (
-          <Tabs.Tab key={item.value} value={item.value} disabled={item.disabled} className="mp-tab">
-            <span className="mp-selection-label">
+          <Tabs.Tab
+            key={item.value}
+            value={item.value}
+            disabled={item.disabled}
+            data-slot="tabs-trigger"
+            className={cn(selectionItemVariants({ presentation: 'tab' }))}
+          >
+            <span
+              data-slot="selection-label"
+              className="mp-selection-label mp:inline-flex mp:items-center mp:justify-center mp:relative mp:gap-[7px] mp:whitespace-nowrap mp:z-[1]"
+            >
               {item.icon != null && (
                 <span className="mp-tabs-icon" aria-hidden="true">
                   {item.icon}
@@ -570,6 +636,7 @@ export function GooeyTabs({
       </Tabs.List>
       {items.map((item) => (
         <Tabs.Panel
+          data-slot="tabs-panel"
           className="mp-tab-panel"
           key={item.value}
           value={item.value}

@@ -9,15 +9,10 @@
   }
 }
 .mp-toast-viewport {
-  position: fixed;
-  z-index: 1000;
   inset-block-start: max(16px, env(safe-area-inset-top));
   inset-inline-end: max(16px, env(safe-area-inset-right));
   inline-size: min(380px, calc(100vw - 32px));
   max-block-size: calc(100dvh - 32px);
-  pointer-events: none;
-  color: var(--mp-text);
-  font-family: var(--mp-font, system-ui, sans-serif);
 }
 .mp-toast-viewport--top-start,
 .mp-toast-viewport--bottom-start {
@@ -33,31 +28,8 @@
 .mp-toast-viewport__list {
   max-block-size: inherit;
 }
-.mp-toast-viewport__region {
-  display: block;
-  inline-size: 100%;
-}
-.mp-toast-viewport__list {
-  display: grid;
-  box-sizing: border-box;
-  inline-size: 100%;
-  gap: 10px;
-  overflow-y: auto;
-  margin: 0;
-  padding: 12px;
-  list-style: none;
-  pointer-events: auto;
-}
 .mp-toast {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  box-sizing: border-box;
-  min-inline-size: 0;
-  padding: 14px;
-  border: 1px solid var(--mp-floating-border);
   border-radius: calc(17px * var(--mp-corner-scale, 0.667));
-  background: var(--mp-floating);
   animation: mp-toast-arrive 180ms ease-out both;
   --mp-toast-signal: var(--mp-accent);
 }
@@ -79,27 +51,7 @@
   }
 }
 .mp-toast__marker {
-  flex: none;
-  inline-size: 18px;
-  block-size: 18px;
-  margin-block-start: 1px;
   color: var(--mp-toast-signal);
-}
-.mp-toast__body {
-  flex: 1;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-.mp-toast__title {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-.mp-toast__description {
-  margin-block-start: 3px;
-  color: var(--mp-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 .mp-toast__action,
 .mp-toast__close {
@@ -146,17 +98,6 @@
 .mp-toast__close:focus-visible {
   outline: 2px solid var(--mp-focus);
   outline-offset: 2px;
-}
-.mp-toast__sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
 }
 .mp-toast-viewport[data-mp-reduced-motion] .mp-toast {
   animation: none;

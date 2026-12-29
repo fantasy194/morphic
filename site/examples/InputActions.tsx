@@ -18,7 +18,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 
   return (
     <form
-      style={{ width: '100%', display: 'grid', gap: 12 }}
+      className="mp:w-full mp:grid mp:gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         addTask();
@@ -44,11 +44,11 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             : undefined
         }
       />
-      <div style={{ display: 'flex', gap: '0 20px', flexWrap: 'wrap' }}>
+      <div className="mp:flex mp:gap-y-0 mp:gap-x-5 mp:flex-wrap">
         <Switch label="clearable" checked={clearable} onCheckedChange={setClearable} />
         <Switch label="endAction" checked={action} onCheckedChange={setAction} />
       </div>
-      <output style={{ color: 'var(--mp-muted)', fontSize: 13, overflowWrap: 'anywhere' }}>
+      <output className="mp:text-muted-foreground mp:text-label mp:wrap-anywhere">
         {added && (zh ? `已添加「${added}」` : `Added “${added}”`)}
       </output>
     </form>

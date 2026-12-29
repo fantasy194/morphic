@@ -8,8 +8,14 @@ import { cornerStyle } from './corners.js';
 import { useMotion, useSpringEffect } from './motion.js';
 import { Icon } from './icon.js';
 import { Tooltip } from './tooltip.js';
+import { cn } from './lib/utils.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+const cellActionClassName =
+  'mp-data-cell__action mp:relative mp:isolate mp:grid mp:flex-[0_0_32px] mp:place-items-center mp:w-[32px] mp:h-[34px] mp:m-0 mp:p-0 mp:border-0 mp:text-muted-foreground mp:bg-transparent mp:cursor-pointer';
+const cellFieldClassName = 'mp:flex-[1_1_0] mp:min-w-0 mp:px-[6px] mp:text-inherit';
+const cellMessageClassName =
+  'mp-data-cell__message mp:block mp:pt-[2px] mp:px-[6px] mp:pb-[4px] mp:text-muted-foreground mp:text-[0.75rem] mp:leading-[1.35] mp:[overflow-wrap:anywhere]';
 
 export interface MorphicCellProps {
   /** The name of the field, for example “Task title”. */
@@ -193,19 +199,31 @@ export function MorphicCell({
     <span
       {...feedbackKeyboard}
       ref={root}
-      className={['mp-data-cell', className].filter(Boolean).join(' ')}
+      data-slot="table-cell-editor"
+      className={cn(
+        'mp-data-cell mp:block mp:min-w-0 mp:text-foreground mp:font-sans mp:text-[0.875rem]',
+        className,
+      )}
       style={cornerStyle(superellipse)}
       data-editing={editing || undefined}
       data-disabled={disabled || undefined}
       data-mp-reduced={reducedMotion || undefined}
     >
-      <span className="mp-data-cell__control" aria-busy={pending || undefined}>
+      <span
+        data-slot="table-cell-control"
+        className="mp-data-cell__control mp:relative mp:isolate mp:flex mp:items-center mp:min-w-0 mp:min-h-[38px]"
+        aria-busy={pending || undefined}
+      >
         <span className="mp-data-cell__surface" aria-hidden="true" />
         {editing ? (
           <>
             <input
               ref={input}
-              className="mp-data-cell__input"
+              data-slot="table-cell-input"
+              className={cn(
+                'mp-data-cell__input mp:block mp:w-0 mp:h-[34px] mp:m-0 mp:border-0 mp:bg-transparent',
+                cellFieldClassName,
+              )}
               type="text"
               value={draft}
               disabled={disabled}
@@ -240,7 +258,8 @@ export function MorphicCell({
             <Tooltip key="save" content={copy.save}>
               <button
                 type="button"
-                className="mp-data-cell__action mp-data-cell__save"
+                data-slot="table-cell-save"
+                className={cn(cellActionClassName, 'mp-data-cell__save')}
                 aria-label={copy.save}
                 disabled={disabled || pending}
                 onClick={(event) => {
@@ -256,7 +275,8 @@ export function MorphicCell({
             <Tooltip content={copy.cancel}>
               <button
                 type="button"
-                className="mp-data-cell__action"
+                data-slot="table-cell-cancel"
+                className={cellActionClassName}
                 aria-label={copy.cancel}
                 disabled={disabled || pending}
                 onClick={(event) => {
@@ -269,14 +289,18 @@ export function MorphicCell({
                 <Icon name="x" size={16} />
               </button>
             </Tooltip>
-            <span className="mp-data-cell__sr" id={hintId}>
+            <span className="mp-data-cell__sr mp:sr-only" id={hintId}>
               {copy.hint}
             </span>
           </>
         ) : (
           <>
             <span
-              className="mp-data-cell__value"
+              data-slot="table-cell-value"
+              className={cn(
+                'mp-data-cell__value mp:block mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap',
+                cellFieldClassName,
+              )}
               onDoubleClick={(event) => {
                 const target = event.target as Element;
                 if (target.closest('a, button, input, select, textarea, [contenteditable="true"]')) return;
@@ -291,7 +315,8 @@ export function MorphicCell({
               <button
                 type="button"
                 ref={editButton}
-                className="mp-data-cell__action mp-data-cell__edit"
+                data-slot="table-cell-edit"
+                className={cn(cellActionClassName, 'mp-data-cell__edit')}
                 aria-label={copy.edit}
                 disabled={disabled}
                 onBlur={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
@@ -316,12 +341,17 @@ export function MorphicCell({
         )}
       </span>
       {pending && (
-        <span className="mp-data-cell__message" role="status">
+        <span data-slot="table-cell-message" className={cellMessageClassName} role="status">
           {copy.pending}
         </span>
       )}
       {error && (
-        <span className="mp-data-cell__message mp-data-cell__error" id={errorId} role="alert">
+        <span
+          data-slot="table-cell-error"
+          className={cn(cellMessageClassName, 'mp-data-cell__error')}
+          id={errorId}
+          role="alert"
+        >
           {error}
         </span>
       )}

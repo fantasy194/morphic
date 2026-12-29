@@ -62,18 +62,26 @@ const packages = [
   'use-sync-external-store',
   'reselect',
   'lucide-react',
+  'class-variance-authority',
+  'clsx',
+  'tailwind-merge',
+  'tailwindcss',
   '@fontsource-variable/manrope',
   '@fontsource-variable/noto-sans-sc',
 ];
 const notices = new Map();
+const licenseFiles = new Map([
+  ['clsx', 'license'],
+  ['tailwind-merge', 'LICENSE.md'],
+]);
 for (const name of packages) {
-  const text = await read(`node_modules/${name}/LICENSE`);
+  const text = await read(`node_modules/${name}/${licenseFiles.get(name) ?? 'LICENSE'}`);
   const names = notices.get(text) ?? [];
   names.push(name);
   notices.set(text, names);
 }
 const header =
-  '# Third-party notices\n\nMorphic is licensed under MIT. The browser module bundles Base UI, its supporting libraries and Lucide icons. It imports React and React DOM from the host. The interactive site also bundles React, Manrope and Noto Sans SC. Their original terms follow.';
+  '# Third-party notices\n\nMorphic is licensed under MIT. The browser module bundles Base UI, its supporting libraries, Lucide icons, class-variance-authority, clsx and tailwind-merge. It imports React and React DOM from the host. The precompiled utilities use Tailwind CSS. The interactive site also bundles React, Manrope and Noto Sans SC. Their original terms follow.';
 await save(
   'THIRD_PARTY_NOTICES.md',
   [

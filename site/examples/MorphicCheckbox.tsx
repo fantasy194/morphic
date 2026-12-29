@@ -14,19 +14,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const allLabel = zh ? '选择全部任务' : 'Select all tasks';
 
   return (
-    <fieldset
-      style={{ display: 'grid', gap: 10, width: 'min(100%, 320px)', margin: 0, padding: 0, border: 0 }}
-    >
-      <legend style={{ marginBottom: 10, fontWeight: 650 }}>{zh ? '选择任务' : 'Choose tasks'}</legend>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          borderBottom: '1px solid var(--mp-line)',
-          paddingBottom: 8,
-        }}
-      >
+    <fieldset className="mp:grid mp:gap-2.5 mp:w-full mp:max-w-80 mp:m-0 mp:p-0 mp:[border:0]">
+      <legend className="mp:mb-2.5 mp:font-[650]">{zh ? '选择任务' : 'Choose tasks'}</legend>
+      <div className="mp:flex mp:items-center mp:gap-2 mp:border-b mp:border-b-border mp:pb-2">
         <Checkbox
           size="compact"
           label={allLabel}
@@ -37,7 +27,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       {tasks.map((task) => {
         const text = zh ? task.zh : task.en;
         return (
-          <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div key={task.id} className="mp:flex mp:items-center mp:gap-2">
             <Checkbox
               size="compact"
               label={text}
@@ -55,7 +45,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
           </div>
         );
       })}
-      <output style={{ marginTop: 4, color: 'var(--mp-muted)', fontSize: 13 }}>
+      <output className="mp:mt-1 mp:text-muted-foreground mp:text-label">
         {zh
           ? `已选择 ${selected.length} / ${tasks.length} 项`
           : `${selected.length} of ${tasks.length} selected`}

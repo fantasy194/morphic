@@ -80,36 +80,6 @@
 
 .mp-data-checkbox {
   --mp-data-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
-  position: relative;
-  z-index: 2;
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  vertical-align: middle;
-  cursor: pointer;
-}
-
-.mp-data-checkbox__input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-
-.mp-data-checkbox__box {
-  position: relative;
-  display: grid;
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  place-items: center;
-  color: var(--mp-accent-ink);
-  pointer-events: none;
 }
 .mp-data-checkbox__box::before {
   position: absolute;
@@ -154,18 +124,6 @@
 
 .mp-data-dock {
   --mp-data-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  color: var(--mp-text);
-  font-family: var(--mp-control-font, var(--mp-font));
-  font-size: 0.8rem;
-  line-height: 1.2;
 }
 .mp-data-dock[hidden] {
   display: none;
@@ -184,14 +142,6 @@
 }
 .mp-data-dock__count,
 .mp-data-dock__actions {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  max-width: 100%;
-  background: var(--mp-soft);
   border-radius: calc(20px * var(--mp-corner-scale, 0.6667));
 }
 .mp-data-dock[data-ready] .mp-data-dock__count,
@@ -205,43 +155,14 @@
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
   }
 }
-.mp-data-dock__count {
-  flex: 0 0 auto;
-  gap: 7px;
-  padding-inline: 14px;
-  font-weight: 650;
-  white-space: nowrap;
-}
 .mp-data-dock__count > svg {
   color: var(--mp-accent);
   flex-shrink: 0;
 }
-.mp-data-dock__actions {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding-inline: 4px;
-}
 .mp-data-dock__action,
 .mp-data-dock__clear {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 36px;
-  max-width: 100%;
-  min-height: 36px;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: inherit;
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
 }
 .mp-data-dock__action::before,
 .mp-data-dock__clear::before {
@@ -282,10 +203,6 @@
 .mp-data-dock__clear:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.mp-data-dock__icon {
-  display: inline-flex;
-  flex: 0 0 auto;
 }
 .mp-data-dock__divider {
   align-self: center;

@@ -19,13 +19,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
   const [amount, setAmount] = useState(1280.5);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-      <div style={{ display: 'grid', gap: 4 }}>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>{zh ? '示例预算' : 'Sample budget'}</span>
-        <output style={{ fontSize: 'clamp(24px, 4vw, 34px)', fontWeight: 700 }}>
+    <div className="mp:flex mp:items-center mp:flex-wrap mp:gap-4">
+      <div className="mp:grid mp:gap-1">
+        <span className="mp:text-muted-foreground mp:text-label">{zh ? '示例预算' : 'Sample budget'}</span>
+        <output className="mp:font-bold" style={{ fontSize: 'clamp(24px, 4vw, 34px)' }}>
           <Amount value={amount} locale={locale} />
         </output>
-        <span style={{ color: 'var(--mp-muted)', fontSize: 13 }}>
+        <span className="mp:text-muted-foreground mp:text-label">
           {zh ? '待定预算：' : 'Pending budget: '}
           <Amount value={null} locale={locale} />
         </span>

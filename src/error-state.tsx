@@ -1,11 +1,23 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { cva } from 'class-variance-authority';
 import { Button } from './controls.js';
 import { cornerStyle } from './corners.js';
 import { Icon } from './icon.js';
+import { cn } from './lib/utils.js';
 import { useMotion } from './motion.js';
 import { TextTransition } from './text-transition.js';
+
+const errorStateVariants = cva(
+  'mp-error-state mp:box-border mp:flex mp:min-h-[168px] mp:min-w-0 mp:w-full mp:flex-col mp:items-center mp:justify-center mp:gap-[12px] mp:border mp:border-border mp:bg-card mp:p-[24px] mp:text-center mp:font-sans mp:text-[0.875rem] mp:leading-[1.5] mp:text-foreground',
+  {
+    variants: {
+      size: { default: '', compact: 'mp:min-h-0 mp:gap-[8px] mp:border-0 mp:bg-transparent mp:p-0' },
+    },
+  },
+);
 
 export interface ErrorStateProps {
   /** Omit for a localized default. Pass null to omit the heading. */
@@ -31,9 +43,10 @@ export function ErrorState({
   retryLabel,
   retryingLabel,
   language = 'en',
-  size = 'default',
+  size: requestedSize,
   className,
 }: ErrorStateProps) {
+  const size = useMorphicDensity(requestedSize);
   const { superellipse } = useMotion();
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
@@ -70,19 +83,36 @@ export function ErrorState({
 
   return (
     <div
-      className={['mp-error-state', className].filter(Boolean).join(' ')}
+      className={cn(errorStateVariants({ size }), className)}
       data-size={size}
+      data-slot="error-state"
       style={cornerStyle(superellipse)}
     >
-      <span className="mp-error-state__icon" aria-hidden="true">
+      <span data-slot="error-state-icon" className="mp-error-state__icon" aria-hidden="true">
         <Icon name="circle-alert" size={20} strokeWidth={1.8} />
       </span>
-      <div className="mp-error-state__copy" role="alert">
-        {heading != null && <div className="mp-error-state__title">{heading}</div>}
-        {message != null && <div className="mp-error-state__message">{message}</div>}
+      <div
+        data-slot="error-state-copy"
+        className="mp-error-state__copy mp:grid mp:min-w-0 mp:max-w-[42ch] mp:gap-[4px] mp:[overflow-wrap:anywhere]"
+        role="alert"
+      >
+        {heading != null && (
+          <div
+            data-slot="error-state-title"
+            className="mp-error-state__title mp:font-[680] mp:text-foreground"
+          >
+            {heading}
+          </div>
+        )}
+        {message != null && (
+          <div data-slot="error-state-message" className="mp-error-state__message mp:text-muted-foreground">
+            {message}
+          </div>
+        )}
       </div>
       {onRetry && (
         <Button
+          data-slot="error-state-retry"
           size="compact"
           variant="secondary"
           disabled={busy}
@@ -92,7 +122,7 @@ export function ErrorState({
           <TextTransition>{busy ? working : action}</TextTransition>
         </Button>
       )}
-      <span className="mp-error-state__status" role="status">
+      <span data-slot="error-state-status" className="mp-error-state__status" role="status">
         {busy ? working : ''}
       </span>
     </div>

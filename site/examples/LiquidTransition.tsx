@@ -5,7 +5,7 @@ export default function Example() {
   const steps = ['Queued', 'Mixing', 'Export', 'Ready'];
   const [active, setActive] = useState(0);
   return (
-    <div style={{ display: 'grid', width: '100%', gap: 24 }}>
+    <div className="mp:grid mp:w-full mp:gap-6">
       <LiquidTransition label="Simulated export" steps={steps} active={active} />
       <Button variant="secondary" onClick={() => setActive((active + 1) % steps.length)}>
         {active === steps.length - 1 ? 'Restart' : 'Simulate next step'}

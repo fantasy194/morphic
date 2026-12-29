@@ -1,6 +1,8 @@
 'use client';
 
+import { useMorphicDensity } from './primitives/density.js';
 import * as React from 'react';
+import { cn } from './lib/utils.js';
 import { Popover } from '@base-ui/react/popover';
 import { Button } from './controls.js';
 import { Tooltip } from './tooltip.js';
@@ -78,6 +80,28 @@ interface CalendarField<T> {
   quickSelect?: boolean | readonly CalendarPreset<NonNullable<T>>[];
 }
 
+/** Classes for the calendar field and its portalled or inline editor parts. */
+export interface CalendarClassNames {
+  root?: string;
+  trigger?: string;
+  positioner?: string;
+  popup?: string;
+  panel?: string;
+  heading?: string;
+  grid?: string;
+  day?: string;
+  month?: string;
+  presets?: string;
+  status?: string;
+  actions?: string;
+  clock?: string;
+  time?: string;
+  timeInput?: string;
+}
+
+const calendarFontClass =
+  'mp:box-border mp:text-foreground mp:font-control mp:font-medium mp:not-italic mp:text-[0.875rem] mp:leading-[1.45] mp:tabular-nums';
+
 interface CalendarBaseProps {
   /** Accessible name of this date or time field. */
   label: string;
@@ -114,6 +138,7 @@ interface CalendarBaseProps {
   /** Supply a stable local clock for tests and server rendering near a date boundary. */
   now?: () => Date;
   className?: string;
+  classNames?: CalendarClassNames;
 }
 
 export type CalendarProps = CalendarBaseProps &
@@ -279,6 +304,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
     clearable,
     required,
     weekStartsOn = 1,
+    classNames,
   } = options;
   const zh = locale.startsWith('zh');
   const t = (en: string, cn: string) => (zh ? cn : en);
@@ -457,7 +483,12 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
   }
   return (
     <div
-      className="mp-cal-panel"
+      className={cn(
+        'mp-cal-panel mp:relative mp:text-start mp:mx-auto',
+        calendarFontClass,
+        classNames?.panel,
+      )}
+      data-slot="calendar-panel"
       data-kind={kind}
       role="group"
       aria-label={label}
@@ -501,10 +532,19 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
           onPick={pick}
           rules={rules}
           disabled={disabled}
+          classNames={classNames}
         />
       )}
       {presets.length > 0 && (!menu || shortcutsOnly) && (
-        <div role="group" aria-label={t('Quick select', '快捷选择')} className="mp-cal-presets">
+        <div
+          role="group"
+          aria-label={t('Quick select', '快捷选择')}
+          className={cn(
+            'mp-cal-presets mp:flex mp:flex-wrap mp:items-center mp:justify-center mp:gap-[0.375rem] mp:py-[0.5rem]',
+            classNames?.presets,
+          )}
+          data-slot="calendar-presets"
+        >
           {presets.map((item, i) => {
             const { candidate } = item;
             const issue = validate(candidate, rules);
@@ -558,12 +598,16 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
         </div>
       )}
       {!shortcutsOnly && time && (
-        <div className="mp-cal-clocks">
+        <div
+          className="mp-cal-clocks mp:flex mp:items-center mp:justify-center mp:gap-[0.75rem] mp:py-[0.375rem] mp:flex-wrap"
+          data-slot="calendar-clocks"
+        >
           {times.map((v, i) => (
             <CalendarTime
               key={i}
               value={v}
               disabled={disabled}
+              classNames={classNames}
               zh={zh}
               label={range ? (i === 0 ? t('Start', '开始时间') : t('End', '结束时间')) : t('Time', '时间')}
               onInvalidPaste={() => setPending({ ...state, error: 'paste' })}
@@ -578,13 +622,22 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
       )}
       {((!shortcutsOnly && (range || multiple || (kind === 'datetime' && days.length > 0))) || issue) && (
         <div className={showMultiple ? 'mp-cal-selection' : undefined}>
-          <div className="mp-cal-status" role="status" data-error={error || undefined}>
+          <div
+            className={cn(
+              'mp-cal-status mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-[0.8125rem] mp:text-muted-foreground mp:[overflow-wrap:anywhere]',
+              classNames?.status,
+            )}
+            data-slot="calendar-status"
+            role="status"
+            data-error={error || undefined}
+          >
             {statusText()}
           </div>
           {showMultiple && days.length > 0 && (
             <div
               ref={setDateList}
-              className="mp-cal-list"
+              className="mp-cal-list mp:flex mp:items-center mp:gap-[0.375rem]"
+              data-slot="calendar-selected-list"
               aria-label={t('Selected dates', '已选日期')}
               role="group"
             >
@@ -619,7 +672,13 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
       )}
       {((!shortcutsOnly && (confirm || (anchor && presentation === 'inline'))) ||
         (clearable && !required && (!shortcutsOnly || accepted.length > 0))) && (
-        <div className="mp-cal-actions">
+        <div
+          className={cn(
+            'mp-cal-actions mp:flex mp:items-center mp:justify-end mp:gap-[0.375rem] mp:pt-[0.625rem] mp:flex-wrap',
+            classNames?.actions,
+          )}
+          data-slot="calendar-actions"
+        >
           {clearable && !required && (
             <Button
               size="compact"
@@ -752,8 +811,9 @@ export function Calendar(props: CalendarProps) {
     type = 'date',
     label,
     locale = 'en',
-    size = 'default',
+    size: requestedSize,
     className,
+    classNames,
     disabled,
     required,
     name,
@@ -762,6 +822,7 @@ export function Calendar(props: CalendarProps) {
     defaultOpen = false,
     onOpenChange,
   } = props;
+  const size = useMorphicDensity(requestedSize);
   const root = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
@@ -920,7 +981,8 @@ export function Calendar(props: CalendarProps) {
   const detail = range && range.label !== range.detail ? range.detail : undefined;
   const action = (
     <Button
-      className="mp-cal-trigger"
+      className={cn('mp-cal-trigger', classNames?.trigger)}
+      data-slot="calendar-trigger"
       size={size}
       ref={trigger}
       aria-label={[label === text ? null : label, text, detail].filter(Boolean).join(', ')}
@@ -948,7 +1010,13 @@ export function Calendar(props: CalendarProps) {
   );
   return (
     <div
-      className={['mp-calendar', className].filter(Boolean).join(' ')}
+      className={cn(
+        'mp-calendar mp:relative mp:inline-flex mp:flex-col mp:items-center mp:max-w-full mp:min-w-0 mp:align-middle',
+        calendarFontClass,
+        classNames?.root,
+        className,
+      )}
+      data-slot="calendar"
       data-presentation={presentation}
       data-open={active || undefined}
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
@@ -985,7 +1053,8 @@ export function Calendar(props: CalendarProps) {
           </Tooltip>
           <Popover.Portal keepMounted>
             <Popover.Positioner
-              className="mp-overlay-positioner mp-cal-positioner"
+              className={cn('mp-overlay-positioner mp-cal-positioner', classNames?.positioner)}
+              data-slot="calendar-positioner"
               positionMethod="fixed"
               sticky
               align="center"
@@ -994,7 +1063,12 @@ export function Calendar(props: CalendarProps) {
             >
               <Popover.Popup
                 ref={popup}
-                className="mp-cal-popup"
+                className={cn(
+                  'mp-cal-popup mp:w-[min(21.5rem,calc(100vw-16px),var(--available-width,100vw))] mp:p-[1rem] mp:overflow-auto mp:bg-popover mp:border mp:border-solid mp:border-floating-border',
+                  calendarFontClass,
+                  classNames?.popup,
+                )}
+                data-slot="calendar-popup"
                 aria-label={label}
                 dir={portal.dir}
                 initialFocus={(interaction) =>
@@ -1051,7 +1125,12 @@ export function Calendar(props: CalendarProps) {
         />
       )}
       {signal && (
-        <span role="alert" className="mp-cal-error" id={id + '-error'}>
+        <span
+          role="alert"
+          className="mp-cal-error mp:py-[0.375rem] mp:min-h-[1.25rem] mp:text-center mp:text-[0.8125rem] mp:[overflow-wrap:anywhere]"
+          data-slot="calendar-error"
+          id={id + '-error'}
+        >
           {issue ? hint(issue, rules, zh) : zh ? '请选择' + label : 'Choose a value for ' + label + '.'}
         </span>
       )}

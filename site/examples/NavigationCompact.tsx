@@ -26,7 +26,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
     },
   ];
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 18, width: '100%' }}>
+    <div className="mp:flex mp:items-start mp:gap-4.5 mp:w-full">
       <Navigation
         label={zh ? '工作区' : 'Workspace'}
         orientation="vertical"

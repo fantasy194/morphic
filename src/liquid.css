@@ -10,9 +10,7 @@
   border: 0;
 }
 
-.mp-liquid-slider,
-.mp-liquid-drag,
-.mp-liquid-transition {
+.mp-liquid-slider {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -50,9 +48,7 @@
   overflow: clip;
 }
 
-.mp-liquid-slider-art,
-.mp-liquid-drag-art,
-.mp-liquid-transition-art {
+.mp-liquid-slider-art {
   display: block;
   width: 100%;
   overflow: visible;
@@ -193,25 +189,7 @@
   line-height: 1.4;
 }
 
-.mp-liquid-drag-area {
-  position: relative;
-  width: 100%;
-  height: 136px;
-}
-
-.mp-liquid-drag-art {
-  position: relative;
-  z-index: 2;
-  height: 136px;
-}
-
 .mp-liquid-drag-hit {
-  position: absolute;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 46px;
-  height: 46px;
-  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -228,45 +206,6 @@
   cursor: not-allowed;
 }
 
-.mp-liquid-drag-caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--mp-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-.mp-liquid-drag-status {
-  margin: 8px 0 0;
-  color: var(--mp-muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-
-.mp-liquid-transition-art {
-  height: 48px;
-}
-
-.mp-liquid-transition-labels {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 4px 0 0;
-  margin: 0;
-  list-style: none;
-  color: var(--mp-muted);
-  font-size: 0.75rem;
-  line-height: 1.35;
-}
-
-.mp-liquid-transition-labels li {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
 .mp-liquid-transition-labels li:first-child {
   text-align: left;
 }
@@ -276,18 +215,7 @@
 .mp-liquid-transition-labels li:only-child {
   text-align: center;
 }
-.mp-liquid-transition-active {
-  color: var(--mp-text);
-  font-weight: 600;
-}
-
 .mp-liquid-transition-step {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-height: 32px;
-  padding: 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -295,7 +223,6 @@
   font: inherit;
   text-align: inherit;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 .mp-liquid-transition-step::before {
   content: '';

@@ -21,6 +21,9 @@ export default function Showcase() {
             )}
           </p>
         </div>
+        <Link variant="plain" href="#/showcase/studio" endIcon={<Icon name="arrow-right" size={16} />}>
+          {t('Component studio', '组件工作台')}
+        </Link>
       </header>
       <Mixes zh={zh} />
       <div className="source-bar">

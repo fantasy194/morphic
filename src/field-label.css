@@ -1,13 +1,1 @@
-:where(.mp-field-label) {
-  color: var(--mp-text);
-  font-family: var(--mp-control-font, var(--mp-font));
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.mp-field__required-indicator {
-  margin-inline-start: 0.5em;
-  color: var(--mp-accent);
-  font-size: 0.9em;
-}
+/* FieldLabel's typography lives in prefixed utilities. */

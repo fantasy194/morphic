@@ -20,6 +20,7 @@ import {
   type SurfaceTravel,
 } from './surface-travel.js';
 import { useMotion, useSpring } from './motion.js';
+import { cn } from './lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 type Snapshot = { rect: DOMRect; flight?: SurfaceTravel; strength: number };
@@ -136,7 +137,14 @@ export function SharedElement({ layoutId, resize = true, className, ...props }: 
     };
   }, [store, layoutId, resize]);
 
-  return <span {...props} className={`mp-shared ${className ?? ''}`.trim()} ref={ref} />;
+  return (
+    <span
+      data-slot="shared-element"
+      {...props}
+      className={cn('mp-shared mp:inline-block', className)}
+      ref={ref}
+    />
+  );
 }
 
 export interface StaggerProps extends ComponentPropsWithoutRef<'div'> {
@@ -159,7 +167,8 @@ function StaggerItem({
   const progress = useSpring(1, { from: 0, delay });
   return (
     <div
-      className="mp-stagger-item"
+      data-slot="stagger-item"
+      className="mp-stagger-item mp:min-w-0"
       style={{
         opacity: Math.min(1, Math.max(0, progress * 1.4)),
         transform: progress === 1 ? undefined : `translate3d(0, ${(1 - progress) * distance}px, 0)`,
@@ -182,7 +191,7 @@ export function Stagger({
   const items = Children.toArray(children);
   const last = items.length - 1;
   return (
-    <div {...props} className={`mp-stagger ${className ?? ''}`.trim()}>
+    <div data-slot="stagger" {...props} className={cn('mp-stagger', className)}>
       {items.map((child, index) => {
         const rank =
           from === 'center' ? Math.floor(Math.abs(index - last / 2)) : from === 'end' ? last - index : index;

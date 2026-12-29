@@ -78,6 +78,9 @@ test('every public component is documented with its runnable example and declara
     assert.ok(
       catalogNames.has(name) ||
         name === 'MotionProvider' ||
+        (['InputGroupInput', 'InputGroupAddon', 'InputGroupText', 'InputGroupButton'].includes(name) &&
+          catalogNames.has('InputGroup') &&
+          output('site/public/docs/components/InputGroup.md').includes(name)) ||
         (name === 'SharedLayout' && catalogNames.has('SharedElement')),
       name + ' is missing',
     );
@@ -141,6 +144,7 @@ test('freshness check catches an example change without relying on git', async (
       'docs/cdn.html',
       'docs/motion.md',
       'docs/design-language.md',
+      'docs/registry.md',
       'docs/inputs.md',
       'docs/data.md',
       'site/catalog.json',

@@ -14,6 +14,7 @@ import { fillet, threshold } from './core/index.js';
 import { FusionPair } from './fusion.js';
 import { Icon } from './icon.js';
 import { useMotion, useSpring } from './motion.js';
+import { cn } from './lib/utils.js';
 
 export interface FusionFieldReading {
   /** The animated center distance in the SVG coordinate system. */
@@ -152,9 +153,10 @@ export const FusionField = forwardRef<SVGSVGElement, FusionFieldProps>(function 
   return (
     <>
       <svg
+        data-slot="fusion-field"
         {...props}
         ref={ref}
-        className={['mp-fusion-field', className].filter(Boolean).join(' ')}
+        className={cn('mp-fusion-field mp:block mp:box-border mp:w-full', className)}
         data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         data-pointer-focus={pointerFocus ? '' : undefined}
         data-dragging={dragging && !disabled ? '' : undefined}

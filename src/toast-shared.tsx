@@ -115,10 +115,10 @@ export function ToastAnnouncements({ items, className }: { items: readonly Toast
   }, [items]);
   return (
     <>
-      <div className={className} role="status" aria-atomic="true">
+      <div data-slot="toast-announcement" className={className} role="status" aria-atomic="true">
         <span key={announcements.polite.sequence}>{announcements.polite.text}</span>
       </div>
-      <div className={className} role="alert" aria-atomic="true">
+      <div data-slot="toast-announcement" className={className} role="alert" aria-atomic="true">
         <span key={announcements.assertive.sequence}>{announcements.assertive.text}</span>
       </div>
     </>
