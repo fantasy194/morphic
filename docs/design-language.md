@@ -4,6 +4,22 @@ Morphic is a flat, fluid interface library. A control can change its shape and p
 
 **Motion serves meaning.** When motion is disabled, the same accessible name, state, action and outcome must remain.
 
+## Why this library
+
+When a field opens a sheet or a row becomes an editor, it is easy to lose track of the original object. Morphic lets a person follow it through that change. A shared contour connects the field to its sheet. The row keeps its place while its content becomes editable. On dismissal, the person can resume work at the source.
+
+We use the same test for a new component, an example assembled from existing components and the tools on this site. What would a person lose track of here? What can stay still to help them keep their place?
+
+| Task | Visible relationship | What stays reliable |
+| --- | --- | --- |
+| Search with a filter | The filter panel grows from the field. A prefixed icon and the submit action belong to the same editor. | The native input, selection and composition survive a change of density. Escape returns to the filter button. |
+| Scroll a list | Only an edge with hidden content softens. The cue disappears at the end. | The title, total, scrollbar and focus target remain sharp and usable. |
+| Review two tasks | The divider follows input. Each draft belongs to the task selected in the other pane. | Closing details preserves the split and the notes. Cancelling a resize restores the accepted ratio. |
+| Add a note | The new row appears under its own heading. Only changed digits roll in the count. | The count comes from the actual list. Existing rows keep their keys. Clearing drafts is quiet and reversible. |
+| Try a different theme | The local palette and curvature follow the field into its popup. | The draft and selection stay put. A shared preview link contains presentation settings only. |
+
+Base UI handles interaction semantics, Tailwind supplies layout utilities and the shadcn registry distributes editable code. These choices let the same behavior travel with the component. A static label, an accessible group or a simple surface can be the best way to preserve context. Demonstrate these pieces where they help someone complete a task.
+
 ## Six principles
 
 1. **Give related controls a common material.** Set damping, stiffness, proximity and curvature once. Change them locally when the interaction needs it.
@@ -54,6 +70,8 @@ Set the palette independently of light and dark mode. Each changes paper, contro
 Keep persistent controls and reading surfaces flat. When a menu covers selected rows, give it a distinct fill. The row button, curved join and menu share that fill. An input or select already has a visible surface, so its panel keeps that color.
 
 Where a panel crosses a matching background, trace its outside edge with a solid, one-pixel line. Mix a little accent into the floating fill to define that line. A connected button, neck and panel read as one shape. A detached panel has its own complete outline. Keep icon, text and focus layers independent of that paint.
+
+The shared `--mp-stroke-width` defaults to `1px`. Scope it to a region to change the contour of fields, framed containers and their popups. An SVG stroke hidden on one side needs twice that width before clipping. Check the visible edge after clearing the field, wrapping tokens and opening the menu at fractional display scales. Keep the focus ring independently visible via `--mp-focus-width`.
 
 ## Content, interaction and material
 

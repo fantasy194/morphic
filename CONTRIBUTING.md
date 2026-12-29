@@ -6,7 +6,9 @@ Start with `npm ci` and `npm run dev`. Read the [design language](docs/design-la
 
 Describe the state or relationship the user needs to see. Include a small example and explain what happens on interruption, cancellation and reduced motion. Keep a focusable target stable while its decoration moves. A controlled value can change only when its owner accepts the update.
 
-Add new components to the [catalog](site/catalog.json), provide an English description and a Chinese description, and include a runnable example. See the [handoff](docs/handoff.md) for the full checklist.
+Apply the [Morphic design test](AGENTS.md#why-morphic-exists) to every visible change, including examples and site controls. Show the task before and after the change, what stays still and what a person can undo. Describe the information each effect communicates. Reuse a composition when the existing controls already own the interaction.
+
+Add new examples to the [catalog](site/catalog.json) under the control that owns the task. Provide an English description, a Chinese description and a runnable example. See the [handoff](docs/handoff.md) for the full checklist.
 
 Use the public `@fantasy194/morphic` components for the site, examples, recipes and snippets. For example, compose a labelled form with `FieldLabel`, `Input` and `Checkbox`. Keep HTML form structure and the native semantics inside each control. If a use case needs a new size or behavior, extend the shared component so consumers can use it too. Run `node --test tests/site-components.test.mjs` to check for raw controls, browser hints and private imports.
 

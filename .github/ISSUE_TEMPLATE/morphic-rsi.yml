@@ -24,7 +24,7 @@ body:
     id: expected
     attributes:
       label: Expected behavior
-      description: Explain the user need and expected result, including keyboard and reduced-motion behavior where relevant.
+      description: What should the user be able to follow through this change? Describe what stays in place, what confirms or cancels the action and how it works with a keyboard or reduced motion.
     validations:
       required: true
   - type: textarea
