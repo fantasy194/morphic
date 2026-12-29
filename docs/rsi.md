@@ -31,6 +31,14 @@
 
 在 `Navigation` 和 `Link` 的默认示例页，巡检还会在鼠标悬停时切换到键盘聚焦，分别检查顶栏当前链接和工作台入口图标。焦点前景与底色应在同一帧出现。缺少元素、焦点不可见或背景仍在淡入时，`KEYBOARD_FOCUS` 会标出具体部位和场景。用 `npm run --silent rsi:dot -- --offline --component Navigation` 或将最后一个参数换成 `Link` 即可复测。
 
+### 确认浏览器测到的是当前构建
+
+`npm run build` 会在构建前后分别计算源码指纹，成功后把它和 `site-dist/` 的文件指纹写入 `.local/site-build/latest.json`。这些信息保留在本地。输入包括 `src/`、`site/`、`scripts/`、`docs/`、依赖清单、锁文件、TypeScript 和 Vite 配置、原始演示与许可证。忽略隐藏文件、依赖目录以及自动生成的 `site/public/`、`site/generated/`。环境变量、已安装依赖的实际内容和机器配置不在指纹内。换环境或更改依赖时先用 `npm ci` 复原依赖。
+
+巡检启动时比对两份指纹，只向本地浏览器提供核实过的内存快照。每个示例完成后再次核对构建编号，整轮结束时复查输入。构建期间改了源码、巡检时重新构建，或产物与记录不符，都会使本次检查无法通过。中断、失败、传入额外 Vite 选项或只有手工构建时，旧的通过记录也不足以证明当前产物有效。
+
+遇到 `BUILD_UNVERIFIED`、`BUILD_STALE` 或 `BUILD_UNAVAILABLE` 时，Dot 会给出 `rebuild_site`，已发现的问题仍留在队列。等当前写入结束，运行不带额外选项的 `npm run build`，再复测相同示例。可在报告中比对 `build.sourceSha256` 和 `build.sha256`。历史覆盖数只代表当次观察到的快照。
+
 ### 整库巡检
 
 计划大范围推广时，先运行 `npm run build`，再用 `rsi:sweep -- --examples`。命令核对仓库中的目录和已构建页面的组件入口，在一次浏览器会话中复用同一份内存快照，每个场景使用独立的页面和存储。按正式路由加载示例并核对实际渲染的名称，避免旧链接回退到默认页后误报成功。命令不会请求 GitHub，也不会修改日常轮转顺序。可用 `--state-dir .local/rsi-trial` 隔离试验。

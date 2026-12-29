@@ -1,19 +1,16 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { verifiedSite } from '../site-build.mjs';
 import { DAY, ProbeError, selectFamily, utcDay, validComponent, probeTargets } from './rotation.mjs';
 
 export { selectFamily } from './rotation.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const BUILD = path.join(ROOT, 'site-dist');
-const MAX_FILES = 5000;
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const MAX_BUILD_BYTES = 150 * 1024 * 1024;
 const TIMEOUT = 15_000;
 const CASES = [
   { locale: 'en', width: 1280, theme: 'light', motion: 'no-preference' },
@@ -48,47 +45,6 @@ function validateOptions(options) {
   if (options.component !== undefined && !validComponent(options.component))
     throw new ProbeError('INVALID_ARGUMENT', 'Component must be a catalog identifier.');
   if (options.date !== undefined) utcDay(options.date);
-}
-
-// An immutable, in-memory snapshot ensures the digest describes the bytes served,
-// even if another process rebuilds site-dist while a probe is running.
-async function snapshotBuild() {
-  const files = new Map();
-  let totalBytes = 0;
-  async function visit(directory, prefix = '') {
-    const entries = await fs.readdir(directory, { withFileTypes: true });
-    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    for (const entry of entries) {
-      const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-      const absolute = path.join(directory, entry.name);
-      if (entry.isDirectory()) await visit(absolute, relative);
-      else if (entry.isFile()) {
-        const stat = await fs.stat(absolute);
-        if (stat.size > MAX_FILE_BYTES || files.size >= MAX_FILES || totalBytes + stat.size > MAX_BUILD_BYTES)
-          throw new ProbeError('BUILD_TOO_LARGE', 'The built site exceeds the probe limits.');
-        const content = await fs.readFile(absolute);
-        totalBytes += content.length;
-        if (content.length > MAX_FILE_BYTES || totalBytes > MAX_BUILD_BYTES)
-          throw new ProbeError('BUILD_TOO_LARGE', 'The built site exceeds the probe limits.');
-        files.set(`/${relative}`, content);
-      }
-      // Symbolic links are not served and are never followed.
-    }
-  }
-  try {
-    await visit(BUILD);
-  } catch (error) {
-    if (error instanceof ProbeError) throw error;
-    throw new ProbeError('BUILD_UNAVAILABLE', 'The local site build could not be read.');
-  }
-  if (!files.has('/index.html'))
-    throw new ProbeError('BUILD_UNAVAILABLE', 'The local site build is missing.');
-  const hash = createHash('sha256');
-  for (const [name, content] of [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-    hash.update(`${Buffer.byteLength(name)}:${name}:${content.length}:`);
-    hash.update(content);
-  }
-  return { files, sha256: hash.digest('hex'), fileCount: files.size };
 }
 
 const MIME = {
@@ -427,8 +383,8 @@ export async function withProbeSession(run) {
   let server;
   let browser;
   try {
-    const build = await snapshotBuild();
-    const digest = { sha256: build.sha256, fileCount: build.fileCount };
+    const build = await verifiedSite();
+    const digest = { sha256: build.sha256, fileCount: build.fileCount, sourceSha256: build.sourceSha256 };
     const served = await serveSnapshot(build.files);
     server = served.server;
     try {
@@ -474,10 +430,13 @@ export async function withProbeSession(run) {
         result.checks.push(
           ...(await inspectScenario(browser, served.origin, route, example, expectedHeading, scenario)),
         );
+      await build.check();
       result.status = result.checks.every((check) => check.status === 'pass') ? 'ok' : 'issues';
       return result;
     };
-    return await run({ build: digest, families: catalog.families, scan });
+    const value = await run({ build: digest, families: catalog.families, scan });
+    await build.check(true);
+    return value;
   } finally {
     let cleanupFailed = false;
     if (browser) {

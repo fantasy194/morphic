@@ -152,6 +152,26 @@ test('Dot keeps failures across the daily rotation and clears only a later match
   assert.equal((await observe('../tmp')).error.code, 'USAGE');
 });
 
+test('a stale build requests a rebuild and cannot clear a previous finding', async (t) => {
+  const { args, services } = await prepare(t);
+  const first = await dot([...args, '--component', 'InputGroup'], services);
+  const inspect = services.probe;
+  services.probe = async (component) => ({
+    ...(await inspect(component)),
+    status: 'error',
+    checks: [],
+    build: null,
+    error: { code: 'BUILD_STALE' },
+  });
+  const stale = await dot([...args, '--offline', '--component', 'InputGroup'], services);
+  assert.equal(stale.status, 'degraded');
+  assert.deepEqual(stale.data.local.history.pending, first.data.local.history.pending);
+  assert.equal(stale.data.local.history.pending.length, 1);
+  assert.ok(stale.data.queue.some((item) => item.nextAction === 'rebuild_site'));
+  assert.match(brief(stale), /BUILD_STALE/);
+  assert.match(brief(stale), /npm run build/);
+});
+
 test('offline mode and fixtures do not hit GitHub, and fixture failures are never actionable live evidence', async (t) => {
   const { args, services, recorded } = await prepare(t);
   assert.equal((await dot([...args, '--offline'], services)).status, 'degraded');

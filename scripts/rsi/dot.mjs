@@ -180,7 +180,10 @@ async function localSignals(options, services) {
       ],
       errorCode: report.error?.code,
     };
-    if (report.status === 'error') add('probe', 'check_build_and_browser');
+    if (report.status === 'error') {
+      const stale = ['BUILD_STALE', 'BUILD_UNVERIFIED', 'BUILD_UNAVAILABLE'].includes(report.error?.code);
+      add('probe', stale ? 'rebuild_site' : 'check_build_and_browser');
+    }
   }
   try {
     summary.history = await probeHistory(options.dir);

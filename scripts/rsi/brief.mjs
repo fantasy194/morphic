@@ -10,6 +10,7 @@ const actions = new Map(
     review_architecture_findings: '复核组件依赖与设计规范',
     check_source_and_dev_dependencies: '检查源码和开发依赖',
     reproduce_built_site_finding: '在相同场景复测构建',
+    rebuild_site: '运行 npm run build 后重新巡检',
     check_build_and_browser: '检查站点构建与 Chromium',
     inspect_probe_history: '核查损坏或缺失的巡检记录',
     reproduce_and_record_baseline: '复现并记录基线',
@@ -96,6 +97,9 @@ export function brief(result) {
         architecture.findings.length +
         ' 个问题',
     );
+  if (local.probe?.errorCode) lines.push('- 本次巡检未完成 · ' + code(local.probe.errorCode));
+  if (local.probe?.build?.sourceSha256)
+    lines.push('- 本次巡检的构建输入 ' + code(local.probe.build.sourceSha256));
   if (latest)
     lines.push(
       '- 最近巡检构建 ' + code(latest.sha256) + ' · ' + time(latest.observedAt),
