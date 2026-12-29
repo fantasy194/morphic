@@ -36,7 +36,7 @@ export function ProjectField() {
 
 ### Use a host theme
 
-A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
+A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. In the local preview, open `#/components/MorphicProvider/shadcn`, pick a playback mode, then switch host colors and appearance. The same selection and popup follow the controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
 
 To use Morphic's colors in **your own** Tailwind v4 utilities instead, opt into the CSS input below. It maps standard names such as `bg-primary`, `text-foreground`, `bg-card` and `border-input` to Morphic roles, and adds `h-field-sm` and `min-h-control`. Only import the second line in a toolchain where you want these utility names to use Morphic's tokens.
 

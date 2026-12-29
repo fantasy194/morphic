@@ -20,8 +20,8 @@ export interface MorphicProviderProps extends ComponentPropsWithoutRef<'div'> {
   mode?: MorphicMode;
   /** Override only the motion settings that differ in this subtree. */
   motion?: Partial<MotionSettings>;
-  /** Override a role locally, including on portals opened inside this scope. */
-  style?: CSSProperties & Partial<Record<`--mp-${string}`, string | number>>;
+  /** Override a Morphic role or pass host CSS variables to this scope. */
+  style?: CSSProperties & Partial<Record<`--${string}`, string | number>>;
 }
 
 /** Scope a palette, color scheme and motion preferences to one part of the page. */

@@ -8,7 +8,7 @@
 
 ## Try Morphic Next locally
 
-This worktree builds on v0.10.1 with 49 component entries and 106 examples. Run `npm ci` and `npm run dev`, then open the [component studio](http://127.0.0.1:5173/#/showcase/studio). Edit a playlist and change its palette, density and curve. The same input keeps its value. Each reference page has an **Install** view with the shadcn command and local imports for the active example.
+This worktree builds on v0.10.1 with 49 component entries and 107 examples. Run `npm ci` and `npm run dev`, then open the [component studio](http://127.0.0.1:5173/#/showcase/studio). Edit a playlist and change its palette, density and curve. The same input keeps its value. Each reference page has an **Install** view with the shadcn command and local imports for the active example.
 
 - **Install a package.** Run `npm pack`, install the tarball in another React app and import `@fantasy194/morphic/styles.css`. The host can keep its existing CSS toolchain.
 - **Own the source.** Follow the [Registry guide](docs/registry.md). With the default dev port, run `npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json` in an existing shadcn project.

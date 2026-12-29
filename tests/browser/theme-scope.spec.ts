@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
 
+test('the copied host-theme example retains selection and follows both palette and mode', async ({
+  page,
+}) => {
+  await page.goto('/#/components/MorphicProvider/shadcn');
+  const scope = page.locator('.preview [data-slot=morphic-provider]');
+  await expect(scope).toHaveAttribute('data-mp-palette', 'shadcn');
+  const trigger = scope.locator('[data-slot=select-trigger]');
+  const popup = page.locator('[data-slot=select-popup]');
+  const follow = scope.getByRole('switch', { name: 'Use host colors' });
+  const action = scope.getByRole('button', { name: 'Use dark mode' });
+  await expect(action.locator('[data-slot=button-surface]')).toHaveCSS(
+    'background-color',
+    'rgb(141, 49, 86)',
+  );
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await page.getByRole('option', { name: 'Shuffle' }).click();
+  await expect(trigger).toContainText('Shuffle');
+  await follow.press('Space');
+  await expect(scope).toHaveAttribute('data-mp-palette', 'teal');
+  await expect(action.locator('[data-slot=button-surface]')).not.toHaveCSS(
+    'background-color',
+    'rgb(141, 49, 86)',
+  );
+  await action.click();
+  await follow.click();
+  await expect(scope).toHaveAttribute('data-mp-theme', 'dark');
+  await expect(scope).toHaveAttribute('data-mp-palette', 'shadcn');
+  await expect(scope.locator('[data-slot=button-surface]').last()).toHaveCSS(
+    'background-color',
+    'rgb(255, 171, 199)',
+  );
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS('color-scheme', 'dark');
+  await expect(page.getByRole('option', { name: 'Shuffle', selected: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  expect(await page.pageErrors()).toEqual([]);
+});
+
 test('opt-in host roles, nested palette, host utilities and system scheme stay scoped through portals', async ({
   page,
 }) => {

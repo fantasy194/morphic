@@ -63,8 +63,18 @@
     "name": "MorphicProvider",
     "title": "Morphic Provider",
     "group": "Foundations",
+    "example": {"en": "Local theme", "zh": "局部主题"},
     "description": "Give part of a page its own palette, density and motion settings. Open the selector to check how the floating panel follows the same theme.",
     "zh": "给页面中的一块区域单独设置色板、密度和动效。打开下拉框，观察浮层如何跟随局部主题。"
+  },
+  {
+    "name": "HostTheme",
+    "family": "MorphicProvider",
+    "component": "MorphicProvider",
+    "exampleKey": "shadcn",
+    "example": {"en": "shadcn theme", "zh": "shadcn 主题"},
+    "description": "Use the host’s shadcn colors. Choose a playback mode, switch between host and built-in colors, then reopen the menu. Your selection stays in place.",
+    "zh": "让控件沿用宿主的 shadcn 配色。选择播放方式，切换宿主与内置主题，再打开菜单，选择仍然保留。"
   },
   {
     "name": "Switch",
