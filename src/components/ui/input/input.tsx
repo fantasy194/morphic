@@ -454,6 +454,7 @@ interface FieldFrameProps {
   amount: number;
   actionWidth: number;
   inputActionWidth?: number;
+  groupMetrics?: { nativeWidth: number; inputSpace: number; hasActions: boolean };
   groupStart?: number;
   searchInset?: number;
   controlSize: number;
@@ -493,6 +494,7 @@ function FieldFrame({
   amount,
   actionWidth,
   inputActionWidth,
+  groupMetrics,
   groupStart = 0,
   searchInset,
   controlSize,
@@ -548,6 +550,9 @@ function FieldFrame({
       <div
         ref={control}
         className="mp-liquid-field__control mp-field__surface mp:relative mp:isolate mp:w-full mp:min-w-0"
+        data-mp-group-native-width={groupMetrics?.nativeWidth}
+        data-mp-group-input-space={groupMetrics?.inputSpace}
+        data-mp-group-has-actions={groupMetrics?.hasActions ? '' : undefined}
       >
         <FieldMaterial
           controlSize={controlSize}
@@ -903,6 +908,9 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
       amount={amount * (filters ? 1 - (12 / 52) * filterProgress : 1)}
       actionWidth={stacked ? 0 : animatedActionWidth}
       inputActionWidth={stacked ? groupEnd : Math.max(actionWidth, animatedActionWidth)}
+      groupMetrics={
+        group ? { nativeWidth: actionWidth - groupEnd, inputSpace, hasActions: hasVisibleAction } : undefined
+      }
       groupStart={groupStart}
       searchInset={groupStart ? 2 : undefined}
       fluid={fluid}

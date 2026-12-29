@@ -64,19 +64,23 @@ export const InputGroup = React.forwardRef<HTMLDivElement, InputGroupProps>(func
       const endWidth = end.reduce((sum, item) => sum + width(item), 0);
       const available = editor.offsetWidth;
       const field = editor.closest<HTMLElement>('.mp-liquid-field');
-      const hasEdgeFilter =
-        !field?.hasAttribute('data-stacked') &&
-        !!editor.closest('.mp-liquid-field__control')?.querySelector('.mp-fluid-search__filter');
-      const filterWidth = hasEdgeFilter
-        ? Number.parseFloat(getComputedStyle(editor).getPropertyValue('--mp-input-size')) || 0
-        : 0;
+      const control = editor.closest<HTMLElement>('.mp-liquid-field__control');
+      const actionLayer = control?.querySelector<HTMLElement>('.mp-liquid-field__actions');
+      const controlSize =
+        Number.parseFloat(getComputedStyle(editor).getPropertyValue('--mp-input-size')) || 48;
+      const filter = actionLayer?.querySelector('.mp-fluid-search__filter');
+      const edgeFilterWidth = filter && !field?.hasAttribute('data-stacked') ? controlSize : 0;
+      const nativeActions = Number(control?.dataset.mpGroupNativeWidth || 0);
+      const inputSpace = Number(control?.dataset.mpGroupInputSpace || 0);
+      const hasNativeAction = control?.hasAttribute('data-mp-group-has-actions') ?? false;
       // Once the adornments would leave too little room to edit, put them on
       // a wrapping row instead of covering text or controls.
-      const compact = editor.offsetHeight <= 32;
+      const compact = controlSize <= 32;
       const stacked =
         items.length > 0 &&
         available > 0 &&
-        startWidth + endWidth + filterWidth + (compact ? 72 : 96) > available;
+        (startWidth + endWidth + (filter ? controlSize : 0) + (compact ? 72 : 96) > available ||
+          (hasNativeAction && nativeActions + endWidth > available - inputSpace - startWidth));
       const rootBox = element.getBoundingClientRect();
       const inputBox = editor.getBoundingClientRect();
       const scaleX = element.offsetWidth ? rootBox.width / element.offsetWidth : 1;
@@ -102,7 +106,7 @@ export const InputGroup = React.forwardRef<HTMLDivElement, InputGroupProps>(func
         offset += width(item);
       }
       // A filter popover must remain anchored at the material's outer edge.
-      offset = filterWidth;
+      offset = edgeFilterWidth;
       for (const item of [...end].reverse()) {
         place(item, offset, false);
         offset += width(item);
@@ -118,10 +122,14 @@ export const InputGroup = React.forwardRef<HTMLDivElement, InputGroupProps>(func
     };
     const observe = () => {
       observer?.disconnect();
+      const editor = input();
+      // Keep the server layout until an editor exists. Switch before measuring;
+      // layout effects run before the hydrated frame is painted.
+      if (editor && !element.hasAttribute('data-mp-group-ready')) element.dataset.mpGroupReady = '';
+      else if (!editor) element.removeAttribute('data-mp-group-ready');
       if (typeof ResizeObserver !== 'undefined') {
         observer = new ResizeObserver(measure);
         observer.observe(element);
-        const editor = input();
         if (editor) observer.observe(editor);
         addons().forEach((item) => observer?.observe(item));
       }
@@ -150,7 +158,13 @@ export const InputGroup = React.forwardRef<HTMLDivElement, InputGroupProps>(func
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-stacked', 'dir'],
+      attributeFilter: [
+        'data-stacked',
+        'dir',
+        'data-mp-group-native-width',
+        'data-mp-group-input-space',
+        'data-mp-group-has-actions',
+      ],
     });
     // Direction can come from any ancestor, including the document root.
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
@@ -171,6 +185,7 @@ export const InputGroup = React.forwardRef<HTMLDivElement, InputGroupProps>(func
         {...props}
         ref={root}
         data-slot={(props as { 'data-slot'?: string })['data-slot'] ?? 'input-group'}
+        data-density={density}
         data-stacked={layout.stacked ? '' : undefined}
         className={cn('mp-input-group mp:relative mp:w-full mp:min-w-0', className)}
       >

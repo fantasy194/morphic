@@ -1,13 +1,110 @@
 .mp-input-group__addon {
-  position: absolute;
   z-index: 1;
-  left: var(--mp-group-addon-x, 0px);
-  top: var(--mp-group-addon-y, 0px);
-  height: var(--mp-group-addon-height, 48px);
   box-sizing: border-box;
   padding-inline: 8px;
   white-space: nowrap;
   cursor: text;
+}
+
+.mp-input-group[data-mp-group-ready] > .mp-input-group__addon {
+  position: absolute;
+  left: var(--mp-group-addon-x, 0px);
+  top: var(--mp-group-addon-y, 0px);
+  height: var(--mp-group-addon-height, 48px);
+}
+
+/* A wrapping row keeps every action reachable in narrow layouts, before
+   measurement with several addons on one side, and on older engines. */
+.mp-input-group:is(:not([data-mp-group-ready]), [data-stacked]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-input-group:is(:not([data-mp-group-ready]), [data-stacked]) > .mp-liquid-field {
+  order: 0;
+  flex: 1 0 100%;
+}
+
+.mp-input-group:is(:not([data-mp-group-ready]), [data-stacked]) > .mp-input-group__addon {
+  position: relative;
+  left: auto;
+  top: auto;
+  height: auto;
+  order: 1;
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+/* Before hydration the editor and adornments share real grid tracks. Labels
+   and help stay in their own rows, and no guessed pixel offsets are needed. */
+@supports (grid-template-columns: subgrid) and selector(:has(*)) and selector(&) {
+  .mp-input-group:not([data-mp-group-ready]):not(
+      :has(
+        > .mp-input-group__addon--start ~ .mp-input-group__addon--start,
+        > .mp-input-group__addon--end ~ .mp-input-group__addon--end
+      )
+    ) {
+    --mp-group-server-row: 1;
+    --mp-group-server-size: 48px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: 8px 0;
+    &:has(> .mp-liquid-field[data-density='compact']) {
+      --mp-group-server-size: 32px;
+      row-gap: 5px;
+    }
+    &:has(> .mp-liquid-field > .mp-liquid-field__label) {
+      --mp-group-server-row: 2;
+    }
+    & > .mp-liquid-field {
+      display: contents;
+    }
+    & > .mp-liquid-field > .mp-liquid-field__label {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    & > .mp-liquid-field > .mp-liquid-field__control {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: var(--mp-group-server-row);
+      grid-template-columns: subgrid;
+    }
+    & > .mp-liquid-field > .mp-liquid-field__control > .mp-liquid-field__input,
+    & > .mp-liquid-field > .mp-liquid-field__control > .mp-liquid-field__actions {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    & > .mp-liquid-field > .mp-liquid-field__control > .mp-liquid-field__actions {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: 100%;
+    }
+    &:has(> .mp-input-group__addon[data-align='inline-start']) .mp-liquid-field__input {
+      padding-inline-start: 2px;
+    }
+    &:has(> .mp-input-group__addon[data-align='inline-start']) .mp-fluid-search__icon {
+      display: none;
+    }
+    & > .mp-liquid-field > :is(.mp-liquid-field__hint, .mp-liquid-field__message) {
+      grid-column: 1 / -1;
+    }
+    & > .mp-input-group__addon {
+      position: relative;
+      grid-row: var(--mp-group-server-row);
+      height: var(--mp-group-server-size);
+      align-self: center;
+    }
+    & > .mp-input-group__addon[data-align='inline-start'] {
+      grid-column: 1;
+    }
+    & > .mp-input-group__addon[data-align='inline-end'] {
+      grid-column: 3;
+    }
+  }
 }
 
 .mp-input-group__addon svg {
@@ -40,29 +137,4 @@
     :is(.mp-input-group__addon, .mp-input-group__text, .mp-input-group__button) {
     color: var(--mp-primary-ink, var(--mp-accent-ink));
   }
-}
-
-/* A very narrow host keeps every adornment and action reachable. */
-.mp-input-group[data-stacked] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.mp-input-group[data-stacked] > .mp-liquid-field {
-  order: 0;
-  flex: 1 0 100%;
-}
-
-.mp-input-group[data-stacked] > .mp-input-group__addon {
-  position: relative;
-  left: auto;
-  top: auto;
-  height: auto;
-  order: 1;
-  max-width: 100%;
-  padding-inline: 0;
-  flex-wrap: wrap;
-  white-space: normal;
 }

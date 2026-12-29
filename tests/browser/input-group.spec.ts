@@ -42,9 +42,13 @@ test('one editable native field shares its material with independently reachable
   await page.keyboard.press('Enter');
   await expect(field).toHaveValue('');
   await expect(field).toBeFocused();
-  await field.fill('One request');
+  await field.fill('Design');
   await action.click();
-  await expect(preview.locator('output')).toHaveText('Search requested: One request');
+  await expect(preview.locator('output')).toHaveText('Design · Design systems');
+  await expect(field).toBeFocused();
+  await field.fill('Motion');
+  await field.press('Enter');
+  await expect(preview.locator('output')).toHaveText('Motion');
 });
 
 test('loading, native reset and density changes retain the same input and its editing state', async ({
@@ -74,7 +78,10 @@ test('loading, native reset and density changes retain the same input and its ed
   await address.fill('changed');
   await preview.getByRole('button', { name: 'Reset form' }).click();
   await expect(address).toHaveValue('morphic');
-  await expect(field).toHaveValue('Kept');
+  await expect(field).toHaveValue('Design');
+  await expect(field).toHaveCSS('height', '32px');
+  await expect(field).not.toHaveAttribute('aria-busy', 'true');
+  await expect(preview.locator('output')).toHaveText('Press Enter to search local topics');
 });
 
 test('composition events and focus stay on the same editor while material state changes', async ({
@@ -132,6 +139,8 @@ test('a filter remains at the material edge beside a composed end action', async
   await expect(panel.getByRole('switch', { name: 'Exact match' })).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(filter).toBeFocused();
+  await field.press('Enter');
+  await expect(preview.locator('output')).toHaveText('Design');
 });
 
 test('RTL, narrow layout, dark mode and reduced motion retain access to each action', async ({ page }) => {
@@ -157,6 +166,6 @@ test('RTL, narrow layout, dark mode and reduced motion retain access to each act
   await expect(group).toHaveAttribute('data-stacked', '');
   await field.fill('Narrow');
   await group.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(preview.locator('output')).toHaveText('Search requested: Narrow');
+  await expect(preview.locator('output')).toHaveText('No matching topics');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
