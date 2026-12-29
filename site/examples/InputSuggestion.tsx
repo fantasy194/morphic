@@ -60,7 +60,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         requiredIndicator={zh ? '必填' : 'Required'}
         value={name}
         onValueChange={change}
-        placeholder={zh ? '输入名称，或获取建议' : 'Enter a name or request a suggestion'}
+        placeholder={zh ? '输入名称，或获取建议' : 'Enter a name'}
         hint={
           zh
             ? '建议在本地模拟生成；编辑内容不会被旧结果覆盖。'

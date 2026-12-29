@@ -39,6 +39,9 @@
 
 /* Keep the full link interactive. Only the label responds in a tall bar.
    The bottom edge belongs solely to the current route. */
+.mp-navigation .mp-navigation__link[aria-current] {
+  color: var(--mp-text);
+}
 .mp-navigation .mp-navigation__link:focus-visible {
   text-decoration: none;
 }
@@ -47,7 +50,17 @@
   background: var(--mp-focus);
   border-radius: calc(12px * var(--mp-corner-scale, 0.6667));
 }
-.mp-navigation--horizontal .mp-navigation__link:focus-visible .mp-navigation__icon svg {
+.mp-navigation--horizontal .mp-navigation__link:focus-visible .mp-navigation__label {
+  color: var(--mp-accent-ink);
+  --mp-contact-opacity: 1;
+}
+/* A keyboard handoff swaps ink and background together, even on release. */
+.mp-link__icon::before,
+.mp-navigation--horizontal .mp-navigation__label::before {
+  transition-property: transform;
+}
+
+.mp-navigation__icon svg {
   max-width: 100%;
   max-height: 100%;
 }

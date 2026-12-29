@@ -277,21 +277,28 @@ test('composer focuses the material and keeps a thin usable scrollbar', async ({
     await expect(contour.locator('.mp-focus-contour__wash')).toHaveCSS('opacity', '0.1');
     await expect(contour.locator('.mp-focus-contour__mark')).toHaveCount(0);
     await expect(input).toHaveCSS('caret-color', await tokenColor(input, '--mp-focus'));
-    const scrollbar = await input.evaluate((element) => ({
-      width: getComputedStyle(element, '::-webkit-scrollbar').width,
-      track: getComputedStyle(element, '::-webkit-scrollbar-track').backgroundColor,
-      thumbClip: getComputedStyle(element, '::-webkit-scrollbar-thumb').backgroundClip,
-      thumbBorder: getComputedStyle(element, '::-webkit-scrollbar-thumb').borderLeftWidth,
-      nativeWidth: getComputedStyle(element).scrollbarWidth,
-      declaredWidth: [...document.styleSheets]
-        .flatMap((sheet) => [...sheet.cssRules])
-        .filter(
-          (rule): rule is CSSStyleRule =>
-            rule instanceof CSSStyleRule && rule.selectorText === '.mp-composer__input',
-        )
-        .map((rule) => rule.style.scrollbarWidth)
-        .find(Boolean),
-    }));
+    const scrollbar = await input.evaluate((element) => {
+      // Read unconditional declarations in both regular and layered builds.
+      const layers = (rules: CSSRuleList): CSSRule[] =>
+        Array.from(rules).flatMap((rule) =>
+          rule instanceof CSSLayerBlockRule ? layers(rule.cssRules) : [rule],
+        );
+      return {
+        width: getComputedStyle(element, '::-webkit-scrollbar').width,
+        track: getComputedStyle(element, '::-webkit-scrollbar-track').backgroundColor,
+        thumbClip: getComputedStyle(element, '::-webkit-scrollbar-thumb').backgroundClip,
+        thumbBorder: getComputedStyle(element, '::-webkit-scrollbar-thumb').borderLeftWidth,
+        nativeWidth: getComputedStyle(element).scrollbarWidth,
+        declaredWidth: [...document.styleSheets]
+          .flatMap((sheet) => layers(sheet.cssRules))
+          .filter(
+            (rule): rule is CSSStyleRule =>
+              rule instanceof CSSStyleRule && rule.selectorText === '.mp-composer__input',
+          )
+          .map((rule) => rule.style.scrollbarWidth)
+          .find(Boolean),
+      };
+    });
     if (browserName === 'firefox') {
       // Playwright Firefox hides all native scrollbars in headless mode, even
       // on unstyled textareas; verify our declaration and real scrolling.

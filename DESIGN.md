@@ -120,7 +120,7 @@ Liquid Motion System provides direct manipulation, ordered entrances, shared ele
 
 ## Colors
 
-**Color roles.** Pick the color family with `data-mp-palette` and the brightness with `data-mp-theme`. The eight presets are `violet` (default), `blue`, `teal`, `aqua`, `cyan`, `amber`, `rose` and `slate`. Each defines a complete set of related surfaces. Use roles from `src/tokens.css` throughout a component. Keep success and error colors independent of the chosen accent.
+**Color roles.** Pick the color family with `data-mp-palette` and the brightness with `data-mp-theme`. The eight presets are `violet` (default), `blue`, `teal`, `aqua`, `cyan`, `amber`, `rose` and `slate`. Use `MorphicProvider palette="shadcn"` to inherit the host’s semantic colors. Use roles from `src/styles/tokens.css` throughout a component. Keep success and error colors independent of the chosen accent.
 
 | Pair | Function |
 | --- | --- |
@@ -153,7 +153,7 @@ At 1080px the gutters narrow to 32px and the example gap to 12px. At 940px examp
 
 ## Elevation and depth
 
-Use adjacent fills and thin borders for resting surfaces. Give a floating surface a solid one-pixel outline in `--mp-floating-border`. A joined trigger and panel have a single outside contour. Leave the center of the join clear, even as it opens or flips. Keep focus marks visible independently of the border.
+Use adjacent fills and thin borders for resting surfaces. Give a floating surface a solid one-pixel outline in `--mp-floating-outline`. Set `--mp-floating-border` on a parent to override its color. A joined trigger and panel have a single outside contour. Leave the center of the join clear, even as it opens or flips. Keep focus marks visible independently of the border.
 
 **Foreground clarity.** Keep labels, icons, focus marks and interactive targets outside fusion filters. A short label can roll and soften on its own layer while its container moves. The accepted label stays accessible throughout.
 
@@ -182,8 +182,9 @@ The signature shape joins two unequal disks with circular arcs tangent to both. 
 ## Components
 
 - **Buttons** use accent and accent ink for primary actions, a bordered surface for secondary actions and transparency for ghost actions. The inner surface has `0.65rem 1.1rem` padding and a minimum height of 44px. Keyboard focus leaves a short mark near the bottom. Use foreground ink on primary buttons and a system outline in forced colors.
-- **Inputs** use a 44px minimum height, 1px line, 12px corners and muted placeholder. Invalid fields use the danger color for the border and error text.
-- **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. Segmented controls and tabs pair an adjustable superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
+- **Inputs** use a 48px field or a 32px field at compact density, a 1px line, 12px corners and a muted placeholder. Invalid fields use the danger color for the border and error text. Use `InputGroup` to place text or buttons around a single editor. Its native `size` stays numeric.
+- **Switches and selections** keep a stable hit target. A switch uses a circular thumb and a 48 × 44px target around a 48 × 28px track. The compact track is 32 × 18px. Keep its target 44px wide and at least 44px high on touch screens. Segmented controls and tabs pair an adjustable superellipse track with a matching inset highlight. Maintain 4px around the resting selection, 3px in compact layouts. Keep at least 1px of the track visible during expansion.
+- **Navigation** marks the current route independently from keyboard focus. Change focus ink and its background in the same frame. Let the label respond in a horizontal bar and the glyph respond on a wide link with a trailing icon.
 - **Select** joins a 48px-high field and its arrow with a concave neck. Grow the options from that disk. Keep the preview highlight distinct from the check on the selected row. On dismissal the sheet returns to the same disk.
 - **Related actions** can join, separate, attract, derive from one source or transfer a selection. Same-row filter chips can merge. A highlight expands before it travels and contracts on arrival. Keep its text and hit targets fixed.
 - **Organic motion** follows an event. A new notification sends a wave along its existing capsule. A drop target rebounds only on acceptance. A slider contracts after the disks become one. Allow these responses to settle completely.

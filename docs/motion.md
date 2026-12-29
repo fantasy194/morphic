@@ -87,7 +87,7 @@ Portaled popups follow the theme, outline, focus and feedback tokens of their tr
 
 `--mp-floating` sets the fill of menus, dialogs and token suggestions. Each palette uses white in light mode and a lighter shade of its neutral surface in dark mode. A row menu carries this color through its join to the open button. A filter panel or select sheet keeps its field's material.
 
-A solid one-pixel `--mp-floating-border` outlines each floating surface. By default its color is a blend of 23% palette accent and 77% floating fill. Set it to a CSS color when a container needs a stronger edge. The previous numeric `--mp-elevation` setting no longer applies.
+Each floating surface uses a solid one-pixel outline. Read its resolved color from `--mp-floating-outline` on the surface. The default mixes 23% local accent with 77% floating fill. Set `--mp-floating-border` to a CSS color when a container needs a stronger edge. The previous numeric `--mp-elevation` setting no longer applies.
 
 ```css
 .task-board {

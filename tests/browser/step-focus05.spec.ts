@@ -403,6 +403,19 @@ test('the native inputs have a visible fallback when :has is unavailable', async
   await page.goto('/checks/tokens05.html');
   const count = await page.evaluate(() => {
     const rules: string[] = [];
+    // Only unwrap cascade layers. Other media and feature conditions must
+    // stay intact when applying the no-:has fallback in a modern browser.
+    function collect(all: CSSRuleList) {
+      for (const rule of Array.from(all)) {
+        if (rule instanceof CSSLayerBlockRule) collect(rule.cssRules);
+        else if (
+          rule instanceof CSSSupportsRule &&
+          rule.conditionText.replace(/\s/g, '') === 'notselector(:has(*))'
+        ) {
+          rules.push(...Array.from(rule.cssRules, (child) => child.cssText));
+        }
+      }
+    }
     for (const sheet of Array.from(document.styleSheets)) {
       let all: CSSRuleList;
       try {
@@ -410,14 +423,7 @@ test('the native inputs have a visible fallback when :has is unavailable', async
       } catch {
         continue;
       }
-      for (const rule of Array.from(all)) {
-        if (
-          rule instanceof CSSSupportsRule &&
-          rule.conditionText.replace(/\s/g, '') === 'notselector(:has(*))'
-        ) {
-          rules.push(...Array.from(rule.cssRules, (child) => child.cssText));
-        }
-      }
+      collect(all);
     }
     const style = document.createElement('style');
     style.textContent = rules.join('\n');

@@ -31,6 +31,11 @@ test('the masthead keeps a single route line when hover and keyboard focus coinc
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 820 });
     await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    await page.mouse.move(0, 0);
+    await expect(active).toHaveCSS(
+      'color',
+      await page.locator('body').evaluate((el) => getComputedStyle(el).color),
+    );
     await active.hover();
     const box = await active.boundingBox();
     await expect.poll(async () => (await paint(label)).opacity).toBeGreaterThan(0);
@@ -42,6 +47,16 @@ test('the masthead keeps a single route line when hover and keyboard focus coinc
     expect(surface.height).toBeLessThan(box!.height - 8);
     expect(surface.width).toBeGreaterThan(box!.width);
     expect(surface.opacity).toBe(1);
+    expect(
+      await label.evaluate((node) => {
+        const sample = document.createElement('span');
+        sample.style.color = 'var(--mp-accent-ink)';
+        node.append(sample);
+        const matches = getComputedStyle(node).color === getComputedStyle(sample).color;
+        sample.remove();
+        return matches;
+      }),
+    ).toBe(true);
     await expect(line).toBeVisible();
     await focusWithKeyboard(nav.getByRole('link', { name: 'Components' }));
     await expect(active).toHaveAttribute('aria-current', 'page');
