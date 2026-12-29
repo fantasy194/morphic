@@ -295,7 +295,24 @@ async function inspectScenario(browser, origin, route, expectedExample, expected
     const actual = await page.evaluate((expected) => {
       const heading = document.querySelector('.detail > header h1');
       const example = document.querySelector('.detail .preview [data-example]');
+      // Layout boxes stay fixed while a magnetic button translates or scales.
+      // Compare the paint layer with the content box, excluding host padding.
+      const buttons = { checked: 0, mismatched: 0 };
+      for (const button of example?.querySelectorAll('[data-mp-button-material]') ?? []) {
+        if (!button.offsetWidth || !button.offsetHeight || button.hasAttribute('data-mp-resizing')) continue;
+        const surface = button.querySelector(':scope > [data-slot="button-surface"]');
+        const style = getComputedStyle(button);
+        const width = button.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const height = button.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const paintedWidth = surface?.offsetWidth ?? 0;
+        const paintedHeight = surface?.offsetHeight ?? 0;
+        const index = buttons.checked++;
+        if (surface && Math.abs(width - paintedWidth) <= 1 && Math.abs(height - paintedHeight) <= 1) continue;
+        buttons.mismatched++;
+        buttons.first ??= { index, width, height, paintedWidth, paintedHeight };
+      }
       return {
+        buttons,
         heading: Boolean(heading?.textContent?.trim() === expected && heading.getClientRects().length),
         title: Boolean(document.title.trim() && document.title.includes(expected)),
         example: example?.getAttribute('data-example') ?? '',
@@ -336,6 +353,8 @@ async function inspectScenario(browser, origin, route, expectedExample, expected
       viewportWidth: actual.viewportWidth,
       documentWidth: actual.documentWidth,
     });
+    if (actual.buttons.checked)
+      record(checks, 'BUTTON_SURFACE', actual.buttons.mismatched === 0, scenario, actual.buttons);
     try {
       const results = await deadline(new AxeBuilder({ page }).analyze());
       const violations = results.violations

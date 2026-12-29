@@ -32,6 +32,8 @@
 
 在 `Navigation` 和 `Link` 的默认示例页，巡检还会在鼠标悬停时切换到键盘聚焦，分别检查顶栏当前链接和工作台入口图标。焦点前景与底色应在同一帧出现。缺少元素、焦点不可见或背景仍在淡入时，`KEYBOARD_FOCUS` 会标出具体部位和场景。用 `npm run --silent rsi:dot -- --offline --component Navigation` 或将最后一个参数换成 `Link` 即可复测。
 
+当示例包含带动效的 Button 时，`BUTTON_SURFACE` 会比较按钮内容区与底色层的宽高。自定义高度、图标和多行文字都可能撑大按钮。巡检排除内边距，跳过隐藏或正在调整尺寸的按钮，允许 1px 舍入误差。它读取布局尺寸，磁吸位移和按压缩放不会被误判为底色缺失。失败时记录首个偏差的索引及尺寸，不采集按钮文字。
+
 ### 确认浏览器测到的是当前构建
 
 `npm run build` 会在构建前后分别计算源码指纹，成功后把它和 `site-dist/` 的文件指纹写入 `.local/site-build/latest.json`。这些信息保留在本地。输入包括 `src/`、`site/`、`scripts/`、`docs/`、依赖清单、锁文件、TypeScript 和 Vite 配置、原始演示与许可证。忽略隐藏文件、依赖目录以及自动生成的 `site/public/`、`site/generated/`。环境变量、已安装依赖的实际内容和机器配置不在指纹内。换环境或更改依赖时先用 `npm ci` 复原依赖。
