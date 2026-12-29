@@ -25,6 +25,31 @@ test('the scroll area renders a labelled native keyboard viewport with separate 
   assert.equal((external.match(/data-visible="false"/g) ?? []).length, 4);
 });
 
+test('outlined frames preserve their corner geometry on the first render without changing the default', () => {
+  const scroll = render(ScrollArea, { label: 'Updates', bordered: true, radius: 18 });
+  assert.match(scroll, /data-mp-bordered=""/);
+  assert.match(scroll, /--mp-frame-radius:18px/);
+  assert.match(scroll, /--mp-corner-k:/);
+  assert.doesNotMatch(scroll, /\s(?:bordered|radius)=/);
+  const plainScroll = render(ScrollArea, { label: 'Unframed' });
+  assert.doesNotMatch(plainScroll, /data-mp-bordered/);
+  const split = render(SplitPane, {
+    label: 'List',
+    primary: 'First',
+    secondary: 'Second',
+    bordered: true,
+    radius: 18,
+  });
+  assert.match(split, /data-mp-bordered=""/);
+  assert.match(split, /--mp-frame-radius:18px/);
+  assert.match(split, /--mp-corner-k:/);
+  assert.doesNotMatch(split, /\s(?:bordered|radius)=/);
+  const fallback = render(SplitPane, { label: 'List', primary: 'First', bordered: true, radius: NaN });
+  assert.match(fallback, /--mp-frame-radius:16px/);
+  const plainSplit = render(SplitPane, { label: 'List', primary: 'First' });
+  assert.doesNotMatch(plainSplit, /data-mp-bordered/);
+});
+
 test('the separator exposes bounded finite values and describes the primary pane', () => {
   const html = render(SplitPane, {
     label: 'List',

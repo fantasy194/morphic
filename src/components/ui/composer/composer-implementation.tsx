@@ -12,6 +12,7 @@ import { JointPaint } from '../../../primitives/joint-paint.js';
 import { useMotion } from '../../../motion/provider.js';
 import { superellipsePath } from '../../../lib/geometry/superellipse.js';
 import { cn } from '../../../lib/utils.js';
+import { MaterialOutline } from '../../../primitives/material-outline.js';
 
 type Phase = 'travel' | 'requested' | 'merge' | 'return';
 interface Flight {
@@ -642,31 +643,40 @@ export const ComposerImplementation = React.forwardRef<HTMLTextAreaElement, Comp
             aria-label={suggestionsLabel}
           >
             {suggestions.map((suggestion) => (
-              <button
+              <span
                 key={suggestion.id}
-                type="button"
-                data-slot="composer-suggestion"
-                className="mp-ai-composer__suggestion mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[7px] mp:min-w-0 mp:max-w-full mp:h-control mp:px-[15px] mp:py-0 mp:text-foreground mp:cursor-pointer"
-                data-mp-in-flight={
-                  flight?.suggestion.id === suggestion.id && !motion.reducedMotion ? '' : undefined
-                }
-                disabled={
-                  disabled ||
-                  readOnly ||
-                  suggestion.disabled ||
-                  !suggestion.text ||
-                  flight?.suggestion.id === suggestion.id
-                }
-                onClick={(event) => start(suggestion, event.currentTarget)}
+                className="mp-ai-composer__suggestion-frame mp:relative mp:isolate mp:inline-flex mp:min-w-0 mp:max-w-full"
               >
-                <SuggestionIcon />
-                <span
-                  data-slot="composer-suggestion-label"
-                  className="mp-ai-composer__suggestion-text mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
+                <button
+                  type="button"
+                  data-slot="composer-suggestion"
+                  className="mp-ai-composer__suggestion mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-[7px] mp:min-w-0 mp:max-w-full mp:h-control mp:px-[15px] mp:py-0 mp:text-foreground mp:cursor-pointer"
+                  data-mp-in-flight={
+                    flight?.suggestion.id === suggestion.id && !motion.reducedMotion ? '' : undefined
+                  }
+                  disabled={
+                    disabled ||
+                    readOnly ||
+                    suggestion.disabled ||
+                    !suggestion.text ||
+                    flight?.suggestion.id === suggestion.id
+                  }
+                  onClick={(event) => start(suggestion, event.currentTarget)}
                 >
-                  {suggestion.label}
-                </span>
-              </button>
+                  <SuggestionIcon />
+                  <span
+                    data-slot="composer-suggestion-label"
+                    className="mp-ai-composer__suggestion-text mp:min-w-0 mp:overflow-hidden mp:text-ellipsis mp:whitespace-nowrap"
+                  >
+                    {suggestion.label}
+                  </span>
+                </button>
+                <MaterialOutline
+                  className="mp-ai-composer__suggestion-outline"
+                  radius={22}
+                  exponent={motion.superellipse}
+                />
+              </span>
             ))}
           </div>
         )}

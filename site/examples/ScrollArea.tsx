@@ -14,15 +14,23 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <ScrollArea
       label={zh ? '工作清单' : 'Work list'}
-      style={{ width: '100%', maxWidth: 380, height: 220, border: '1px solid var(--mp-line)' }}
+      bordered
+      style={{ width: '100%', maxWidth: 380, height: 220 }}
       header={
-        <div className="mp:pt-2.5 mp:pr-3.5 mp:pb-2.5 mp:pl-3.5 mp:border-b mp:border-b-border">
+        <div
+          className="mp:pt-2.5 mp:pr-3.5 mp:pb-2.5 mp:pl-3.5"
+          style={{ boxShadow: 'inset 0 calc(-1 * var(--mp-stroke-width, 1px)) 0 var(--mp-line)' }}
+        >
           <strong>{zh ? '工作清单' : 'Work list'}</strong>
         </div>
       }
       footer={
-        <div className="mp:pt-2.25 mp:pr-3.5 mp:pb-2.25 mp:pl-3.5 mp:border-t mp:border-t-border mp:text-muted-foreground mp:text-caption">
-          {zh ? '6 项任务' : '6 tasks'}
+        <div
+          className="mp:pt-2.25 mp:pr-3.5 mp:pb-2.25 mp:pl-3.5 mp:text-muted-foreground mp:text-caption"
+          style={{ boxShadow: 'inset 0 var(--mp-stroke-width, 1px) 0 var(--mp-line)' }}
+        >
+          {items.length}
+          {zh ? ' 项任务' : ' tasks'}
         </div>
       }
     >

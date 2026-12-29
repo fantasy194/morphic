@@ -15,6 +15,8 @@ import {
 import { useMotion, useSpring } from '../../motion/provider.js';
 import { ActivityProvider } from '../../hooks/activity.js';
 import { cn } from '../../lib/utils.js';
+import { MaterialOutline } from '../../primitives/material-outline.js';
+import { cornerStyle } from '../../lib/geometry/corners.js';
 
 type PaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'id'>;
 type SecondaryPaneProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'>;
@@ -33,6 +35,10 @@ export interface SplitPaneProps extends Omit<ComponentPropsWithoutRef<'div'>, 'c
   secondaryOpen?: boolean;
   /** Horizontal places the panes side by side; vertical stacks them. */
   orientation?: 'horizontal' | 'vertical';
+  /** Paint and clip the frame to a shared superellipse outline. */
+  bordered?: boolean;
+  /** The outlined frame's corner radius in CSS pixels. Defaults to 16. */
+  radius?: number;
   /** Primary pane size as a percentage of the space excluding the handle. */
   size?: number;
   defaultSize?: number;
@@ -66,6 +72,8 @@ export function SplitPane({
   secondary,
   secondaryOpen = true,
   orientation = 'horizontal',
+  bordered = false,
+  radius = 16,
   size,
   defaultSize = 50,
   minSize = 15,
@@ -285,7 +293,14 @@ export function SplitPane({
   const gripTrack =
     progress === 1 ? 'var(--mp-split-handle-size, 12px)' : `${(metrics?.handle ?? 12) * progress}px`;
   const grid = `minmax(0, ${100 - detailShare}fr) ${gripTrack} minmax(0, ${detailShare}fr)`;
+  const frameRadius = Number.isFinite(radius) ? Math.max(0, radius) : 16;
   const rootStyle: CSSProperties = {
+    ...(bordered
+      ? {
+          ...cornerStyle(motion.superellipse),
+          '--mp-frame-radius': `${frameRadius}px`,
+        }
+      : {}),
     ...style,
     ...(hasSecondary && orientation === 'horizontal' ? { gridTemplateColumns: grid } : {}),
     ...(hasSecondary && orientation === 'vertical' ? { gridTemplateRows: grid } : {}),
@@ -309,6 +324,7 @@ export function SplitPane({
       ref={root}
       className={cn('mp-split-pane mp:grid mp:box-border mp:min-h-0 mp:min-w-0', className)}
       data-orientation={orientation}
+      data-mp-bordered={bordered ? '' : undefined}
       data-mp-reduced={motion.reducedMotion || undefined}
       data-single={!hasSecondary || undefined}
       data-transitioning={transitioning || undefined}
@@ -411,6 +427,9 @@ export function SplitPane({
             <ActivityProvider active={showingSecondary}>{secondary}</ActivityProvider>
           </div>
         </div>
+      )}
+      {bordered && (
+        <MaterialOutline className="mp-frame-outline" radius={frameRadius} exponent={motion.superellipse} />
       )}
     </div>
   );

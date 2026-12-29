@@ -21,6 +21,7 @@ function Fixture() {
   const [animatedMounted, setAnimatedMounted] = useState(true);
   const [initialOpen, setInitialOpen] = useState(false);
   const [quietOpen, setQuietOpen] = useState(true);
+  const [edgeClicks, setEdgeClicks] = useState(0);
   return (
     <main style={{ display: 'grid', gap: 12, padding: 12, color: 'var(--mp-text)' }}>
       <div>
@@ -227,6 +228,18 @@ function Fixture() {
           style={{ width: 420, height: 100 }}
         />
       </MotionProvider>
+      <ScrollArea data-testid="clickable-edge" label="Edge actions" style={{ width: 260, height: 80 }}>
+        <div style={{ height: 56 }}>Before the action</div>
+        <button
+          data-testid="edge-action"
+          style={{ height: 24 }}
+          onClick={() => setEdgeClicks((value) => value + 1)}
+        >
+          Edge action
+        </button>
+        <div style={{ height: 120 }}>More content</div>
+      </ScrollArea>
+      <output data-testid="edge-clicks">{edgeClicks}</output>
       <SplitPane
         data-testid="rejected"
         label="Rejected"

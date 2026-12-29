@@ -4,8 +4,22 @@
 }
 
 .mp-liquid-tokens__field {
-  border: 1px solid var(--mp-line);
+  --mp-token-field-stroke: var(--mp-line);
+  border: var(--mp-stroke-width, 1px) solid var(--mp-token-field-stroke);
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
+}
+
+/* Keep the native border's layout and computed color. Once the SVG is
+   measured it paints the only visible edge, including translucent colors. */
+.mp-liquid-tokens__field:has(> .mp-liquid-tokens__outline[data-mp-outline-ready]) {
+  border-image: linear-gradient(transparent, transparent) 1;
+}
+.mp-liquid-tokens__outline {
+  z-index: 2;
+  inset: calc(0px - var(--mp-stroke-width, 1px));
+  width: calc(100% + var(--mp-stroke-width, 1px) + var(--mp-stroke-width, 1px));
+  height: calc(100% + var(--mp-stroke-width, 1px) + var(--mp-stroke-width, 1px));
+  color: var(--mp-token-field-stroke);
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -13,6 +27,10 @@
     border-radius: 16px;
     corner-shape: superellipse(var(--mp-corner-k));
   }
+}
+
+.mp-liquid-tokens__field:has(.mp-liquid-tokens__input[aria-invalid='true']) {
+  --mp-token-field-stroke: var(--mp-danger);
 }
 
 .mp-liquid-tokens:has(.mp-liquid-tokens__input[aria-invalid='true']:focus) {
@@ -149,10 +167,30 @@
   }
 }
 
-.mp-liquid-tokens__options {
+.mp-liquid-tokens__options-frame {
   top: calc(100% + 6px);
-  border: 1px solid var(--mp-floating-outline, var(--mp-line));
   border-radius: calc(16px * var(--mp-corner-scale, 0.6667));
+}
+
+.mp-liquid-tokens__options-outline {
+  z-index: 1;
+  color: var(--mp-floating-outline, var(--mp-line));
+}
+
+.mp-liquid-tokens__options {
+  border: var(--mp-stroke-width, 1px) solid var(--mp-floating-outline, var(--mp-line));
+  border-radius: inherit;
+}
+.mp-liquid-tokens__options-frame:has(> .mp-liquid-tokens__options-outline[data-mp-outline-ready])
+  > .mp-liquid-tokens__options {
+  border-image: linear-gradient(transparent, transparent) 1;
+}
+
+@supports not selector(:has(*)) {
+  .mp-liquid-tokens__outline,
+  .mp-liquid-tokens__options-outline {
+    display: none;
+  }
 }
 
 .mp-liquid-tokens__options li {
@@ -161,9 +199,12 @@
 }
 
 @supports (corner-shape: superellipse(1)) {
-  .mp-liquid-tokens__options {
+  .mp-liquid-tokens__options-frame {
     border-radius: 16px;
     corner-shape: superellipse(var(--mp-corner-k, 1.5849625));
+  }
+  .mp-liquid-tokens__options {
+    corner-shape: inherit;
   }
   .mp-liquid-tokens__options li {
     border-radius: 8px;
@@ -176,6 +217,15 @@
 }
 
 @media (forced-colors: active) {
+  .mp-liquid-tokens__field:has(> .mp-liquid-tokens__outline[data-mp-outline-ready]),
+  .mp-liquid-tokens__options-frame:has(> .mp-liquid-tokens__options-outline[data-mp-outline-ready])
+    > .mp-liquid-tokens__options {
+    border-image: none;
+  }
+  .mp-liquid-tokens__outline,
+  .mp-liquid-tokens__options-outline {
+    display: none;
+  }
   .mp-liquid-tokens {
     --mp-token-material: Canvas;
   }

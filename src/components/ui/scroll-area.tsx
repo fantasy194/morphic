@@ -7,11 +7,14 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
   type ReactNode,
   type Ref,
 } from 'react';
 import { useMotion } from '../../motion/provider.js';
 import { cn } from '../../lib/utils.js';
+import { MaterialOutline } from '../../primitives/material-outline.js';
+import { cornerStyle } from '../../lib/geometry/corners.js';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 type Edges = { top: boolean; bottom: boolean; start: boolean; end: boolean };
@@ -144,6 +147,11 @@ export function ScrollEdges({
     };
     const mutation = typeof MutationObserver === 'undefined' ? null : new MutationObserver(observe);
     mutation?.observe(view, { childList: true, subtree: true, characterData: true, attributes: true });
+    // Direction can change on any ancestor without scrolling or resizing the
+    // viewport. Re-read it in the same bounded measurement used for scrolling.
+    const ancestors = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
+    for (let node = view.parentElement; node; node = node.parentElement)
+      ancestors?.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
     view.addEventListener('scroll', schedule, { passive: true });
     view.addEventListener('load', schedule, true);
     window.addEventListener('resize', schedule);
@@ -155,6 +163,7 @@ export function ScrollEdges({
       cancelAnimationFrame(scheduled);
       resize?.disconnect();
       mutation?.disconnect();
+      ancestors?.disconnect();
       view.removeEventListener('scroll', schedule);
       view.removeEventListener('load', schedule, true);
       window.removeEventListener('resize', schedule);
@@ -166,10 +175,7 @@ export function ScrollEdges({
     <div
       data-slot="scroll-edges"
       ref={overlay}
-      className={cn(
-        'mp-scroll-area__edges mp:pointer-events-none mp:absolute mp:inset-0 mp:z-2',
-        className,
-      )}
+      className={cn('mp-scroll-area__edges mp:pointer-events-none mp:absolute mp:inset-0 mp:z-2', className)}
       aria-hidden="true"
       data-mp-reduced={motion.reducedMotion || undefined}
     >
@@ -179,7 +185,18 @@ export function ScrollEdges({
           data-slot="scroll-edge"
           className={`mp-scroll-area__edge mp-scroll-area__edge--${edge} mp:absolute mp:opacity-0`}
           data-visible={edges[edge]}
-        />
+        >
+          {(orientation === 'both' ||
+            (orientation === 'vertical'
+              ? edge === 'top' || edge === 'bottom'
+              : edge === 'start' || edge === 'end')) && (
+            <>
+              <span className="mp-scroll-area__edge-layer" />
+              <span className="mp-scroll-area__edge-layer" />
+              <span className="mp-scroll-area__edge-layer" />
+            </>
+          )}
+        </span>
       ))}
     </div>
   );
@@ -190,6 +207,10 @@ export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, '
   label: string;
   /** The axes that receive edge cues. The viewport uses the browser's native scrollbars. */
   orientation?: Orientation;
+  /** Paint and clip the frame to a shared superellipse outline. */
+  bordered?: boolean;
+  /** The outlined frame's corner radius in CSS pixels. Defaults to 16. */
+  radius?: number;
   /** Content pinned to the top of the viewport. */
   header?: ReactNode;
   /** Content pinned to the bottom of the viewport. */
@@ -209,6 +230,8 @@ export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 export function ScrollArea({
   label,
   orientation = 'vertical',
+  bordered = false,
+  radius = 16,
   header,
   footer,
   stickyHeader,
@@ -217,6 +240,7 @@ export function ScrollArea({
   viewportRef,
   children,
   className,
+  style,
   ...props
 }: ScrollAreaProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -240,13 +264,24 @@ export function ScrollArea({
   );
 
   const { className: viewportClassName, tabIndex = 0, ...restViewport } = viewportProps ?? {};
+  const frameRadius = Number.isFinite(radius) ? Math.max(0, radius) : 16;
   return (
     <div
       data-slot="scroll-area"
       {...props}
       ref={root}
       data-mp-reduced={motion.reducedMotion || undefined}
+      data-mp-bordered={bordered ? '' : undefined}
       className={cn('mp-scroll-area mp:relative mp:box-border mp:flex mp:min-h-0 mp:min-w-0', className)}
+      style={
+        bordered
+          ? ({
+              ...cornerStyle(motion.superellipse),
+              '--mp-frame-radius': `${frameRadius}px`,
+              ...style,
+            } as CSSProperties)
+          : style
+      }
     >
       <div
         data-slot="scroll-area-viewport"
@@ -295,6 +330,9 @@ export function ScrollArea({
         stickyFooter={stickyFooter ?? foot}
         orientation={orientation}
       />
+      {bordered && (
+        <MaterialOutline className="mp-frame-outline" radius={frameRadius} exponent={motion.superellipse} />
+      )}
     </div>
   );
 }

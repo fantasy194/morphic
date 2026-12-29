@@ -15,7 +15,7 @@
 .mp-composer__shape {
   fill: var(--mp-surface, #f1f1f6);
   stroke: var(--mp-line, #e0dfe8);
-  stroke-width: 1.2px;
+  stroke-width: var(--mp-stroke-width, 1px);
   vector-effect: non-scaling-stroke;
 }
 
@@ -134,6 +134,10 @@
   .mp-composer:has(.mp-composer__input[aria-invalid='true']) {
     --mp-composer-focus-ink: var(--mp-danger);
   }
+  .mp-composer:has(.mp-composer__input[aria-invalid='true'])
+    .mp-composer__shape:not(.mp-composer__shape--active) {
+    stroke: var(--mp-danger);
+  }
   .mp-composer .mp-focus-contour__wash {
     fill: var(--mp-composer-focus-ink, var(--mp-focus));
   }
@@ -169,6 +173,10 @@
     fill: Canvas;
     stroke: CanvasText;
     stroke-width: 2px;
+  }
+  .mp-composer:has(.mp-composer__input[aria-invalid='true'])
+    .mp-composer__shape:not(.mp-composer__shape--active) {
+    stroke: CanvasText;
   }
   .mp-composer__shape--active {
     fill: Highlight;

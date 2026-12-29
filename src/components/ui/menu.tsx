@@ -490,7 +490,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
                   mask={`url(#${outlineId})`}
                   fill="none"
                   stroke="var(--mp-floating-outline, var(--mp-line))"
-                  strokeWidth="2"
+                  strokeWidth="calc(2 * var(--mp-stroke-width, 1px))"
                   strokeLinejoin="round"
                 >
                   {bridges.map(({ key, bridge }) => (
@@ -986,7 +986,7 @@ function ContextPopup({
               mask={`url(#${outlineId})`}
               fill="none"
               stroke="var(--mp-floating-outline, var(--mp-line))"
-              strokeWidth="2"
+              strokeWidth="calc(2 * var(--mp-stroke-width, 1px))"
               strokeLinejoin="round"
             >
               <path d={surfacePath} transform={`translate(${surfaceLeft} ${surfaceTop})`} />

@@ -20,7 +20,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             content: (
               <ScrollArea
                 label={zh ? '笔记内容' : 'Notes content'}
-                style={{ height: 190, border: '1px solid var(--mp-line)' }}
+                bordered
+                style={{ height: 190 }}
               >
                 <div className="mp:p-3.5 mp:grid mp:gap-3.5">
                   <Input
@@ -40,7 +41,8 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
             content: (
               <ScrollArea
                 label={zh ? '动态内容' : 'Activity content'}
-                style={{ height: 190, border: '1px solid var(--mp-line)' }}
+                bordered
+                style={{ height: 190 }}
               >
                 <div className="mp:p-3.5 mp:text-foreground mp:text-body mp:leading-[1.6]">
                   <strong>{zh ? '最近更新' : 'Recent updates'}</strong>

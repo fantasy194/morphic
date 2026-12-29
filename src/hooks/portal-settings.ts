@@ -6,6 +6,7 @@ const tokens = [
   '--mp-corner-k',
   '--mp-corner-scale',
   '--mp-radius',
+  '--mp-stroke-width',
   '--mp-font',
   '--mp-heading-font',
   '--mp-control-font',

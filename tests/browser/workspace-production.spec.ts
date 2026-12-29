@@ -11,6 +11,221 @@ async function load(page: Page, search = '') {
 const edge = (frame: ReturnType<Page['getByTestId']>, name: string) =>
   frame.locator(`.mp-scroll-area__edge--${name}`);
 
+test('soft edge layers follow scrollable directions without intercepting actions', async ({ page }) => {
+  await load(page);
+  const frame = page.getByTestId('clickable-edge');
+  const viewport = page.getByRole('region', { name: 'Edge actions' });
+  const bottom = edge(frame, 'bottom');
+  await expect(bottom).toHaveAttribute('data-visible', 'true');
+  await expect(edge(frame, 'top')).toHaveAttribute('data-visible', 'false');
+  await expect(bottom.locator('.mp-scroll-area__edge-layer')).toHaveCount(3);
+  await expect(edge(frame, 'top').locator('.mp-scroll-area__edge-layer').first()).toHaveCSS('opacity', '0');
+  const paint = await bottom.evaluate((element) => {
+    const layer = element.querySelector<HTMLElement>('.mp-scroll-area__edge-layer')!;
+    const style = getComputedStyle(layer);
+    return {
+      supported:
+        (CSS.supports('backdrop-filter', 'blur(1px)') ||
+          CSS.supports('-webkit-backdrop-filter', 'blur(1px)')) &&
+        (CSS.supports('mask-image', 'linear-gradient(black, transparent)') ||
+          CSS.supports('-webkit-mask-image', 'linear-gradient(black, transparent)')),
+      display: style.display,
+      filter: style.backdropFilter,
+      mask: style.maskImage,
+      pointerEvents: getComputedStyle(element).pointerEvents,
+      fallback: getComputedStyle(element, '::before').backgroundImage,
+    };
+  });
+  if (paint.supported) {
+    expect(paint.display).toBe('block');
+    expect(paint.filter).toContain('blur(');
+    expect(paint.mask).toContain('linear-gradient');
+  } else {
+    expect(paint.fallback).toContain('linear-gradient');
+  }
+  expect(paint.pointerEvents).toBe('none');
+  const action = page.getByTestId('edge-action');
+  await action.scrollIntoViewIfNeeded();
+  expect(
+    await action.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }),
+  ).toBe(true);
+  await expect(action).toHaveCSS('filter', 'none');
+  await action.click();
+  await expect(page.getByTestId('edge-clicks')).toHaveText('1');
+  await viewport.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(bottom).toHaveAttribute('data-visible', 'false');
+  await expect(edge(frame, 'top')).toHaveAttribute('data-visible', 'true');
+  await expect(edge(frame, 'top').locator('.mp-scroll-area__edge-layer').first()).toHaveCSS('opacity', '1');
+});
+
+test('horizontal blur directions follow RTL and high contrast uses a sharp cue', async ({ page }) => {
+  await load(page);
+  const stationary = page.getByTestId('clickable-edge');
+  const stationaryOverlay = stationary.locator('.mp-scroll-area__edges');
+  await expect(stationaryOverlay).toHaveAttribute('dir', 'ltr');
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  await stationary.evaluate((element) => element.setAttribute('dir', 'rtl'));
+  await expect(stationaryOverlay).toHaveAttribute('dir', 'rtl');
+  const frame = page.getByTestId('rtl-scroll');
+  const viewport = page.getByRole('region', { name: 'RTL canvas' });
+  await viewport.evaluate((node) => (node.scrollLeft = -80));
+  await expect(edge(frame, 'start')).toHaveAttribute('data-visible', 'true');
+  const directions = await Promise.all(
+    ['top', 'bottom', 'start', 'end'].map((name) =>
+      edge(frame, name).evaluate((node) =>
+        getComputedStyle(node).getPropertyValue('--mp-scroll-edge-direction').trim(),
+      ),
+    ),
+  );
+  expect(directions).toEqual(['to top', 'to bottom', 'to right', 'to left']);
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await expect(edge(frame, 'start')).toHaveCSS('width', '1px');
+  await expect(edge(frame, 'start').locator('.mp-scroll-area__edge-layer').first()).toHaveCSS(
+    'display',
+    'none',
+  );
+  await expect(edge(frame, 'start')).toHaveCSS('transition-duration', '0s');
+});
+
+test.describe('outlined workspace examples', () => {
+  test.use({ deviceScaleFactor: 1.75 });
+  test('retain shared corners and usable controls in both themes at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const theme of ['light', 'dark']) {
+      await load(page, '?examples=en');
+      await page.evaluate((value) => (document.documentElement.dataset.mpTheme = value), theme);
+      const scroll = page.locator('.mp-scroll-area[data-mp-bordered]');
+      const split = page.locator('.mp-split-pane[data-mp-bordered]');
+      await expect(scroll).toHaveCount(1);
+      await expect(split).toHaveCount(1);
+      const outlines = await Promise.all(
+        [scroll, split].map((root) =>
+          root.evaluate((element) => ({
+            radius: getComputedStyle(element).borderTopLeftRadius,
+            corner: element.getAttribute('style'),
+            fallback: getComputedStyle(element, '::after').content,
+            pointer: getComputedStyle(element.querySelector(':scope > .mp-frame-outline')!).pointerEvents,
+            stroke: getComputedStyle(element.querySelector(':scope > .mp-frame-outline > path')!).strokeWidth,
+          })),
+        ),
+      );
+      for (const outline of outlines) {
+        expect(parseFloat(outline.radius)).toBeGreaterThan(0);
+        expect(outline.corner).toContain('--mp-corner-k:');
+        expect(outline.fallback).toBe('none');
+        expect(outline.stroke).toBe('2px');
+        expect(outline.pointer).toBe('none');
+      }
+      const handle = page.getByRole('separator', { name: 'Task list' });
+      await handle.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(handle).toHaveAttribute('aria-valuenow', '51');
+      await expect(page.locator('.mp-rolling-sr')).toHaveText('51%');
+      const input = await page.getByRole('textbox', { name: 'Draft note' }).boundingBox();
+      const bounds = await split.boundingBox();
+      expect(input!.x).toBeGreaterThanOrEqual(bounds!.x);
+      expect(input!.x + input!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 0.5);
+      expect(input!.y + input!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height + 0.5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    }
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    for (const selector of ['.mp-scroll-area[data-mp-bordered]', '.mp-split-pane[data-mp-bordered]']) {
+      const outline = await page.locator(selector).evaluate((element) => {
+        const style = getComputedStyle(element, '::after');
+        return {
+          width: style.borderTopWidth,
+          line: style.borderTopStyle,
+          shadow: style.boxShadow,
+          devicePixelRatio: window.devicePixelRatio,
+        };
+      });
+      expect(outline.shadow).toBe('none');
+      expect(outline.line).toBe('solid');
+      expect(parseFloat(outline.width) * outline.devicePixelRatio).toBeGreaterThanOrEqual(0.99);
+    }
+  });
+});
+
+test.describe('fractional-scale scroll clipping', () => {
+  test.use({
+    viewport: { width: 1512, height: 970 },
+    deviceScaleFactor: 1.75,
+    locale: 'zh-CN',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+
+  test('keeps scrolled text inside the frame with blur and its fallback', async ({ page }) => {
+    await page.goto('/#/components/ScrollArea');
+    await page.evaluate(() => document.fonts.ready);
+    const frame = page.locator('.preview').first().locator('.mp-scroll-area[data-mp-bordered]');
+    await expect(edge(frame, 'bottom')).toHaveAttribute('data-visible', 'true');
+
+    async function checkBoundary() {
+      const bounds = (await frame.boundingBox())!;
+      const screenshot = await page.screenshot({ animations: 'disabled' });
+      const variation = await page.evaluate(
+        async ({ encoded, bounds }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${encoded}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          const scale = window.devicePixelRatio;
+          const start = Math.ceil((bounds.x + 24) * scale);
+          const width = Math.floor((bounds.width - 48) * scale);
+          const bottom = (bounds.y + bounds.height) * scale;
+          return [Math.floor(bottom), Math.ceil(bottom)].map((y) => {
+            const pixels = context.getImageData(start, y, width, 1).data;
+            const samples = Array.from({ length: width }, (_, x) => pixels[x * 4]);
+            const ordered = [...samples].sort((a, b) => a - b);
+            const median = ordered[Math.floor(width / 2)];
+            return samples.filter((sample) => Math.abs(sample - median) > 3).length;
+          });
+        },
+        { encoded: screenshot.toString('base64'), bounds },
+      );
+      expect(variation).toEqual([0, 0]);
+    }
+
+    await checkBoundary();
+    // Exercise the same gradient used when the browser lacks backdrop filters or masks.
+    await page.addStyleTag({
+      content:
+        '.mp-scroll-area__edge-layer{display:none!important}.mp-scroll-area__edge::before{display:block!important}',
+    });
+    await expect(edge(frame, 'bottom').locator('.mp-scroll-area__edge-layer').first()).toHaveCSS(
+      'display',
+      'none',
+    );
+    const fallback = await edge(frame, 'bottom').evaluate((node) => {
+      const style = getComputedStyle(node, '::before');
+      return { background: style.backgroundImage, opacity: Number(style.opacity) };
+    });
+    expect(fallback.background).toContain('linear-gradient');
+    expect(fallback.opacity).toBeGreaterThan(0);
+    await checkBoundary();
+
+    const footer = frame.locator('[data-slot="scroll-area-footer"]');
+    const initialFooter = (await footer.boundingBox())!;
+    const viewport = frame.getByRole('region');
+    await viewport.focus();
+    await page.keyboard.press('End');
+    await expect(edge(frame, 'bottom')).toHaveAttribute('data-visible', 'false');
+    expect(Math.abs((await footer.boundingBox())!.y - initialFooter.y)).toBeLessThan(1);
+    await checkBoundary();
+  });
+});
+
 test('scroll cues follow content, resizing and keyboard scrolling around pinned chrome', async ({ page }) => {
   await load(page);
   const frame = page.getByTestId('vertical-scroll');

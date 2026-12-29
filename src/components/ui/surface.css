@@ -7,3 +7,56 @@
     corner-shape: superellipse(var(--mp-corner-k));
   }
 }
+
+/* A scrolling or split workspace clips its children at a single inner contour.
+   Until measurement, and in forced colors, keep a plain CSS edge. */
+:is(.mp-scroll-area, .mp-split-pane)[data-mp-bordered] {
+  position: relative;
+  overflow: clip;
+  border-radius: calc(var(--mp-frame-radius) * var(--mp-corner-scale, 0.6667));
+  isolation: isolate;
+}
+@supports (corner-shape: superellipse(1)) {
+  :is(.mp-scroll-area, .mp-split-pane)[data-mp-bordered] {
+    border-radius: var(--mp-frame-radius);
+    corner-shape: superellipse(var(--mp-corner-k, 1.585));
+  }
+}
+
+:is(.mp-scroll-area, .mp-split-pane)[data-mp-bordered]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  border: var(--mp-stroke-width, 1px) solid var(--mp-line);
+}
+.mp-frame-outline {
+  z-index: 3;
+  color: var(--mp-line);
+  visibility: hidden;
+}
+@supports selector(:has(*)) {
+  @media (forced-colors: none) {
+    :is(.mp-scroll-area, .mp-split-pane)[data-mp-bordered]:has(
+        > .mp-frame-outline[data-mp-outline-ready]
+      )::after {
+      content: none;
+    }
+    .mp-frame-outline[data-mp-outline-ready] {
+      visibility: visible;
+    }
+    .mp-frame-outline > path {
+      /* The frame clips the outside half of a centered stroke. */
+      stroke-width: calc(2 * var(--mp-stroke-width, 1px));
+    }
+  }
+}
+@media (forced-colors: active) {
+  :is(.mp-scroll-area, .mp-split-pane)[data-mp-bordered]::after {
+    border-color: CanvasText;
+  }
+}

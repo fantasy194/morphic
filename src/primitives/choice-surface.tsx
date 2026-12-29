@@ -8,6 +8,9 @@ import { FocusContour } from './field-focus.js';
 import { superellipsePath } from '../lib/geometry/superellipse.js';
 
 export const gap = 14;
+// The masks remove the inner half, leaving the shared one-pixel edge.
+// The mask removes the inside half of a centered stroke.
+const outlineStroke = 'calc(2 * var(--mp-stroke-width, 1px))';
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 export function ramp(from: number, to: number, t: number) {
@@ -71,7 +74,12 @@ export function ChoiceSourceOutline({
   const id = `mp-choice-source-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const box = { x: -4, y: -4, width: width + 8, height: height + 8 };
   return (
-    <g className={className} fill="none" stroke="var(--mp-floating-outline, var(--mp-line))" strokeWidth={2}>
+    <g
+      className={className}
+      fill="none"
+      stroke="var(--mp-floating-outline, var(--mp-line))"
+      strokeWidth={outlineStroke}
+    >
       <defs>
         <mask
           id={id}
@@ -376,7 +384,7 @@ export function ChoiceSurface({
   // the exact same antialiased boundary otherwise exposes a hairline.
   const normalInsetSource = (
     <g transform={`translate(0 ${cy - R})`}>
-      {bridge && <path d={bridge.d} fill="black" stroke="white" strokeWidth="2" />}
+      {bridge && <path d={bridge.d} fill="black" stroke="white" strokeWidth={outlineStroke} />}
       <path d={sourceInsetPath} transform="translate(1 1)" fill="black" stroke="none" />
       {bridge && <circle cx={cx} cy={R} r={Math.max(0, R - 1)} fill="black" stroke="none" />}
       {wideTailInset && (
@@ -451,7 +459,13 @@ export function ChoiceSurface({
             style={maskStyle}
           >
             <rect {...box} fill="black" />
-            <g fill="white" stroke="white" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+            <g
+              fill="white"
+              stroke="white"
+              strokeWidth={outlineStroke}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
               <path d={sheetPath} transform={sheetTransform} />
               {jointPath && <path d={jointPath} />}
             </g>

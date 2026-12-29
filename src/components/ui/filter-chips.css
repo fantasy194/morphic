@@ -1,5 +1,5 @@
 .mp-filter-chip {
-  border: 1px solid var(--mp-line);
+  border: var(--mp-stroke-width, 1px) solid var(--mp-line);
   border-radius: 999px;
   font: inherit;
   font-size: 0.875rem;
@@ -22,7 +22,7 @@
 /* Let the existing border and face carry hover. On joined chips keep
    the contact tint clear of the tangent points of the SVG bridge. */
 .mp-filter-chip::before {
-  inset: -1px;
+  inset: calc(-1 * var(--mp-stroke-width, 1px));
 }
 .mp-filter-chip[aria-pressed='true']::before {
   mask-image: linear-gradient(to right, transparent, black 21px, black calc(100% - 21px), transparent);

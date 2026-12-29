@@ -9,6 +9,7 @@ import { Icon } from '../../primitives/icon.js';
 import { useHeightSpring } from '../../motion/height-spring.js';
 import { useMotion, useSpring } from '../../motion/provider.js';
 import { cn } from '../../lib/utils.js';
+import { MaterialOutline } from '../../primitives/material-outline.js';
 
 export interface LiquidTokensProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -384,6 +385,7 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
         className="mp-liquid-tokens__field mp:relative mp:box-border mp:min-w-0 mp:p-[7px] mp:bg-secondary"
         data-disabled={disabled ? '' : undefined}
       >
+        <MaterialOutline className="mp-liquid-tokens__outline" radius={16} exponent={motion.superellipse} />
         <div
           data-slot="liquid-tokens-viewport"
           className="mp-liquid-tokens__viewport"
@@ -550,29 +552,36 @@ export const LiquidTokens = React.forwardRef<HTMLInputElement, LiquidTokensProps
           </div>
         </div>
         {showList && (
-          <ul
-            id={listId}
-            data-slot="liquid-tokens-options"
-            role="listbox"
-            aria-label={suggestionsLabel}
-            className="mp-liquid-tokens__options mp:absolute mp:z-[5] mp:left-0 mp:box-border mp:w-full mp:max-h-[12rem] mp:overflow-auto mp:m-0 mp:p-1.5 mp:list-none mp:bg-popover"
-          >
-            {matches.map((option, index) => (
-              <li
-                data-slot="liquid-tokens-option"
-                className="mp:min-h-control-sm mp:px-2.5 mp:py-2 mp:cursor-pointer"
-                id={`${listId}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                key={JSON.stringify([option, index])}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => optionChosen(option)}
-              >
-                {option}
-              </li>
-            ))}
-          </ul>
+          <div className="mp-liquid-tokens__options-frame mp:absolute mp:z-[5] mp:left-0 mp:w-full">
+            <ul
+              id={listId}
+              data-slot="liquid-tokens-options"
+              role="listbox"
+              aria-label={suggestionsLabel}
+              className="mp-liquid-tokens__options mp:relative mp:box-border mp:w-full mp:max-h-[12rem] mp:overflow-auto mp:m-0 mp:p-1.5 mp:list-none mp:bg-popover"
+            >
+              {matches.map((option, index) => (
+                <li
+                  data-slot="liquid-tokens-option"
+                  className="mp:min-h-control-sm mp:px-2.5 mp:py-2 mp:cursor-pointer"
+                  id={`${listId}-${index}`}
+                  role="option"
+                  aria-selected={index === active}
+                  key={JSON.stringify([option, index])}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => optionChosen(option)}
+                >
+                  {option}
+                </li>
+              ))}
+            </ul>
+            <MaterialOutline
+              className="mp-liquid-tokens__options-outline"
+              radius={16}
+              exponent={motion.superellipse}
+            />
+          </div>
         )}
       </div>
       {hint != null && hint !== false && hint !== '' && (

@@ -1,5 +1,10 @@
+.mp-ai-composer__suggestion-frame,
 .mp-ai-composer__suggestion {
   --mp-ai-feedback: clamp(0, var(--mp-feedback, 1), 1.5);
+  --mp-ai-suggestion-stroke: var(--mp-line, #e0dfe8);
+}
+
+.mp-ai-composer__suggestion {
   border: 0;
   border-radius: calc(22px * var(--mp-corner-scale, 0.6667));
   background: transparent;
@@ -13,15 +18,33 @@
   touch-action: manipulation;
 }
 
+/* Preserve the original border until the paint-only SVG has measured. */
 .mp-ai-composer__suggestion::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 1px solid var(--mp-line, #e0dfe8);
+  border: var(--mp-stroke-width, 1px) solid var(--mp-ai-suggestion-stroke);
   border-radius: inherit;
   background: var(--mp-surface, #f1f1f6);
   transition: transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out);
+}
+
+.mp-ai-composer__suggestion:has(+ .mp-ai-composer__suggestion-outline[data-mp-outline-ready])::before {
+  border-image: linear-gradient(transparent, transparent) 1;
+}
+
+.mp-ai-composer__suggestion-outline {
+  z-index: 1;
+  color: var(--mp-ai-suggestion-stroke);
+  transform-origin: center;
+  transition: transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out);
+}
+
+@supports not selector(:has(*)) {
+  .mp-ai-composer__suggestion-outline {
+    display: none;
+  }
 }
 
 @supports (corner-shape: superellipse(1)) {
@@ -61,12 +84,22 @@
   cursor: not-allowed;
 }
 
+.mp-ai-composer__suggestion:disabled + .mp-ai-composer__suggestion-outline {
+  opacity: 0.55;
+}
+
 .mp-ai-composer__suggestion[data-mp-in-flight] {
   opacity: 0;
   transition: none;
 }
 
-.mp-ai-composer__suggestion[data-mp-in-flight]::before {
+.mp-ai-composer__suggestion[data-mp-in-flight] + .mp-ai-composer__suggestion-outline {
+  opacity: 0;
+  transition: none;
+}
+
+.mp-ai-composer__suggestion[data-mp-in-flight]::before,
+.mp-ai-composer__suggestion[data-mp-in-flight] + .mp-ai-composer__suggestion-outline {
   transform: scale(calc(1 - 0.08 * var(--mp-ai-feedback)));
 }
 
@@ -101,7 +134,7 @@
 .mp-ai-composer__material {
   fill: var(--mp-ai-fill, var(--mp-surface, #f1f1f6));
   stroke: var(--mp-ai-stroke, var(--mp-line, #e0dfe8));
-  stroke-width: 1px;
+  stroke-width: var(--mp-stroke-width, 1px);
   vector-effect: non-scaling-stroke;
 }
 
@@ -112,7 +145,7 @@
 .mp-ai-composer__outline {
   fill: none;
   stroke: var(--mp-ai-stroke, var(--mp-line, #e0dfe8));
-  stroke-width: 1px;
+  stroke-width: var(--mp-stroke-width, 1px);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
@@ -175,15 +208,21 @@
 @media (hover: hover) {
   .mp-ai-composer__suggestion:not(:disabled):hover::before {
     background: var(--mp-soft, #eae4ff);
+  }
+  .mp-ai-composer__suggestion:not(:disabled):hover::before,
+  .mp-ai-composer__suggestion:not(:disabled):hover + .mp-ai-composer__suggestion-outline {
     transform: scale(calc(1 + 0.025 * var(--mp-ai-feedback)));
   }
 }
 
-.mp-ai-composer__suggestion:not(:disabled):is(:active, [data-mp-feedback-pressed])::before {
+.mp-ai-composer__suggestion:not(:disabled):is(:active, [data-mp-feedback-pressed])::before,
+.mp-ai-composer__suggestion:not(:disabled):is(:active, [data-mp-feedback-pressed])
+  + .mp-ai-composer__suggestion-outline {
   transform: scale(calc(1 - 0.04 * var(--mp-ai-feedback)));
 }
 
 .mp-ai-composer__suggestion:not(:disabled):focus-visible {
+  --mp-ai-suggestion-stroke: var(--mp-accent, #6740db);
   color: var(--mp-accent-ink, #fff);
   outline: none;
 }
@@ -197,11 +236,16 @@
   color: var(--mp-accent-ink, #fff);
 }
 
+.mp-ai-composer__suggestion:not(:disabled):focus-visible + .mp-ai-composer__suggestion-outline {
+  color: var(--mp-accent, #6740db);
+}
+
 .mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion {
   transition: none;
 }
 
-.mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion::before {
+.mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion::before,
+.mp-ai-composer[data-mp-feedback-reduced] .mp-ai-composer__suggestion-outline {
   transition: none;
   transform: none;
 }
@@ -211,13 +255,23 @@
     transition: none;
   }
 
-  .mp-ai-composer__suggestion::before {
+  .mp-ai-composer__suggestion::before,
+  .mp-ai-composer__suggestion-outline {
     transition: none;
     transform: none !important;
   }
 }
 
 @media (forced-colors: active) {
+  .mp-ai-composer__suggestion-outline {
+    display: none;
+  }
+  .mp-ai-composer__suggestion::before {
+    border-width: var(--mp-stroke-width, 1px);
+  }
+  .mp-ai-composer__suggestion:has(+ .mp-ai-composer__suggestion-outline[data-mp-outline-ready])::before {
+    border-image: none;
+  }
   .mp-ai-composer__material {
     fill: Canvas;
     stroke: CanvasText;

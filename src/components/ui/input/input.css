@@ -14,7 +14,7 @@
    with a quieter corner radius and a fine edge suited to forms. */
 .mp-liquid-field__material[data-mp-progress='0.000'] [data-mp-body] {
   stroke: var(--mp-line);
-  stroke-width: 1px;
+  stroke-width: var(--mp-stroke-width, 1px);
   vector-effect: non-scaling-stroke;
 }
 

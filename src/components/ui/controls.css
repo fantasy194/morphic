@@ -196,7 +196,7 @@
   width: var(--mp-switch-track-width, 48px);
   height: var(--mp-switch-track-height, 28px);
   box-sizing: border-box;
-  border: 1px solid var(--mp-line, #46414f);
+  border: var(--mp-stroke-width, 1px) solid var(--mp-line, #46414f);
   border-radius: 99px;
   background: var(--mp-track, #494354);
   content: '';
