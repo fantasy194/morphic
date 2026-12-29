@@ -111,7 +111,9 @@ test.describe('keyboard and form behavior', () => {
     const plan = page.getByRole('combobox', { name: 'Plan', exact: true });
     await plan.focus();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('option', { name: 'Standard', exact: true })).toBeFocused();
     await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('option', { name: 'Compact', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(plan).toHaveText('Compact');
     await page.getByRole('button', { name: 'Submit preferences' }).click();
@@ -487,7 +489,8 @@ test('FAB branches fuse and retract completely without overlapping visible hit t
   const visibleExit = closing.filter((frame) => frame.present);
   expect(visibleExit.some((frame) => (frame.bridges ?? 0) > 0)).toBe(true);
   expect(visibleExit.every((frame) => frame.hidden && frame.inert)).toBe(true);
-  expect(visibleExit.at(-1)?.distance).toBeLessThan(10);
+  // The final painted frame must show every disk back at the trigger's center.
+  expect(visibleExit.at(-1)?.distance).toBeLessThan(0.25);
 });
 
 test('zero fusion blur keeps the fillet while disabling the soft layer', async ({ page }) => {

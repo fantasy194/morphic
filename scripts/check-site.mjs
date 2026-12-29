@@ -165,8 +165,24 @@ try {
   await page.goto(new URL('#/components/Calendar/quick', base).href);
   await page.getByRole('button', { name: /^Log window/ }).click();
   await page.getByRole('button', { name: 'Last 15 min', exact: true }).click();
-  await page.locator('[data-example="CalendarQuick"] .mp-cal-trigger[title]').waitFor();
-  assert.match(await datePill.getAttribute('title'), /\d{2}:\d{2}:\d{2}/);
+  await page.locator('[data-example="CalendarQuick"] .mp-cal-trigger[data-mp-tooltip-trigger]').waitFor();
+  assert.match(await datePill.getAttribute('aria-label'), /\d{2}:\d{2}:\d{2}/);
+  assert.equal(await datePill.getAttribute('title'), null);
+  await page.goto(new URL('#/components/FieldLabel', base).href);
+  const labels = page.locator('.preview [data-example="FieldLabel"]');
+  const projectInput = labels.locator('input.mp-input[name="project"]');
+  await labels.locator('label[for]').filter({ hasText: 'Project name' }).click();
+  assert.equal(await projectInput.evaluate((node) => node === document.activeElement && node.required), true);
+  assert.equal(await labels.locator('.mp-checkbox__root[role="checkbox"]').count(), 2);
+  assert.equal(await labels.getByRole('checkbox', { name: 'Search' }).isChecked(), true);
+  const notes = labels.getByRole('checkbox', { name: 'Notes' });
+  assert.equal(await notes.isChecked(), false);
+  await notes.press('Space');
+  assert.equal(await notes.isChecked(), true);
+  const exampleSource = page.locator('.detail > .mp-code-block pre code').filter({ hasText: '<Checkbox' });
+  await exampleSource.waitFor();
+  assert.match(await exampleSource.textContent(), /<Input\b/);
+  assert.doesNotMatch(await exampleSource.textContent(), /<input\b/);
   await page.goto(new URL('#/components/Input/loading', base).href);
   const query = page.getByRole('textbox', { name: 'Find tasks' });
   await page.locator('.preview [data-mp-glide-wave]').waitFor();
@@ -292,7 +308,7 @@ try {
     base.href +
       ' verified ' +
       tag +
-      ', palette persistence, focus, complete fusion, sidebar travel, floating outline, Input loading and actions, compact controls, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
+      ', palette persistence, focus, complete fusion, sidebar travel, floating outline, FieldLabel composition, Input loading and actions, compact controls, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
       links.length +
       ' llms.txt links.',
   );

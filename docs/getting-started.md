@@ -12,16 +12,16 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.10.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.10.1
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -195,7 +195,7 @@ Use `type="datetime"` for local dates with clocks, or `type="time"` for a time o
 
 Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane secondaryOpen={false}` likewise retains a hidden detail panel. Both expose inactivity to children through `usePageActivity()`, which also tracks document visibility. Supply `ActivityProvider active={active}` for an application-owned region. Use the hook to guard a polling effect and return its cleanup function. `RefreshControl` respects the same signal. Its owner starts requests and supplies confirmed timestamps and failures.
 
-Use `ScrollArea` when the component owns the scroll container. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
+Use `ScrollArea` when the component owns the scroll container. Its viewport is a Tab stop by default. For a list of links or a keyboard-navigable picker, set `viewportProps={{ tabIndex: -1 }}` when the children already provide keyboard access to all content. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
 
 For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
 

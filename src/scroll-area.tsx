@@ -191,7 +191,10 @@ export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, '
   /** Override the slot boundary with an actual sticky element inside the viewport. */
   stickyHeader?: HTMLElement | null;
   stickyFooter?: HTMLElement | null;
-  viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'>;
+  viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'> & {
+    /** Defaults to 0. Use -1 when focusable items already provide keyboard access to the whole list. */
+    tabIndex?: 0 | -1;
+  };
   viewportRef?: Ref<HTMLDivElement>;
   children?: ReactNode;
 }
@@ -230,7 +233,7 @@ export function ScrollArea({
     [viewportRef],
   );
 
-  const { className: viewportClassName, ...restViewport } = viewportProps ?? {};
+  const { className: viewportClassName, tabIndex = 0, ...restViewport } = viewportProps ?? {};
   return (
     <div
       {...props}
@@ -244,7 +247,7 @@ export function ScrollArea({
         className={['mp-scroll-area__viewport', viewportClassName].filter(Boolean).join(' ')}
         role="region"
         aria-label={label}
-        tabIndex={0}
+        tabIndex={tabIndex}
         data-orientation={orientation}
       >
         <div className="mp-scroll-area__content" data-orientation={orientation}>

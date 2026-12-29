@@ -187,13 +187,21 @@ function QuickMenuView({ label, items, select, className, open, setOpen }: MenuV
   });
   const progress = [p0, p1, p2, p3];
 
-  React.useEffect(() => {
-    if (!open && exiting && progress.slice(0, actionCount).every((value) => value <= 0.001)) {
-      // At this point every moving disk is visually inside the source disk.
+  const retracted = !open && exiting && progress.slice(0, actionCount).every((value) => value <= 0.001);
+  useClientLayoutEffect(() => {
+    if (!retracted) return;
+    const finish = () => {
       setExiting(false);
       actionsRef.current?.unmount();
-    }
-  }, [open, exiting, actionCount, p0, p1, p2, p3]);
+    };
+    if (reducedMotion) return finish();
+    // Leave one paint with all disks inside the trigger. A slow frame can
+    // otherwise skip directly from a visible branch to an empty portal.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(finish);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [retracted, reducedMotion]);
 
   const changeOpen = (next: boolean, details: BaseMenu.Root.ChangeEventDetails) => {
     if (!next && radial && !reducedMotion) {

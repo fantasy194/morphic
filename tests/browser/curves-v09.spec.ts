@@ -46,8 +46,8 @@ test('search and actions in a portaled multiple Select use the chosen profile', 
   const cancel = popup.getByRole('button', { name: 'Cancel' });
   const apply = popup.getByRole('button', { name: 'Apply' });
   await expect(more).toBeVisible();
-  await expectShape(search, 5, 12);
-  for (const button of [more, cancel, apply]) await expectShape(button, 5, 10);
+  await expectShape(search, 5, 16);
+  for (const button of [more, cancel, apply]) await expectShape(button, 5, 12);
   await popup.getByRole('option', { name: 'Research' }).click();
   await apply.click();
   await expect(field).toContainText('Research');
@@ -85,7 +85,7 @@ test('remote Select retry uses the same profile in a dark portal', async ({ page
   const retry = popup.getByRole('button', { name: 'Retry' });
   await expect(retry).toBeVisible();
   await expect(popup).toHaveAttribute('data-mp-theme', 'dark');
-  await expectShape(retry, 3, 10);
+  await expectShape(retry, 3, 12);
   await retry.click();
   await expect(popup.getByRole('option', { name: 'Retried result' })).toBeVisible();
 });

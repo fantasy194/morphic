@@ -1,5 +1,14 @@
 # Verification
 
+## v0.10.1
+
+- `tests/site-components.test.mjs` checks site sources, public examples, recipes, the CDN page and fenced guide snippets. Native form structure is valid. Browser primitives belong inside the library. Local test fixtures can use native controls to test interoperability.
+- `site-components.spec.ts` tests the live FieldLabel form in English and Chinese, including its code sample, reset behavior and keyboard order. The catalog sweep in `playground.spec.ts` looks for visible system choices and browser hints while allowing visually hidden form inputs.
+- Run `select-composition.spec.ts`, `calendar-composition.spec.ts` and `data-tooltips.spec.ts` for keyboard behavior and focus restoration in nested controls. Run `scripts/check-site.mjs` against the production preview and again against the deployed site.
+- In `overlays.spec.ts`, check the last frame before radial menu removal. Each disk center must return to within a quarter pixel of the trigger. Reopening during exit must keep the active menu mounted.
+- The `timeline-v09.spec.ts` checks press a heading mid-entrance. Verify a stationary release expands it, and both dragging away and cancelling resume its entrance without toggling the details.
+- Run `actions-tooltip.spec.ts` with delayed native listeners. The first pointer movement during a Strict Mode mount should still reveal the hint. Check that Tab, Escape and pointer cancellation clear pending hints.
+
 ## v0.10.0
 
 The library has 48 component entries and 103 examples. Check the built package, workbench and tagged browser files separately.

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { DirectionProvider, useDirection } from '@base-ui/react/direction-provider';
 import { Icon } from './icon.js';
+import { Tooltip } from './tooltip.js';
 import { FusionPair } from './fusion.js';
 import { useMotion, useSpring } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
@@ -484,32 +485,33 @@ export function MagneticSliderView({ options, range }: { options: SliderProps; r
             >
               {/* Keep the shortcut at the physical stop. Once joined, let the
                   thumb measure the grab offset so the whole disk can drag. */}
-              <button
-                type="button"
-                className="mp-liquid-slider-stop"
-                style={{ left: (rightToLeft ? -1 : 1) * (targetX - (left + (right - left) * fraction)) }}
-                aria-label={maxActionLabel ?? `Set ${label} to maximum`}
-                title={maxActionLabel ?? `Set ${label} to maximum`}
-                disabled={disabled}
-                onPointerDown={(event) => {
-                  draggingFromStop.current = current === end;
-                  if (!draggingFromStop.current) event.stopPropagation();
-                }}
-                onTouchStart={(event) => {
-                  if (current !== end) event.stopPropagation();
-                }}
-                onClick={(event) => {
-                  if (
-                    current === end ||
-                    (event.detail > 0 && (pointerCancelled.current || draggingFromStop.current))
-                  )
-                    return;
-                  pointerStart.current = null;
-                  setDragging(false);
-                  update(end);
-                  onValueCommitted?.(end);
-                }}
-              />
+              <Tooltip content={maxActionLabel ?? `Set ${label} to maximum`}>
+                <button
+                  type="button"
+                  className="mp-liquid-slider-stop"
+                  style={{ left: (rightToLeft ? -1 : 1) * (targetX - (left + (right - left) * fraction)) }}
+                  aria-label={maxActionLabel ?? `Set ${label} to maximum`}
+                  disabled={disabled}
+                  onPointerDown={(event) => {
+                    draggingFromStop.current = current === end;
+                    if (!draggingFromStop.current) event.stopPropagation();
+                  }}
+                  onTouchStart={(event) => {
+                    if (current !== end) event.stopPropagation();
+                  }}
+                  onClick={(event) => {
+                    if (
+                      current === end ||
+                      (event.detail > 0 && (pointerCancelled.current || draggingFromStop.current))
+                    )
+                      return;
+                    pointerStart.current = null;
+                    setDragging(false);
+                    update(end);
+                    onValueCommitted?.(end);
+                  }}
+                />
+              </Tooltip>
             </BaseSlider.Thumb>
           </BaseSlider.Track>
         </BaseSlider.Control>

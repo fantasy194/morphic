@@ -130,6 +130,8 @@ Use `MotionProvider` stiffness and damping to tune how the composer and token fi
 
 ## Hooks
 
+Use `MorphicProgress` for progress toward a goal. The meter below illustrates how to connect a spring to a measured level with a separate accessible value.
+
 `useSpring(target, options?)` returns a number. `useSpringEffect(target, onUpdate, options?)` writes values without rerendering a React component each frame. Options include `from` for an entrance, `immediate` to jump while dragging, `delay` in milliseconds, `precision`, `stiffness` and `damping`. A new target interrupts the old one. Do not derive an operation's success from spring progress.
 
 ```tsx

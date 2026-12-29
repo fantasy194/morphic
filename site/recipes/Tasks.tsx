@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
+  Badge,
   MorphicProgress,
   MorphicTable,
   Icon,
-  TextTransition,
+  Tooltip,
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
@@ -15,6 +16,12 @@ const statuses = {
   blocked: ['Blocked', '受阻'],
   done: ['Done', '已完成'],
 };
+const statusStyles = {
+  active: { tone: 'accent', icon: 'clock-3' },
+  planned: { tone: 'neutral', icon: 'calendar-days' },
+  blocked: { tone: 'danger', icon: 'circle-alert' },
+  done: { tone: 'success', icon: 'circle-check' },
+} as const;
 const teams = {
   Design: ['Design', '设计'],
   Engineering: ['Engineering', '研发'],
@@ -101,7 +108,9 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
               : undefined,
         render: (row) => (
           <span className="task-name">
-            <strong title={row.title}>{row.title}</strong>
+            <Tooltip content={row.title} overflowOnly>
+              <strong tabIndex={0}>{row.title}</strong>
+            </Tooltip>
             <small>{row.id}</small>
           </span>
         ),
@@ -124,9 +133,14 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         filterable: true,
         choices: choices(statuses),
         render: (row) => (
-          <span className="task-state" data-state={row.status}>
-            <TextTransition>{statuses[row.status][loc]}</TextTransition>
-          </span>
+          <Badge
+            className="task-state"
+            data-state={row.status}
+            tone={statusStyles[row.status].tone}
+            icon={<Icon name={statusStyles[row.status].icon} size={14} />}
+          >
+            {statuses[row.status][loc]}
+          </Badge>
         ),
       },
       {

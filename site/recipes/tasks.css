@@ -14,8 +14,7 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.task-priority,
-.task-state {
+.task-priority {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -23,30 +22,6 @@
 }
 .task-priority svg {
   color: var(--mp-muted);
-}
-.task-state {
-  font-weight: 600;
-  padding: 4px 10px;
-  line-height: 1.4;
-  border-radius: 999px;
-  --dot: var(--mp-muted);
-  background-color: color-mix(in srgb, var(--dot) 10%, var(--mp-panel));
-}
-.task-state::before {
-  content: '';
-  border-radius: 50%;
-  background: var(--dot);
-  width: 7px;
-  height: 7px;
-}
-.task-state[data-state='active'] {
-  --dot: var(--mp-accent);
-}
-.task-state[data-state='blocked'] {
-  --dot: var(--mp-danger);
-}
-.task-state[data-state='done'] {
-  --dot: var(--mp-success);
 }
 .task-details {
   display: flex;

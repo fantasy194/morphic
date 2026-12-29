@@ -11,10 +11,26 @@ test('compact links keep names, current page, and text-only fallback', async ({ 
   const navigation = page.getByRole('navigation', { name: 'Workspace' });
   await page.getByRole('button', { name: 'Toggle compact' }).click();
   await expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-  await expect(navigation.getByRole('link', { name: 'Settings' })).toHaveAttribute('title', 'Settings');
+  const settings = navigation.getByRole('link', { name: 'Settings' });
+  await expect(settings).not.toHaveAttribute('title');
   await expect(navigation.getByText('Text only')).toBeVisible();
-  await navigation.getByRole('link', { name: 'Settings' }).focus();
-  await expect(navigation.getByRole('link', { name: 'Settings' })).toBeFocused();
+  // Switch back to keyboard input after the pointer click. Programmatic
+  // focus alone does not activate a keyboard tooltip in pointer modality.
+  await page.keyboard.press('Shift+Tab');
+  await settings.focus();
+  await expect(page.getByRole('tooltip')).toHaveText('Settings');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await expect(settings).toBeFocused();
+  // Simulate a host responding to available width without moving keyboard focus.
+  const mode = page.getByRole('button', { name: 'Toggle compact' });
+  await mode.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(navigation).not.toHaveClass(/mp-navigation--compact/);
+  await expect(settings).toBeFocused();
+  await expect(settings).not.toHaveAttribute('data-mp-tooltip-trigger');
+  await mode.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(navigation).toHaveClass(/mp-navigation--compact/);
+  await expect(settings).toBeFocused();
 });
 
 test('step requests wait for acceptance and completion remains independent', async ({ page }) => {

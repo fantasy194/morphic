@@ -5,6 +5,7 @@ import { cornerStyle } from './corners.js';
 import { feedbackKeyboard } from './feedback.js';
 import { SharedElement, SharedLayout } from './layout.js';
 import { useMotion } from './motion.js';
+import { Tooltip } from './tooltip.js';
 
 export interface LinkProps extends React.ComponentPropsWithoutRef<'a'> {
   /** Text links carry an underline. Plain links inherit the surrounding color. */
@@ -140,14 +141,13 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
       <SharedLayout>
         {items.map((item) => {
           const hasIcon = item.icon != null && typeof item.icon !== 'boolean';
-          return (
+          const link = (
             <Link
               key={item.value}
               href={item.href}
               variant="plain"
               className="mp-navigation__link"
               aria-current={item.value === value ? 'page' : undefined}
-              title={compact && hasIcon && typeof item.label === 'string' ? item.label : undefined}
               onClick={(event) => onNavigate?.(item.value, event)}
             >
               <span
@@ -174,6 +174,18 @@ export const Navigation = React.forwardRef<HTMLElement, NavigationProps>(functio
                 />
               )}
             </Link>
+          );
+          // A responsive mode switch must not replace a focused link.
+          return hasIcon && typeof item.label === 'string' ? (
+            <Tooltip
+              key={item.value}
+              content={compact ? item.label : undefined}
+              side={orientation === 'vertical' ? 'right' : 'bottom'}
+            >
+              {link}
+            </Tooltip>
+          ) : (
+            link
           );
         })}
       </SharedLayout>

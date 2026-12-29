@@ -16,6 +16,7 @@ import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { FieldLabel } from './field-label.js';
 import { useSurfaceTravel } from './use-surface-travel.js';
 import { ActivityProvider } from './activity.js';
 import { useMotion, useSpring } from './motion.js';
@@ -401,9 +402,9 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
         .join(' ')}
     >
       {!segmented && (
-        <div id={labelId} className="mp-radio-group__label">
+        <FieldLabel id={labelId} className="mp-radio-group__label">
           {label}
-        </div>
+        </FieldLabel>
       )}
       {/* The same keyed radio owns focus and its native input in either presentation. */}
       {items.map((item) => (

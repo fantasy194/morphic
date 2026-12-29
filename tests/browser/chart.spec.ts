@@ -230,8 +230,21 @@ test('long endpoint labels stay centered on their points without escaping a narr
   await expect(chart).toBeVisible();
   await expectAlignedAxes(chart);
   const labels = chart.locator('.mp-chart-axis [data-chart-index]');
-  await expect(labels.first()).toHaveAttribute('title', '2026-12-22');
-  await expect(labels.last()).toHaveAttribute('title', '2026-12-28');
+  await chart.scrollIntoViewIfNeeded();
+  await expect(labels.first()).toBeInViewport();
+  for (const [label, text] of [
+    [labels.first(), '2026-12-22'],
+    [labels.last(), '2026-12-28'],
+  ] as const) {
+    await expect(label).toHaveText(text);
+    await expect(label).not.toHaveAttribute('title');
+    await label.hover();
+    if (await label.evaluate((element) => element.scrollWidth > element.clientWidth)) {
+      await expect(page.getByRole('tooltip')).toHaveText(text);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
+    }
+  }
   await chart.getByText('Data table', { exact: true }).click();
   await expect(chart.getByRole('row', { name: '2026-12-28 7 tasks' })).toBeVisible();
 });
@@ -243,8 +256,13 @@ test('large and small scales stay legible while the table keeps exact values', a
   await expect(large).toBeVisible();
   await expectAlignedAxes(large);
   await expect(large.locator('.mp-chart-scale-tick').first()).toContainText('M');
-  const fullTick = await large.locator('.mp-chart-scale-tick').first().getAttribute('title');
-  expect(fullTick).toMatch(/\d,\d{3},\d{3} tasks/);
+  // The tooltip cancels pending hovers when the page scrolls.
+  await large.scrollIntoViewIfNeeded();
+  const tick = large.locator('.mp-chart-scale-tick').first();
+  await expect(tick).toBeInViewport();
+  await tick.hover();
+  await expect(page.getByRole('tooltip')).toHaveText(/\d,\d{3},\d{3} tasks/);
+  await page.keyboard.press('Escape');
   await large.getByText('Data table', { exact: true }).click();
   await expect(large.getByRole('row', { name: 'End 2,600,000 tasks' })).toBeVisible();
   const small = page.getByTestId('small-values').locator('.mp-chart');

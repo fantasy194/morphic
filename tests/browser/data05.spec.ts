@@ -73,6 +73,7 @@ test('search, facet pills and quick counts compose, with escape, clear and a key
   await expect(query).toHaveValue('');
   await expect(rows(page)).toHaveCount(3);
   await button(page, 'Filters').click();
+  await expect(button(page, 'Clear filters')).toHaveClass(/mp-button--compact/);
   await check(page, 'Design').click();
   await check(page, 'High').click();
   await page.keyboard.press('Escape');
@@ -85,6 +86,7 @@ test('search, facet pills and quick counts compose, with escape, clear and a key
   await expect(query).toBeFocused();
   await expect(rows(page)).toHaveCount(3);
   await query.fill('impossible search');
+  await expect(button(page, 'Clear search and filters')).toHaveClass(/mp-button--compact/);
   await button(page, 'Clear search and filters').click();
   await expect(query).toBeFocused();
   await expect(rows(page)).toHaveCount(8);
@@ -208,6 +210,9 @@ test('loading, error and empty states never expose stale row actions', async ({ 
   ]) {
     await button(page, mode).click();
     await expect(page.getByText(text, { exact: true })).toBeVisible();
+    await expect(page.locator('.mp-data-loading .mp-liquid-loader[aria-hidden="true"]')).toHaveCount(
+      mode === 'loading' ? 1 : 0,
+    );
     await expect(rows(page)).toHaveCount(0);
     await expect(check(page, 'Select visible rows')).toBeDisabled();
     await expect(button(page, 'Archive')).toHaveCount(0);

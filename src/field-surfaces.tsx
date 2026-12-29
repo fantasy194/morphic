@@ -10,6 +10,7 @@ import { FocusContour } from './field-focus.js';
 import { InputGlide } from './input-glide.js';
 import { Icon } from './icon.js';
 import { FieldLabel } from './field-label.js';
+import { Tooltip } from './tooltip.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
 import { usePortalSettings } from './portal-settings.js';
@@ -933,17 +934,18 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(function 
             </button>
           )}
           {endAction && (
-            <button
-              type="button"
-              className="mp-liquid-field__action"
-              aria-label={endAction.label}
-              title={endAction.title}
-              disabled={inputProps.disabled || endAction.disabled}
-              style={{ insetInlineEnd: `${endOffset}px` }}
-              onClick={endAction.onClick}
-            >
-              <span aria-hidden="true">{endAction.icon}</span>
-            </button>
+            <Tooltip content={endAction.title}>
+              <button
+                type="button"
+                className="mp-liquid-field__action"
+                aria-label={endAction.label}
+                disabled={inputProps.disabled || endAction.disabled}
+                style={{ insetInlineEnd: `${endOffset}px` }}
+                onClick={endAction.onClick}
+              >
+                <span aria-hidden="true">{endAction.icon}</span>
+              </button>
+            </Tooltip>
           )}
           {filters && (
             <FilterAction

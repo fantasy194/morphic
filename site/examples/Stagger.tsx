@@ -25,7 +25,7 @@ export default function Example() {
           />
         ))}
       </Stagger>
-      <Button variant="secondary" onClick={replay}>
+      <Button size="compact" variant="secondary" onClick={replay}>
         Replay
       </Button>
     </div>

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, RefreshControl, TextTransition, usePageActivity } from '@fantasy194/morphic';
+import {
+  Button,
+  Icon,
+  RefreshControl,
+  SectionHeader,
+  TextTransition,
+  usePageActivity,
+} from '@fantasy194/morphic';
 
 type Task = { id: number; en: string; zh: string };
 const initialTasks: Task[] = [
@@ -53,60 +60,42 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       aria-label={zh ? '任务工作区' : 'Tasks workspace'}
       style={{ width: '100%', color: 'var(--mp-text)', fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
-      <header
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          paddingBottom: 14,
-          borderBottom: '1px solid var(--mp-line)',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{zh ? '团队任务' : 'Team tasks'}</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
-            {zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`}
-          </p>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            flexWrap: 'wrap',
-            gap: 8,
-            minWidth: 0,
-          }}
-        >
-          <RefreshControl
-            onRefresh={refresh}
-            pending={pending}
-            error={failed ? (zh ? '模拟请求未完成' : 'The simulated request did not complete') : null}
-            lastSuccessAt={lastSuccessAt}
-            nextRefreshAt={nextRefreshAt}
-            paused={paused}
-            active={active}
-            language={zh ? 'zh' : 'en'}
-          />
-          <Button
-            size="compact"
-            onClick={() =>
-              setTasks((current) => [
-                ...current,
-                {
-                  id: Math.max(0, ...current.map((task) => task.id)) + 1,
-                  en: 'Untitled task',
-                  zh: '未命名任务',
-                },
-              ])
-            }
-          >
-            {zh ? '新建任务' : 'New task'}
-          </Button>
-        </div>
-      </header>
+      <SectionHeader
+        title={zh ? '团队任务' : 'Team tasks'}
+        description={
+          zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`
+        }
+        style={{ paddingBottom: 14, borderBottom: '1px solid var(--mp-line)' }}
+        actions={
+          <>
+            <RefreshControl
+              onRefresh={refresh}
+              pending={pending}
+              error={failed ? (zh ? '模拟请求未完成' : 'The simulated request did not complete') : null}
+              lastSuccessAt={lastSuccessAt}
+              nextRefreshAt={nextRefreshAt}
+              paused={paused}
+              active={active}
+              language={zh ? 'zh' : 'en'}
+            />
+            <Button
+              size="compact"
+              onClick={() =>
+                setTasks((current) => [
+                  ...current,
+                  {
+                    id: Math.max(0, ...current.map((task) => task.id)) + 1,
+                    en: 'Untitled task',
+                    zh: '未命名任务',
+                  },
+                ])
+              }
+            >
+              {zh ? '新建任务' : 'New task'}
+            </Button>
+          </>
+        }
+      />
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={pending}>
         {tasks.map((task) => (
           <li
@@ -120,16 +109,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               fontSize: 14,
             }}
           >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 8,
-                height: 8,
-                flex: 'none',
-                borderRadius: '50%',
-                background: 'var(--mp-accent)',
-              }}
-            />
+            <Icon name="file-text" size={16} style={{ flex: 'none', color: 'var(--mp-muted)' }} />
             <span>{zh ? task.zh : task.en}</span>
           </li>
         ))}

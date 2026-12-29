@@ -164,6 +164,61 @@ test('enabling reduced motion during an entrance snaps to the final layout', asy
   await expect(added).toHaveCount(0);
 });
 
+async function pressEnteringTitle(page: Page) {
+  await load(page);
+  await activate(page.getByRole('button', { name: 'Toggle new event' }));
+  const title = page.getByRole('button', { name: 'New note' });
+  const event = title.locator('xpath=ancestor::li');
+  await expect(event).toHaveCount(1);
+  await page.clock.runFor(160);
+  await expect(event).toHaveAttribute('data-moving', '');
+  const before = await box(title);
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  await page.clock.runFor(120);
+  expect(Math.abs((await box(title)).y - before.y)).toBeLessThan(0.5);
+  await expect(title).toHaveAttribute('aria-expanded', 'false');
+  return { title, event };
+}
+
+test('an entering title stays under the pointer until a native click confirms expansion', async ({
+  page,
+}) => {
+  const { title, event } = await pressEnteringTitle(page);
+  await page.mouse.up();
+  await expect(title).toHaveAttribute('aria-expanded', 'true');
+  await page.clock.runFor(2000);
+  await expect(event).not.toHaveAttribute('data-moving', '');
+  await expect(page.getByText('More about the note.')).toBeVisible();
+});
+
+test('dragging away releases an entering title without activating it', async ({ page }) => {
+  const { title, event } = await pressEnteringTitle(page);
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await page.clock.runFor(2000);
+  await expect(event).not.toHaveAttribute('data-moving', '');
+  await expect(title).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('cancelling a touch during entrance resumes the row without a click', async ({ page }) => {
+  await load(page);
+  await activate(page.getByRole('button', { name: 'Toggle new event' }));
+  const title = page.getByRole('button', { name: 'New note' });
+  const event = title.locator('xpath=ancestor::li');
+  await expect(event).toHaveCount(1);
+  await page.clock.runFor(160);
+  const touch = { pointerId: 17, pointerType: 'touch', isPrimary: true, button: 0 };
+  await title.dispatchEvent('pointerdown', touch);
+  await title.dispatchEvent('pointerup', { ...touch, pointerId: 18 });
+  await page.clock.runFor(1200);
+  await expect(event).toHaveAttribute('data-moving', '');
+  await title.dispatchEvent('pointercancel', touch);
+  await page.clock.runFor(2000);
+  await expect(event).not.toHaveAttribute('data-moving', '');
+  await expect(title).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('pointer activation expands the new event and can withdraw it', async ({ page }) => {
   await page.goto('/checks/timeline-v09.html');
   const toggle = page.getByRole('button', { name: 'Toggle new event' });

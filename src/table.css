@@ -236,14 +236,6 @@
 .mp-data-button:not(:disabled):is(:hover, :focus-visible)::before {
   background: var(--mp-surface);
 }
-.mp-data-facets .mp-data-button,
-.mp-data-empty .mp-data-button {
-  color: var(--mp-accent);
-  font-weight: 660;
-}
-.mp-data-facets .mp-data-button:disabled {
-  color: var(--mp-muted);
-}
 .mp-data-button:not(:disabled):is(:active, [data-mp-feedback-pressed])::before {
   background: var(--mp-track);
   transform: scale(calc(1 - 0.045 * var(--mp-data-pressure)), calc(1 - 0.085 * var(--mp-data-pressure)));
@@ -328,6 +320,11 @@
 .mp-data-empty-content {
   padding: 20px 10px;
   text-align: center;
+}
+.mp-data-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .mp-data .mp-data-quick-menu {
   display: none;
@@ -465,15 +462,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mp-data,
-  .mp-data-facets {
+  .mp-data {
     --mp-data-pressure: 0;
   }
   .mp-data-button::before {
     transition: none;
   }
 }
-:is(.mp-data, .mp-data-facets, .mp-data-sort)[data-mp-reduced] {
+:is(.mp-data, .mp-data-sort)[data-mp-reduced] {
   --mp-data-pressure: 0;
 }
 [data-mp-reduced] .mp-data-button::before,

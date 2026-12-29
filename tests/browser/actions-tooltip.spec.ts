@@ -18,7 +18,12 @@ test('first hover works before the underlying native hover listener is installed
     };
   });
   await page.reload();
-  await page.getByTestId('cursor-target').hover();
+  // A real pointer can arrive before the first stable frame. Waiting for
+  // actionability here would miss the Strict Mode mount replay.
+  const target = page.getByTestId('cursor-target');
+  const box = (await target.boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 30);
+  await expect(page.getByTestId('pointer-moves')).not.toHaveText('0');
   const tip = page.getByRole('tooltip').filter({ hasText: 'A hint that follows the pointer' });
   await expect(tip).toBeVisible();
   await tip.hover();

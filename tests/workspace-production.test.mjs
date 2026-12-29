@@ -15,6 +15,8 @@ const render = (component, props) => renderToString(createElement(component, pro
 test('the scroll area renders a labelled native keyboard viewport with separate sticky slots', () => {
   const html = render(ScrollArea, { label: 'Updates', header: 'Heading', footer: 'End', children: 'Body' });
   assert.match(html, /role="region" aria-label="Updates" tabindex="0"/);
+  const list = render(ScrollArea, { label: 'Links', viewportProps: { tabIndex: -1 } });
+  assert.match(list, /role="region" aria-label="Links" tabindex="-1"/);
   assert.match(html, /mp-scroll-area__header[^>]*>Heading/);
   assert.match(html, /mp-scroll-area__body[^>]*>Body/);
   assert.match(html, /mp-scroll-area__footer[^>]*>End/);

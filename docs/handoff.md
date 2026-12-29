@@ -1,5 +1,13 @@
 # Maintainer handoff
 
+## v0.10.1
+
+- Compare the running preview and source on `#/components/FieldLabel`. Clicking the required label focuses the project input. Tab and Space toggle the feature checkboxes independently. Reset restores the default feature.
+- Use the public components in the shell, recipes, guides and examples. Keep specialized keyboard handling in composite controls, including calendar grids, column reordering and inline editors. Preserve native form submission and focus. The standalone baseline and local test fixtures remain independent.
+- Check the compact Select search, Calendar shortcut explanations and table actions with both focus and hover. Dismissing a hint should keep the underlying interaction available. Tab from component search into navigation without an extra stop on its scroll container.
+- Closing a radial menu immediately hides its actions from interaction. Paint the merged disks before removing the portal, cancel pending removal on reopen and skip the delay with reduced motion.
+- Hold an arriving timeline heading in place under the pressed pointer. Let the native click toggle details, and release the hold on pointer cancellation, blur, removal or reduced motion.
+
 ## v0.10.0
 
 - Start at `#/components/Input/loading`. Toggle dots, pause, change the interval, then edit or stop. Enter restarts the local demonstration. Keep application cancellation independent of the loading indicator.

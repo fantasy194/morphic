@@ -10,6 +10,7 @@ import {
   MotionProvider,
   RadioGroup,
   Skeleton,
+  ScrollArea,
   ScrollEdges,
   Select,
   Switch,
@@ -333,7 +334,11 @@ export function Components({ current }: { current: Entry }) {
     <div className="reference">
       <aside className="sidebar" aria-label={t('Component index', '组件目录')}>
         {searchField}
-        <div className="links" ref={list}>
+        <ScrollArea
+          label={t('Component links', '组件链接')}
+          viewportRef={list}
+          viewportProps={{ className: 'links', tabIndex: -1 }}
+        >
           {(!query || families.length > 0) && (
             <Navigation
               className="nav-section"
@@ -345,7 +350,7 @@ export function Components({ current }: { current: Entry }) {
           )}
           <IndexGroups results={results} value={component.name} onNavigate={onNavigate} />
           {empty}
-        </div>
+        </ScrollArea>
       </aside>
       <article className="detail">
         <Select
@@ -381,7 +386,14 @@ export function Components({ current }: { current: Entry }) {
         </header>
         <div className="preview-bar">
           <h2>{t('Preview', '实时预览')}</h2>
-          {showSlow && <Switch checked={slow} onCheckedChange={setSlow} label={t('Slow motion', '慢放')} />}
+          {showSlow && (
+            <Switch
+              size="compact"
+              checked={slow}
+              onCheckedChange={setSlow}
+              label={t('Slow motion', '慢放')}
+            />
+          )}
           <Button
             variant="ghost"
             size="compact"

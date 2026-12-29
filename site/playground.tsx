@@ -13,6 +13,7 @@ import {
   RadioGroup,
   Select,
   Switch,
+  Tooltip,
   useMotion,
 } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
@@ -201,6 +202,7 @@ export default function Example() {
         </div>
         <div className="lab-tools">
           <Switch
+            size="compact"
             label={
               reducedMotion && !reduce
                 ? t('Reduced by system', '系统已减少动效')
@@ -267,15 +269,16 @@ export default function Example() {
               ]}
             />
             <div className="stage-actions">
-              <Button
-                size="compact"
-                title={fieldLabel}
-                iconLabel={fieldLabel}
-                aria-pressed={fields}
-                onClick={() => setFields(!fields)}
-              >
-                {fields ? <Icon name="eye" size={18} /> : <Icon name="eye-off" size={18} />}
-              </Button>
+              <Tooltip content={fieldLabel}>
+                <Button
+                  size="compact"
+                  iconLabel={fieldLabel}
+                  aria-pressed={fields}
+                  onClick={() => setFields(!fields)}
+                >
+                  {fields ? <Icon name="eye" size={18} /> : <Icon name="eye-off" size={18} />}
+                </Button>
+              </Tooltip>
               <Button size="compact" variant="secondary" className="replay" onClick={animate}>
                 <Icon name="play" size={15} fill="currentColor" />
                 {reducedMotion ? t('Step', '切换') : t('Replay', '重播')}

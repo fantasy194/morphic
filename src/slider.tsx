@@ -5,6 +5,7 @@ import { useMotion, useSpring } from './motion.js';
 import { RollingNumber } from './rolling-number.js';
 import { useRangeState, type RangeState } from './range-state.js';
 import { MagneticSliderView } from './magnetic-slider.js';
+import { FieldLabel } from './field-label.js';
 
 export interface SliderProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -185,9 +186,9 @@ function CompactSlider({ options, range }: { options: SliderProps; range: RangeS
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
     >
       <div className="mp-slider__header">
-        <label htmlFor={inputId} className={hideLabel ? 'mp-liquid-sr-only' : undefined}>
+        <FieldLabel htmlFor={inputId} className={hideLabel ? 'mp-liquid-sr-only' : undefined}>
           {label}
-        </label>
+        </FieldLabel>
         {showValue && (
           <span className="mp-slider__value" aria-hidden="true">
             {formatValue ? (

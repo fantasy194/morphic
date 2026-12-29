@@ -5,6 +5,7 @@ import { Icon } from './icon.js';
 import { fillet } from './core/index.js';
 import { cornerStyle } from './corners.js';
 import { FocusContour } from './field-focus.js';
+import { FieldLabel } from './field-label.js';
 import { useFormReset } from './form-state.js';
 import { FilletPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
@@ -302,9 +303,9 @@ export const MagneticStepper = React.forwardRef<HTMLInputElement, MagneticSteppe
         style={cornerStyle(motion.superellipse)}
         data-mp-reduced={motion.reducedMotion ? 'true' : undefined}
       >
-        <label className="mp-field__label" htmlFor={inputId}>
+        <FieldLabel className="mp-field__label" htmlFor={inputId}>
           {label}
-        </label>
+        </FieldLabel>
         <div
           ref={control}
           className="mp-magnetic-stepper__control"

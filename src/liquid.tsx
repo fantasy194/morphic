@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { FusionPair } from './fusion.js';
 import { Icon } from './icon.js';
+import { Tooltip } from './tooltip.js';
 import { useImpulse } from './impulse.js';
 import { useMotion, useSpring } from './motion.js';
 import { feedbackKeyboard } from './feedback.js';
@@ -210,98 +211,102 @@ export function GooeyDraggable({
             <Icon name="file-text" size={18} x={x - 9} y={y - 9} />
           </g>
         </svg>
-        <button
-          type="button"
-          className="mp-liquid-drag-hit"
-          style={{ left: `${x}px`, top: `${y}px` }}
-          aria-label={selected ? text.detach : text.attach}
-          title={selected ? text.detach : text.attach}
-          aria-describedby={statusId}
-          disabled={disabled}
-          onPointerDown={(event) => {
-            if (disabled || event.button !== 0 || activePointer.current !== null) return;
-            const bounds = areaRef.current?.getBoundingClientRect();
-            if (!bounds) return;
-            event.preventDefault();
-            event.currentTarget.focus();
-            activePointer.current = event.pointerId;
-            pointerOrigin.current = { x: event.clientX, y: event.clientY };
-            moved.current = false;
-            suppressClick.current = false;
-            offset.current = { x: event.clientX - bounds.left - x, y: event.clientY - bounds.top - y };
-            setPosition({ x: clamp((x - 32) / travel, 0, 1), y: y - 68 });
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={(event) => {
-            if (activePointer.current !== event.pointerId) return;
-            if (
-              !moved.current &&
-              Math.hypot(event.clientX - pointerOrigin.current.x, event.clientY - pointerOrigin.current.y) < 6
-            )
-              return;
-            moved.current = true;
-            const next = pointFromEvent(event);
-            setPosition({ x: clamp(next.x, 0, 1), y: clamp(next.y, -42, 42) });
-          }}
-          onPointerUp={(event) => {
-            if (activePointer.current !== event.pointerId) return;
-            activePointer.current = null;
-            const didMove =
-              moved.current ||
-              Math.hypot(event.clientX - pointerOrigin.current.x, event.clientY - pointerOrigin.current.y) >=
-                6;
-            if (didMove) {
-              suppressClick.current = true;
+        <Tooltip content={selected ? text.detach : text.attach}>
+          <button
+            type="button"
+            className="mp-liquid-drag-hit"
+            style={{ left: `${x}px`, top: `${y}px` }}
+            aria-label={selected ? text.detach : text.attach}
+            aria-describedby={statusId}
+            disabled={disabled}
+            onPointerDown={(event) => {
+              if (disabled || event.button !== 0 || activePointer.current !== null) return;
+              const bounds = areaRef.current?.getBoundingClientRect();
+              if (!bounds) return;
+              event.preventDefault();
+              event.currentTarget.focus();
+              activePointer.current = event.pointerId;
+              pointerOrigin.current = { x: event.clientX, y: event.clientY };
+              moved.current = false;
+              suppressClick.current = false;
+              offset.current = { x: event.clientX - bounds.left - x, y: event.clientY - bounds.top - y };
+              setPosition({ x: clamp((x - 32) / travel, 0, 1), y: y - 68 });
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (activePointer.current !== event.pointerId) return;
+              if (
+                !moved.current &&
+                Math.hypot(event.clientX - pointerOrigin.current.x, event.clientY - pointerOrigin.current.y) <
+                  6
+              )
+                return;
+              moved.current = true;
               const next = pointFromEvent(event);
-              commit({ x: clamp(next.x, 0, 1), y: clamp(next.y, -42, 42) });
-            } else {
-              setPosition(null);
-            }
-          }}
-          onPointerCancel={(event) => {
-            if (activePointer.current !== event.pointerId) return;
-            activePointer.current = null;
-            suppressClick.current = true;
-            setPosition(null);
-          }}
-          onLostPointerCapture={() => {
-            if (activePointer.current !== null) {
+              setPosition({ x: clamp(next.x, 0, 1), y: clamp(next.y, -42, 42) });
+            }}
+            onPointerUp={(event) => {
+              if (activePointer.current !== event.pointerId) return;
+              activePointer.current = null;
+              const didMove =
+                moved.current ||
+                Math.hypot(
+                  event.clientX - pointerOrigin.current.x,
+                  event.clientY - pointerOrigin.current.y,
+                ) >= 6;
+              if (didMove) {
+                suppressClick.current = true;
+                const next = pointFromEvent(event);
+                commit({ x: clamp(next.x, 0, 1), y: clamp(next.y, -42, 42) });
+              } else {
+                setPosition(null);
+              }
+            }}
+            onPointerCancel={(event) => {
+              if (activePointer.current !== event.pointerId) return;
               activePointer.current = null;
               suppressClick.current = true;
               setPosition(null);
-            }
-          }}
-          onClick={(event) => {
-            if (event.detail > 0 && suppressClick.current) {
-              suppressClick.current = false;
-              return;
-            }
-            setAttachment(!selected);
-          }}
-          onKeyDown={(event) => {
-            const current = previewRef.current ?? { x: clamp((x - 32) / travel, 0, 1), y: y - 68 };
-            const delta = event.shiftKey ? 20 : 8;
-            if (event.key === 'Escape') {
-              setPosition(null);
+            }}
+            onLostPointerCapture={() => {
+              if (activePointer.current !== null) {
+                activePointer.current = null;
+                suppressClick.current = true;
+                setPosition(null);
+              }
+            }}
+            onClick={(event) => {
+              if (event.detail > 0 && suppressClick.current) {
+                suppressClick.current = false;
+                return;
+              }
+              setAttachment(!selected);
+            }}
+            onKeyDown={(event) => {
+              const current = previewRef.current ?? { x: clamp((x - 32) / travel, 0, 1), y: y - 68 };
+              const delta = event.shiftKey ? 20 : 8;
+              if (event.key === 'Escape') {
+                setPosition(null);
+                event.preventDefault();
+                return;
+              }
+              if (event.key === 'Enter' || event.key === ' ') {
+                if (previewRef.current) commit(current);
+                else setAttachment(!selected);
+                event.preventDefault();
+                return;
+              }
+              const next = { ...current };
+              if (event.key === 'ArrowLeft') next.x = clamp(next.x - delta / travel, 0, 1);
+              else if (event.key === 'ArrowRight') next.x = clamp(next.x + delta / travel, 0, 1);
+              else if (event.key === 'ArrowUp') next.y = clamp(next.y - delta, -42, 42);
+              else if (event.key === 'ArrowDown') next.y = clamp(next.y + delta, -42, 42);
+              else return;
               event.preventDefault();
-              return;
-            }
-            if (event.key === 'Enter' || event.key === ' ') {
-              if (previewRef.current) commit(current);
-              else setAttachment(!selected);
-              event.preventDefault();
-              return;
-            }
-            const next = { ...current };
-            if (event.key === 'ArrowLeft') next.x = clamp(next.x - delta / travel, 0, 1);
-            else if (event.key === 'ArrowRight') next.x = clamp(next.x + delta / travel, 0, 1);
-            else if (event.key === 'ArrowUp') next.y = clamp(next.y - delta, -42, 42);
-            else if (event.key === 'ArrowDown') next.y = clamp(next.y + delta, -42, 42);
-            else return;
-            event.preventDefault();
-            setPosition(next);
-          }}
-        />
+              setPosition(next);
+            }}
+          />
+        </Tooltip>
       </div>
       <div className="mp-liquid-drag-caption">
         <span>{label}</span>

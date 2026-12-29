@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { Button } from './controls.js';
+import { Tooltip } from './tooltip.js';
 import { Icon } from './icon.js';
 import { TextTransition } from './text-transition.js';
 import { useFormReset } from './form-state.js';
@@ -512,32 +513,47 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
               !anchor &&
               candidate.join(',') === values.join(',') &&
               (state.preset === undefined || state.preset === i);
-            return (
-              <button
-                className="mp-feedback-target mp-cal-preset"
-                key={i}
-                type="button"
-                onClick={() => choosePreset(item, i)}
-                disabled={disabled || !!issue}
+            const action = (
+              <Button
+                className="mp-cal-preset"
+                variant="ghost"
+                size="compact"
+                onClick={() => {
+                  if (!issue) choosePreset(item, i);
+                }}
+                onPointerDown={(event) => {
+                  if (issue) event.preventDefault();
+                }}
+                onKeyDown={(event) => {
+                  if (issue && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+                }}
+                disabled={disabled}
+                aria-disabled={!!issue || undefined}
                 aria-pressed={picked}
-                title={issue ? hint(issue, rules, zh) : undefined}
+                data-mp-feedback={issue ? 'off' : undefined}
               >
                 {item.label}
                 {shortcutsOnly && picked && <Icon name="check" size={16} />}
-              </button>
+              </Button>
+            );
+            return (
+              <Tooltip key={i} content={issue && !disabled ? hint(issue, rules, zh) : undefined}>
+                {action}
+              </Tooltip>
             );
           })}
           {shortcutsOnly && (
-            <button
+            <Button
               data-cal-custom=""
-              type="button"
               disabled={disabled}
-              className="mp-feedback-target mp-cal-preset"
+              className="mp-cal-preset"
+              variant="ghost"
+              size="compact"
               onClick={() => toggleCustom(true)}
             >
               {range ? t('Custom range', '自定义范围') : t('Custom', '自定义')}
               <Icon name="chevron-right" size={16} className="mp-cal-next" />
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -573,10 +589,11 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
               role="group"
             >
               {days.map((d, i) => (
-                <button
+                <Button
                   key={d}
-                  type="button"
-                  className="mp-feedback-target mp-cal-preset"
+                  className="mp-cal-preset"
+                  variant="ghost"
+                  size="compact"
                   disabled={disabled || (required && !confirm && days.length === 1)}
                   aria-label={
                     t('Remove ', '移除 ') +
@@ -593,7 +610,7 @@ function CalendarEditor({ options, accepted, endIsNow, onCommit, onCancel }: Edi
                     year: d.slice(0, 4) !== cursor.slice(0, 4) ? 'numeric' : undefined,
                   })}
                   <Icon name="x" size={12} />
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -721,7 +738,7 @@ function CalendarExpansion({
 function focusTarget(node: HTMLElement | null) {
   return (
     node?.querySelector<HTMLElement>(
-      '[data-cal-current], .mp-cal-clock input, [data-shortcuts] .mp-cal-preset:enabled',
+      '[data-cal-current], .mp-cal-clock input, [data-shortcuts] .mp-cal-preset:enabled:not([aria-disabled="true"])',
     ) ?? null
   );
 }
@@ -908,7 +925,6 @@ export function Calendar(props: CalendarProps) {
       ref={trigger}
       aria-label={[label === text ? null : label, text, detail].filter(Boolean).join(', ')}
       aria-invalid={signal || undefined}
-      title={detail}
       aria-describedby={signal ? id + '-error' : undefined}
       aria-expanded={active}
       aria-controls={expand ? id : undefined}
@@ -950,7 +966,7 @@ export function Calendar(props: CalendarProps) {
         editor
       ) : expand ? (
         <>
-          {action}
+          <Tooltip content={!disabled && !active ? detail : undefined}>{action}</Tooltip>
           <CalendarExpansion id={id} open={active}>
             {editor}
           </CalendarExpansion>
@@ -964,7 +980,9 @@ export function Calendar(props: CalendarProps) {
             acceptOpen(next);
           }}
         >
-          <Popover.Trigger render={action} />
+          <Tooltip content={!disabled && !active ? detail : undefined}>
+            <Popover.Trigger render={action} aria-describedby={signal ? id + '-error' : undefined} />
+          </Tooltip>
           <Popover.Portal keepMounted>
             <Popover.Positioner
               className="mp-overlay-positioner mp-cal-positioner"

@@ -82,8 +82,8 @@
     "name": "FieldLabel",
     "group": "Inputs",
     "title": "Field Label",
-    "description": "Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.",
-    "zh": "用 htmlFor 关联原生输入，或通过 id 和 aria-labelledby 为组合控件命名。必填标记只负责显示，控件本身决定是否必填。"
+    "description": "Connect FieldLabel to an Input with htmlFor. Give a group of checkboxes a shared label with id and aria-labelledby. Set required on the input itself.",
+    "zh": "用 htmlFor 关联 Input，用 id 和 aria-labelledby 为一组 Checkbox 设置共同的标签。必填标记由 FieldLabel 显示，校验由 Input 的 required 属性控制。"
   },
   {
     "name": "Calendar",

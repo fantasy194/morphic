@@ -14,6 +14,7 @@ import {
 import { useSpring } from './motion.js';
 import { Icon } from './icon.js';
 import { Slider } from './slider.js';
+import { Tooltip } from './tooltip.js';
 import { chartAxisTicks } from './chart-axis.js';
 import {
   chartIndexAtPosition,
@@ -390,15 +391,20 @@ export function MorphicChart({
             {variant !== 'sparkline' && (
               <div className="mp-chart-scale" aria-hidden="true">
                 {[...tickLabels].reverse().map((tick) => (
-                  <span
-                    className="mp-chart-scale-tick"
+                  <Tooltip
                     key={`${tick.overflow}:${tick.value}`}
-                    data-chart-tick={`${tick.overflow}:${tick.value}`}
-                    style={{ top: `${tick.y / 1.8}%` }}
-                    title={tick.full}
+                    content={tick.full}
+                    overflowOnly={tick.full === tick.label}
+                    side="right"
                   >
-                    {tick.label}
-                  </span>
+                    <span
+                      className="mp-chart-scale-tick"
+                      data-chart-tick={`${tick.overflow}:${tick.value}`}
+                      style={{ top: `${tick.y / 1.8}%` }}
+                    >
+                      {tick.label}
+                    </span>
+                  </Tooltip>
                 ))}
               </div>
             )}
@@ -798,14 +804,11 @@ export function MorphicChart({
                         : `min(100%, calc(${edge}% + var(--mp-chart-edge) + var(--mp-chart-edge)))`,
                   };
                   return (
-                    <span
-                      key={points[index].id}
-                      data-chart-index={index}
-                      title={points[index].label}
-                      style={placement}
-                    >
-                      {points[index].label}
-                    </span>
+                    <Tooltip key={points[index].id} content={points[index].label} overflowOnly>
+                      <span data-chart-index={index} style={placement}>
+                        {points[index].label}
+                      </span>
+                    </Tooltip>
                   );
                 })}
               </div>

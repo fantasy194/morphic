@@ -92,7 +92,6 @@ button, a, input { touch-action: manipulation; }
 .page-heading p { margin-top: 10px; font-size: 15px; }
 .lab-tools { gap: 22px; padding-top: 6px; }
 .lab-tools .mp-switch { gap: 9px; color: var(--mp-muted); font-size: 13px; font-weight: 580; }
-.lab-tools .mp-switch__root { margin-inline: -5px; scale: .8; }
 .lab-tools .mp-overlay-trigger {
   background: var(--mp-text);
   color: var(--mp-bg);
@@ -211,8 +210,6 @@ button, a, input { touch-action: manipulation; }
   pointer-events: none;
 }
 .demo[data-example="MagneticButton"] .mp-button { position: relative; }
-.demo[data-example="Stagger"] :is(.mp-button__surface, .mp-button__content) { min-height: 34px; padding: 7px 16px; border-color: transparent; font-size: 13px; }
-.demo[data-example="Stagger"] .mp-button { min-height: 34px; }
 .demo[data-example="SharedElement"] button:hover { color: var(--mp-accent) !important; }
 .demo[data-example="LiquidMenu"] output { font-size: 13px; color: var(--mp-muted); }
 .foot { gap: 23px; flex-wrap: wrap; border-top: 1px solid var(--mp-line); margin-top: 60px; min-height: 92px; padding: 20px 0; color: var(--mp-muted); font-size: 13px; font-weight: 580; }
@@ -220,7 +217,7 @@ button, a, input { touch-action: manipulation; }
 .foot img { margin-right: 3px; }
 .reference { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: clamp(36px, 6vw, 88px); padding: 44px 0 0; }
 .sidebar { position: sticky; top: 22px; align-self: start; max-height: calc(100svh - 40px); display: flex; flex-direction: column; min-height: 0; }
-.links { padding-block: 8px; padding-inline: 8px 12px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scroll-padding-block: 8px; }
+.links { padding-block: 8px; padding-inline: 8px 12px; overflow-x: hidden; scrollbar-width: thin; scroll-padding-block: 8px; }
 .links p { margin: 12px 0; }
 .nav-section { margin-top: 23px; }
 .nav-section strong { display: block; margin: 0 12px 7px; font-size: 13px; font-weight: 780; }
@@ -254,7 +251,6 @@ button, a, input { touch-action: manipulation; }
 .preview .demo { width: min(100%, 370px); min-height: 198px; }
 .preview .demo[data-example="InputLoading"] { width: min(100%, 460px); }
 .preview-bar .mp-switch { margin-left:auto; gap:7px; color:var(--mp-muted); font-size:13px; }
-.preview-bar .mp-switch__root { margin-inline:-4px; scale:.8; }
 .preview .demo[data-example="Select"] { min-height:0; }
 .preview .demo[data-example="Select"] .mp-select-field { margin-block: 32px calc(32px + 174px * var(--mp-open,0)); }
 .transfer-links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 16px 0 0; }

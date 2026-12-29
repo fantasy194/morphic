@@ -2,6 +2,8 @@
 
 ## Current
 
+v0.10.1 brings the site and copyable examples onto the same public components. The FieldLabel example combines Input and Checkbox. Searchable Select, calendar actions and table hints share the same compact controls and tooltips used across the site.
+
 v0.10.0 adds [pending input feedback](inputs.md#loading-while-editing) and solid, palette-aware outlines for floating panels. Compact Input, Switch and RadioGroup presentations support dense forms. The playground allows the two disks to become one and the component sidebar leaves room for selection travel.
 
 v0.9.0 adds Aqua and Cyan to the [theme picker](getting-started.md#theme) in light and dark modes. It unifies the calendar examples, adds stacked notifications to Source Toast and gives short status labels the same size animation as buttons. The directory includes a searchable icon reference. Charts adapt their ticks to the available space and timelines reveal new events from the rail.

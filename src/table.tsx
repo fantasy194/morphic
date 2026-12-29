@@ -13,7 +13,8 @@ import {
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpring } from './motion.js';
 import { Input } from './field-surfaces.js';
-import { Checkbox } from './controls.js';
+import { Button, Checkbox } from './controls.js';
+import { LoadingIndicator } from './loading.js';
 import { RadioGroup } from './selection.js';
 import { RollingNumber } from './rolling-number.js';
 import { Select } from './select.js';
@@ -224,9 +225,8 @@ function Filters<Row>({
   update: (next: MorphicTableView['filters']) => void;
   language: 'en' | 'zh';
 }) {
-  const { reducedMotion } = useMotion();
   return (
-    <div className="mp-data-facets" data-mp-reduced={reducedMotion || undefined}>
+    <div className="mp-data-facets">
       {columns.map(({ id, label }) => {
         const values = visibleValues(filters, id);
         return (
@@ -247,15 +247,14 @@ function Filters<Row>({
           </fieldset>
         );
       })}
-      <button
-        {...feedbackKeyboard}
-        type="button"
-        className="mp-data-button"
+      <Button
+        size="compact"
+        variant="ghost"
         disabled={!columns.some(({ id }) => visibleValues(filters, id).length)}
         onClick={() => update(columns.reduce((next, { id }) => updateFilter(next, id, []), filters))}
       >
         {language === 'zh' ? '清除筛选条件' : 'Clear filters'}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -664,17 +663,20 @@ export function MorphicTable<Row>({
                         retryingLabel={retryingLabel}
                       />
                     ) : loading ? (
-                      <div role="status">{t('Loading rows…', '正在加载…')}</div>
+                      <div className="mp-data-loading" role="status">
+                        <LoadingIndicator label={null} />
+                        {t('Loading rows…', '正在加载…')}
+                      </div>
                     ) : hasFilters ? (
                       <>
                         <p role="status">{t('No rows match these filters.', '没有符合条件的记录。')}</p>
-                        <button
-                          type="button"
-                          className="mp-data-button"
+                        <Button
+                          size="compact"
+                          variant="ghost"
                           onClick={(event) => clearAll(event.currentTarget)}
                         >
                           {t('Clear search and filters', '清空搜索和筛选')}
-                        </button>
+                        </Button>
                       </>
                     ) : (
                       (empty ?? t('No rows to display.', '暂无记录。'))

@@ -41,10 +41,12 @@ function TimelineContents({
   event,
   expanded,
   onToggle,
+  onHeadingPress,
   rowRef,
   shift = 0,
   reveal = 1,
 }: RowProps & {
+  onHeadingPress?: React.PointerEventHandler<HTMLButtonElement>;
   rowRef?: React.Ref<HTMLDivElement>;
   shift?: number;
   reveal?: number;
@@ -74,6 +76,7 @@ function TimelineContents({
             className="mp-timeline__heading"
             aria-expanded={expanded}
             aria-controls={detailsId}
+            onPointerDown={onHeadingPress}
             onClick={onToggle}
           >
             <span>{event.title}</span>
@@ -106,22 +109,46 @@ function StaticTimelineEvent(props: RowProps) {
 
 function AnimatedTimelineEvent({
   present,
+  reducedMotion,
   onExit,
   ...props
-}: RowProps & { present: boolean; onExit: (id: string) => void }) {
+}: RowProps & { present: boolean; reducedMotion: boolean; onExit: (id: string) => void }) {
   const row = React.useRef<HTMLDivElement>(null);
   const item = React.useRef<HTMLLIElement>(null);
   const [measured, setMeasured] = React.useState<number>();
   const [focused, setFocused] = React.useState(false);
+  const [press, setPress] = React.useState<{ id: number; height: number }>();
   const [phase, setPhase] = React.useState<'entering' | 'stable' | 'exiting'>('entering');
-  const target = present ? (measured ?? 0) : 0;
+  const heldHeight = present && !reducedMotion ? press?.height : undefined;
+  const target = present ? (heldHeight ?? measured ?? 0) : 0;
   const height = useSpring(target, {
     from: 0,
-    immediate: measured === undefined || focused || (present && phase === 'stable'),
+    immediate:
+      heldHeight !== undefined || measured === undefined || focused || (present && phase === 'stable'),
     precision: 0.04,
   });
   const ratio = measured ? clamp(height / measured) : 0;
   const settled = present && measured !== undefined && height === measured;
+
+  // Freeze only while the entering title is pressed. Leave click targeting
+  // to the browser so a drag away or a cancelled gesture never toggles it.
+  useLayout(() => {
+    if (!press) return;
+    const view = item.current?.ownerDocument.defaultView;
+    const release = () => setPress(undefined);
+    if (!view || !present || reducedMotion) return release();
+    const end = (event: PointerEvent) => {
+      if (event.pointerId === press.id) release();
+    };
+    view.addEventListener('pointerup', end, true);
+    view.addEventListener('pointercancel', end, true);
+    view.addEventListener('blur', release);
+    return () => {
+      view.removeEventListener('pointerup', end, true);
+      view.removeEventListener('pointercancel', end, true);
+      view.removeEventListener('blur', release);
+    };
+  }, [press, present, reducedMotion]);
 
   useLayout(() => {
     const node = row.current;
@@ -184,6 +211,10 @@ function AnimatedTimelineEvent({
       <TimelineContents
         {...props}
         rowRef={row}
+        onHeadingPress={(event) => {
+          if (present && !settled && !press && event.isPrimary && event.button === 0)
+            setPress({ id: event.pointerId, height });
+        }}
         shift={settled ? 0 : (1 - ratio) * Math.min(24, (measured ?? 0) * 0.3)}
         reveal={settled ? 1 : clamp((ratio - 0.15) / 0.6)}
       />
@@ -274,7 +305,13 @@ export function MorphicTimeline({
           },
         };
         return animated ? (
-          <AnimatedTimelineEvent key={event.id} {...rowProps} present={present} onExit={finishExit} />
+          <AnimatedTimelineEvent
+            key={event.id}
+            {...rowProps}
+            present={present}
+            reducedMotion={reducedMotion}
+            onExit={finishExit}
+          />
         ) : (
           <StaticTimelineEvent key={event.id} {...rowProps} />
         );

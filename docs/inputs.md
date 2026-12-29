@@ -13,7 +13,7 @@
 ## Start with one field
 
 ```tsx
-import { Input } from '@fantasy194/morphic';
+import { Icon, Input } from '@fantasy194/morphic';
 
 <Input label="Task name" name="task" />
 ```
@@ -30,7 +30,7 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
   clearLabel="Clear name"
   endAction={{
     label: 'Add task',
-    icon: '+',
+    icon: <Icon name="plus" size={16} />,
     disabled: !task.trim(),
     onClick: () => addTask(task.trim()),
   }}
@@ -140,7 +140,7 @@ Use `Select searchable` to filter a known list. `allowCustomValue` permits creat
 
 Use `LiquidTokens` for an editable list instead. Configure `separators` and `parseToken` for pasted batches. Invalid or rejected input remains available to correct. `Input` and `LiquidTokens` accept `requiredIndicator` for visible requirement text. Keep the underlying validation rule on the field.
 
-Use `FieldLabel htmlFor="..."` with a native field's `id`. Give a compound control `aria-labelledby` pointing at `<FieldLabel id="...">`. The visible requirement marker and native or ARIA validation state have separate roles. A marker alone cannot prevent an empty submission.
+Use `FieldLabel htmlFor="..."` with the `id` of an `Input`. For a group of `Checkbox` controls, give each checkbox its own label and set the group's `aria-labelledby` to the `id` of the shared `FieldLabel`. Set `required` on the input itself to enforce validation. [Try both label patterns](https://fantasy194.github.io/morphic/#/components/FieldLabel).
 
 ### Displaying an accepted interval
 

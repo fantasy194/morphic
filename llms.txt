@@ -59,7 +59,7 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 ## Inputs
 
 - [Input](https://fantasy194.github.io/morphic/docs/components/Input.md) — Type a collection name to try the length check. The field follows the corner shape set by MotionProvider. Examples include Basic, Clear, Action, Loading, Search, Validate, Async suggestion, Compact.
-- [FieldLabel](https://fantasy194.github.io/morphic/docs/components/FieldLabel.md) — Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.
+- [FieldLabel](https://fantasy194.github.io/morphic/docs/components/FieldLabel.md) — Connect FieldLabel to an Input with htmlFor. Give a group of checkboxes a shared label with id and aria-labelledby. Set required on the input itself.
 - [Calendar](https://fantasy194.github.io/morphic/docs/components/Calendar.md) — Open the date pill. Select a day, or select the month heading to see the whole year. Press Escape to fold the calendar. Examples include Date, Date range, Multiple, Date & time, Time range, Quick select, Inline.
 - [Composer](https://fantasy194.github.io/morphic/docs/components/Composer.md) — Try adding a few prompts or press Shift+Enter. The field springs to fit each new line. Enter sends after composition ends. A failed send keeps your draft. Examples include Message, Suggestions.
 - [LiquidTokens](https://fantasy194.github.io/morphic/docs/components/LiquidTokens.md) — Press Enter to add a tag. A short bridge joins it to its neighbor. Remove a tag with its own button or use Backspace in an empty field. Examples include Labels, Batch entry.

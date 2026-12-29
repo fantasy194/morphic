@@ -428,11 +428,18 @@
 }
 .mp-cal-panel[data-shortcuts] .mp-cal-preset {
   min-height: 2.375rem;
-  justify-content: space-between;
-  background: transparent;
   font-size: 0.875rem;
 }
-.mp-cal-panel[data-shortcuts] .mp-cal-preset[aria-pressed='true'] {
+.mp-cal-panel[data-shortcuts] .mp-cal-preset :is(.mp-button__surface, .mp-button__content) {
+  min-height: 2.375rem;
+}
+.mp-cal-panel[data-shortcuts] .mp-cal-preset .mp-button__content {
+  justify-content: space-between;
+}
+.mp-cal-panel[data-shortcuts] .mp-cal-preset .mp-button__surface {
+  background: transparent;
+}
+.mp-cal-panel[data-shortcuts] .mp-cal-preset[aria-pressed='true'] .mp-button__surface {
   background: var(--mp-soft);
 }
 .mp-cal-panel [data-cal-custom],
@@ -440,23 +447,46 @@
   color: var(--mp-accent);
 }
 .mp-cal-preset {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.65rem;
+  display: inline-grid;
+  padding: 0;
   font-size: 0.8rem;
   min-height: 2rem;
   max-width: 100%;
   overflow-wrap: anywhere;
-  background: var(--mp-surface);
   border-radius: calc(14px * var(--mp-corner-scale, 0.667));
   font-weight: 600;
 }
+.mp-cal-preset :is(.mp-button__surface, .mp-button__content) {
+  min-height: 2rem;
+}
+.mp-cal-preset .mp-button__surface {
+  padding: 0;
+  background: var(--mp-surface);
+}
+.mp-cal-preset .mp-button__content {
+  gap: 0.25rem;
+  padding: 0.35rem 0.65rem;
+}
 .mp-cal-preset[aria-pressed='true'],
 .mp-cal-list .mp-cal-preset {
-  background: var(--mp-soft);
   color: var(--mp-accent);
+}
+.mp-cal-preset[aria-pressed='true'] .mp-button__surface,
+.mp-cal-list .mp-cal-preset .mp-button__surface {
+  background: var(--mp-soft);
+}
+@media (hover: hover) {
+  .mp-cal-panel[data-shortcuts]
+    .mp-cal-preset:not(:disabled, [aria-disabled='true']):hover
+    .mp-button__surface {
+    background: var(--mp-soft);
+  }
+  .mp-cal-preset[aria-disabled='true']:hover .mp-button__surface {
+    background: var(--mp-surface);
+  }
+  .mp-cal-panel[data-shortcuts] .mp-cal-preset[aria-disabled='true']:hover .mp-button__surface {
+    background: transparent;
+  }
 }
 .mp-cal-selection {
   /* Reserve the same space from zero to many dates. A taller popup could
@@ -495,7 +525,7 @@
   max-width: none;
   white-space: nowrap;
 }
-.mp-cal-preset:disabled {
+.mp-cal-preset:is(:disabled, [aria-disabled='true']) {
   opacity: 0.52;
 }
 .mp-cal-status,

@@ -7,6 +7,7 @@ import * as React from 'react';
 import { cornerStyle } from './corners.js';
 import { useMotion, useSpringEffect } from './motion.js';
 import { Icon } from './icon.js';
+import { Tooltip } from './tooltip.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -235,36 +236,39 @@ export function MorphicCell({
                 }
               }}
             />
-            <button
-              type="button"
-              className="mp-data-cell__action mp-data-cell__save"
-              aria-label={copy.save}
-              title={copy.save}
-              disabled={disabled || pending}
-              onClick={(event) => {
-                event.stopPropagation();
-                keyboardReturn.current = event.detail === 0;
-                commit(true);
-              }}
-            >
-              <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <Icon name="check" size={16} />
-            </button>
-            <button
-              type="button"
-              className="mp-data-cell__action"
-              aria-label={copy.cancel}
-              title={copy.cancel}
-              disabled={disabled || pending}
-              onClick={(event) => {
-                event.stopPropagation();
-                keyboardReturn.current = event.detail === 0;
-                cancel();
-              }}
-            >
-              <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <Icon name="x" size={16} />
-            </button>
+            {/* The edit trigger's hover and dismissal state belongs to the previous action. */}
+            <Tooltip key="save" content={copy.save}>
+              <button
+                type="button"
+                className="mp-data-cell__action mp-data-cell__save"
+                aria-label={copy.save}
+                disabled={disabled || pending}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  keyboardReturn.current = event.detail === 0;
+                  commit(true);
+                }}
+              >
+                <span className="mp-data-cell__action-surface" aria-hidden="true" />
+                <Icon name="check" size={16} />
+              </button>
+            </Tooltip>
+            <Tooltip content={copy.cancel}>
+              <button
+                type="button"
+                className="mp-data-cell__action"
+                aria-label={copy.cancel}
+                disabled={disabled || pending}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  keyboardReturn.current = event.detail === 0;
+                  cancel();
+                }}
+              >
+                <span className="mp-data-cell__action-surface" aria-hidden="true" />
+                <Icon name="x" size={16} />
+              </button>
+            </Tooltip>
             <span className="mp-data-cell__sr" id={hintId}>
               {copy.hint}
             </span>
@@ -283,30 +287,31 @@ export function MorphicCell({
             >
               {children ?? value}
             </span>
-            <button
-              type="button"
-              ref={editButton}
-              className="mp-data-cell__action mp-data-cell__edit"
-              aria-label={copy.edit}
-              title={copy.edit}
-              disabled={disabled}
-              onBlur={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
-              onPointerDown={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
-              onClick={(event) => {
-                event.stopPropagation();
-                begin();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'F2') {
-                  event.preventDefault();
+            <Tooltip content={copy.edit}>
+              <button
+                type="button"
+                ref={editButton}
+                className="mp-data-cell__action mp-data-cell__edit"
+                aria-label={copy.edit}
+                disabled={disabled}
+                onBlur={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
+                onPointerDown={(event) => event.currentTarget.removeAttribute('data-mp-return-focus')}
+                onClick={(event) => {
                   event.stopPropagation();
                   begin();
-                }
-              }}
-            >
-              <span className="mp-data-cell__action-surface" aria-hidden="true" />
-              <Icon name="pencil" size={16} />
-            </button>
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'F2') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    begin();
+                  }
+                }}
+              >
+                <span className="mp-data-cell__action-surface" aria-hidden="true" />
+                <Icon name="pencil" size={16} />
+              </button>
+            </Tooltip>
           </>
         )}
       </span>

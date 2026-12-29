@@ -5,11 +5,7 @@ import { SplitPane } from '../../src/split-pane';
 import { MotionProvider } from '../../src/motion';
 import { usePageActivity } from '../../src/activity';
 import { RefreshControl } from '../../src/refresh-control';
-import '../../src/tokens.css';
-import '../../src/controls.css';
-import '../../src/field-surfaces.css';
-import '../../src/scroll-area.css';
-import '../../src/split-pane.css';
+import '@fantasy194/morphic/styles.css';
 
 function Fixture() {
   const [rows, setRows] = useState(12);

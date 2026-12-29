@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollEdges } from '@fantasy194/morphic';
+import { ScrollEdges, Surface } from '@fantasy194/morphic';
 
 const rows = [
   ['Plan', '规划'],
@@ -15,16 +15,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [header, setHeader] = useState<HTMLTableSectionElement | null>(null);
   return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        maxWidth: 380,
-        border: '1px solid var(--mp-line)',
-        padding: 8,
-        boxSizing: 'border-box',
-      }}
-    >
+    <Surface radius={12} style={{ position: 'relative', width: '100%', maxWidth: 380, padding: 8 }}>
       <div
         ref={setViewport}
         role="region"
@@ -65,6 +56,6 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         </table>
       </div>
       <ScrollEdges viewport={viewport} stickyHeader={header} />
-    </div>
+    </Surface>
   );
 }

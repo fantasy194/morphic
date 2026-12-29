@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { Button } from './controls.js';
+import { Input } from './field-surfaces.js';
 import { Icon } from './icon.js';
 import { cornerStyle } from './corners.js';
 import { useFormReset } from './form-state.js';
@@ -535,17 +537,18 @@ export function Select(props: SelectProps | MultipleSelectProps) {
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         {clearable && selectedValues.length > 0 && !disabled && (
-          <button
-            type="button"
+          <Button
+            size="compact"
+            variant="ghost"
             className="mp-select-clear"
-            aria-label={`${clearLabel}: ${label}`}
+            iconLabel={`${clearLabel}: ${label}`}
             onClick={() => {
               if (applyMode && open) setDraft([]);
               else commit(multiple ? [] : '');
             }}
           >
             <Icon name="x" size={16} />
-          </button>
+          </Button>
         )}
         {multiple &&
           name &&
@@ -602,11 +605,13 @@ export function Select(props: SelectProps | MultipleSelectProps) {
               <div className="mp-select-panel">
                 {searchEnabled && (
                   <div className="mp-select-search">
-                    <input
+                    <Input
                       ref={searchRef}
                       type="search"
+                      density="compact"
                       value={query}
-                      aria-label={`${inputLabel}: ${label}`}
+                      label={`${inputLabel}: ${label}`}
+                      hideLabel
                       placeholder={inputLabel}
                       onChange={(event) => {
                         interacted.current = true;
@@ -651,21 +656,26 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                   <div className="mp-select-status" role="alert">
                     <span>{failure}</span>
                     {(onRetry || loadOptions) && (
-                      <button type="button" onClick={() => (onRetry ? onRetry() : remote.retry())}>
+                      <Button
+                        size="compact"
+                        variant="ghost"
+                        onClick={() => (onRetry ? onRetry() : remote.retry())}
+                      >
                         {messages.retry ?? 'Retry'}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
                 {loadOptions && remote.ready && remote.nextCursor !== undefined && !failure && (
-                  <button
+                  <Button
                     className="mp-select-more"
-                    type="button"
+                    size="compact"
+                    variant="ghost"
                     onClick={remote.loadMore}
                     disabled={isLoading}
                   >
                     {messages.loadMore ?? 'Load more'}
-                  </button>
+                  </Button>
                 )}
                 {multiple && maximum !== undefined && activeValues.length >= maximum && (
                   <div className="mp-select-status" role="status">
@@ -674,18 +684,19 @@ export function Select(props: SelectProps | MultipleSelectProps) {
                 )}
                 {applyMode && (
                   <div className="mp-select-actions">
-                    <button type="button" onClick={() => actions.current?.close()}>
+                    <Button size="compact" variant="ghost" onClick={() => actions.current?.close()}>
                       {messages.cancel ?? 'Cancel'}
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      size="compact"
+                      variant="ghost"
                       onClick={() => {
                         commit(draft);
                         actions.current?.close();
                       }}
                     >
                       {messages.apply ?? 'Apply'}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

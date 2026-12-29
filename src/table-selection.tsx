@@ -16,6 +16,7 @@ import {
 import { cornerStyle } from './corners.js';
 import { CheckboxGlyph, useCheckboxState } from './checkbox-core.js';
 import { Icon } from './icon.js';
+import { Tooltip } from './tooltip.js';
 import { fillet } from './core/index.js';
 import { useImpulse, type Impulse } from './impulse.js';
 import { FilletPaint } from './joint-paint.js';
@@ -401,17 +402,18 @@ function SelectionDock({
           </button>
         ))}
         <span className="mp-data-dock__divider" aria-hidden="true" />
-        <button
-          type="button"
-          className="mp-data-dock__clear"
-          aria-label={language === 'zh' ? '清除选择' : 'Clear selection'}
-          title={language === 'zh' ? '清除选择' : 'Clear selection'}
-          disabled={!active}
-          tabIndex={active ? undefined : -1}
-          onClick={onClear}
-        >
-          <Icon name="x" size={15} />
-        </button>
+        <Tooltip content={language === 'zh' ? '清除选择' : 'Clear selection'}>
+          <button
+            type="button"
+            className="mp-data-dock__clear"
+            aria-label={language === 'zh' ? '清除选择' : 'Clear selection'}
+            disabled={!active}
+            tabIndex={active ? undefined : -1}
+            onClick={onClear}
+          >
+            <Icon name="x" size={15} />
+          </button>
+        </Tooltip>
       </div>
     </div>
   );

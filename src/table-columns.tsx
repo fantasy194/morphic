@@ -8,6 +8,7 @@ import { JointPaint } from './joint-paint.js';
 import { useMotion, useSpring } from './motion.js';
 import { Select } from './select.js';
 import { Icon } from './icon.js';
+import { Tooltip } from './tooltip.js';
 
 export interface TableColumnControl {
   id: string;
@@ -554,46 +555,50 @@ export function useTableColumns({
         />
         <div className="mp-table-column-inner">
           {content}
-          <button
-            type="button"
-            {...feedbackKeyboard}
-            className="mp-table-column-grip"
-            aria-label={chinese ? `移动${column.label}列` : `Move ${column.label} column`}
-            aria-describedby={instructionsId}
-            aria-controls={columns.length > 1 ? controlsId : undefined}
-            aria-expanded={columns.length > 1 ? open && selected === id : undefined}
-            disabled={columns.length < 2 && !column.groupable}
-            title={chinese ? `拖动或点击移动${column.label}列` : `Drag or click to move ${column.label}`}
-            onPointerDown={(event) => start(event, column)}
-            onPointerMove={dragTo}
-            onPointerUp={end}
-            onPointerCancel={(event) => {
-              if (session.current?.pointerId === event.pointerId) clear(true);
-            }}
-            onLostPointerCapture={(event) => {
-              if (session.current?.pointerId === event.pointerId) clear(true);
-            }}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (suppressClick.current && event.detail > 0) {
-                suppressClick.current = false;
-                return;
-              }
-              suppressClick.current = false;
-              if (columns.length < 2) {
-                zoneRef.current
-                  ?.querySelector<HTMLButtonElement>('.mp-table-group-select .mp-select-trigger')
-                  ?.click();
-                return;
-              }
-              setSelectedId(id);
-              opener.current = event.currentTarget;
-              setOpen(true);
-              if (open) controlsRef.current?.querySelector<HTMLButtonElement>('.mp-select-trigger')?.focus();
-            }}
+          <Tooltip
+            content={chinese ? `拖动或点击移动${column.label}列` : `Drag or click to move ${column.label}`}
           >
-            <DragGrip />
-          </button>
+            <button
+              type="button"
+              {...feedbackKeyboard}
+              className="mp-table-column-grip"
+              aria-label={chinese ? `移动${column.label}列` : `Move ${column.label} column`}
+              aria-describedby={instructionsId}
+              aria-controls={columns.length > 1 ? controlsId : undefined}
+              aria-expanded={columns.length > 1 ? open && selected === id : undefined}
+              disabled={columns.length < 2 && !column.groupable}
+              onPointerDown={(event) => start(event, column)}
+              onPointerMove={dragTo}
+              onPointerUp={end}
+              onPointerCancel={(event) => {
+                if (session.current?.pointerId === event.pointerId) clear(true);
+              }}
+              onLostPointerCapture={(event) => {
+                if (session.current?.pointerId === event.pointerId) clear(true);
+              }}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (suppressClick.current && event.detail > 0) {
+                  suppressClick.current = false;
+                  return;
+                }
+                suppressClick.current = false;
+                if (columns.length < 2) {
+                  zoneRef.current
+                    ?.querySelector<HTMLButtonElement>('.mp-table-group-select .mp-select-trigger')
+                    ?.click();
+                  return;
+                }
+                setSelectedId(id);
+                opener.current = event.currentTarget;
+                setOpen(true);
+                if (open)
+                  controlsRef.current?.querySelector<HTMLButtonElement>('.mp-select-trigger')?.focus();
+              }}
+            >
+              <DragGrip />
+            </button>
+          </Tooltip>
         </div>
       </th>
     );
@@ -674,26 +679,28 @@ export function useTableColumns({
           onValueChange={setSelectedId}
           disabled={columns.length < 2}
         />
-        <button
-          type="button"
-          className="mp-table-column-move"
-          onClick={(event) => moveOne(-1, event.currentTarget)}
-          disabled={selectedIndex <= 0}
-          aria-label={chinese ? '向前移动列' : 'Move column earlier'}
-          title={chinese ? '向前移动列' : 'Move column earlier'}
-        >
-          <Arrow direction="left" />
-        </button>
-        <button
-          type="button"
-          className="mp-table-column-move"
-          onClick={(event) => moveOne(1, event.currentTarget)}
-          disabled={selectedIndex < 0 || selectedIndex >= columns.length - 1}
-          aria-label={chinese ? '向后移动列' : 'Move column later'}
-          title={chinese ? '向后移动列' : 'Move column later'}
-        >
-          <Arrow direction="right" />
-        </button>
+        <Tooltip content={chinese ? '向前移动列' : 'Move column earlier'}>
+          <button
+            type="button"
+            className="mp-table-column-move"
+            onClick={(event) => moveOne(-1, event.currentTarget)}
+            disabled={selectedIndex <= 0}
+            aria-label={chinese ? '向前移动列' : 'Move column earlier'}
+          >
+            <Arrow direction="left" />
+          </button>
+        </Tooltip>
+        <Tooltip content={chinese ? '向后移动列' : 'Move column later'}>
+          <button
+            type="button"
+            className="mp-table-column-move"
+            onClick={(event) => moveOne(1, event.currentTarget)}
+            disabled={selectedIndex < 0 || selectedIndex >= columns.length - 1}
+            aria-label={chinese ? '向后移动列' : 'Move column later'}
+          >
+            <Arrow direction="right" />
+          </button>
+        </Tooltip>
         <button
           type="button"
           className="mp-table-column-done"

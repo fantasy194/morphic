@@ -30,11 +30,14 @@ test('accepted task status changes keep the current accessible text under reduce
   const table = page.getByRole('region', { name: 'Project tasks', exact: true });
   const row = table.locator('[data-row-id="MT-142"]');
   const state = row.locator('.task-state');
+  await expect(state).toHaveClass(/\bmp-badge--accent\b/);
+  await expect(state.locator('.mp-badge__icon svg')).toHaveAttribute('aria-hidden', 'true');
   await expect(state).toHaveAttribute('data-state', 'active');
   await expect(state.getByText('In progress')).toBeVisible();
   await row.getByRole('button', { name: 'Actions for MT-142' }).click();
   await page.getByRole('menuitem', { name: 'Complete', exact: true }).click();
   await expect(state).toHaveAttribute('data-state', 'done');
+  await expect(state).toHaveClass(/\bmp-badge--success\b/);
   await expect(state.getByText('Done', { exact: true })).toBeVisible();
   await expect(state.locator('.mp-text-transition')).toHaveCount(1);
 });

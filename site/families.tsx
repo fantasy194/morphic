@@ -130,6 +130,7 @@ export default function Families({
         actions={
           <div className="lab-tools">
             <Switch
+              size="compact"
               label={
                 reducedMotion && !reduce
                   ? t('Reduced by system', '系统已减少动效')

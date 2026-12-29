@@ -8,6 +8,8 @@ Describe the state or relationship the user needs to see. Include a small exampl
 
 Add new components to the [catalog](site/catalog.json), provide an English description and a Chinese description, and include a runnable example. See the [handoff](docs/handoff.md) for the full checklist.
 
+Use the public `@fantasy194/morphic` components for the site, examples, recipes and snippets. For example, compose a labelled form with `FieldLabel`, `Input` and `Checkbox`. Keep HTML form structure and the native semantics inside each control. If a use case needs a new size or behavior, extend the shared component so consumers can use it too. Run `node --test tests/site-components.test.mjs` to check for raw controls, browser hints and private imports.
+
 ## Before opening a pull request
 
 ```sh

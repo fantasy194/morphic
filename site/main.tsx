@@ -1,6 +1,14 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Icon, MotionProvider, Link, Navigation, Button, LoadingIndicator } from '@fantasy194/morphic';
+import {
+  Icon,
+  MotionProvider,
+  Link,
+  Navigation,
+  Button,
+  LoadingIndicator,
+  Tooltip,
+} from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
 import '@fontsource-variable/noto-sans-sc/wght.css';
@@ -138,14 +146,11 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           </Link>
           <Navigation label={t('Main', '主导航')} value={page} items={nav} />
           <div className="tools">
-            <Button
-              size="compact"
-              title={zh ? 'English' : '简体中文'}
-              iconLabel={zh ? 'English' : '简体中文'}
-              onClick={toggleLocale}
-            >
-              <Icon name="languages" size={19} />
-            </Button>
+            <Tooltip content={zh ? 'English' : '简体中文'}>
+              <Button size="compact" iconLabel={zh ? 'English' : '简体中文'} onClick={toggleLocale}>
+                <Icon name="languages" size={19} />
+              </Button>
+            </Tooltip>
             <Appearance />
             <span className="divider" />
             <Link

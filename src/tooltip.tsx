@@ -54,6 +54,7 @@ export function Tooltip({
   const pendingPoint = React.useRef<CursorPoint | null>(null);
   const pointerFrame = React.useRef<number | null>(null);
   const dismissed = React.useRef(false);
+  const waitingForMove = React.useRef(false);
   const openedByHover = React.useRef(false);
   const lastPointer = React.useRef<CursorPoint | null>(null);
   const hoverTimer = React.useRef<number | null>(null);
@@ -84,6 +85,7 @@ export function Tooltip({
     removePendingListeners.current = null;
   }, []);
   const trackPointer = (event: React.PointerEvent<HTMLElement>) => {
+    if (!hasContent) return;
     if (event.pointerType !== 'touch') lastPointer.current = { x: event.clientX, y: event.clientY };
     if (
       !followCursor ||
@@ -109,6 +111,7 @@ export function Tooltip({
   }, [followCursor, tracking, point]);
 
   const enterPointer = (event: React.PointerEvent<HTMLElement>) => {
+    if (!hasContent) return;
     trackPointer(event);
     clearHoverTimer();
     const target = event.target instanceof Element ? event.target.closest('[data-mp-tooltip-trigger]') : null;
@@ -120,9 +123,18 @@ export function Tooltip({
       (target && target !== event.currentTarget)
     )
       return;
+    // A layout change can put a new button under a stationary pointer. Keep
+    // a keyboard user's hint until the pointer actually moves over the button.
+    const focused = event.currentTarget.ownerDocument.activeElement;
+    waitingForMove.current = Boolean(
+      event.type === 'pointerenter' &&
+      focused?.matches(':focus-visible') &&
+      !event.currentTarget.contains(focused),
+    );
+    if (waitingForMove.current) return;
     const initialPoint = { x: event.clientX, y: event.clientY };
     const cancelKey = (key: KeyboardEvent) => {
-      if (key.key === 'Escape' || key.key === 'Enter' || key.key === ' ') {
+      if (key.key === 'Escape' || key.key === 'Enter' || key.key === ' ' || key.key === 'Tab') {
         dismissed.current = true;
         clearHoverTimer();
       }
@@ -173,8 +185,15 @@ export function Tooltip({
 
   React.useEffect(
     () => () => {
-      if (pointerFrame.current !== null) cancelAnimationFrame(pointerFrame.current);
-      clearHoverTimer();
+      if (pointerFrame.current === null && hoverTimer.current === null) return;
+      // Strict Mode can replay mount effects after the first pointer entered.
+      // Only discard pending work if the trigger is still detached afterwards.
+      queueMicrotask(() => {
+        if (triggerRef.current) return;
+        if (pointerFrame.current !== null) cancelAnimationFrame(pointerFrame.current);
+        pointerFrame.current = null;
+        clearHoverTimer();
+      });
     },
     [clearHoverTimer],
   );
@@ -238,10 +257,11 @@ export function Tooltip({
 
   return (
     <BaseTooltip.Root
+      disabled={!hasContent}
       open={open && hasContent}
       onOpenChange={(next, details) => {
         clearHoverTimer();
-        if (next && dismissed.current && details.reason === 'trigger-hover') {
+        if (next && (dismissed.current || waitingForMove.current) && details.reason === 'trigger-hover') {
           details.cancel();
           return;
         }
@@ -260,7 +280,9 @@ export function Tooltip({
           );
         }
         const allowed =
-          next && (!overflowOnly || Boolean(triggerRef.current && hasClippedContent(triggerRef.current)));
+          next &&
+          hasContent &&
+          (!overflowOnly || Boolean(triggerRef.current && hasClippedContent(triggerRef.current)));
         openRef.current = allowed;
         openedByHover.current = Boolean(allowed && details.reason === 'trigger-hover');
         setTracking(Boolean(followCursor && openedByHover.current));
@@ -276,17 +298,22 @@ export function Tooltip({
         render={React.cloneElement(children, { 'aria-describedby': description })}
         delay={delay}
         closeDelay={120}
-        data-mp-tooltip-trigger=""
+        data-mp-tooltip-trigger={hasContent ? '' : undefined}
         onPointerEnter={enterPointer}
-        onPointerMove={trackPointer}
+        onPointerMove={(event) => {
+          if (waitingForMove.current) enterPointer(event);
+          else trackPointer(event);
+        }}
         onPointerLeave={() => {
           clearHoverTimer();
+          waitingForMove.current = false;
           dismissed.current = false;
           lastPointer.current = null;
           if (!openRef.current) clearPoint();
         }}
         onPointerCancel={() => {
           clearHoverTimer();
+          waitingForMove.current = false;
           lastPointer.current = null;
           openedByHover.current = false;
           setTracking(false);
@@ -299,6 +326,7 @@ export function Tooltip({
         }}
         onFocus={() => {
           clearHoverTimer();
+          waitingForMove.current = false;
           dismissed.current = false;
           openedByHover.current = false;
           setTracking(false);

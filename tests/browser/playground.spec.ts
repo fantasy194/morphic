@@ -186,7 +186,30 @@ test('all live examples have source, public types and a working Markdown link', 
       await expect(page).toHaveURL(
         new RegExp('#/components/' + id + (exampleKey ? '/' + exampleKey : '') + '$'),
       );
-      await expect(page.locator(`[data-example="${name}"]`)).toBeVisible();
+      const demo = page.locator(`[data-example="${name}"]`);
+      await expect(demo).toBeVisible();
+      const systemControls = await demo.evaluate((root) =>
+        Array.from(
+          root.querySelectorAll<HTMLElement>(
+            'input[type=checkbox],input[type=radio],input[type=range],select,progress,[title]',
+          ),
+        )
+          .filter((node) => {
+            // Base UI uses both 1px inputs and fully clipped range inputs.
+            const { width, height } = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return (
+              width > 1 &&
+              height > 1 &&
+              style.visibility !== 'hidden' &&
+              style.opacity !== '0' &&
+              style.clipPath !== 'inset(50%)' &&
+              (node.hasAttribute('title') || style.appearance !== 'none')
+            );
+          })
+          .map((node) => node.outerHTML.slice(0, 140)),
+      );
+      expect(systemControls, name).toEqual([]);
       await expect(page.locator('.detail > .mp-code-block pre code')).toContainText('@fantasy194/morphic');
       await page.getByRole('radio', { name: 'API', exact: true }).click();
       await expect(page.locator('.detail > .mp-code-block pre code')).toContainText(component ?? name);

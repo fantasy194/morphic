@@ -226,7 +226,6 @@ export function CalendarGrid({
                         className="mp-cal-month mp-feedback-target"
                         data-month={start.slice(0, 7)}
                         aria-label={zh ? full : label + ' ' + y}
-                        title={full}
                         aria-disabled={unavailable || undefined}
                         disabled={disabled}
                         data-cal-current={active ? '' : undefined}

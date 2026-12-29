@@ -1,6 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Icon, Button, CopyButton, MorphingPopover, RadioGroup, useMotion } from '@fantasy194/morphic';
+import {
+  Icon,
+  Button,
+  CopyButton,
+  MorphingPopover,
+  RadioGroup,
+  Tooltip,
+  useMotion,
+} from '@fantasy194/morphic';
 import { useLocale, useText } from './commons';
 import { preference, save } from './preferences';
 import './appearance.css';
@@ -166,19 +174,20 @@ export function Appearance() {
           </CopyButton>
         </div>
       </MorphingPopover>
-      <Button
-        size="compact"
-        title={shortcut}
-        iconLabel={shortcut}
-        onClick={(event) =>
-          change(
-            { mode: modeFor(intent.current.mode, systemDark) === 'dark' ? 'light' : 'dark' },
-            event.currentTarget,
-          )
-        }
-      >
-        {dark ? <Icon name="sun" size={19} /> : <Icon name="moon" size={18} />}
-      </Button>
+      <Tooltip content={shortcut}>
+        <Button
+          size="compact"
+          iconLabel={shortcut}
+          onClick={(event) =>
+            change(
+              { mode: modeFor(intent.current.mode, systemDark) === 'dark' ? 'light' : 'dark' },
+              event.currentTarget,
+            )
+          }
+        >
+          {dark ? <Icon name="sun" size={19} /> : <Icon name="moon" size={18} />}
+        </Button>
+      </Tooltip>
     </>
   );
 }

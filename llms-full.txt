@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.10.0. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.10.1. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -20,16 +20,16 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.10.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.10.1
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -203,7 +203,7 @@ Use `type="datetime"` for local dates with clocks, or `type="time"` for a time o
 
 Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane secondaryOpen={false}` likewise retains a hidden detail panel. Both expose inactivity to children through `usePageActivity()`, which also tracks document visibility. Supply `ActivityProvider active={active}` for an application-owned region. Use the hook to guard a polling effect and return its cleanup function. `RefreshControl` respects the same signal. Its owner starts requests and supplies confirmed timestamps and failures.
 
-Use `ScrollArea` when the component owns the scroll container. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
+Use `ScrollArea` when the component owns the scroll container. Its viewport is a Tab stop by default. For a list of links or a keyboard-navigable picker, set `viewportProps={{ tabIndex: -1 }}` when the children already provide keyboard access to all content. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
 
 For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
 
@@ -259,7 +259,7 @@ The original standalone HTML remains usable without installing any packages. The
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Audio settings · Morphic</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css" />
     <style>
       body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
       main { width: min(25rem, 92%); margin: 16vh auto; }
@@ -273,7 +273,7 @@ The original standalone HTML remains usable without installing any packages. The
           "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
           "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
           "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
-          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.0/cdn/morphic.js"
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js"
         }
       }
     </script>
@@ -437,6 +437,8 @@ Keep focus visible in every palette. Reduced motion applies the final state imme
 Use `MotionProvider` stiffness and damping to tune how the composer and token field make room for a new line. The natural height is measured independently of the moving frame. The input stays mounted and its text remains sharp. The same spring can change direction as soon as the user deletes a line. No additional press intensity is needed for resizing.
 
 ## Hooks
+
+Use `MorphicProgress` for progress toward a goal. The meter below illustrates how to connect a spring to a measured level with a separate accessible value.
 
 `useSpring(target, options?)` returns a number. `useSpringEffect(target, onUpdate, options?)` writes values without rerendering a React component each frame. Options include `from` for an entrance, `immediate` to jump while dragging, `delay` in milliseconds, `precision`, `stiffness` and `damping`. A new target interrupts the old one. Do not derive an operation's success from spring progress.
 
@@ -739,7 +741,7 @@ Morphic implements its own spring loop, layout handoff, SVG geometry and number 
 ## Start with one field
 
 ```tsx
-import { Input } from '@fantasy194/morphic';
+import { Icon, Input } from '@fantasy194/morphic';
 
 <Input label="Task name" name="task" />
 ```
@@ -756,7 +758,7 @@ Add `clearable` to the same input. When the value is editable and nonempty, a cl
   clearLabel="Clear name"
   endAction={{
     label: 'Add task',
-    icon: '+',
+    icon: <Icon name="plus" size={16} />,
     disabled: !task.trim(),
     onClick: () => addTask(task.trim()),
   }}
@@ -866,7 +868,7 @@ Use `Select searchable` to filter a known list. `allowCustomValue` permits creat
 
 Use `LiquidTokens` for an editable list instead. Configure `separators` and `parseToken` for pasted batches. Invalid or rejected input remains available to correct. `Input` and `LiquidTokens` accept `requiredIndicator` for visible requirement text. Keep the underlying validation rule on the field.
 
-Use `FieldLabel htmlFor="..."` with a native field's `id`. Give a compound control `aria-labelledby` pointing at `<FieldLabel id="...">`. The visible requirement marker and native or ARIA validation state have separate roles. A marker alone cannot prevent an empty submission.
+Use `FieldLabel htmlFor="..."` with the `id` of an `Input`. For a group of `Checkbox` controls, give each checkbox its own label and set the group's `aria-labelledby` to the `id` of the shared `FieldLabel`. Set `required` on the input itself to enforce validation. [Try both label patterns](https://fantasy194.github.io/morphic/#/components/FieldLabel).
 
 ### Displaying an accepted interval
 
@@ -989,10 +991,11 @@ The activity section below the task table is an independent data set. A controll
 ```tsx
 import { useMemo, useState } from 'react';
 import {
+  Badge,
   MorphicProgress,
   MorphicTable,
   Icon,
-  TextTransition,
+  Tooltip,
   type MorphicColumn,
   type MorphicTableAction,
 } from '@fantasy194/morphic';
@@ -1004,6 +1007,12 @@ const statuses = {
   blocked: ['Blocked', '受阻'],
   done: ['Done', '已完成'],
 };
+const statusStyles = {
+  active: { tone: 'accent', icon: 'clock-3' },
+  planned: { tone: 'neutral', icon: 'calendar-days' },
+  blocked: { tone: 'danger', icon: 'circle-alert' },
+  done: { tone: 'success', icon: 'circle-check' },
+} as const;
 const teams = {
   Design: ['Design', '设计'],
   Engineering: ['Engineering', '研发'],
@@ -1090,7 +1099,9 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
               : undefined,
         render: (row) => (
           <span className="task-name">
-            <strong title={row.title}>{row.title}</strong>
+            <Tooltip content={row.title} overflowOnly>
+              <strong tabIndex={0}>{row.title}</strong>
+            </Tooltip>
             <small>{row.id}</small>
           </span>
         ),
@@ -1113,9 +1124,14 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
         filterable: true,
         choices: choices(statuses),
         render: (row) => (
-          <span className="task-state" data-state={row.status}>
-            <TextTransition>{statuses[row.status][loc]}</TextTransition>
-          </span>
+          <Badge
+            className="task-state"
+            data-state={row.status}
+            tone={statusStyles[row.status].tone}
+            icon={<Icon name={statusStyles[row.status].icon} size={14} />}
+          >
+            {statuses[row.status][loc]}
+          </Badge>
         ),
       },
       {
@@ -1244,8 +1260,7 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.task-priority,
-.task-state {
+.task-priority {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1253,30 +1268,6 @@ export default function Tasks({ locale = 'en' }: { locale?: string } = {}) {
 }
 .task-priority svg {
   color: var(--mp-muted);
-}
-.task-state {
-  font-weight: 600;
-  padding: 4px 10px;
-  line-height: 1.4;
-  border-radius: 999px;
-  --dot: var(--mp-muted);
-  background-color: color-mix(in srgb, var(--dot) 10%, var(--mp-panel));
-}
-.task-state::before {
-  content: '';
-  border-radius: 50%;
-  background: var(--dot);
-  width: 7px;
-  height: 7px;
-}
-.task-state[data-state='active'] {
-  --dot: var(--mp-accent);
-}
-.task-state[data-state='blocked'] {
-  --dot: var(--mp-danger);
-}
-.task-state[data-state='done'] {
-  --dot: var(--mp-success);
 }
 .task-details {
   display: flex;
@@ -2207,7 +2198,7 @@ export default function Example() {
           />
         ))}
       </Stagger>
-      <Button variant="secondary" onClick={replay}>
+      <Button size="compact" variant="secondary" onClick={replay}>
         Replay
       </Button>
     </div>
@@ -3630,7 +3621,7 @@ export declare const AdaptiveValidation: React.ForwardRefExoticComponent<Adaptiv
 
 # FieldLabel
 
-Use htmlFor for a native field or id with aria-labelledby for a group. Set the required state on the control itself.
+Connect FieldLabel to an Input with htmlFor. Give a group of checkboxes a shared label with id and aria-labelledby. Set required on the input itself.
 
 See the [getting started guide](https://fantasy194.github.io/morphic/docs/getting-started.md) for installation and theme setup.
 
@@ -3638,7 +3629,7 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useId } from 'react';
-import { FieldLabel } from '@fantasy194/morphic';
+import { Checkbox, FieldLabel, Input } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -3650,32 +3641,13 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         <FieldLabel htmlFor={nameId} required requiredIndicator={zh ? '必填' : 'Required'}>
           {zh ? '项目名称' : 'Project name'}
         </FieldLabel>
-        <input
-          id={nameId}
-          name="project"
-          required
-          style={{
-            boxSizing: 'border-box',
-            width: '100%',
-            minHeight: 44,
-            padding: '0 12px',
-            border: '1px solid var(--mp-line)',
-            borderRadius: 10,
-            background: 'var(--mp-surface)',
-            color: 'var(--mp-text)',
-            font: 'inherit',
-          }}
-        />
+        <Input id={nameId} name="project" required />
       </div>
       <div style={{ display: 'grid', gap: 8 }}>
         <FieldLabel id={groupId}>{zh ? '项目功能' : 'Project features'}</FieldLabel>
         <div role="group" aria-labelledby={groupId} style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-          <label>
-            <input type="checkbox" defaultChecked /> {zh ? '搜索' : 'Search'}
-          </label>
-          <label>
-            <input type="checkbox" /> {zh ? '笔记' : 'Notes'}
-          </label>
+          <Checkbox label={zh ? '搜索' : 'Search'} name="features" value="search" defaultChecked />
+          <Checkbox label={zh ? '笔记' : 'Notes'} name="features" value="notes" />
         </div>
       </div>
     </div>
@@ -7156,7 +7128,16 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useState } from 'react';
-import { Button, CopyButton, Icon, Input, iconNames, type IconName } from '@fantasy194/morphic';
+import {
+  Button,
+  CopyButton,
+  Icon,
+  Input,
+  ScrollArea,
+  Tooltip,
+  iconNames,
+  type IconName,
+} from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -7179,54 +7160,61 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         clearable
         clearLabel={zh ? '清空搜索' : 'Clear search'}
       />
-      <div
-        role={matches.length ? 'radiogroup' : 'group'}
-        aria-label={zh ? '选择图标' : 'Choose an icon'}
-        onKeyDown={(event) => {
-          if (!matches.length || event.altKey || event.ctrlKey || event.metaKey) return;
-          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=radio]'));
-          const index = buttons.indexOf(event.target as HTMLButtonElement);
-          if (index < 0) return;
-          const columns = buttons.filter((button) => button.offsetTop === buttons[0].offsetTop).length;
-          const offsets: Record<string, number> = {
-            ArrowLeft: -1,
-            ArrowRight: 1,
-            ArrowUp: -columns,
-            ArrowDown: columns,
-            Home: -index,
-            End: matches.length - 1 - index,
-          };
-          if (!(event.key in offsets)) return;
-          event.preventDefault();
-          const next = (index + offsets[event.key] + matches.length) % matches.length;
-          setSelected(matches[next]);
-          buttons[next].focus();
-        }}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
-          gap: 4,
-          justifyItems: 'center',
-          maxHeight: 236,
-          overflowY: 'auto',
-          scrollbarWidth: 'thin',
-        }}
-      >
-        {matches.map((name) => (
-          <Button
-            key={name}
-            iconLabel={name}
-            title={name}
-            role="radio"
-            aria-checked={selected === name}
-            tabIndex={name === tabStop ? 0 : -1}
-            variant={selected === name ? 'secondary' : 'ghost'}
-            onClick={() => setSelected(name)}
+      {matches.length > 0 && (
+        <ScrollArea
+          label={zh ? '图标列表' : 'Icon list'}
+          style={{ maxHeight: 236 }}
+          viewportProps={{ tabIndex: -1, style: { scrollbarWidth: 'thin' } }}
+        >
+          <div
+            role="radiogroup"
+            aria-label={zh ? '选择图标' : 'Choose an icon'}
+            onKeyDown={(event) => {
+              if (!matches.length || event.altKey || event.ctrlKey || event.metaKey) return;
+              const buttons = Array.from(
+                event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=radio]'),
+              );
+              const index = buttons.indexOf(event.target as HTMLButtonElement);
+              if (index < 0) return;
+              const columns = buttons.filter((button) => button.offsetTop === buttons[0].offsetTop).length;
+              const offsets: Record<string, number> = {
+                ArrowLeft: -1,
+                ArrowRight: 1,
+                ArrowUp: -columns,
+                ArrowDown: columns,
+                Home: -index,
+                End: matches.length - 1 - index,
+              };
+              if (!(event.key in offsets)) return;
+              event.preventDefault();
+              const next = (index + offsets[event.key] + matches.length) % matches.length;
+              setSelected(matches[next]);
+              buttons[next].focus();
+            }}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
+              gap: 4,
+              justifyItems: 'center',
+            }}
           >
-            <Icon name={name} size={20} />
-          </Button>
-        ))}
-      </div>
+            {matches.map((name) => (
+              <Tooltip key={name} content={name}>
+                <Button
+                  iconLabel={name}
+                  role="radio"
+                  aria-checked={selected === name}
+                  tabIndex={name === tabStop ? 0 : -1}
+                  variant={selected === name ? 'secondary' : 'ghost'}
+                  onClick={() => setSelected(name)}
+                >
+                  <Icon name={name} size={20} />
+                </Button>
+              </Tooltip>
+            ))}
+          </div>
+        </ScrollArea>
+      )}
       {!matches.length && <p role="status">{zh ? '没有匹配的图标。' : 'No matching icons.'}</p>}
       <div
         style={{
@@ -8469,7 +8457,14 @@ See the [getting started guide](https://fantasy194.github.io/morphic/docs/gettin
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, RefreshControl, TextTransition, usePageActivity } from '@fantasy194/morphic';
+import {
+  Button,
+  Icon,
+  RefreshControl,
+  SectionHeader,
+  TextTransition,
+  usePageActivity,
+} from '@fantasy194/morphic';
 
 type Task = { id: number; en: string; zh: string };
 const initialTasks: Task[] = [
@@ -8523,60 +8518,42 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       aria-label={zh ? '任务工作区' : 'Tasks workspace'}
       style={{ width: '100%', color: 'var(--mp-text)', fontFamily: 'var(--mp-font, system-ui, sans-serif)' }}
     >
-      <header
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          paddingBottom: 14,
-          borderBottom: '1px solid var(--mp-line)',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{zh ? '团队任务' : 'Team tasks'}</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
-            {zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`}
-          </p>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            flexWrap: 'wrap',
-            gap: 8,
-            minWidth: 0,
-          }}
-        >
-          <RefreshControl
-            onRefresh={refresh}
-            pending={pending}
-            error={failed ? (zh ? '模拟请求未完成' : 'The simulated request did not complete') : null}
-            lastSuccessAt={lastSuccessAt}
-            nextRefreshAt={nextRefreshAt}
-            paused={paused}
-            active={active}
-            language={zh ? 'zh' : 'en'}
-          />
-          <Button
-            size="compact"
-            onClick={() =>
-              setTasks((current) => [
-                ...current,
-                {
-                  id: Math.max(0, ...current.map((task) => task.id)) + 1,
-                  en: 'Untitled task',
-                  zh: '未命名任务',
-                },
-              ])
-            }
-          >
-            {zh ? '新建任务' : 'New task'}
-          </Button>
-        </div>
-      </header>
+      <SectionHeader
+        title={zh ? '团队任务' : 'Team tasks'}
+        description={
+          zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`
+        }
+        style={{ paddingBottom: 14, borderBottom: '1px solid var(--mp-line)' }}
+        actions={
+          <>
+            <RefreshControl
+              onRefresh={refresh}
+              pending={pending}
+              error={failed ? (zh ? '模拟请求未完成' : 'The simulated request did not complete') : null}
+              lastSuccessAt={lastSuccessAt}
+              nextRefreshAt={nextRefreshAt}
+              paused={paused}
+              active={active}
+              language={zh ? 'zh' : 'en'}
+            />
+            <Button
+              size="compact"
+              onClick={() =>
+                setTasks((current) => [
+                  ...current,
+                  {
+                    id: Math.max(0, ...current.map((task) => task.id)) + 1,
+                    en: 'Untitled task',
+                    zh: '未命名任务',
+                  },
+                ])
+              }
+            >
+              {zh ? '新建任务' : 'New task'}
+            </Button>
+          </>
+        }
+      />
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={pending}>
         {tasks.map((task) => (
           <li
@@ -8590,16 +8567,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               fontSize: 14,
             }}
           >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 8,
-                height: 8,
-                flex: 'none',
-                borderRadius: '50%',
-                background: 'var(--mp-accent)',
-              }}
-            />
+            <Icon name="file-text" size={16} style={{ flex: 'none', color: 'var(--mp-muted)' }} />
             <span>{zh ? task.zh : task.en}</span>
           </li>
         ))}
@@ -8662,6 +8630,8 @@ import {
   ActivityProvider,
   Button,
   RefreshControl,
+  SectionHeader,
+  Surface,
   TextTransition,
   usePageActivity,
 } from '@fantasy194/morphic';
@@ -8680,22 +8650,11 @@ function ActivityPanel({ zh }: { zh: boolean }) {
   }, [active, check]);
 
   return (
-    <section
-      aria-label={zh ? '活动面板' : 'Activity panel'}
-      style={{ padding: 16, border: '1px solid var(--mp-line)', borderRadius: 12 }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        <div>
-          <strong>{zh ? '任务面板' : 'Task panel'}</strong>
-          <p role="status" style={{ margin: '5px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
+    <Surface as="section" aria-label={zh ? '活动面板' : 'Activity panel'} radius={12} style={{ padding: 16 }}>
+      <SectionHeader
+        title={zh ? '任务面板' : 'Task panel'}
+        description={
+          <span role="status">
             <TextTransition>
               {active
                 ? zh
@@ -8705,21 +8664,23 @@ function ActivityPanel({ zh }: { zh: boolean }) {
                   ? '工作区已暂停'
                   : 'Workspace work is paused'}
             </TextTransition>
-          </p>
-        </div>
-        <RefreshControl
-          onRefresh={() => {
-            check();
-            setLastSuccessAt(Date.now());
-          }}
-          lastSuccessAt={lastSuccessAt}
-          language={zh ? 'zh' : 'en'}
-        />
-      </div>
+          </span>
+        }
+        actions={
+          <RefreshControl
+            onRefresh={() => {
+              check();
+              setLastSuccessAt(Date.now());
+            }}
+            lastSuccessAt={lastSuccessAt}
+            language={zh ? 'zh' : 'en'}
+          />
+        }
+      />
       <p style={{ margin: '14px 0 0', fontSize: 13 }}>
         {zh ? `本地模拟检查：${checks}` : `Simulated checks: ${checks}`}
       </p>
-    </section>
+    </Surface>
   );
 }
 
@@ -8906,7 +8867,7 @@ Attach ScrollEdges to an existing native viewport and keep the cue below its sti
 
 ```tsx
 import { useState } from 'react';
-import { ScrollEdges } from '@fantasy194/morphic';
+import { ScrollEdges, Surface } from '@fantasy194/morphic';
 
 const rows = [
   ['Plan', '规划'],
@@ -8922,16 +8883,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [header, setHeader] = useState<HTMLTableSectionElement | null>(null);
   return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        maxWidth: 380,
-        border: '1px solid var(--mp-line)',
-        padding: 8,
-        boxSizing: 'border-box',
-      }}
-    >
+    <Surface radius={12} style={{ position: 'relative', width: '100%', maxWidth: 380, padding: 8 }}>
       <div
         ref={setViewport}
         role="region"
@@ -8972,7 +8924,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         </table>
       </div>
       <ScrollEdges viewport={viewport} stickyHeader={header} />
-    </div>
+    </Surface>
   );
 }
 ```
@@ -8998,7 +8950,10 @@ export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, '
     /** Override the slot boundary with an actual sticky element inside the viewport. */
     stickyHeader?: HTMLElement | null;
     stickyFooter?: HTMLElement | null;
-    viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'>;
+    viewportProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-label' | 'tabIndex'> & {
+        /** Defaults to 0. Use -1 when focusable items already provide keyboard access to the whole list. */
+        tabIndex?: 0 | -1;
+    };
     viewportRef?: Ref<HTMLDivElement>;
     children?: ReactNode;
 }

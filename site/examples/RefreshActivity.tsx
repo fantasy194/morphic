@@ -3,6 +3,8 @@ import {
   ActivityProvider,
   Button,
   RefreshControl,
+  SectionHeader,
+  Surface,
   TextTransition,
   usePageActivity,
 } from '@fantasy194/morphic';
@@ -21,22 +23,11 @@ function ActivityPanel({ zh }: { zh: boolean }) {
   }, [active, check]);
 
   return (
-    <section
-      aria-label={zh ? '活动面板' : 'Activity panel'}
-      style={{ padding: 16, border: '1px solid var(--mp-line)', borderRadius: 12 }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        <div>
-          <strong>{zh ? '任务面板' : 'Task panel'}</strong>
-          <p role="status" style={{ margin: '5px 0 0', color: 'var(--mp-muted)', fontSize: 13 }}>
+    <Surface as="section" aria-label={zh ? '活动面板' : 'Activity panel'} radius={12} style={{ padding: 16 }}>
+      <SectionHeader
+        title={zh ? '任务面板' : 'Task panel'}
+        description={
+          <span role="status">
             <TextTransition>
               {active
                 ? zh
@@ -46,21 +37,23 @@ function ActivityPanel({ zh }: { zh: boolean }) {
                   ? '工作区已暂停'
                   : 'Workspace work is paused'}
             </TextTransition>
-          </p>
-        </div>
-        <RefreshControl
-          onRefresh={() => {
-            check();
-            setLastSuccessAt(Date.now());
-          }}
-          lastSuccessAt={lastSuccessAt}
-          language={zh ? 'zh' : 'en'}
-        />
-      </div>
+          </span>
+        }
+        actions={
+          <RefreshControl
+            onRefresh={() => {
+              check();
+              setLastSuccessAt(Date.now());
+            }}
+            lastSuccessAt={lastSuccessAt}
+            language={zh ? 'zh' : 'en'}
+          />
+        }
+      />
       <p style={{ margin: '14px 0 0', fontSize: 13 }}>
         {zh ? `本地模拟检查：${checks}` : `Simulated checks: ${checks}`}
       </p>
-    </section>
+    </Surface>
   );
 }
 
