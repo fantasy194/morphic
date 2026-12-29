@@ -12,12 +12,18 @@ const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Use npm run test:package');
 const node = (cwd, args, stdio = 'inherit') =>
   execFileSync(process.execPath, args, { cwd, stdio, encoding: 'utf8' });
-const read = (file) => readFile(join(root, file), 'utf8');
-const pkg = JSON.parse(await read('package.json'));
-const catalog = JSON.parse(await read('site/catalog.json'));
+const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const directory = await mkdtemp(join(tmpdir(), 'morphic-consumer-'));
 
 try {
+  const source =
+    process.argv.length > 2
+      ? await (
+          await import('./consumer-baseline.mjs')
+        ).consumerBaseline(root, directory, process.argv.slice(2))
+      : root;
+  const read = (file) => readFile(join(source, file), 'utf8');
+  const catalog = JSON.parse(await read('site/catalog.json'));
   const [pack] = JSON.parse(
     node(root, [npm, 'pack', '--ignore-scripts', '--json', '--pack-destination', directory], 'pipe'),
   );
@@ -44,8 +50,8 @@ try {
 
   for (const react of ['18.2.0', pkg.devDependencies.react.replace(/^\^/, '')]) {
     const dir = join(directory, 'react-' + react);
-    await cp(join(root, 'site', 'examples'), join(dir, 'examples'), { recursive: true });
-    await cp(join(root, 'site', 'recipes'), join(dir, 'recipes'), { recursive: true });
+    await cp(join(source, 'site', 'examples'), join(dir, 'examples'), { recursive: true });
+    await cp(join(source, 'site', 'recipes'), join(dir, 'recipes'), { recursive: true });
     const save = (file, body) => writeFile(join(dir, file), body);
     await save('package.json', JSON.stringify({ private: true, type: 'module' }));
     await save('recipes/mixes.d.css.ts', 'export {};');
