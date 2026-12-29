@@ -53,7 +53,7 @@ function audit(code, file, firstLine = 1, library = false) {
     // Only the registry guide may demonstrate editable shadcn entry points.
     // The site always consumes the same public API as a Git installation.
     const registryEntry =
-      /(?:^|[\\/])registry\.md$/.test(file) && /^@\/components\/ui\/morphic\/[a-z][a-z0-9-]*$/.test(specifier);
+      file === join('docs', 'registry.md') && /^@\/components\/ui\/morphic\/[a-z][a-z0-9-]*$/.test(specifier);
     if (!library && ((!siteModules.test(specifier) && !registryEntry) || /(?:^|\/)src\//.test(specifier))) {
       report(node, `Use the public Morphic API for site UI. Review import ${specifier}`);
     }
@@ -155,6 +155,15 @@ test('public pages, examples, recipes and copied snippets use Morphic controls',
     }
   }
   assert.deepEqual(failures, [], failures.join('\n'));
+});
+
+test('only the Registry guide uses the editable public entry points', () => {
+  const sample = "import { InputGroup } from '@/components/ui/morphic/input-group'";
+  const guide = join('docs', 'registry.md');
+  assert.deepEqual(audit(sample, guide), []);
+  assert.equal(audit(sample, 'site/registry.md').length, 1);
+  assert.equal(audit(sample, 'site/studio.tsx').length, 1);
+  assert.equal(audit("import('@/components/ui/morphic/_src/components/ui/button')", guide).length, 1);
 });
 
 test('component checks distinguish real controls from prose, form structure and component props', () => {

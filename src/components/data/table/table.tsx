@@ -722,7 +722,11 @@ export function MorphicTable<Row>({
                         retryingLabel={retryingLabel}
                       />
                     ) : loading ? (
-                      <div className="mp-data-loading mp:inline-flex mp:items-center mp:gap-2" data-slot="table-loading" role="status">
+                      <div
+                        className="mp-data-loading mp:inline-flex mp:items-center mp:gap-2"
+                        data-slot="table-loading"
+                        role="status"
+                      >
                         <LoadingIndicator label={null} />
                         {t('Loading rows…', '正在加载…')}
                       </div>
