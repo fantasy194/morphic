@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Icon,
   Button,
@@ -18,6 +18,7 @@ import {
 } from '@fantasy194/morphic';
 import { useLocale, install, route, title, useText } from './commons';
 import { Demo } from './demo';
+import { LazyContent, lazyPage } from './lazy-content';
 import ExampleCode from './example-code';
 import {
   componentFor,
@@ -96,8 +97,8 @@ const transfers = [
   { name: 'SharedElement', purpose: 'Move across layouts', zh: '跨容器移动' },
 ];
 // Directory and guide readers do not need every recipe, source file or API declaration.
-const Families = lazy(() => import('./families'));
-const ApiCode = lazy(() => import('./api-code'));
+const Families = lazyPage(() => import('./families'));
+const loadApi = () => import('./api-code');
 
 type Collection = 'inputs' | 'data';
 type ReferenceProps = {
@@ -485,13 +486,16 @@ export function Components({ current }: { current: Entry }) {
             Markdown
           </Link>
         </div>
-        <Suspense fallback={<Skeleton shape="rect" style={{ width: '100%', height: 220 }} />}>
-          {mode === 'api' ? (
-            <ApiCode name={apiName} />
-          ) : (
-            <ExampleCode file={file} install={mode === 'registry'} />
-          )}
-        </Suspense>
+        {mode === 'api' ? (
+          <LazyContent
+            load={loadApi}
+            fallback={<Skeleton shape="rect" style={{ width: '100%', height: 220 }} />}
+          >
+            {({ default: ApiCode }) => <ApiCode name={apiName} />}
+          </LazyContent>
+        ) : (
+          <ExampleCode file={file} install={mode === 'registry'} />
+        )}
         <div className="next-prev">
           <Link
             variant="plain"

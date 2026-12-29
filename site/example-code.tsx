@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, CodeBlock, Link, LoadingIndicator } from '@fantasy194/morphic';
 import { useLocale, useText } from './commons';
-import { ExampleFile } from './demo';
+import { LazyContent } from './lazy-content';
 
 const sources = import.meta.glob<string>('./examples/*.tsx', {
   import: 'default',
@@ -20,9 +20,9 @@ export default function ExampleCode({ file, install }: { file: string; install: 
       />
     );
   return (
-    <ExampleFile load={sources[file]}>
+    <LazyContent load={sources[file]}>
       {(code) => <CodeBlock language={locale} code={code.trimEnd()} label="TSX" />}
-    </ExampleFile>
+    </LazyContent>
   );
 }
 

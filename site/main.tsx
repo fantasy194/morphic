@@ -1,14 +1,6 @@
-import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {
-  Icon,
-  MotionProvider,
-  Link,
-  Navigation,
-  Button,
-  LoadingIndicator,
-  Tooltip,
-} from '@fantasy194/morphic';
+import { Icon, MotionProvider, Link, Navigation, Button, Tooltip } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
 import '@fantasy194/morphic/styles.css';
 import '@fontsource-variable/noto-sans-sc/wght.css';
@@ -17,12 +9,13 @@ import { resolveExample, componentFor } from './component-index';
 import { Playground, type Material } from './playground';
 import { preference, save } from './preferences';
 import { Appearance } from './appearance';
+import { lazyPage } from './lazy-content';
 import './site.css';
 import './utilities.css';
 
-const Reference = lazy(() => import('./reference'));
-const Showcase = lazy(() => import('./showcase'));
-const Studio = lazy(() => import('./studio'));
+const Reference = lazyPage(() => import('./reference'));
+const Showcase = lazyPage(() => import('./showcase'));
+const Studio = lazyPage(() => import('./studio'));
 
 function usePage() {
   const current = () => window.location.hash.slice(2).split('/');
@@ -200,24 +193,16 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             setReduce={updateReduce}
           />
         )}
-        <Suspense
-          fallback={
-            <div className="route-progress site:text-muted-foreground site:py-12.5 site:min-h-[55vh]">
-              <LoadingIndicator label={t('Loading…', '加载中…')} />
-            </div>
-          }
-        >
-          {(page === 'components' || page === 'docs') && (
-            <Reference
-              guide={page === 'docs' ? (slug === 'cdn' || slug === 'registry' ? slug : 'git') : undefined}
-              current={component}
-              collection={collection}
-              reduce={reduce}
-              setReduce={updateReduce}
-            />
-          )}
-          {page === 'showcase' && (studio ? <Studio key={exampleKey} preset={exampleKey} /> : <Showcase />)}
-        </Suspense>
+        {(page === 'components' || page === 'docs') && (
+          <Reference
+            guide={page === 'docs' ? (slug === 'cdn' || slug === 'registry' ? slug : 'git') : undefined}
+            current={component}
+            collection={collection}
+            reduce={reduce}
+            setReduce={updateReduce}
+          />
+        )}
+        {page === 'showcase' && (studio ? <Studio key={exampleKey} preset={exampleKey} /> : <Showcase />)}
       </main>
       <footer className="shell foot site:mx-auto site:flex site:items-center site:flex-wrap">
         <span className="site:flex site:items-center site:mr-auto site:gap-1.5">

@@ -69,3 +69,12 @@ test('a failed source chunk leaves the live form and the other examples availabl
   await expect(page.locator('.detail pre code')).toContainText('InputGroupInput');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('a missing studio chunk leaves navigation and the component directory available', async ({ page }) => {
+  await page.route(/\/studio\.tsx(\?.*)?$/, (route) => route.abort());
+  await page.goto('/#/showcase/studio');
+  await expect(page.getByRole('alert')).toContainText('could not be loaded');
+  await page.getByRole('banner').getByRole('link', { name: 'Components', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Components', exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
