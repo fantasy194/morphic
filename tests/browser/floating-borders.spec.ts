@@ -52,12 +52,16 @@ async function setLocalBorder(scope: Locator, popup: Locator, hidden: boolean) {
     else element.style.removeProperty('--mp-floating-border');
     return getComputedStyle(element).getPropertyValue('--mp-floating-border').trim();
   }, hidden);
-  expect(border).not.toBe('');
   await expect
     .poll(() =>
       popup.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-floating-border').trim()),
     )
     .toBe(border);
+  await expect
+    .poll(() =>
+      popup.evaluate((element) => getComputedStyle(element).getPropertyValue('--mp-floating-outline').trim()),
+    )
+    .not.toBe('');
 }
 
 async function noFilterOnContent(locator: Locator) {
@@ -253,7 +257,7 @@ test('Fluid Search outlines its connected panel in both themes', async ({ page }
     await expect
       .poll(() =>
         dialog.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue('--mp-floating-border').trim(),
+          getComputedStyle(element).getPropertyValue('--mp-floating-outline').trim(),
         ),
       )
       .not.toBe('');
@@ -274,7 +278,7 @@ test('Fluid Search outlines its connected panel in both themes', async ({ page }
     expect(result.field?.maximum, JSON.stringify(result)).toBeLessThanOrEqual(2);
     expect(
       await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--mp-floating-border').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--mp-floating-outline').trim(),
       ),
     ).not.toBe('');
     await option.focus();

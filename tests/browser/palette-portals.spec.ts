@@ -5,7 +5,7 @@ const coreColorTokens = [
   '--mp-panel',
   '--mp-surface',
   '--mp-floating',
-  '--mp-floating-border',
+  '--mp-floating-outline',
   '--mp-track',
   '--mp-line',
   '--mp-text',
@@ -22,6 +22,7 @@ const coreColorTokens = [
 ];
 const colorTokens = [
   ...coreColorTokens,
+  '--mp-floating-border',
   '--mp-primary',
   '--mp-primary-ink',
   '--mp-primary',
@@ -31,6 +32,7 @@ const colorTokens = [
   '--mp-code-label',
   '--mp-code-focus',
 ];
+const overrideTokens = colorTokens.filter((name) => name !== '--mp-floating-outline');
 
 async function colors(locator: Locator) {
   return locator.evaluate((element, names) => {
@@ -145,7 +147,7 @@ test('public overlay types inherit nested palettes and manual colors while open'
       names.forEach((name, index) =>
         scope.style.setProperty(name, `#${(0x102030 + index * 0x010101).toString(16)}`),
       );
-    }, colorTokens);
+    }, overrideTokens);
     const source = page.locator('[data-test-palette-trigger]');
     const scope = page.locator('[data-test-palette-scope]');
     await trigger.click();
@@ -168,7 +170,7 @@ test('public overlay types inherit nested palettes and manual colors while open'
 
     await scope.evaluate((element, names) => {
       names.forEach((name) => (element as HTMLElement).style.removeProperty(name));
-    }, colorTokens);
+    }, overrideTokens);
     const rose = await expectSourceColors(source, popup);
     await page.locator('main').evaluate((element) => (element.dataset.mpTheme = 'dark'));
     await expect(popup).toHaveAttribute('data-mp-theme', 'dark');

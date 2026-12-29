@@ -424,6 +424,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
             positionMethod="fixed"
             className={cn('mp-radial-positioner mp:z-[1000] mp:pointer-events-none', classNames?.positioner)}
             data-slot="menu-positioner"
+            dir={portalSettings.dir}
             side="top"
             align="start"
             sideOffset={-48}
@@ -488,7 +489,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
                   className="mp-radial-outline"
                   mask={`url(#${outlineId})`}
                   fill="none"
-                  stroke="var(--mp-floating-border, var(--mp-line))"
+                  stroke="var(--mp-floating-outline, var(--mp-line))"
                   strokeWidth="2"
                   strokeLinejoin="round"
                 >
@@ -581,6 +582,7 @@ function QuickMenuView({ label, items, select, className, classNames, open, setO
             positionMethod="fixed"
             className={cn('mp-overlay-positioner', classNames?.positioner)}
             data-slot="menu-positioner"
+            dir={portalSettings.dir}
             sideOffset={8}
             align="start"
             collisionPadding={8}
@@ -887,6 +889,7 @@ function ContextPopup({
       ref={positionerRef}
       className={cn('mp-data-menu-positioner', classNames?.positioner)}
       data-slot="menu-positioner"
+      dir={portalSettings.dir}
       anchor={rowAnchor ?? undefined}
       sideOffset={0}
       align="end"
@@ -982,7 +985,7 @@ function ContextPopup({
               className="mp-data-menu-contour"
               mask={`url(#${outlineId})`}
               fill="none"
-              stroke="var(--mp-floating-border, var(--mp-line))"
+              stroke="var(--mp-floating-outline, var(--mp-line))"
               strokeWidth="2"
               strokeLinejoin="round"
             >

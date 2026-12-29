@@ -71,7 +71,7 @@ export function ChoiceSourceOutline({
   const id = `mp-choice-source-${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const box = { x: -4, y: -4, width: width + 8, height: height + 8 };
   return (
-    <g className={className} fill="none" stroke="var(--mp-floating-border, var(--mp-line))" strokeWidth={2}>
+    <g className={className} fill="none" stroke="var(--mp-floating-outline, var(--mp-line))" strokeWidth={2}>
       <defs>
         <mask
           id={id}
@@ -462,7 +462,7 @@ export function ChoiceSurface({
             </g>
           </mask>
         </defs>
-        <rect {...box} fill="var(--mp-floating-border, var(--mp-line))" mask={`url(#${outline})`} />
+        <rect {...box} fill="var(--mp-floating-outline, var(--mp-line))" mask={`url(#${outline})`} />
       </svg>
     </span>
   );

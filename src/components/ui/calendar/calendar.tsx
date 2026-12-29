@@ -1055,6 +1055,7 @@ export function Calendar(props: CalendarProps) {
             <Popover.Positioner
               className={cn('mp-overlay-positioner mp-cal-positioner', classNames?.positioner)}
               data-slot="calendar-positioner"
+              dir={portal.dir}
               positionMethod="fixed"
               sticky
               align="center"

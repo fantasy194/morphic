@@ -326,6 +326,7 @@ export function MorphingPopover({
           positionMethod="fixed"
           className={cn('mp-overlay-positioner', classNames?.positioner)}
           data-slot="popover-positioner"
+          dir={portalSettings.dir}
           side={side}
           sideOffset={offset}
           align={align}
@@ -530,6 +531,7 @@ export function Dialog({
               classNames?.popup,
             )}
             data-slot="dialog-popup"
+            dir={portalSettings.dir}
             finalFocus={returnFocusRef}
             style={{
               ...cornerStyle(superellipse),

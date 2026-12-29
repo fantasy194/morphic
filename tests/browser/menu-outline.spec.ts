@@ -20,8 +20,9 @@ async function openEdgeMenu(
       };
       const React = (await import(/* @vite-ignore */ pick(/\/react\.js\?/))).default;
       const ReactDOM = (await import(/* @vite-ignore */ pick(/\/react-dom_client\.js\?/))).default;
-      const parts = await import(/* @vite-ignore */ pick(/\/src\/table-parts\.tsx/));
-      const motion = await import(/* @vite-ignore */ pick(/\/src\/motion\.tsx/));
+      const { MorphicContextMenu, MotionProvider } = await import(
+        /* @vite-ignore */ pick(/\/src\/index\.ts(?:\?|$)/)
+      );
       document.getElementById('root')!.style.display = 'none';
       document.documentElement.dataset.mpTheme = theme;
       document.body.style.background = 'rgb(60, 60, 60)';
@@ -38,7 +39,7 @@ async function openEdgeMenu(
       const h = React.createElement;
       ReactDOM.createRoot(target).render(
         h(
-          motion.MotionProvider,
+          MotionProvider,
           { fusionBlur: 0, reducedMotion: true },
           h(
             'table',
@@ -52,7 +53,7 @@ async function openEdgeMenu(
                 h(
                   'td',
                   { style: { padding: 0 } },
-                  h(parts.MorphicContextMenu, {
+                  h(MorphicContextMenu, {
                     label: 'Outline probe',
                     actions: [
                       { id: 'open', label: 'Open' },
@@ -207,8 +208,7 @@ test('radial branches have no interior stroke while they merge', async ({ page }
     };
     const React = (await import(/* @vite-ignore */ pick(/\/react\.js\?/))).default;
     const ReactDOM = (await import(/* @vite-ignore */ pick(/\/react-dom_client\.js\?/))).default;
-    const { Menu } = await import(/* @vite-ignore */ pick(/\/src\/menu\.tsx/));
-    const { MotionProvider } = await import(/* @vite-ignore */ pick(/\/src\/motion\.tsx/));
+    const { Menu, MotionProvider } = await import(/* @vite-ignore */ pick(/\/src\/index\.ts(?:\?|$)/));
     document.getElementById('root')!.style.display = 'none';
     document.body.style.background = 'rgb(48, 48, 48)';
     document.documentElement.style.setProperty('--mp-floating-border', 'rgb(0, 255, 0)');

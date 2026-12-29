@@ -10,7 +10,7 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 ### Try the Next components
 
-Open `#/showcase/studio` for the live composition. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
+Open `#/showcase/studio` for the live composition, or choose **Open in studio** on an example. **Copy preview link** includes the selected example, palette, mode, density, curve and motion preference. Draft text, form values and the page query string stay private. The link works wherever that preview server is reachable. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
 
 For an ESM app using this checkout's tarball, import the compiled stylesheet once. It includes the prefixed component utilities without Tailwind preflight. The published Git and browser commands below install the tagged baseline. Use this checkout's tarball or locally served registry for the Next additions.
 
@@ -146,6 +146,8 @@ For a custom palette, use `data-mp-palette="custom"` and import the library styl
 Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can still override a single role directly on a control. Pair `--mp-accent` with `--mp-accent-ink` for controls and `--mp-motion` with `--mp-motion-ink` for large liquid surfaces. Use `--mp-primary` and `--mp-primary-ink` to give solid primary buttons a distinct fill and text color. Set `--mp-bg`, `--mp-panel`, `--mp-surface`, `--mp-line` and `--mp-track` for the underlying layers. Use `--mp-text` and `--mp-muted` for ink, `--mp-soft` for selection, and `--mp-focus` for the current interaction. Keep `--mp-danger` and `--mp-success` distinct from ordinary actions.
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or select keeps its source color. Set `--mp-floating-border` on a container to customize the solid outline, including panels opened from that container. The default mixes 23% of the palette accent into the floating fill. This replaces the `--mp-elevation` shadow setting from v0.9.
+
+In Next, `--mp-floating-border` is an optional override. If you previously read the default border color, use `--mp-floating-outline` on the root, a palette boundary or an actual floating surface. It resolves from local colors at the point of use. Browsers without `color-mix()` use `--mp-line`. Forced colors use `CanvasText`. The computed custom property may contain a CSS expression. Apply it to a color property before reading a resolved color. For a custom surface that changes only the fill or accent below a palette boundary, compute `var(--mp-floating-border, color-mix(in srgb, var(--mp-accent) 23%, var(--mp-floating)))` on that surface.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 

@@ -359,9 +359,10 @@ export function ToastViewport({
   const source = useRef<HTMLSpanElement>(null);
   const [mounted, setMounted] = useState(false);
   const { superellipse, reducedMotion } = useMotion();
-  const portal = usePortalSettings(source, mounted);
-  useEffect(() => setMounted(true), []);
   const target = mounted ? (container === undefined ? document.body : container) : null;
+  // An empty or disabled viewport has no visible surface to synchronize.
+  const portal = usePortalSettings(source, !!target && items.length > 0);
+  useEffect(() => setMounted(true), []);
   const settings = { ...portal, style: { ...cornerStyle(superellipse), ...portal.style } as CSSProperties };
   return (
     <>
@@ -376,7 +377,7 @@ export function ToastViewport({
             placement={placement}
             settings={settings}
             className={className}
-            dir={dir}
+            dir={dir ?? portal.dir}
             reducedMotion={reducedMotion}
           />,
           target,

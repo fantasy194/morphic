@@ -32,8 +32,6 @@ const present = (node: React.ReactNode) => node != null && node !== false && nod
 
 type NativeInputValue = React.InputHTMLAttributes<HTMLInputElement>['value'];
 
-
-
 const fieldVariants = cva('mp-liquid-field mp:grid mp:min-w-0 mp:font-control mp:text-foreground', {
   variants: {
     density: { default: 'mp:gap-2', compact: 'mp:gap-[5px]' },
@@ -705,7 +703,7 @@ function FilterAction({
             positionMethod="fixed"
             className="mp-fluid-search__positioner"
             anchor={sourceStacked ? sourceControl : undefined}
-            dir={rightToLeft ? 'rtl' : 'ltr'}
+            dir={portalSettings.dir ?? (rightToLeft ? 'rtl' : 'ltr')}
             sideOffset={gap * (controlSize / 48)}
             align="end"
             collisionPadding={8}

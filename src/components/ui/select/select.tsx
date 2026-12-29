@@ -623,6 +623,7 @@ export function Select(props: SelectProps | MultipleSelectProps) {
           positionMethod="fixed"
           className={cn('mp-select-positioner mp:z-[1000]', classNames?.positioner)}
           data-slot="select-positioner"
+          dir={portalSettings.dir}
           style={sheetWidth ? { width: sheetWidth } : undefined}
           alignItemWithTrigger={false}
           sideOffset={offset}

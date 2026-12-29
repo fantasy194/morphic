@@ -28,8 +28,9 @@ async function mountProbe(page: Page, probe: Probe, settle = true) {
     };
     const React = (await import(/* @vite-ignore */ pick(/\/react\.js\?/))).default;
     const ReactDOM = (await import(/* @vite-ignore */ pick(/\/react-dom_client\.js\?/))).default;
-    const parts = await import(/* @vite-ignore */ pick(/\/src\/table-parts\.tsx/));
-    const motion = await import(/* @vite-ignore */ pick(/\/src\/motion\.tsx/));
+    const { MorphicContextMenu, MotionProvider } = await import(
+      /* @vite-ignore */ pick(/\/src\/index\.ts(?:\?|$)/)
+    );
     document.getElementById('root')!.style.display = 'none';
     document.documentElement.dataset.mpTheme = options.theme;
     document.body.style.background = 'var(--mp-soft)';
@@ -50,7 +51,7 @@ async function mountProbe(page: Page, probe: Probe, settle = true) {
     const h = React.createElement;
     ReactDOM.createRoot(target).render(
       h(
-        motion.MotionProvider,
+        MotionProvider,
         {
           superellipse: options.exponent ?? 3,
           fusionBlur: options.blur ?? 4,
@@ -69,7 +70,7 @@ async function mountProbe(page: Page, probe: Probe, settle = true) {
               h(
                 'td',
                 { style: { padding: 0 } },
-                h(parts.MorphicContextMenu, {
+                h(MorphicContextMenu, {
                   label: 'Probe actions',
                   actions: [
                     { id: 'open', label: 'Open' },

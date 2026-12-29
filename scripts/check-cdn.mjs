@@ -204,7 +204,7 @@ for (const engine of engines) {
     await layout.locator('[role="radio"][aria-checked="true"]').filter({ hasText: 'List' }).waitFor();
     assert.equal(await scope.locator('[data-mp-fusion-grip]').count(), 1);
     assert.ok(
-      await scope.evaluate((node) => getComputedStyle(node).getPropertyValue('--mp-floating-border').trim()),
+      await scope.evaluate((node) => getComputedStyle(node).getPropertyValue('--mp-floating-outline').trim()),
     );
     const button = scope.getByRole('button', { name: 'Reminders', exact: true });
     await button.locator('.mp-icon').waitFor();

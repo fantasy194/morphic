@@ -61,9 +61,11 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
   useLayout(() => {
     const source = sourceRef.current;
     if (!open || !source) return;
+    const view = source.ownerDocument.defaultView;
+    if (!view) return;
 
     const update = () => {
-      const computed = getComputedStyle(source);
+      const computed = view.getComputedStyle(source);
       const dir = computed.direction === 'rtl' ? 'rtl' : 'ltr';
       const theme = source.closest('[data-mp-theme]')?.getAttribute('data-mp-theme') ?? undefined;
       // A token can contain light-dark(), whose result is resolved where it is
@@ -74,7 +76,12 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
         if (value) style[name] = value;
         // A local reset must follow the popup, too. Otherwise the portal
         // destination can leak a document-level brand or type role into it.
-        else if (name === '--mp-primary' || name === '--mp-primary-ink' || name.endsWith('-font'))
+        else if (
+          name === '--mp-floating-border' ||
+          name === '--mp-primary' ||
+          name === '--mp-primary-ink' ||
+          name.endsWith('-font')
+        )
           style[name] = 'initial';
       }
       const previous = current.current;
@@ -91,10 +98,47 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
     };
 
     update();
-    if (typeof MutationObserver === 'undefined') return;
-    const observer = new MutationObserver(update);
+    // Styles can change without an attribute mutation: viewport media queries
+    // and container queries also affect the source while a popup is open.
+    // Coalesce all such changes into one read per frame and watch only query
+    // containers in the source's ancestor chain.
+    let frame = 0;
+    let containersDirty = false;
+    let containers = new Set<Element>();
+    const resize =
+      typeof view.ResizeObserver === 'undefined' ? null : new view.ResizeObserver(() => schedule());
+    const syncContainers = () => {
+      if (!resize) return;
+      const next = new Set<Element>();
+      for (let node = source.parentElement; node; node = node.parentElement) {
+        const type = view.getComputedStyle(node).containerType;
+        if (type && type !== 'normal') next.add(node);
+      }
+      for (const node of containers) if (!next.has(node)) resize.unobserve(node);
+      for (const node of next) if (!containers.has(node)) resize.observe(node);
+      containers = next;
+    };
+    const schedule = (refreshContainers = false) => {
+      containersDirty ||= refreshContainers;
+      if (frame) return;
+      frame = view.requestAnimationFrame(() => {
+        frame = 0;
+        if (containersDirty) {
+          containersDirty = false;
+          syncContainers();
+        }
+        update();
+      });
+    };
+    syncContainers();
+    const observer =
+      typeof view.MutationObserver === 'undefined'
+        ? null
+        : new view.MutationObserver((records) =>
+            schedule(records.some((record) => record.target !== source)),
+          );
     for (let node: Element | null = source; node; node = node.parentElement) {
-      observer.observe(node, {
+      observer?.observe(node, {
         attributes: true,
         attributeFilter: [
           'dir',
@@ -108,18 +152,24 @@ export function usePortalSettings(sourceRef: React.RefObject<HTMLElement | null>
         ],
       });
     }
+    const onResize = () => schedule(true);
+    view.addEventListener('resize', onResize);
     const preferences =
-      typeof window.matchMedia === 'function'
+      typeof view.matchMedia === 'function'
         ? [
-            window.matchMedia('(prefers-reduced-motion: reduce)'),
-            window.matchMedia('(prefers-color-scheme: dark)'),
-            window.matchMedia('(forced-colors: active)'),
+            view.matchMedia('(prefers-reduced-motion: reduce)'),
+            view.matchMedia('(prefers-color-scheme: dark)'),
+            view.matchMedia('(forced-colors: active)'),
           ]
         : [];
-    for (const query of preferences) query.addEventListener('change', update);
+    const onPreference = () => schedule(true);
+    for (const query of preferences) query.addEventListener('change', onPreference);
     return () => {
-      observer.disconnect();
-      for (const query of preferences) query.removeEventListener('change', update);
+      observer?.disconnect();
+      resize?.disconnect();
+      view.removeEventListener('resize', onResize);
+      view.cancelAnimationFrame(frame);
+      for (const query of preferences) query.removeEventListener('change', onPreference);
     };
   }, [open, sourceRef]);
 

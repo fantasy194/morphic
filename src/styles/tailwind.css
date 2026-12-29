@@ -37,7 +37,7 @@
   --color-brand-foreground: var(--mp-accent-ink);
   --color-border: var(--mp-line);
   --color-input: var(--mp-line);
-  --color-floating-border: var(--mp-floating-border);
+  --color-floating-border: var(--mp-floating-outline, var(--mp-floating-border, var(--mp-line)));
   --color-track: var(--mp-track);
   --color-success: var(--mp-success);
   --color-destructive: var(--mp-danger);

@@ -22,6 +22,18 @@
       @layer utilities {
         .wide-control { min-width: 155px; }
       }
+      #portal-row { display: flex; width: 600px; max-width: 100%; }
+      #portal-container { container-type: inline-size; flex: 1; min-width: 0; }
+      #portal-sibling { flex: 0 0 100px; }
+      #portal-sibling.wide { flex-basis: 350px; }
+      #portal-scope { --mp-floating: #f4f9f5; }
+      @media (max-width: 800px) {
+        #portal-scope { --mp-floating: #112233; }
+      }
+      @container (max-width: 320px) {
+        #portal-scope { --mp-floating: #224466; }
+      }
+      #portal-controls { display: flex; flex-wrap: wrap; gap: 12px; }
     </style>
   </head>
   <body>

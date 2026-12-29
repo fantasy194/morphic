@@ -4,7 +4,7 @@ async function resolvedColors(node: Locator) {
   return node.evaluate((element) => {
     const probe = document.createElement('span');
     element.appendChild(probe);
-    const colors = ['--mp-text', '--mp-floating', '--mp-accent', '--mp-floating-border'].map((token) => {
+    const colors = ['--mp-text', '--mp-floating', '--mp-accent', '--mp-floating-outline'].map((token) => {
       probe.style.color = 'var(' + token + ')';
       return getComputedStyle(probe).color;
     });
