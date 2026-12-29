@@ -13,6 +13,7 @@
 | 复测并跟踪 | `npm run --silent rsi:dot -- --offline --component InputGroup` | 只测指定组件，记录所用构建和问题历史，不改变轮转顺序 |
 | 整库巡检 | `npm run --silent rsi:sweep` | 对同一份站点构建逐个检查全部组件的默认示例，全程只访问本地服务 |
 | 含全部变体 | `npm run --silent rsi:sweep -- --examples` | 逐个检查目录列出的全部示例，保存各项报告与完整汇总 |
+| 视觉复核 | `npm run --silent rsi:visual -- --component InputGroup` | 保存两种视口的截图与控件尺寸。加 `--baseline <captureId>` 生成前后对照页 |
 | 单独诊断 | `npm run --silent rsi:probe -- --component InputGroup` | 只测已构建的网页，输出完整 JSON，不写入跟踪历史 |
 | 本地验证 | `npm run --silent rsi:verify` | 运行 `npm test` 和 `npm run typecheck`，成功后提供可核实的 `verificationId` |
 | 分发验证 | `npm run --silent rsi:verify -- --distribution` | 再运行 tarball 和真实 shadcn 安装测试，需要 npm 网络和 Chromium |
@@ -44,6 +45,18 @@
 计划大范围推广时，先运行 `npm run build`，再用 `rsi:sweep -- --examples`。命令核对仓库中的目录和已构建页面的组件入口，在一次浏览器会话中复用同一份内存快照，每个场景使用独立的页面和存储。按正式路由加载示例并核对实际渲染的名称，避免旧链接回退到默认页后误报成功。命令不会请求 GitHub，也不会修改日常轮转顺序。可用 `--state-dir .local/rsi-trial` 隔离试验。
 
 `status` 为 `ok` 且退出码为 0 才表示全部计划已完成并通过。发现问题时返回 `issues`，仍检查后续示例。目录不一致、浏览器中断或写入失败时返回 `error`。这两种情况的退出码都是 1。每个已完成的示例报告进入 `probes/`，整轮结束后另存 `sweeps/` 汇总。中断时保留已有证据，不生成完整汇总。`results` 中的 `route`、`failed` 和 `report` 用于定位失败，`checks` 统计实际检查次数，每个报告均包含共享的目录启动检查。`--examples` 模式的覆盖单位是示例，包含独立变体，不能将它解读成组件总数。
+
+### 看同一示例改动前后的效果
+
+视觉改动要先保留能复现问题的状态。例如调整 InputGroup 的行高时，可以在本地依次操作。
+
+1. 改动前运行 `npm run build` 和 `npm run --silent rsi:visual -- --component InputGroup`。保存输出中的 `captureId`。它指向这一次的图片、控件尺寸、渲染环境与构建指纹。
+2. 改动后重新构建，运行 `npm run --silent rsi:visual -- --component InputGroup --baseline <captureId>`。用上一步的 64 位十六进制编号替换占位符。若在其他端口预览，加上 `--preview-port 4184`。端口只影响报告里用户主动点击的本地工作台链接。
+3. 在浏览器打开 `report` 指定的 HTML。可以切换分栏和叠合视图，拖动分隔线或用方向键比较两版。原图已嵌入，可离线查看。需要全目录对照时，两次都把 `--component InputGroup` 换成 `--examples`。新增和缺少的示例单列，旧示例按标识配对。
+
+每次采集使用受核实的本地构建和独立 Chromium 页面，固定 UTC 时间、减少动效、中文桌面浅色 1440×1000 与英文手机深色 375×812。只读取同一状态目录 `visual/` 下与编号匹配的快照。不同选择、平台、浏览器版本和视口不能混比。跨 worktree 时把需要的 `<captureId>.json` 复制到目标工作区相同位置。截图可能包含示例内容，未经检查和授权不要上传。
+
+命令只比较图片和布局，不执行旧版本源码。将原图居中对齐，任一 RGBA 通道变化超过 12 就计为差异像素。同时记录控件类型、顺序、位置、尺寸和水平溢出。`status: ok` 表示比较完成，`findings` 用于逐项人工复核。字体、抗锯齿和动态内容也可能引入差异。像素相同不能证明输入法、键盘和弹簧动效正确。报告不自动清除巡检问题，也不计作审批。
 
 ### 跟踪失败与复发
 

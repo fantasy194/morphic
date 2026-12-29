@@ -51,8 +51,10 @@ async function readJson(file, optional = false, max = MAX_RESPONSE_BYTES) {
   return parseJson(text, path.basename(file));
 }
 async function atomicJson(file, value) {
+  return atomicText(file, JSON.stringify(value, null, 2) + '\n');
+}
+export async function atomicText(file, content) {
   const temporary = `${file}.${randomUUID()}.tmp`;
-  const content = `${JSON.stringify(value, null, 2)}\n`;
   requireCondition(
     Buffer.byteLength(content) <= MAX_STATE_BYTES,
     'STATE_TOO_LARGE',

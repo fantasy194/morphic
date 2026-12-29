@@ -16,6 +16,7 @@ Start with Node 22.12+ and `npm ci`. Only use a new port for this worktree if an
 | `npm run preview` and `node scripts/check-site.mjs` | Built site, public examples and documentation URLs. Pass the actual local preview URL to the checker if using a different port |
 | `npm run rsi:sweep -- --examples` | Every catalog example on one local site snapshot, with separate pages for eight combinations of language, theme, motion and width. Produces per-example reports and a summary when complete |
 | `npm run rsi:dot -- --probe` | Current GitHub availability, checkout status and the daily component in one specific site build. See [evidence and failure modes](rsi.md) |
+| `npm run rsi:visual -- --component InputGroup` | Capture the current render in two fixed Chromium environments. Rebuild after editing, then repeat with `--baseline <captureId>` to compare both screenshots and control bounds offline. Use `--examples` for all variants. Review differences manually |
 
 Run `npm run build` without custom arguments before the browser probes. The local receipt in `.local/site-build/latest.json` pairs the build inputs with the served snapshot. Editing either invalidates the pairing. `npm run test:rsi` exercises stale inputs, concurrent builds, failed output and recovery in isolated folders.
 

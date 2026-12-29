@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Morphic · 视觉复核</title>
+    <style>
+      :root {
+        --bg: #f8f8fb;
+        --panel: white;
+        --line: #e0dfe8;
+        --wash: #f1f1f6;
+        --text: #201e2c;
+        --muted: #645f76;
+        --brand: #6740db;
+        --on: #fff;
+        --tint: #eae4ff;
+        --focus: #6031d7;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141419;
+          --panel: #1e1e25;
+          --line: #393843;
+          --wash: #292932;
+          --text: #f4f3fb;
+          --muted: #b1adbf;
+          --brand: #bba3ff;
+          --on: #221738;
+          --tint: #3b3059;
+          --focus: #c0adff;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.5 Manrope,
+          'Noto Sans SC',
+          'Microsoft YaHei',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      a,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--brand);
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+        transition:
+          background-color 0.15s,
+          color 0.15s;
+      }
+      a {
+        color: var(--brand);
+        text-decoration: none;
+        font-weight: 650;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button {
+        border: 0;
+        background: transparent;
+        border-radius: 11px;
+        padding: 8px 13px;
+        font-weight: 570;
+        white-space: nowrap;
+      }
+      button:not(:disabled):hover,
+      button[aria-pressed='true'] {
+        background: var(--tint);
+        color: var(--brand);
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        color: var(--muted);
+        font-weight: 400;
+        cursor: not-allowed;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      figure,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 2.9vw, 40px);
+        letter-spacing: -0.038em;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.01em;
+      }
+      summary {
+        cursor: pointer;
+      }
+      code,
+      small,
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      code {
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      small {
+        font-size: 13px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .wrap {
+        width: min(100% - 76px, 1500px);
+        margin: auto;
+      }
+      header .wrap,
+      .row,
+      .toolbar,
+      .strip,
+      figcaption,
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header .wrap {
+        min-height: 76px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 780;
+        font-size: 22px;
+        letter-spacing: -0.05em;
+      }
+      .brand img {
+        width: 35px;
+        height: 35px;
+      }
+      .brand span {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 550;
+        letter-spacing: 0;
+        margin-left: 14px;
+        border-left: 1px solid var(--line);
+        padding-left: 22px;
+      }
+      header a,
+      .toolbar a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+      }
+      .action {
+        background: var(--brand);
+        color: var(--on);
+        padding: 0 17px;
+        border-radius: 13px;
+        font-size: 14px;
+      }
+      .action:hover {
+        opacity: 0.94;
+        text-decoration: none;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 256px minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(26px, 3vw, 58px);
+        padding: 36px 0;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        position: sticky;
+        top: 22px;
+        max-height: calc(100dvh - 140px);
+      }
+      aside small,
+      .caption,
+      figcaption small,
+      details,
+      .muted {
+        color: var(--muted);
+      }
+      #search,
+      select {
+        width: 100%;
+        min-width: 0;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        min-height: 42px;
+      }
+      .seg {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: var(--wash);
+        border-radius: 15px;
+        padding: 4px;
+        font-size: 13px;
+      }
+      .seg button {
+        flex: auto;
+        padding: 7px 13px;
+        color: var(--muted);
+      }
+      .seg button[aria-pressed='true']:not(:disabled) {
+        background: var(--panel);
+        color: var(--text);
+      }
+      #list {
+        overflow: auto;
+        scrollbar-width: thin;
+        min-height: 135px;
+        padding: 4px 10px 8px 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        margin: 0 -4px;
+      }
+      #list button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        white-space: normal;
+        text-align: left;
+        font-size: 14px;
+        padding: 10px 11px;
+        line-height: 1.3;
+        gap: 10px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      #list button span {
+        font-size: 12px;
+        color: var(--brand);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #list button:hover {
+        color: var(--text);
+        background: var(--wash);
+      }
+      #list [aria-current='true'] {
+        background: var(--tint);
+        color: var(--text);
+        font-weight: 690;
+      }
+      article {
+        min-width: 0;
+        padding-bottom: 32px;
+      }
+      .toolbar {
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 26px;
+      }
+      .toolbar .row {
+        gap: 10px;
+      }
+      .toolbar a {
+        font-size: 14px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--muted);
+        gap: 12px;
+        justify-content: flex-start;
+        margin-bottom: 8px;
+      }
+      .eyebrow a {
+        font-weight: 600;
+      }
+      .caption {
+        margin-top: 10px;
+        max-width: 60ch;
+        font-size: 14px;
+        min-height: 22px;
+        line-height: 1.7;
+      }
+      #frames {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        margin-top: 24px;
+        align-items: start;
+      }
+      figure {
+        min-width: 0;
+      }
+      figcaption {
+        font-weight: 670;
+        margin-bottom: 10px;
+        font-size: 15px;
+      }
+      figcaption small {
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .shot {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        margin: auto;
+        border-radius: 12px;
+      }
+      .preview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        min-height: 285px;
+        padding: 16px 12px;
+        background: var(--wash);
+        border-radius: 17px;
+        position: relative;
+      }
+      #frames[data-view='overlay'] {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 900px;
+        margin-inline: auto;
+      }
+      #frames[data-view='overlay'] > figure {
+        width: 100%;
+      }
+      #stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        align-items: center;
+        justify-items: center;
+        width: fit-content;
+        max-width: 100%;
+        position: relative;
+      }
+      #stack img {
+        grid-area: 1/1;
+      }
+      #over {
+        clip-path: inset(0 0 0 var(--f, 50%));
+      }
+      #hairline {
+        position: absolute;
+        inset-block: 0;
+        left: clamp(0px, var(--f, 50%), 100% - 2px);
+        border-left: 2px solid var(--brand);
+        pointer-events: none;
+      }
+      input[type='range'] {
+        width: 100%;
+        margin: 6px 0;
+        cursor: ew-resize;
+        min-height: 30px;
+      }
+      #summary {
+        display: flex;
+        align-items: center;
+        gap: 10px 24px;
+        flex-wrap: wrap;
+        line-height: 1.65;
+        font-size: 13px;
+        margin: 16px 0;
+        color: var(--muted);
+      }
+      #summary strong {
+        font-weight: 650;
+        color: var(--text);
+      }
+      .strip {
+        padding: 17px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .strip button {
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+      .strip output {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      #phonePick {
+        display: none;
+      }
+      details {
+        font-size: 13px;
+        margin-top: 12px;
+        line-height: 1.8;
+      }
+      details p {
+        max-width: 78ch;
+        margin-top: 9px;
+      }
+      details code {
+        overflow-wrap: anywhere;
+      }
+      #empty {
+        padding-block: 32px;
+      }
+      @media (max-width: 1080px) {
+        .wrap {
+          width: calc(100% - 44px);
+        }
+        .layout {
+          grid-template-columns: 210px minmax(0, 1fr);
+        }
+        .seg button {
+          padding-inline: 9px;
+        }
+      }
+      @media (max-width: 820px) {
+        .wrap {
+          width: calc(100% - 32px);
+        }
+        header .wrap {
+          min-height: 66px;
+        }
+        .layout {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          padding-top: 22px;
+        }
+        article,
+        aside {
+          width: 100%;
+        }
+        aside {
+          position: static;
+          max-height: none;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 10px;
+        }
+        aside > .row,
+        #list {
+          display: none;
+        }
+        #phonePick {
+          display: block;
+          grid-column: 1/-1;
+        }
+        .toolbar {
+          margin-bottom: 18px;
+          gap: 8px;
+          padding-bottom: 14px;
+        }
+        .toolbar .row {
+          gap: 7px;
+        }
+        #frames {
+          gap: 14px;
+        }
+        .brand span {
+          display: none;
+        }
+        .preview {
+          min-height: 0;
+          padding: 9px;
+        }
+        .brand {
+          font-size: 19px;
+        }
+        .brand img {
+          width: 32px;
+          height: 32px;
+        }
+      }
+      @media (max-width: 600px) {
+        #frames {
+          grid-template-columns: 1fr;
+        }
+        .seg button {
+          padding-inline: 8px;
+        }
+        .toolbar .row {
+          width: 100%;
+          justify-content: space-between;
+        }
+        #frames {
+          margin-top: 17px;
+        }
+        figcaption small {
+          font-size: 11px;
+        }
+        header .wrap {
+          gap: 5px;
+        }
+        header a.action {
+          padding: 0 12px;
+          font-size: 13px;
+        }
+        .brand {
+          gap: 7px;
+        }
+        .caption {
+          font-size: 13px;
+        }
+        #search {
+          min-width: 0;
+          font-size: 14px;
+        }
+        #summary {
+          gap: 5px 15px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      .layout.single {
+        display: block;
+        max-width: 1200px;
+      }
+      .single aside,
+      .single .strip {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><img src="__BRAND__" alt="" />Morphic <span>视觉复核</span></div>
+        <a class="action" id="studio" target="_blank" rel="noopener">打开组件工作台</a>
+      </div>
+    </header>
+    <main class="wrap layout">
+      <aside aria-label="示例选择">
+        <div class="row">
+          <h2>组件示例</h2>
+          <small id="total"></small>
+        </div>
+        <input type="search" id="search" aria-label="搜索示例" placeholder="搜索示例" autocomplete="off" />
+        <div class="seg" id="filter" role="group" aria-label="筛选示例">
+          <button data-value="all">全部</button><button data-value="changed">有差异</button
+          ><button data-value="fresh">新增</button>
+        </div>
+        <select id="phonePick" aria-label="选择示例"></select>
+        <div id="list"></div>
+      </aside>
+      <article>
+        <div class="toolbar">
+          <div class="row">
+            <div class="seg" id="scene" role="group" aria-label="视口和语言">
+              <button data-value="0">桌面 · 浅色</button><button data-value="1">手机 · 深色</button>
+            </div>
+            <div class="seg" id="display" role="group" aria-label="对照方式">
+              <button data-value="pair">对照</button><button data-value="overlay">叠合</button>
+            </div>
+          </div>
+          <a id="go" href="#" target="_blank" rel="noopener">试用此示例</a>
+        </div>
+        <p id="empty" class="muted" hidden>没有匹配的示例。试试组件的英文名，或切换到全部。</p>
+        <div id="selection">
+          <div class="eyebrow"><span id="category"></span><span id="env"></span></div>
+          <h1 id="title" aria-live="polite"></h1>
+          <p class="caption" id="description"></p>
+          <section id="frames" aria-label="渲染结果"></section>
+          <div id="summary"></div>
+          <div class="strip">
+            <button id="prev">上一个</button><output id="index"></output><button id="next">下一个</button>
+          </div>
+        </div>
+        <details>
+          <summary>查看比对范围和方法</summary>
+          <p id="how"></p>
+          <p>
+            截图取自本地构建的真实组件预览区域。桌面采用中文和浅色主题，手机采用英文和深色主题，均启用减少动效。示例时间固定到
+            UTC 2026 年 12 月 29
+            日，浏览器计时器仍然运行。有基线时，可切到叠合模式拖动分隔线，左边为基线，右边为本次构建。原图可离线查看，交互需要本地预览服务。
+          </p>
+          <p>
+            两张原图居中后按像素对照。任一颜色通道相差超过 12
+            即计入差异。文字抗锯齿、内容更新和行高变化都可能改变比例。筛选“有差异”也会列出控件顺序、尺寸、位置和外层高度的变化。控件统计覆盖原生表单、按钮、链接和常用选择控件，位移包含位置和尺寸变化。
+          </p>
+          <p>
+            <span id="base">基线构建 <code id="source"></code><br /></span>本次构建 <code id="target"></code
+            ><br /><span id="runtime"></span>
+          </p>
+        </details>
+      </article>
+    </main>
+    <script id="records" type="application/x-morphic-snapshot">
+      __DATA__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($('records').textContent);
+      if (data.examples.length === 1) document.querySelector('.layout').classList.add('single');
+      const studio = 'http://127.0.0.1:' + data.port + '/#/showcase/studio';
+      $('studio').href = studio;
+      const saved = location.hash.slice(1).split('/');
+      let state = {
+        scene: saved[1] === 'mobile' || (!saved[1] && matchMedia('(max-width: 600px)').matches) ? '1' : '0',
+        display: 'pair',
+        filter: 'all',
+      };
+      let current = data.examples.find((item) => item.id === saved[0])?.id || 'CalendarInline';
+      let filtered = [];
+      const different = (v) =>
+        v.next.over > 0 ||
+        (v.delta && (!v.delta.equalControls || v.delta.pixelDelta || v.delta.maxMove || v.delta.height));
+      const elem = (kind, text, cls) => {
+        const e = document.createElement(kind);
+        if (text) e.textContent = text;
+        if (cls) e.className = cls;
+        return e;
+      };
+      const curr = (item) => item.views[+state.scene];
+      const baseLabel = data.baseLabel ? '基线 · ' + data.baseLabel : '基线';
+      const currentLabel = data.currentLabel ? '本次 · ' + data.currentLabel : '本次';
+      $('source').textContent = data.ref;
+      $('target').textContent = data.head;
+      $('how').textContent = data.ref
+        ? '基线包含 ' +
+          data.old +
+          ' 个示例，本次包含 ' +
+          data.examples.length +
+          ' 个。新增示例只展示当前构建。' +
+          (data.removed.length ? '本次缺少 ' + data.removed.join('、') + '。' : '')
+        : '本次保存了 ' + data.examples.length + ' 个示例。下一次巡检时可以使用本次快照对照。';
+      $('runtime').textContent =
+        'Chromium ' +
+        data.environment.browserVersion +
+        ' · ' +
+        data.environment.platform +
+        ' · ' +
+        new Date(data.generatedAt).toLocaleString('zh-CN');
+      for (const key of ['base', 'display', 'filter']) $(key).hidden = !data.ref;
+      if (!data.ref) $('search').style.gridColumn = '1 / -1';
+
+      for (let key of Object.keys(state)) {
+        const group = $(key);
+        for (let b of group.querySelectorAll('button'))
+          b.addEventListener('click', () => {
+            state[key] = b.dataset.value;
+            render();
+          });
+      }
+      function snapshot(image, label) {
+        const img = elem('img', null, 'shot');
+        img.alt = label + ' 的预览';
+        img.src = data.images[image.id];
+        img.draggable = false;
+        return img;
+      }
+      function figure(name, tag) {
+        const fig = elem('figure'),
+          caption = elem('figcaption', name);
+        caption.append(elem('small', tag));
+        fig.append(caption);
+        return fig;
+      }
+      function renderedFigure(image, name, hash) {
+        const fig = figure(name, hash.slice(0, 7));
+        const surface = elem('div', null, 'preview');
+        surface.append(snapshot(image, name));
+        fig.append(surface);
+        return fig;
+      }
+      function updateList() {
+        const q = $('search').value.trim().toLowerCase();
+        filtered = data.examples.filter((ex) => {
+          const v = curr(ex);
+          return (
+            (state.filter === 'all' || (state.filter === 'fresh' ? !v.baseline : different(v))) &&
+            [ex.id, ex.family, ex.label, ex.groupName].join(' ').toLowerCase().includes(q)
+          );
+        });
+        if (state.filter === 'changed')
+          filtered.sort((a, b) => (curr(b).delta?.percent || 0) - (curr(a).delta?.percent || 0));
+        if (!filtered.some((e) => e.id === current)) current = filtered[0]?.id ?? current;
+        $('total').textContent = filtered.length + ' 个';
+        const list = $('list'),
+          select = $('phonePick');
+        list.replaceChildren();
+        select.replaceChildren();
+        for (const ex of filtered) {
+          const b = elem('button', ex.id);
+          b.dataset.id = ex.id;
+          b.setAttribute('aria-current', String(ex.id === current));
+          const v = curr(ex);
+          if (data.ref && !v.baseline) b.append(elem('span', '新增'));
+          else if (state.filter === 'changed')
+            b.append(elem('span', v.delta?.pixelDelta ? (v.delta.percent || '<0.01') + '%' : '布局'));
+          b.onclick = () => {
+            current = ex.id;
+            displayCurrent(true);
+          };
+          list.append(b);
+          const option = elem('option', ex.id + (ex.label ? ' · ' + ex.label : ''));
+          option.value = ex.id;
+          select.append(option);
+        }
+        select.disabled = !filtered.length;
+      }
+      function displayCurrent(keepList) {
+        const ex = filtered.find((x) => x.id === current);
+        $('empty').hidden = !!ex;
+        $('selection').hidden = !ex;
+        $('go').hidden = !ex;
+        const index = filtered.indexOf(ex);
+        $('index').textContent = index + 1 + ' / ' + filtered.length;
+        $('prev').disabled = index <= 0;
+        $('next').disabled = index < 0 || index >= filtered.length - 1;
+        for (const name of ['scene', 'filter', 'display']) {
+          for (const b of $(name).querySelectorAll('button')) {
+            b.disabled = name === 'display' && (!ex || !curr(ex).baseline);
+            b.setAttribute('aria-pressed', String(b.dataset.value === state[name] && !b.disabled));
+          }
+        }
+        if (!ex) return;
+        const v = curr(ex),
+          env = data.scenarios[+state.scene],
+          mode = v.baseline ? state.display : 'overlay';
+        $('phonePick').value = ex.id;
+        const list = $('list');
+        for (const b of list.children) b.setAttribute('aria-current', String(b.dataset.id === ex.id));
+        const target = list.querySelector('[aria-current=true]');
+        if (!keepList && target && list.clientHeight > 0) {
+          const offset = target.getBoundingClientRect().top - list.getBoundingClientRect().top;
+          if (offset < 0 || offset + target.offsetHeight > list.clientHeight)
+            list.scrollTop += offset - list.clientHeight / 3;
+        }
+        $('category').textContent = ex.label || ex.groupName || '组件预览';
+        $('env').textContent =
+          (env.locale === 'zh' ? '中文' : 'English') + ' · ' + env.width + ' × ' + env.height;
+        $('title').textContent = ex.id;
+        $('description').textContent = ex.description || '';
+        $('go').href =
+          studio + '/' + encodeURIComponent(ex.id) + '?palette=violet&mode=' + env.theme + '&motion=reduce';
+        $('frames').replaceChildren();
+        $('frames').dataset.view = mode;
+        if (!v.baseline)
+          $('frames').append(renderedFigure(v.next, data.ref ? '本次 · 新增示例' : currentLabel, data.head));
+        else if (mode === 'pair')
+          $('frames').append(
+            renderedFigure(v.baseline, baseLabel, data.ref),
+            renderedFigure(v.next, currentLabel, data.head),
+          );
+        else {
+          const fig = figure(baseLabel, currentLabel),
+            stage = elem('div', null, 'preview'),
+            stack = elem('div');
+          stack.id = 'stack';
+          const over = snapshot(v.next, '本次');
+          over.id = 'over';
+          const line = elem('div');
+          line.id = 'hairline';
+          stack.append(snapshot(v.baseline, '基线'), over, line);
+          stage.append(stack);
+          const range = elem('input');
+          range.type = 'range';
+          range.min = 0;
+          range.max = 100;
+          range.value = 50;
+          range.setAttribute('aria-label', '调整版本分隔线');
+          function update(value) {
+            range.value = Math.min(100, Math.max(0, value));
+            stack.style.setProperty('--f', range.value + '%');
+          }
+          function drag(e) {
+            let box = stack.getBoundingClientRect();
+            update(((e.clientX - box.left) * 100) / box.width);
+          }
+          stack.style.touchAction = 'pan-y';
+          stack.style.cursor = 'ew-resize';
+          stack.onpointerdown = (e) => {
+            stack.setPointerCapture(e.pointerId);
+            drag(e);
+          };
+          stack.onpointermove = (e) => {
+            if (stack.hasPointerCapture(e.pointerId)) drag(e);
+          };
+          range.oninput = () => update(range.value);
+          fig.append(stage, range);
+          $('frames').append(fig);
+        }
+        const summary = $('summary');
+        summary.replaceChildren();
+        const metric = (label, result) => {
+          const term = elem('span', label + ' ');
+          term.append(elem('strong', result));
+          summary.append(term);
+        };
+        if (v.baseline) {
+          const d = v.delta;
+          metric('像素差异', d.pixelDelta ? (d.percent || '<0.01') + '%' : '0%');
+          metric('高度变化', (d.height > 0 ? '+' : '') + d.height + ' px');
+          metric(
+            '控件数量',
+            v.baseline.count === v.next.count
+              ? v.next.count + ' 个'
+              : v.baseline.count + ' → ' + v.next.count,
+          );
+          if (!d.equalControls) metric('控件类型或顺序', '有变化');
+          if (d.maxMove != null && v.next.count) metric('最大位置或尺寸变化', d.maxMove + ' px');
+        } else {
+          metric('控件数量', v.next.count + ' 个');
+        }
+        if (v.next.over > 0) metric('横向溢出', v.next.over + ' px');
+        try {
+          history.replaceState(null, '', '#' + ex.id + '/' + env.name);
+        } catch {}
+      }
+      function render() {
+        updateList();
+        displayCurrent();
+      }
+      $('search').oninput = render;
+      $('phonePick').onchange = (e) => {
+        current = e.target.value;
+        displayCurrent();
+      };
+      function move(step) {
+        const index = filtered.findIndex((ex) => ex.id === current);
+        const entry = filtered[index + step];
+        if (entry) {
+          current = entry.id;
+          displayCurrent();
+        }
+      }
+      $('prev').onclick = () => move(-1);
+      $('next').onclick = () => move(1);
+      document.addEventListener('keydown', (event) => {
+        if (
+          event.target.closest('input,select,button,a,summary') ||
+          event.metaKey ||
+          event.altKey ||
+          event.ctrlKey
+        )
+          return;
+        if (event.key === 'ArrowLeft') move(-1);
+        if (event.key === 'ArrowRight') move(1);
+      });
+      render();
+    </script>
+  </body>
+</html>

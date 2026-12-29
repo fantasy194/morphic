@@ -125,7 +125,8 @@ async function deadline(promise, milliseconds = TIMEOUT) {
 
 async function contextFor(browser, origin, scenario) {
   const context = await browser.newContext({
-    viewport: { width: scenario.width, height: 900 },
+    viewport: { width: scenario.width, height: scenario.height ?? 900 },
+    ...(scenario.timezoneId ? { timezoneId: scenario.timezoneId } : {}),
     locale: scenario.locale === 'zh' ? 'zh-CN' : 'en-US',
     colorScheme: scenario.theme,
     reducedMotion: scenario.motion,
@@ -379,11 +380,11 @@ function emptyReport() {
 // A full sweep and an individual Dot probe use the same renderer and checks.
 // Only the immutable build, directory and browser are reused across examples.
 // Each scenario still has its own storage, page and network guard.
-export async function withProbeSession(run) {
+export async function withProbeSession(run, root = ROOT) {
   let server;
   let browser;
   try {
-    const build = await verifiedSite();
+    const build = await verifiedSite(root);
     const digest = { sha256: build.sha256, fileCount: build.fileCount, sourceSha256: build.sourceSha256 };
     const served = await serveSnapshot(build.files);
     server = served.server;
@@ -434,7 +435,14 @@ export async function withProbeSession(run) {
       result.status = result.checks.every((check) => check.status === 'pass') ? 'ok' : 'issues';
       return result;
     };
-    const value = await run({ build: digest, families: catalog.families, scan });
+    const value = await run({
+      build: digest,
+      families: catalog.families,
+      scan,
+      browserVersion: browser.version(),
+      origin: served.origin,
+      openView: (scenario) => contextFor(browser, served.origin, scenario),
+    });
     await build.check(true);
     return value;
   } finally {
