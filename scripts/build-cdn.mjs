@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
 // Resolve Rolldown from Vite's own locked dependencies, even when npm nests it.
@@ -55,7 +56,9 @@ async function bundle(entry, name, css = false) {
       sourcemap: false,
       lib: { entry: join(root, entry), formats: ['es'], fileName: name },
       rolldownOptions: {
-        output: { codeSplitting: false },
+        // Ship compact ESM to browsers. Leave the independent core and the
+        // individual modules compiled by tsc unchanged.
+        output: { codeSplitting: false, ...(entry === 'src/index.ts' ? { minify: true } : {}) },
         onLog(level, log, handler) {
           if (log.code === 'MODULE_LEVEL_DIRECTIVE' && log.message.includes('use client')) return;
           handler(level, log);
@@ -112,5 +115,6 @@ const files = [
 ];
 await Promise.all(files.map(([name, content]) => writeFile(join(destination, name), content)));
 for (const [name, content] of files) {
-  console.log(`cdn/${name} ${Buffer.byteLength(content)} bytes`);
+  const gzip = gzipSync(content, { level: 9 }).length;
+  console.log(`cdn/${name} ${Buffer.byteLength(content)} bytes, ${gzip} bytes gzip`);
 }

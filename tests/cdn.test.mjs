@@ -15,6 +15,10 @@ const base = `https://cdn.jsdelivr.net/gh/${repository.slice('github:'.length)}@
 
 test('the browser modules match the public exports and run with the host React', async () => {
   assert.deepEqual(Object.keys(browser), Object.keys(library));
+  const source = await read('cdn/morphic.js');
+  assert.ok(source.startsWith('/*! Morphic v' + version));
+  assert.ok(source.includes(await read('THIRD_PARTY_NOTICES.md').then((text) => text.trim())));
+  assert.match(source, /[@#]__PURE__/, 'Preserve library annotations when compacting browser ESM');
   assert.deepEqual(Object.keys(plain), Object.keys(core));
   assert.deepEqual(plain.fillet(0, 0, 20, 40, 0, 20, 8), core.fillet(0, 0, 20, 40, 0, 20, 8));
   const button = renderToStaticMarkup(createElement(browser.Button, null, 'Bookmark'));
@@ -26,6 +30,7 @@ test('the browser modules match the public exports and run with the host React',
   for (const token of [
     '--mp-floating',
     '--mp-floating-border',
+    '--mp-floating-outline',
     '.mp-input-glide',
     '.mp-data-menu-seam',
     'corner-shape:',
