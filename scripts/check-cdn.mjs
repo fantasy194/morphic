@@ -104,8 +104,23 @@ for (const engine of engines) {
     await page.evaluate(async () => {
       const { createElement: h } = await import('react');
       const { createRoot } = await import('react-dom/client');
-      const { Button, Icon, TextTransition, SourceToast, Input, Switch, SegmentedControl, FusionField } =
-        await import('@fantasy194/morphic');
+      const {
+        Button,
+        Icon,
+        TextTransition,
+        SourceToast,
+        Input,
+        Switch,
+        SegmentedControl,
+        FusionField,
+        MorphicProvider,
+        InputGroup,
+        InputGroupInput,
+        InputGroupAddon,
+        InputGroupText,
+        buttonVariants,
+        cn,
+      } = await import('@fantasy194/morphic');
       const scope = document.createElement('div');
       scope.id = 'component-check';
       scope.dataset.mpPalette = 'aqua';
@@ -116,6 +131,24 @@ for (const engine of engines) {
           'section',
           null,
           h(Button, null, h(Icon, { name: 'bell' }), h(TextTransition, null, 'Reminders')),
+          h(
+            MorphicProvider,
+            { density: 'compact', mode: 'light', palette: 'teal' },
+            h(
+              InputGroup,
+              null,
+              h(InputGroupInput, { label: 'Playlist name', defaultValue: 'Moon' }),
+              h(InputGroupAddon, { align: 'inline-end' }, h(InputGroupText, null, 'Draft')),
+            ),
+            h(
+              'a',
+              {
+                href: '#component-check',
+                className: cn(buttonVariants({ variant: 'outline' }), 'host-button'),
+              },
+              'Jump to controls',
+            ),
+          ),
           h(Input, {
             name: 'pending',
             label: 'Pending query',
@@ -145,6 +178,11 @@ for (const engine of engines) {
       );
     });
     const scope = page.locator('#component-check');
+    const playlist = scope.getByRole('textbox', { name: 'Playlist name' });
+    assert.equal((await playlist.boundingBox()).height, 32);
+    await playlist.fill('Moonlight');
+    assert.equal(await playlist.inputValue(), 'Moonlight');
+    assert.equal(await scope.locator('.host-button').textContent(), 'Jump to controls');
     const query = scope.getByRole('textbox', { name: 'Pending query' });
     await scope.locator('[data-mp-glide-wave]').waitFor();
     assert.equal(await query.getAttribute('aria-busy'), 'true');

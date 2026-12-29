@@ -101,3 +101,23 @@ test('install instructions follow the selected example and can recover after a f
   await expect(install.locator('pre').last()).not.toContainText('@fantasy194/morphic');
   await expect(page.locator('.preview')).toHaveCount(1);
 });
+
+test('a malformed install manifest cannot replace the interactive example', async ({ page }) => {
+  await page.route(
+    '**/r/examples.json',
+    (route) =>
+      route.fulfill({
+        json: { HostTheme: { items: 'provider', source: {} } },
+      }),
+    { times: 1 },
+  );
+  await page.goto('/#/components/MorphicProvider/shadcn');
+  await page.getByRole('radio', { name: 'Install', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('unavailable');
+  await page.getByRole('button', { name: 'Use dark mode' }).click();
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Install source' })).toContainText(
+    '/r/morphic-provider.json',
+  );
+  await expect(page.getByRole('button', { name: 'Use light mode' })).toBeVisible();
+});

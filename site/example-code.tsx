@@ -58,7 +58,13 @@ function RegistryInstall({ name }: { name: string }) {
   }, [attempt]);
   if (recipes === undefined) return <LoadingIndicator label={t('Loading source', '正在加载源码')} />;
   const recipe = recipes?.[name];
-  if (!recipe?.items?.length || !recipe.source || !recipe.items.every((id) => /^[a-z][a-z0-9-]*$/.test(id))) {
+  if (
+    !Array.isArray(recipe?.items) ||
+    !recipe.items.length ||
+    typeof recipe.source !== 'string' ||
+    !recipe.source.trim() ||
+    !recipe.items.every((id) => typeof id === 'string' && /^[a-z][a-z0-9-]*$/.test(id))
+  ) {
     return (
       <div className="site:flex site:items-center site:gap-4">
         <p role="alert">{t('The install example is unavailable.', '暂时无法获取安装示例。')}</p>

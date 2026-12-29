@@ -34,10 +34,21 @@ try {
   const links = Array.from(index.toString().matchAll(/\]\((https?:\/\/[^)]+)\)/g), (match) => match[1]);
   const catalog = JSON.parse(await readFile(new URL('site/catalog.json', project), 'utf8'));
   const roots = catalog.filter((item) => !item.family);
+  // Resolve the file list locally, so a cached or partial Registry response
+  // cannot remove a missing asset from the set this check expects.
+  const registry = JSON.parse(await readFile(new URL('site-dist/r/registry.json', project), 'utf8'));
+  const entries = registry.items.map(({ name }) => {
+    assert.match(name, /^[a-z][a-z0-9-]*$/);
+    return 'r/' + name + '.json';
+  });
   assert.ok(links.length >= roots.length + 5);
   for (const item of roots)
     assert.ok(links.includes(homepage + 'docs/components/' + (item.component ?? item.name) + '.md'));
   const files = [
+    'r/registry.json',
+    'r/examples.json',
+    'r/provenance.json',
+    ...entries,
     'original.html',
     'morphic.svg',
     'index.md',
@@ -242,6 +253,21 @@ try {
   await saved.waitFor();
   await page.waitForFunction(() => !document.querySelector('.preview [data-mp-resizing]'));
   assert.ok((await saved.boundingBox()).width > initialWidth, 'Button did not grow with its label');
+  await page.goto(new URL('#/showcase/studio', base).href);
+  const field = page.locator('.studio-playlist').getByRole('textbox', { name: 'Playlist name' });
+  await field.fill('Night shift');
+  await page.locator('.studio-inspector').getByRole('radio', { name: 'Compact' }).click();
+  assert.equal((await field.boundingBox()).height, 32);
+  assert.equal(await field.inputValue(), 'Night shift');
+  await page.goto(new URL('#/components/Input/group', base).href);
+  await page.getByRole('radio', { name: 'Install', exact: true }).click();
+  const install = page.getByRole('region', { name: 'Install source' });
+  assert.ok(
+    (await install.locator('pre').first().textContent()).includes(new URL('r/input-group.json', base).href),
+  );
+  assert.ok(
+    (await install.locator('pre').last().textContent()).includes('@/components/ui/morphic/input-group'),
+  );
   await page.goto(new URL('#/components/Button/magnetic', base).href);
   await page.locator('.preview [data-example="MagneticButton"]').waitFor();
   await page.goto(new URL('#/components/ChatComposer', base).href);
@@ -310,7 +336,9 @@ try {
       tag +
       ', palette persistence, focus, complete fusion, sidebar travel, floating outline, FieldLabel composition, Input loading and actions, compact controls, Button labels, six input patterns, composer resizing, project tasks, activity filters, calendar, playlist, Git and jsDelivr guides and ' +
       links.length +
-      ' llms.txt links.',
+      ' llms.txt links, studio controls and ' +
+      entries.length +
+      ' Registry items.',
   );
 } finally {
   await browser.close();
