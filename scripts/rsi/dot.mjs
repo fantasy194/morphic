@@ -169,7 +169,8 @@ async function localSignals(options, services) {
     const file = await saveProbe(options.dir, report);
     summary.probe = {
       scope: 'built-site-only',
-      component,
+      component: report.component ?? component,
+      route: report.selection?.route,
       report: file,
       status: report.status,
       build: report.build,

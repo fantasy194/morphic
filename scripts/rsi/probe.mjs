@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { DAY, ProbeError, selectFamily, utcDay, validComponent } from './rotation.mjs';
+import { DAY, ProbeError, selectFamily, utcDay, validComponent, probeTargets } from './rotation.mjs';
 
 export { selectFamily } from './rotation.mjs';
 
@@ -261,48 +261,15 @@ async function directory(browser, origin) {
   }
 }
 
-async function validateAlias(browser, origin, component) {
-  const { context, page } = await contextFor(browser, origin, CASES[0]);
-  try {
-    await page.goto(`${origin}/#/components/${component}`, {
-      waitUntil: 'domcontentloaded',
-      timeout: TIMEOUT,
-    });
-    await page.waitForFunction(
-      () =>
-        document.querySelector('.detail .preview [data-example]') ||
-        document.querySelector('.directory-index'),
-      null,
-      { timeout: TIMEOUT },
-    );
-    const candidate = page.locator('.detail .preview [data-example]');
-    const found = (await candidate.count()) ? await candidate.first().getAttribute('data-example') : null;
-    if (found !== component)
-      throw new ProbeError(
-        'UNKNOWN_COMPONENT',
-        'The built directory does not contain that component or example.',
-      );
-    const heading = (await page.locator('.detail > header h1').textContent())?.trim();
-    if (!heading || heading.length > 100)
-      throw new ProbeError('CATALOG_UNAVAILABLE', 'The built component could not be inspected.');
-    return heading;
-  } catch (error) {
-    if (error instanceof ProbeError) throw error;
-    throw new ProbeError('CATALOG_UNAVAILABLE', 'The built component could not be inspected.');
-  } finally {
-    await context.close().catch(() => {});
-  }
-}
-
 function record(checks, code, pass, scenario, evidence = {}) {
   checks.push({ code, status: pass ? 'pass' : 'fail', scenario, evidence });
 }
 
-async function inspectScenario(browser, origin, component, alias, expectedHeading, scenario) {
+async function inspectScenario(browser, origin, route, expectedExample, expectedHeading, scenario) {
   const checks = [];
   const { context, page, observed } = await contextFor(browser, origin, scenario);
   try {
-    await page.goto(`${origin}/#/components/${component}`, {
+    await page.goto(`${origin}/#/components/${route}`, {
       waitUntil: 'domcontentloaded',
       timeout: TIMEOUT,
     });
@@ -340,7 +307,7 @@ async function inspectScenario(browser, origin, component, alias, expectedHeadin
     record(
       checks,
       'EXAMPLE_PRESENT',
-      Boolean(exampleId && actual.exampleContent && (!alias || exampleId === component)),
+      Boolean(actual.exampleContent && exampleId === expectedExample),
       scenario,
       { example: exampleId, content: actual.exampleContent },
     );
@@ -386,9 +353,8 @@ async function inspectScenario(browser, origin, component, alias, expectedHeadin
   return checks;
 }
 
-/** Probe one family/example of the existing site-dist snapshot. No project data is persisted. */
-export async function probe(options = {}) {
-  const result = {
+function emptyReport() {
+  return {
     schemaVersion: '1.0',
     operationId: randomUUID(),
     command: 'probe',
@@ -400,12 +366,17 @@ export async function probe(options = {}) {
     selection: null,
     checks: [],
   };
+}
+
+// A full sweep and an individual Dot probe use the same renderer and checks.
+// Only the immutable build, directory and browser are reused across examples.
+// Each scenario still has its own storage, page and network guard.
+export async function withProbeSession(run) {
   let server;
   let browser;
   try {
-    validateOptions(options);
     const build = await snapshotBuild();
-    result.build = { sha256: build.sha256, fileCount: build.fileCount };
+    const digest = { sha256: build.sha256, fileCount: build.fileCount };
     const served = await serveSnapshot(build.files);
     server = served.server;
     try {
@@ -418,34 +389,43 @@ export async function probe(options = {}) {
       throw new ProbeError('BROWSER_UNAVAILABLE', 'Chromium could not be started.');
     }
     const catalog = await directory(browser, served.origin);
-    const selectionDate = options.date ?? new Date();
-    const component = options.component ?? selectFamily(catalog.families, selectionDate);
-    const alias = !catalog.families.includes(component);
-    const expectedHeading = alias
-      ? await validateAlias(browser, served.origin, component)
-      : catalog.labels.get(component);
-    result.component = component;
-    result.selection = {
-      method: options.component ? 'explicit' : 'utc-daily',
-      familyCount: catalog.families.length,
-      utcDate: new Date(utcDay(selectionDate) * DAY).toISOString().slice(0, 10),
-      alias,
+    const scan = async ({ component, family, key, example, method = 'sweep', date = new Date() }) => {
+      const result = emptyReport();
+      result.build = digest;
+      const expectedHeading = catalog.labels.get(family);
+      if (
+        !expectedHeading ||
+        !validComponent(component) ||
+        !validComponent(example) ||
+        (key !== undefined && !validComponent(key))
+      )
+        throw new ProbeError(
+          'UNKNOWN_COMPONENT',
+          'The built directory does not contain that component or example.',
+        );
+      const route = family + (key ? '/' + key : '');
+      result.component = component;
+      result.selection = {
+        method,
+        familyCount: catalog.families.length,
+        utcDate: new Date(utcDay(date) * DAY).toISOString().slice(0, 10),
+        alias: Boolean(key),
+        route,
+      };
+      record(result.checks, 'DIRECTORY_JAVASCRIPT_ERRORS', catalog.observed.pageErrors === 0, null, {
+        count: catalog.observed.pageErrors,
+      });
+      record(result.checks, 'DIRECTORY_NETWORK_BLOCKED', catalog.observed.blockedRequests === 0, null, {
+        count: catalog.observed.blockedRequests,
+      });
+      for (const scenario of CASES)
+        result.checks.push(
+          ...(await inspectScenario(browser, served.origin, route, example, expectedHeading, scenario)),
+        );
+      result.status = result.checks.every((check) => check.status === 'pass') ? 'ok' : 'issues';
+      return result;
     };
-    record(result.checks, 'DIRECTORY_JAVASCRIPT_ERRORS', catalog.observed.pageErrors === 0, null, {
-      count: catalog.observed.pageErrors,
-    });
-    record(result.checks, 'DIRECTORY_NETWORK_BLOCKED', catalog.observed.blockedRequests === 0, null, {
-      count: catalog.observed.blockedRequests,
-    });
-    for (const scenario of CASES)
-      result.checks.push(
-        ...(await inspectScenario(browser, served.origin, component, alias, expectedHeading, scenario)),
-      );
-    result.status = result.checks.every((check) => check.status === 'pass') ? 'ok' : 'issues';
-  } catch (error) {
-    const safe =
-      error instanceof ProbeError ? error : new ProbeError('PROBE_FAILED', 'The local probe failed.');
-    result.error = { code: safe.code, message: safe.message };
+    return await run({ build: digest, families: catalog.families, scan });
   } finally {
     let cleanupFailed = false;
     if (browser) {
@@ -460,15 +440,38 @@ export async function probe(options = {}) {
     } catch {
       cleanupFailed = true;
     }
-    if (cleanupFailed) {
-      result.status = 'error';
-      result.error = {
-        code: 'CLEANUP_FAILED',
-        message: 'The local browser or server did not close cleanly.',
-      };
-    }
+    if (cleanupFailed)
+      throw new ProbeError('CLEANUP_FAILED', 'The local browser or server did not close cleanly.');
   }
-  return result;
+}
+
+/** Probe one family/example of the existing site-dist snapshot. No project data is persisted. */
+export async function probe(options = {}) {
+  const result = emptyReport();
+  try {
+    validateOptions(options);
+    return await withProbeSession(async ({ build, scan, families }) => {
+      result.build = build;
+      const date = options.date ?? new Date();
+      const id = options.component ?? selectFamily(families, date);
+      const entries = probeTargets(
+        JSON.parse(await fs.readFile(path.join(ROOT, 'site/catalog.json'), 'utf8')),
+        families,
+      );
+      const target = entries.find((entry) => entry.component === id || entry.example === id);
+      if (!target)
+        throw new ProbeError(
+          'UNKNOWN_COMPONENT',
+          'The built directory does not contain that component or example.',
+        );
+      return scan({ ...target, method: options.component ? 'explicit' : 'utc-daily', date });
+    });
+  } catch (error) {
+    const safe =
+      error instanceof ProbeError ? error : new ProbeError('PROBE_FAILED', 'The local probe failed.');
+    result.error = { code: safe.code, message: safe.message };
+    return result;
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -478,19 +481,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } catch (error) {
     const safe =
       error instanceof ProbeError ? error : new ProbeError('PROBE_FAILED', 'The local probe failed.');
-    result = {
-      schemaVersion: '1.0',
-      operationId: randomUUID(),
-      command: 'probe',
-      status: 'error',
-      generatedAt: new Date().toISOString(),
-      scope: 'built-site-only',
-      component: null,
-      build: null,
-      selection: null,
-      checks: [],
-      error: { code: safe.code, message: safe.message },
-    };
+    result = { ...emptyReport(), error: { code: safe.code, message: safe.message } };
   }
   process.stdout.write(`${JSON.stringify(result)}\n`);
   if (result.status !== 'ok') process.exitCode = 1;

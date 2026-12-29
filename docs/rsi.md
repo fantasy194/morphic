@@ -11,6 +11,8 @@
 | 完全离线 | `npm run --silent rsi:dot -- --offline` | 不请求 GitHub，标明缓存状态 |
 | 轮转巡检 | `npm run --silent rsi:dot -- --probe` | 加测当天组件，报告写入 `.local/rsi/probes/` |
 | 复测并跟踪 | `npm run --silent rsi:dot -- --offline --component InputGroup` | 只测指定组件，记录所用构建和问题历史，不改变轮转顺序 |
+| 整库巡检 | `npm run --silent rsi:sweep` | 对同一份站点构建逐个检查全部组件的默认示例，全程只访问本地服务 |
+| 含全部变体 | `npm run --silent rsi:sweep -- --examples` | 逐个检查目录列出的全部示例，保存各项报告与完整汇总 |
 | 单独诊断 | `npm run --silent rsi:probe -- --component InputGroup` | 只测已构建的网页，输出完整 JSON，不写入跟踪历史 |
 | 本地验证 | `npm run --silent rsi:verify` | 运行 `npm test` 和 `npm run typecheck`，成功后提供可核实的 `verificationId` |
 | 分发验证 | `npm run --silent rsi:verify -- --distribution` | 再运行 tarball 和真实 shadcn 安装测试，需要 npm 网络和 Chromium |
@@ -26,9 +28,15 @@
 
 `probe` 给 `site-dist/` 生成 SHA-256 指纹，在随机本地端口提供不可变快照。用 Chromium 运行 8 组两两覆盖场景，检查中英文、320 和 1280 像素、明暗主题、动效偏好、标题、示例、横向溢出、脚本错误、外部请求与 axe 严重问题。结果仅适用于该构建。源码变化后先重新构建，再用同一组件和场景复测。键盘、输入法、焦点回归、视觉连续性仍需针对性交互测试。
 
+### 整库巡检
+
+计划大范围推广时，先运行 `npm run build`，再用 `rsi:sweep -- --examples`。命令核对仓库中的目录和已构建页面的组件入口，在一次浏览器会话中复用同一份内存快照，每个场景使用独立的页面和存储。按正式路由加载示例并核对实际渲染的名称，避免旧链接回退到默认页后误报成功。命令不会请求 GitHub，也不会修改日常轮转顺序。可用 `--state-dir .local/rsi-trial` 隔离试验。
+
+`status` 为 `ok` 且退出码为 0 才表示全部计划已完成并通过。发现问题时返回 `issues`，仍检查后续示例。目录不一致、浏览器中断或写入失败时返回 `error`。这两种情况的退出码都是 1。每个已完成的示例报告进入 `probes/`，整轮结束后另存 `sweeps/` 汇总。中断时保留已有证据，不生成完整汇总。`results` 中的 `route`、`failed` 和 `report` 用于定位失败，`checks` 统计实际检查次数，每个报告均包含共享的目录启动检查。`--examples` 模式的覆盖单位是示例，包含独立变体，不能将它解读成组件总数。
+
 ### 跟踪失败与复发
 
-摘要中的 `lastBuild` 按最近一次有效报告的构建指纹汇总，每个组件只计算该构建的最后一次有效巡检。历史构建、其他组件和失败后重跑的次数不会被当成额外覆盖。当前工作区、本地构建和 GitHub main 各自有独立标识，不能相互替代。
+摘要中的 `lastBuild` 按最近一次有效报告的构建指纹汇总，每个巡检入口（组件或其具名示例）只计算该构建的最后一次有效巡检。历史构建、其他组件和失败后重跑的次数不会被当成额外覆盖。当前工作区、本地构建和 GitHub main 各自有独立标识，不能相互替代。
 
 每次发现都会从本地巡检报告重建 `data.local.history`。同一组件、检查项、语言、屏幕宽度、主题和动效偏好下的重复失败归为一条 `pending`，保留初次及最近出现时间、观察次数、最近失败的构建指纹和报告路径。换日后继续显示 `local:probe:<组件>`，即使本轮只读取缓存。用 `--component` 定向复测即可，无需等待再次轮到该组件。
 

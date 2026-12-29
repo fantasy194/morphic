@@ -13,6 +13,7 @@ Start with Node 22.12+ and `npm ci`. Only use a new port for this worktree if an
 | `npm run test:browser:all` | Chromium, Firefox and WebKit flows. Include the studio, keyboard access, IME, resizing, RTL, compact controls, portals, motion preferences and high contrast |
 | `npm run check:cdn -- --all` | Local Morphic modules and CSS in the browser example with its public React import map. Public version availability requires a separate live check after release |
 | `npm run preview` and `node scripts/check-site.mjs` | Built site, public examples and documentation URLs. Pass the actual local preview URL to the checker if using a different port |
+| `npm run rsi:sweep -- --examples` | Every catalog example on one local site snapshot, with separate pages for eight combinations of language, theme, motion and width. Produces per-example reports and a summary when complete |
 | `npm run rsi:dot -- --probe` | Current GitHub availability, checkout status and the daily component in one specific site build. See [evidence and failure modes](rsi.md) |
 
 For a deliberate host integration check, run `tests/browser/theme-scope.spec.ts`. It puts a compact shadcn scope and a light Cyan scope inside a dark host, switches system preferences and changes host roles while a portal is open. `tests/browser/studio.spec.ts` checks a retained draft, live scoped settings, narrow layouts and recovery when the source registry cannot be loaded.
