@@ -1,5 +1,9 @@
 # Roadmap
 
+## Next worktree
+
+Evaluate scoped tokens, the [editable registry](registry.md), component composition and the preview studio against the tagged baseline. For each proposed change, link a real interaction to a reproduction, a scoped patch and an independent review. The [local improvement plan](rsi.md) describes how Dot collects evidence, how maintainers verify it and when to roll back.
+
 ## Current
 
 v0.10.1 brings the site and copyable examples onto the same public components. The FieldLabel example combines Input and Checkbox. Searchable Select, calendar actions and table hints share the same compact controls and tooltips used across the site.
@@ -16,7 +20,7 @@ v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from 
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The component directory groups 103 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
+The Next component directory groups 106 examples under 49 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 
@@ -39,6 +43,6 @@ The component directory groups 103 examples under 48 entries. Start with the val
 | Layout | Explore scrolling and nested scaled containers | Verify that a fast interruption preserves the same visual origin across coordinate changes |
 | Components | Evaluate a reorderable list and keyboard grouping across rows | Give keyboard and touch users a complete alternative to dragging and test cancellation |
 | Performance | Measure many simultaneous springs and filter regions | Record the browser, hardware, input trace and idle behavior with a repeatable fixture |
-| Distribution | Decide whether to add a registry release | Verify name ownership, package contents, release authorization and a clean install |
+| Distribution | Evaluate the local registry for public hosting | Confirm a versioned snapshot, clean installs, upgrade behavior and release authorization |
 
 These are candidates for discussion. Feedback about a concrete interaction and a small reproduction is especially useful.

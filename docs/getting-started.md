@@ -8,6 +8,45 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` to try the date pill, or `#/components/data` to explore a project table and a date-filtered timeline. To use a local build from another project, run `npm pack` in the library and install the resulting `.tgz` file in the consumer. Import `@fantasy194/morphic/styles.css` once.
 
+### Try the Next components
+
+Open `#/showcase/studio` for the live composition. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
+
+For an ESM app using this checkout's tarball, import the compiled stylesheet once. It includes the prefixed component utilities without Tailwind preflight. The published Git and browser commands below install the tagged baseline. Use this checkout's tarball or locally served registry for the Next additions.
+
+```tsx
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, MorphicProvider } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+
+export function ProjectField() {
+  return (
+    <MorphicProvider density="compact" palette="aqua" mode="system" motion={{ superellipse: 3.5 }}>
+      <InputGroup>
+        <InputGroupInput label="Project name" name="project" size={24} clearable clearLabel="Clear name" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>Draft</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </MorphicProvider>
+  );
+}
+```
+
+`size={24}` is the native input attribute. The scoped density selects the 32px field. Use `density="default"` on an individual input or `size="default"` on a Button to opt out. A nested provider inherits unspecified settings and respects reduced motion. Selects and menus carry the source colors when they open in a portal.
+
+### Use a host theme
+
+A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
+
+To use Morphic's colors in **your own** Tailwind v4 utilities instead, opt into the CSS input below. It maps standard names such as `bg-primary`, `text-foreground`, `bg-card` and `border-input` to Morphic roles, and adds `h-field-sm` and `min-h-control`. Only import the second line in a toolchain where you want these utility names to use Morphic's tokens.
+
+```css
+@import "tailwindcss";
+@import "@fantasy194/morphic/tailwind.css";
+```
+
+For one-off adjustments, pass host classes through `className`, or target a documented `data-slot`. `cn` resolves conflicting `mp:` utilities while preserving unprefixed host classes. The compiled sheet includes utilities used by the library and examples. Use the host's own utilities or CSS for new classes. A new class in application code cannot change a previously compiled file.
+
 ### Browser with jsDelivr
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.

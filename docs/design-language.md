@@ -67,6 +67,14 @@ In [Morphic Data](https://fantasy194.github.io/morphic/#/components/data), keep 
 
 Draw a table divider only between unselected rows. Where a selection begins or ends, clear the divider without changing row height. Adjoining selected rows share one continuous surface with a leading rail. An editor, caption or action never stretches along with the rail.
 
+## Composition and density
+
+A feature belongs to the control that owns its meaning. Clearing, filtering and a moving pending contour can all decorate one editable value. Surround it with InputGroup slots only when the caller needs custom, independently focusable content. Keep the editor mounted through appearance, loading and density changes.
+
+Use the shared text, color and control roles in the Tailwind theme. Ordinary actions have a 44px minimum height, compact actions use 36px, and fields use 48px or 32px. A small switch can retain a larger hit area. Keep root-relative type for scalable control text and fixed-size caption roles for dense metadata. Use a component override for an exception and a provider for a whole region. Preserve the numerical geometry of the hit targets when styling the paint.
+
+Use a documented slot for styling, a prop for a semantic choice and a token for a value shared across controls. Host styles must leave keyboard focus, forced colors, reduced motion and the two rendering methods intact.
+
 ## Component boundaries
 
 Start with the state someone changes and the operation that commits it. A presentation belongs on that control when the accepted value, keyboard behavior and form contract stay the same. A different value, commit rule or focus model deserves its own control. Reuse the motion and geometry wherever the relationship is the same.

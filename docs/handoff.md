@@ -1,5 +1,11 @@
 # Maintainer handoff
 
+## Next worktree
+
+- Start in `#/showcase/studio`. Edit the playlist, then switch palette, density and motion. The native editor must keep the user's draft. Open its Select to compare portal and source colors. Inspect **Install** on a component page for source dependencies and an example with local imports.
+- The public tag remains the baseline. New behavior is available from this checkout, its local tarball and generated `r/` files. Keep the next public version, Git tag, CDN assets and site publication as an explicit release decision.
+- Run the [architecture checks](architecture.md) and [local RSI checks](rsi.md). Compare fresh evidence before accepting an improvement. Never promote a fixture, generated title or local approval record to a remote authorization.
+
 ## v0.10.1
 
 - Compare the running preview and source on `#/components/FieldLabel`. Clicking the required label focuses the project input. Tab and Space toggle the feature checkboxes independently. Reset restores the default feature.
@@ -22,7 +28,7 @@
 - Compare `#/components/SourceToast` and `#/components/SourceToast/single`. Add several reminders. Undoing a reminder changes the local list. Dismissing a notification leaves the reminder intact. The old Toast and ToastViewport links select examples in the same family.
 - In Chinese and English, compare `#/components/Badge`, `#/components/ContentTransition/text` and `#/components/Icon`. Change a status mid-flight, check reduced motion and inspect the accessible name. Only the current phrase should be announced.
 - Prepend and remove a timeline event with details open. Resize the chart to phone width and verify that marks, tick centers and keyboard inspection still agree. The data table includes observations without visible tick labels.
-- Keep Lucide imports in `src/icon.tsx`. Use the icon set for functional symbols while preserving custom SVG motion, narrative graphics, the mark and chart geometry. The website serves fonts locally, with no font dependency in the package stylesheet. Follow the build and release procedure below.
+- Keep Lucide imports in `src/primitives/icon.tsx`. Use the icon set for functional symbols while preserving custom SVG motion, narrative graphics, the mark and chart geometry. The website serves fonts locally, with no font dependency in the package stylesheet. Follow the build and release procedure below.
 - Compare Aqua and Cyan in both modes. The solid Button, liquid surface and palette swatch share bright material and dark ink. Small labels and thin marks use a deeper shade in light mode. Check nested palettes in open portals after changing either mode or color.
 
 ## v0.8.0
@@ -112,9 +118,9 @@ The starting point was an independent HTML/SVG slider experiment and a standalon
 
 ## Adding a component
 
-1. Implement it in `src/` and export it from `src/index.ts`. Add any stylesheet to `src/styles.css`.
+1. Choose a layer under `src/components/` and export the public API from `src/index.ts`. Put ordinary layout in prefixed utilities. Register geometry and state styles in `src/styles.css`.
 2. Add a bilingual entry to `site/catalog.json` and a working default export in `site/examples/Name.tsx`. Use public imports.
-3. When introducing a new module, add the declaration filename to `scripts/docs.mjs`. Build the guides with `npm run build` and commit both LLM files.
+3. `scripts/docs.mjs` follows the public declaration barrel. Build the guides and Registry with `npm run build`. Review and commit both LLM files and the CDN outputs.
 4. Test semantics, interruption, both motion modes and small viewports. Run the checks in [validation](validation.md).
 
 The generated API and example files under `site/public/` and `site/generated/` are build outputs. Do not edit them directly. Store contributor-facing behavior in the guides and the component source.

@@ -6,6 +6,16 @@
 
 [在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
+## 在本地试用 Morphic Next
+
+这个工作树基于 v0.10.1，包含 49 个组件入口和 106 个示例。运行 `npm ci`、`npm run dev` 后打开[组件工作台](http://127.0.0.1:5173/#/showcase/studio)。编辑歌单，再切换配色、控件密度和超椭圆指数，观察当前输入、焦点和弹出的菜单。示例页的「安装」提供当前示例所需的 shadcn 命令和本地导入代码。
+
+- **直接接入**。运行 `npm pack`，在另一个 React 项目安装本地 tarball 并引入 `@fantasy194/morphic/styles.css`。使用方可以保留现有样式工具。
+- **复制源码**。按 [Registry 指南](docs/registry.md) 安装所需的组件。使用默认端口时可以在已有的 shadcn 项目执行 `npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json`。
+- **参与维护**。阅读[架构](docs/architecture.md)和[本地持续改进计划](docs/rsi.md)。`npm run rsi:dot` 汇总公开 GitHub 线索与本地检查。发现、评审和发布各有独立的证据与授权。
+
+下方官网、Git 和 jsDelivr 链接仍指向公开版本。试用本分支新增的 API 请使用本地构建。
+
 **Morphic v0.10.1** 将 103 个示例归入 48 个组件入口。在[表单示例](https://fantasy194.github.io/morphic/#/components/FieldLabel)中组合 FieldLabel、Input 和 Checkbox，用键盘切换选项。试试[输入框加载效果](https://fantasy194.github.io/morphic/#/components/Input/loading)，波峰沿轮廓滑动，文字和光标保持原位。在[动效实验室](https://fantasy194.github.io/morphic/)把双圆拖到完全重合，再从中心拉开。打开配色面板，查看沿按钮与面板外缘连续绘制的主题色细边。
 
 构建工作区时，可以把[日期和时间选择](docs/inputs.md#calendar)、可搜索的 `Select` 与[服务端分页表格](docs/data.md#server-owned-pages)组合起来。`SectionHeader`、`SplitPane` 和 `ScrollArea` 负责页头、分栏和滚动，`MorphicChart` 与 `MorphicTimeline` 用于查看趋势和事件。
@@ -146,7 +156,7 @@ npm run dev
 
 ## 致谢
 
-Morphic 的设计参考了 [Liquid Glass UI](https://liquidglass.onemorethink.dev/)、[Motion](https://motion.dev/)、[NumberFlow](https://number-flow.barvian.me/) 和 [shadcn/ui](https://ui.shadcn.com/)。React 组件基于 [Base UI](https://base-ui.com/) 构建，图标采用 [Lucide](https://lucide.dev/)。网站搭配使用 [Manrope](https://fonts.google.com/specimen/Manrope) 和 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)。
+Morphic 的设计参考了 [Liquid Glass UI](https://liquidglass.onemorethink.dev/)、[Motion](https://motion.dev/)、[NumberFlow](https://number-flow.barvian.me/) 和 [shadcn/ui](https://ui.shadcn.com/)。组件使用 [Base UI](https://base-ui.com/) 处理交互、[Tailwind CSS](https://tailwindcss.com/) 和 [CVA](https://cva.style/) 表达样式与变体，图标采用 [Lucide](https://lucide.dev/)。网站搭配使用 [Manrope](https://fonts.google.com/specimen/Manrope) 和 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)。
 
 ## 许可
 

@@ -6,6 +6,16 @@
 
 [Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
+## Try Morphic Next locally
+
+This worktree builds on v0.10.1 with 49 component entries and 106 examples. Run `npm ci` and `npm run dev`, then open the [component studio](http://127.0.0.1:5173/#/showcase/studio). Edit a playlist and change its palette, density and curve. The same input keeps its value. Each reference page has an **Install** view with the shadcn command and local imports for the active example.
+
+- **Install a package.** Run `npm pack`, install the tarball in another React app and import `@fantasy194/morphic/styles.css`. The host can keep its existing CSS toolchain.
+- **Own the source.** Follow the [Registry guide](docs/registry.md). With the default dev port, run `npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json` in an existing shadcn project.
+- **Maintain the library.** See the [architecture](docs/architecture.md) and [local improvement plan](docs/rsi.md). `npm run rsi:dot` combines public GitHub evidence and local checks. Review and publication remain separate decisions.
+
+The public site, Git and jsDelivr links below describe the tagged baseline. Use a local build for APIs introduced on this branch.
+
 **Morphic v0.10.1** groups 103 examples under 48 component entries. [See how FieldLabel, Input and Checkbox work together](https://fantasy194.github.io/morphic/#/components/FieldLabel) in a form with keyboard navigation. [Try a loading input](https://fantasy194.github.io/morphic/#/components/Input/loading) with a moving outline and a stationary caret. In the [playground](https://fantasy194.github.io/morphic/), drag the disks into one circle and pull them apart again. Open the theme picker to see the new continuous outline around its button and panel.
 
 For a working screen, combine [date and time fields](docs/inputs.md#calendar) with a searchable `Select` and a [paged table](docs/data.md#server-owned-pages). `SectionHeader`, `SplitPane` and `ScrollArea` take care of the surrounding layout. `MorphicChart` and `MorphicTimeline` expose the same data as observations and ordered events.
@@ -155,7 +165,7 @@ Read the [getting started guide](docs/getting-started.md), [design language](doc
 
 ## Acknowledgements
 
-Morphic draws design inspiration from [Liquid Glass UI](https://liquidglass.onemorethink.dev/), [Motion](https://motion.dev/), [NumberFlow](https://number-flow.barvian.me/) and [shadcn/ui](https://ui.shadcn.com/). Its React components build on [Base UI](https://base-ui.com/) and use [Lucide](https://lucide.dev/) icons. The site pairs [Manrope](https://fonts.google.com/specimen/Manrope) with [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC).
+Morphic draws design inspiration from [Liquid Glass UI](https://liquidglass.onemorethink.dev/), [Motion](https://motion.dev/), [NumberFlow](https://number-flow.barvian.me/) and [shadcn/ui](https://ui.shadcn.com/). It uses [Base UI](https://base-ui.com/) for interaction, [Tailwind CSS](https://tailwindcss.com/) and [CVA](https://cva.style/) for styling and variants, and [Lucide](https://lucide.dev/) icons. The site pairs [Manrope](https://fonts.google.com/specimen/Manrope) with [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC).
 
 ## License
 
