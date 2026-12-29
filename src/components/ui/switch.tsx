@@ -25,10 +25,13 @@ type SwitchRootProps = React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>;
 export type SwitchSize = 'default' | 'compact';
 
 const switchVariants = cva(
-  'mp-switch mp:inline-flex mp:items-center mp:min-h-control mp:text-foreground mp:cursor-pointer mp:text-control mp:leading-label mp:font-control',
+  'mp-switch mp:inline-flex mp:items-center mp:min-h-control mp:text-foreground mp:cursor-pointer mp:font-control',
   {
     variants: {
-      size: { default: 'mp:gap-[0.55rem]', compact: 'mp-switch--compact mp:gap-1 mp:text-control-sm' },
+      size: {
+        default: 'mp:gap-[0.55rem] mp:text-control mp:leading-label',
+        compact: 'mp-switch--compact mp:gap-1 mp:text-control-sm mp:leading-label',
+      },
     },
     defaultVariants: { size: 'default' },
   },

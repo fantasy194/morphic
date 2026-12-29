@@ -17,6 +17,8 @@ test('density preserves native size, focus, editing, form submission and the def
 }) => {
   const plain = page.getByLabel('Default');
   const text = page.getByLabel('Text', { exact: true });
+  await expect(frame(plain).locator('..')).toHaveCSS('row-gap', '8px');
+  await expect(frame(text).locator('..')).toHaveCSS('row-gap', '5px');
   await expect(plain).toHaveCSS('height', '48px');
   await expect(plain).toHaveCSS('font-size', '14px');
   await expect(text).toHaveCSS('height', '32px');
@@ -39,6 +41,7 @@ test('density preserves native size, focus, editing, form submission and the def
   ).toBe('Edited');
   await page.getByRole('button', { name: 'Density' }).click();
   await expect(material(text)).toHaveAttribute('viewBox', / 48$/);
+  await expect(frame(text).locator('..')).toHaveCSS('row-gap', '8px');
   await expect(text).toHaveValue('Edited');
   await expect(text).toHaveAttribute('size', '14');
   await page.getByRole('button', { name: 'Density' }).click();

@@ -321,11 +321,6 @@
   height: 18px;
 }
 
-.mp-field {
-  display: grid;
-  gap: 0.45rem;
-}
-
 .mp-accordion {
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));
 }

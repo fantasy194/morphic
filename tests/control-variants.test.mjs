@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   Accordion,
+  Avatar,
   Button,
   Checkbox,
   GooeyTabs,
@@ -33,6 +34,22 @@ test('button recipe retains legacy options and exposes the new variants', () => 
   assert.match(button, /mp:min-h-\[52px\]/);
   assert.doesNotMatch(button, /mp:min-h-control/);
   assert.match(override, /custom/);
+});
+
+test('merging the selected type size preserves the line height of each control', () => {
+  for (const size of ['sm', 'md', 'lg']) {
+    assert.match(html(Avatar, { size, name: 'Ada' }), /mp:leading-none/);
+  }
+  for (const size of ['default', 'compact']) {
+    const button = html(Button, { size }, 'Action');
+    assert.match(button, /mp:leading-control/);
+    assert.match(html(Switch, { label: 'Enabled', size }), /mp:leading-label/);
+    const segments = html(SegmentedControl, { size, label: 'View', items: [{ value: 'a', label: 'A' }] });
+    assert.match(segments, /mp:leading-control/);
+  }
+  const overridden = html(Button, { size: 'compact', className: 'mp:leading-copy' }, 'Action');
+  assert.match(overridden, /mp:leading-copy/);
+  assert.doesNotMatch(overridden, /mp:leading-control/);
 });
 
 test('button recipe works on a Link and a native element without a material child', () => {

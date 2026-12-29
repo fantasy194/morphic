@@ -66,6 +66,20 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('the painted button fills a custom target without moving the label off center', async ({ page }) => {
+  const button = page.getByTestId('bookmark');
+  await button.evaluate((element) => {
+    element.style.height = '72px';
+    element.style.width = '220px';
+  });
+  const surface = button.locator('[data-slot="button-surface"]');
+  await expect(surface).toHaveCSS('height', '72px');
+  await expect(surface).toHaveCSS('width', '220px');
+  const { centerDifferenceX, centerDifferenceY } = await matrices(button);
+  expect(Math.abs(centerDifferenceX)).toBeLessThan(1);
+  expect(Math.abs(centerDifferenceY)).toBeLessThan(1);
+});
+
 test('changing the label grows and contracts continuously without distorting the text', async ({ page }) => {
   const button = page.getByTestId('bookmark');
   const initial = (await button.boundingBox())!;
@@ -198,6 +212,10 @@ test('fixed widths, narrow multiline labels, nested changes and disabled control
   await expect(bounded).not.toHaveAttribute('data-mp-resizing', '', { timeout: 3000 });
   expect((await bounded.boundingBox())!.width).toBeLessThanOrEqual(180);
   expect((await bounded.boundingBox())!.height).toBeGreaterThan(44);
+  await expect(bounded.locator('[data-slot="button-surface"]')).toHaveCSS(
+    'height',
+    await bounded.evaluate((element) => getComputedStyle(element).height),
+  );
   expect(
     await bounded.locator('.mp-button__content').evaluate((el) => el.scrollHeight - el.clientHeight),
   ).toBeLessThan(2);

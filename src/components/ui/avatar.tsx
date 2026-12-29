@@ -5,13 +5,13 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 
 const avatarImageVariants = cva(
-  'mp-avatar__image mp:relative mp:grid mp:box-border mp:flex-none mp:place-items-center mp:overflow-hidden mp:rounded-full mp:border mp:border-border mp:bg-secondary mp:font-sans mp:leading-none mp:font-semibold mp:text-foreground',
+  'mp-avatar__image mp:relative mp:grid mp:box-border mp:flex-none mp:place-items-center mp:overflow-hidden mp:rounded-full mp:border mp:border-border mp:bg-secondary mp:font-sans mp:font-semibold mp:text-foreground',
   {
     variants: {
       size: {
-        sm: 'mp:h-[24px] mp:w-[24px] mp:text-[10px]',
-        md: 'mp:h-[36px] mp:w-[36px] mp:text-body',
-        lg: 'mp:h-[64px] mp:w-[64px] mp:text-[24px]',
+        sm: 'mp:h-[24px] mp:w-[24px] mp:text-[10px] mp:leading-none',
+        md: 'mp:h-[36px] mp:w-[36px] mp:text-body mp:leading-none',
+        lg: 'mp:h-[64px] mp:w-[64px] mp:text-[24px] mp:leading-none',
       },
     },
   },

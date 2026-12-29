@@ -34,13 +34,14 @@ const selectionRailVariants = cva(
 );
 
 const selectionItemVariants = cva(
-  'mp:relative mp:z-1 mp:inline-grid mp:place-items-center mp:box-border mp:flex-[1_0_auto] mp:bg-transparent mp:text-inherit mp:font-control mp:leading-control mp:font-semibold mp:border-0 mp:cursor-pointer mp:select-none',
+  'mp:relative mp:z-1 mp:inline-grid mp:place-items-center mp:box-border mp:flex-[1_0_auto] mp:bg-transparent mp:text-inherit mp:font-control mp:font-semibold mp:border-0 mp:cursor-pointer mp:select-none',
   {
     variants: {
       presentation: { segment: 'mp-segment', tab: 'mp-tab' },
       size: {
-        default: 'mp:min-w-[42px] mp:min-h-control-sm mp:px-3.5 mp:py-0 mp:text-copy',
-        compact: 'mp:min-w-control-sm mp:min-h-[26px] mp:px-2.5 mp:py-0 mp:text-control-sm',
+        default: 'mp:min-w-[42px] mp:min-h-control-sm mp:px-3.5 mp:py-0 mp:text-copy mp:leading-control',
+        compact:
+          'mp:min-w-control-sm mp:min-h-[26px] mp:px-2.5 mp:py-0 mp:text-control-sm mp:leading-control',
       },
     },
     compoundVariants: [{ presentation: 'tab', class: 'mp:min-h-[42px]' }],

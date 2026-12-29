@@ -50,7 +50,7 @@ function subscribeMagneticPointer(listener: MagneticPointer): () => void {
  * of the element. Standalone elements supply their own semantics and behavior.
  */
 export const buttonVariants = cva(
-  'mp-button mp:relative mp:isolate mp:box-border mp:inline-flex mp:items-center mp:justify-center mp:gap-2 mp:border mp:border-solid mp:cursor-pointer mp:text-control mp:font-emphasis mp:leading-control mp:text-center mp:no-underline mp:font-control',
+  'mp-button mp:relative mp:isolate mp:box-border mp:gap-2 mp:border mp:border-solid mp:cursor-pointer mp:font-emphasis mp:text-center mp:no-underline mp:font-control',
   {
     variants: {
       variant: {
@@ -61,11 +61,16 @@ export const buttonVariants = cva(
         destructive: 'mp-button--destructive mp:text-destructive',
       },
       size: {
-        default: 'mp:min-h-control',
-        compact: 'mp-button--compact mp:min-h-control-sm mp:text-control-sm',
+        default: 'mp:min-h-control mp:text-control mp:leading-control',
+        compact: 'mp-button--compact mp:min-h-control-sm mp:text-control-sm mp:leading-control',
       },
       icon: { true: 'mp-icon-button mp:p-0', false: '' },
-      material: { true: '', false: '' },
+      // The layers share a grid cell and center their own contents. Centering
+      // the layers themselves leaves tall or wrapped targets partly unpainted.
+      material: {
+        true: 'mp:inline-grid mp:items-stretch mp:grid-cols-[minmax(0,1fr)] mp:grid-rows-[minmax(0,1fr)]',
+        false: 'mp:inline-flex mp:items-center mp:justify-center',
+      },
     },
     compoundVariants: [
       { variant: 'primary', material: false, class: 'mp:bg-primary mp:border-transparent' },
@@ -255,7 +260,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       }
       className={cn(
         buttonVariants({ variant, size, icon: iconLabel != null, material: true }),
-        'mp:inline-grid mp:grid-cols-[minmax(0,1fr)] mp:grid-rows-[minmax(0,1fr)] mp:p-0 mp:border-0 mp:bg-transparent',
+        'mp:p-0 mp:border-0 mp:bg-transparent',
         magnetic && 'mp-button--magnetic',
         className,
       )}
