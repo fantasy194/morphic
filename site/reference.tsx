@@ -403,6 +403,15 @@ export function Components({ current }: { current: Entry }) {
               label={t('Slow motion', '慢放')}
             />
           )}
+          <Link
+            variant="plain"
+            className="open-studio site:text-label site:font-semibold"
+            href={'#/showcase/studio/' + current.name}
+            aria-label={t('Open in studio', '在工作台中打开')}
+            startIcon={<Icon name="sliders-horizontal" size={15} />}
+          >
+            <span>{t('Open in studio', '在工作台中打开')}</span>
+          </Link>
           <Button
             variant="ghost"
             size="compact"

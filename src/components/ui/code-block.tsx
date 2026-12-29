@@ -11,13 +11,15 @@ import { TextTransition } from './text-transition.js';
 export interface CopyButtonProps {
   /** The exact string to place on the clipboard. */
   text: string;
+  /** Override the code-selection hint when copying a URL or another value. */
+  errorLabel?: string;
   children?: React.ReactNode;
   className?: string;
   language?: 'en' | 'zh';
 }
 
 /** Copy a string and report whether clipboard access succeeded. */
-export function CopyButton({ text, children, className, language = 'en' }: CopyButtonProps) {
+export function CopyButton({ text, children, className, language = 'en', errorLabel }: CopyButtonProps) {
   const [status, setStatus] = React.useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
   const mounted = React.useRef(true);
   const request = React.useRef(0);
@@ -72,9 +74,7 @@ export function CopyButton({ text, children, className, language = 'en' }: CopyB
           ? '已复制'
           : 'Copied'
         : status === 'error'
-          ? zh
-            ? '请选择代码复制'
-            : 'Select code to copy'
+          ? (errorLabel ?? (zh ? '请选择代码复制' : 'Select code to copy'))
           : (children ?? (zh ? '复制' : 'Copy'));
   return (
     <Button

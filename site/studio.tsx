@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react';
 import {
   Button,
   CodeBlock,
+  CopyButton,
   Icon,
   Link,
   MorphicProvider,
@@ -32,11 +33,50 @@ const initial = {
   curve: 3.5,
 };
 
-export default function Studio() {
+// Only include catalog identifiers and presentation options. Drafts, input
+// values, location.search and local browser preferences are never serialized.
+function readPreset(value: string) {
+  const [name, query] = value.split('?', 2);
+  const params = new URLSearchParams(query);
+  const palette = palettes.find(([id]) => id === params.get('palette'))?.[0] ?? initial.palette;
+  const mode = params.get('mode');
+  const curve = Number(params.get('curve'));
+  return {
+    sample: components.some((item) => item.examples.some((example) => example.name === name))
+      ? name
+      : 'Playlist',
+    settings: {
+      palette,
+      mode: mode === 'dark' || mode === 'system' ? mode : initial.mode,
+      compact: params.get('density') === 'compact',
+      reduce: params.get('motion') === 'reduce',
+      curve: curve >= 2 && curve <= 5 ? Math.round(curve * 10) / 10 : initial.curve,
+    },
+  };
+}
+
+function previewLink(sample: string, options: typeof initial) {
+  const params = new URLSearchParams();
+  if (options.palette !== initial.palette) params.set('palette', options.palette);
+  if (options.mode !== initial.mode) params.set('mode', options.mode);
+  if (options.compact) params.set('density', 'compact');
+  if (options.reduce) params.set('motion', 'reduce');
+  if (options.curve !== initial.curve) params.set('curve', String(options.curve));
+  return (
+    location.origin +
+    location.pathname +
+    '#/showcase/studio/' +
+    sample +
+    (params.size ? '?' + params.toString() : '')
+  );
+}
+
+export default function Studio({ preset = '' }: { preset?: string | undefined }) {
   const t = useText();
   const locale = useLocale();
-  const [settings, setSettings] = useState(initial);
-  const [sample, setSample] = useState('Playlist');
+  const [start] = useState(() => readPreset(preset));
+  const [settings, setSettings] = useState<typeof initial>(start.settings);
+  const [sample, setSample] = useState(start.sample);
   const [version, setVersion] = useState(0);
   const [file, setFile] = useState('scope');
   const { palette, mode, compact, reduce, curve } = settings;
@@ -90,9 +130,18 @@ export default function Studio() {
             )}
           </p>
         </div>
-        <Link variant="plain" href="#/showcase" endIcon={<Icon name="arrow-right" size={16} />}>
-          {t('Playlist explorer', '切换歌单')}
-        </Link>
+        <div className="site:flex site:flex-wrap site:items-center site:gap-3">
+          <CopyButton
+            text={previewLink(sample, settings)}
+            language={locale}
+            errorLabel={t('Could not copy link', '链接复制失败')}
+          >
+            {t('Copy preview link', '复制预览链接')}
+          </CopyButton>
+          <Link variant="plain" href="#/showcase" endIcon={<Icon name="arrow-right" size={16} />}>
+            {t('Playlist explorer', '切换歌单')}
+          </Link>
+        </div>
       </header>
       <div className="studio-workbench site:grid site:min-w-0 site:gap-5">
         <MorphicProvider

@@ -216,7 +216,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               setReduce={updateReduce}
             />
           )}
-          {page === 'showcase' && (studio ? <Studio /> : <Showcase />)}
+          {page === 'showcase' && (studio ? <Studio key={exampleKey} preset={exampleKey} /> : <Showcase />)}
         </Suspense>
       </main>
       <footer className="shell foot site:mx-auto site:flex site:items-center site:flex-wrap">
