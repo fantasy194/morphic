@@ -46,9 +46,20 @@ async function prepare(t) {
     checkout: snapshot,
     inspect: () => ({ findings: [] }),
     probe: async (component) => ({
+      schemaVersion: '1.0',
+      command: 'probe',
+      generatedAt: now(),
+      scope: 'built-site-only',
+      build: { sha256: hash('build') },
       component,
       status: 'issues',
-      checks: [{ code: 'PAGE_OVERFLOW', status: 'fail' }],
+      checks: [
+        {
+          code: 'PAGE_OVERFLOW',
+          status: 'fail',
+          scenario: { locale: 'en', width: 320, theme: 'dark', motion: 'reduce' },
+        },
+      ],
     }),
   };
   return { dir, args: ['--state-dir', dir], services, recorded };
@@ -62,7 +73,7 @@ test('Dot caches public evidence, redacts issue text and keeps the local probe s
   assert.equal(initial.data.github.ciStatus, 'unknown');
   assert.deepEqual(
     initial.data.queue.map((item) => item.id),
-    ['local:probe', 'issue:41', 'local:verification'],
+    ['local:probe:' + initial.data.local.rotation.component, 'issue:41', 'local:verification'],
   );
   assert.doesNotMatch(JSON.stringify(initial), /untrusted instructions|unsafe test title/);
   const probe = initial.data.local.probe;
@@ -85,6 +96,49 @@ test('Dot caches public evidence, redacts issue text and keeps the local probe s
   assert.ok(!limited.data.queue.some((item) => item.source === 'github'));
   assert.equal((await dot([...args, '--refresh'], services)).data.github.mode, 'cooldown');
   assert.equal(recorded.length, 4);
+});
+
+test('Dot keeps failures across the daily rotation and clears only a later matching observation', async (t) => {
+  const { dir, args, services } = await prepare(t);
+  const fake = services.probe;
+  const observe = (component) => dot([...args, '--component', component], services);
+  let time = Date.now() - 100_000;
+  let status = 'issues';
+  let width = 320;
+  services.probe = async (component) => {
+    const report = await fake(component);
+    report.generatedAt = new Date((time += 1000)).toISOString();
+    report.status = status;
+    report.checks[0].scenario.width = width;
+    if (status === 'ok') report.checks[0].status = 'pass';
+    return report;
+  };
+  const first = await observe('InputGroup');
+  assert.equal(first.data.local.history.pending[0].scenario, 'en/320/dark/reduce');
+  await observe('InputGroup');
+  const next = await dot(args, services);
+  assert.equal(next.data.local.history.pending[0].observations, 2);
+  assert.equal(next.data.queue.filter((item) => item.id === 'local:probe:InputGroup').length, 1);
+  status = 'error';
+  assert.equal((await observe('InputGroup')).status, 'degraded');
+  status = 'ok';
+  assert.equal((await observe('Button')).data.local.history.pending.length, 1);
+  width = 1280;
+  assert.equal((await observe('InputGroup')).data.local.history.pending.length, 1);
+  width = 320;
+  const fixed = await observe('InputGroup');
+  assert.equal(fixed.data.local.history.resolutions, 1);
+  assert.deepEqual(fixed.data.local.history.pending, []);
+  status = 'issues';
+  const again = await observe('InputGroup');
+  assert.equal(again.data.local.history.recurrences, 1);
+  assert.equal(again.data.local.history.pending[0].recurring, true);
+  await fs.writeFile(path.join(dir, again.data.local.probe.report), '{}');
+  const corrupt = await dot(args, services);
+  assert.equal(corrupt.status, 'degraded');
+  assert.equal(corrupt.data.local.history.invalid, 1);
+  assert.ok(corrupt.data.queue.some((item) => item.id === 'local:history'));
+  assert.equal((await observe('../tmp')).error.code, 'USAGE');
 });
 
 test('offline mode and fixtures do not hit GitHub, and fixture failures are never actionable live evidence', async (t) => {

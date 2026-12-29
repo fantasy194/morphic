@@ -1,10 +1,10 @@
-import { mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from './index.mjs';
-import { selectFamily } from './rotation.mjs';
-import { ROOT, RsiError, atomicJson, now, readJson, requireCondition, stateDirectory } from './storage.mjs';
+import { selectFamily, validComponent } from './rotation.mjs';
+import { probeHistory, saveProbe } from './history.mjs';
+import { ROOT, RsiError, now, readJson, requireCondition, stateDirectory } from './storage.mjs';
 import { checkout, verificationStatus } from './verify.mjs';
 
 const CACHE_MS = 15 * 60_000;
@@ -14,17 +14,22 @@ const priority = { high: 0, medium: 1, low: 2 };
 function parseArgs(args) {
   const flags = new Set();
   let dir;
+  let component;
   for (let i = 0; i < args.length; i++) {
     const key = args[i];
     requireCondition(
-      !flags.has(key) && ['--offline', '--refresh', '--probe', '--state-dir'].includes(key),
+      !flags.has(key) && ['--offline', '--refresh', '--probe', '--component', '--state-dir'].includes(key),
       'USAGE',
-      'Use --offline or --refresh, optionally --probe and --state-dir',
+      'Use --offline or --refresh, optionally --probe, --component and --state-dir',
     );
     if (key === '--state-dir') {
       const name = args[++i];
       requireCondition(name && !name.startsWith('--'), 'USAGE', 'Missing --state-dir value');
       dir = stateDirectory(name);
+    }
+    if (key === '--component') {
+      component = args[++i];
+      requireCondition(validComponent(component), 'USAGE', 'Expected a catalog identifier');
     }
     flags.add(key);
   }
@@ -33,7 +38,8 @@ function parseArgs(args) {
     dir: dir ?? stateDirectory(),
     offline: flags.has('--offline'),
     refresh: flags.has('--refresh'),
-    probe: flags.has('--probe'),
+    component,
+    probe: flags.has('--probe') || Boolean(component),
   };
 }
 
@@ -152,19 +158,18 @@ async function localSignals(options, services) {
     add('architecture', 'check_source_and_dev_dependencies');
   }
   const catalog = await readJson(path.join(ROOT, 'site', 'catalog.json'));
-  const component = selectFamily(
+  const scheduled = selectFamily(
     catalog.filter((item) => !item.family).map((item) => item.component ?? item.name),
   );
-  summary.rotation = { component, route: '#/components/' + component };
+  summary.rotation = { component: scheduled, route: '#/components/' + scheduled };
   if (options.probe) {
+    const component = options.component ?? scheduled;
     const report = await (services.probe || probeFamily)(component);
-    const file = 'probe-' + randomUUID() + '.json';
-    await mkdir(path.join(options.dir, 'probes'), { recursive: true });
-    await atomicJson(path.join(options.dir, 'probes', file), report);
+    const file = await saveProbe(options.dir, report);
     summary.probe = {
       scope: 'built-site-only',
       component,
-      report: 'probes/' + file,
+      report: file,
       status: report.status,
       build: report.build,
       checks: report.checks.length,
@@ -173,8 +178,17 @@ async function localSignals(options, services) {
       ],
       errorCode: report.error?.code,
     };
-    if (report.status === 'issues') add('probe', 'reproduce_built_site_finding', 'high');
-    else if (report.status !== 'ok') add('probe', 'check_build_and_browser');
+    if (report.status === 'error') add('probe', 'check_build_and_browser');
+  }
+  try {
+    summary.history = await probeHistory(options.dir);
+    if (summary.history.invalid) add('history', 'inspect_probe_history', 'high');
+    for (const component of new Set(summary.history.pending.map((finding) => finding.component))) {
+      add('probe:' + component, 'reproduce_built_site_finding', 'high');
+    }
+  } catch {
+    summary.history = { status: 'unavailable' };
+    add('history', 'inspect_probe_history', 'high');
   }
   return { summary, queue };
 }
@@ -202,6 +216,8 @@ export async function dot(args, services = {}) {
       !github.summary.available ||
       local.summary.architecture.status === 'unavailable' ||
       local.summary.verification.status === 'unavailable' ||
+      local.summary.history.status === 'unavailable' ||
+      local.summary.history.invalid > 0 ||
       local.summary.probe?.status === 'error';
     return {
       ...base,

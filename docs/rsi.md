@@ -9,7 +9,8 @@
 | 一次发现 | `node scripts/rsi/dot.mjs` | 读取 GitHub、代码结构、当前工作区和最近验证，按优先级生成 `data.queue` |
 | 完全离线 | `npm run --silent rsi:dot -- --offline` | 不请求 GitHub，标明缓存状态 |
 | 轮转巡检 | `npm run --silent rsi:dot -- --probe` | 加测当天组件，报告写入 `.local/rsi/probes/` |
-| 指定组件 | `npm run --silent rsi:probe -- --component InputGroup` | 只测已构建的网页，输出完整 JSON |
+| 复测并跟踪 | `npm run --silent rsi:dot -- --offline --component InputGroup` | 只测指定组件，记录所用构建和问题历史，不改变轮转顺序 |
+| 单独诊断 | `npm run --silent rsi:probe -- --component InputGroup` | 只测已构建的网页，输出完整 JSON，不写入跟踪历史 |
 | 本地验证 | `npm run --silent rsi:verify` | 运行 `npm test` 和 `npm run typecheck`，成功后提供可核实的 `verificationId` |
 | 分发验证 | `npm run --silent rsi:verify -- --distribution` | 再运行 tarball 和真实 shadcn 安装测试，需要 npm 网络和 Chromium |
 | 流程自测 | `npm run test:rsi` | 离线复现故障、恢复、证据失效及审批边界 |
@@ -23,6 +24,14 @@
 优先处理可复现的 main 失败、影响主要路径的回归或无障碍问题。其次处理当前工作区的依赖越层、组件示例缺失、硬编码颜色和验证缺口。无明确回归时按规范化的组件路由名排序，以 UTC 日期轮转，单次探查一个入口。目录稳定时，每轮覆盖全部组件。每次只为有证据的问题提出一项可比较的修改。
 
 `probe` 给 `site-dist/` 生成 SHA-256 指纹，在随机本地端口提供不可变快照。用 Chromium 运行 8 组两两覆盖场景，检查中英文、320 和 1280 像素、明暗主题、动效偏好、标题、示例、横向溢出、脚本错误、外部请求与 axe 严重问题。结果仅适用于该构建。源码变化后先重新构建，再用同一组件和场景复测。键盘、输入法、焦点回归、视觉连续性仍需针对性交互测试。
+
+### 跟踪失败与复发
+
+每次发现都会从本地巡检报告重建 `data.local.history`。同一组件、检查项、语言、屏幕宽度、主题和动效偏好下的重复失败归为一条 `pending`，保留初次及最近出现时间、观察次数、最近失败的构建指纹和报告路径。换日后继续显示 `local:probe:<组件>`，即使本轮只读取缓存。用 `--component` 定向复测即可，无需等待再次轮到该组件。
+
+只有时间更晚、组件与场景一致的成功检查才能移除对应待办。浏览器启动失败、场景缺失或其他组件通过都不会清除它。同一问题再次出现时标记 `recurring`。历史中的 `resolutions` 和 `recurrences` 统计检查结果的变化，不能据此推断发布或根因。报告保留在 `probes/`，新版文件名包含内容指纹。检测到损坏时报告降级并要求核查历史。早期使用 UUID 命名的报告仍能读取，无法进行同样的内容核对。
+
+对复现的问题，先检查同一构建和具体场景的证据，再到 GitHub 核对是否已有 issue。经授权后可使用 [改进记录模板](../.github/ISSUE_TEMPLATE/morphic-rsi.yml) 提供最小复现、期望结果与影响范围。禁止上传整个本地状态目录或直接公开日志。下一次成功发现会按 issue 编号跟踪，后续进入提案和评审阶段。
 
 | 阶段 | 交付与退出条件 | 谁做决定 |
 | --- | --- | --- |
