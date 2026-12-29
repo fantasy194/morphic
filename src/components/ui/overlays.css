@@ -116,6 +116,14 @@
   border-color: transparent;
 }
 
+.mp-popover-trigger[data-mp-square] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-height: 0;
+  padding: 0;
+}
+
 .mp-popover-trigger[data-mp-popover-painted] {
   background: var(--mp-floating);
 }

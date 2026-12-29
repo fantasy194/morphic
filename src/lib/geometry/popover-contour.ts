@@ -10,6 +10,68 @@ export interface ContourBox {
   exponent: number;
 }
 
+type Side = 'top' | 'bottom' | 'left' | 'right';
+
+// Draw every join with the trigger above the sheet. Only the outline and
+// its cutout use these axes. The panel, content and hit targets stay upright.
+function abovePanel(box: ContourBox, side: Side): ContourBox {
+  if (side === 'bottom') return box;
+  if (side === 'top') return { ...box, y: -box.y - box.height };
+  return {
+    x: box.y,
+    y: side === 'left' ? -box.x - box.width : box.x,
+    width: box.height,
+    height: box.width,
+    rx: box.ry,
+    ry: box.rx,
+    exponent: box.exponent,
+  };
+}
+
+const toScreen = {
+  bottom: undefined,
+  top: 'scale(1 -1)',
+  right: 'matrix(0 1 1 0 0 0)',
+  left: 'matrix(0 1 -1 0 0 0)',
+};
+
+/** Interpolate from the adjoining edge in the resolved placement, in popup coordinates. */
+export function popoverFrame(
+  anchor: ContourBox,
+  target: ContourBox,
+  side: Side,
+  progress: number,
+  detached: boolean,
+) {
+  const dx = side === 'left' ? -anchor.width : side === 'right' ? anchor.width : 0;
+  const dy = side === 'top' ? -anchor.height : side === 'bottom' ? anchor.height : 0;
+  const surface = {
+    ...target,
+    x: (anchor.x + dx) * (1 - progress) + target.x * progress,
+    y: (anchor.y + dy) * (1 - progress) + target.y * progress,
+    width: anchor.width + (target.width - anchor.width) * progress,
+    height: anchor.height + (target.height - anchor.height) * progress,
+  };
+  const trigger = abovePanel(anchor, side);
+  const panel = abovePanel(surface, side);
+  const separation = panel.y - trigger.y - trigger.height;
+  const overlap = Math.min(trigger.x + trigger.width, panel.x + panel.width) - Math.max(trigger.x, panel.x);
+  // The positioner snaps to device pixels. A requested gap, however small,
+  // must still produce two independent perimeters.
+  const joined = !detached && Math.abs(separation) <= 0.8 && overlap > 1;
+  const x = Math.min(trigger.x, panel.x) - 4;
+  const y = Math.min(trigger.y, panel.y) - 4;
+  const right = Math.max(trigger.x + trigger.width, panel.x + panel.width) + 4;
+  const bottom = Math.max(trigger.y + trigger.height, panel.y + panel.height) + 4;
+  const triggerPath = popoverBoxPath(trigger);
+  return {
+    surface,
+    transform: toScreen[side],
+    path: joined ? joinedPopoverPath(trigger, panel) : `${triggerPath} ${popoverBoxPath(panel)}`,
+    cutout: `M ${x} ${y} H ${right} V ${bottom} H ${x} Z ${triggerPath}`,
+  };
+}
+
 const fmt = (value: number) => String(Number(value.toFixed(3)));
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

@@ -6,6 +6,11 @@
 - The public tag remains the baseline. New behavior is available from this checkout, its local tarball and generated `r/` files. Keep the next public version, Git tag, CDN assets and site publication as an explicit release decision.
 - Run the [architecture checks](architecture.md) and [local RSI checks](rsi.md). Compare fresh evidence before accepting an improvement. Never promote a fixture, generated title or local approval record to a remote authorization.
 
+## v0.11.0
+
+- In `#/components/MorphingPopover/side`, open search toward each side. Compare the joined edge against the 8px gap and resize the window during use. Preserve the panel's resolved physical side in both the growing surface and its outline.
+- Check a wide, filled `Input density="compact" type="search" clearable` at 175% scale. The clear button, icon and trailing disk share hover and press feedback. Keep the native editor stationary, return focus after clearing, and skip scaling with reduced motion.
+
 ## v0.10.1
 
 - Compare the running preview and source on `#/components/FieldLabel`. Clicking the required label focuses the project input. Tab and Space toggle the feature checkboxes independently. Reset restores the default feature.

@@ -4,6 +4,10 @@
 
 .mp-liquid-field__control {
   min-height: min(44px, var(--mp-input-size));
+  --mp-liquid-hover-x: calc(1 + 0.008 * var(--mp-liquid-feedback));
+  --mp-liquid-hover-y: calc(1 + 0.012 * var(--mp-liquid-feedback));
+  --mp-liquid-scale-x: 1;
+  --mp-liquid-scale-y: 1;
 }
 
 /* A stand-alone input has the same shared curvature as the liquid field,
@@ -29,7 +33,12 @@
   fill: var(--mp-surface);
   overflow: visible;
   pointer-events: none;
-  transform: scaleX(var(--mp-liquid-mirror, 1));
+  scale: var(--mp-liquid-mirror, 1) 1;
+}
+
+.mp-liquid-field__material,
+.mp-liquid-field__actions {
+  transform: scale(var(--mp-liquid-scale-x), var(--mp-liquid-scale-y));
   transform-origin: center;
   transition: transform var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out);
 }
@@ -46,10 +55,9 @@
       [data-mp-loading],
       [data-filter-connected]
     )
-    .mp-liquid-field__control:hover
-    .mp-liquid-field__material {
-    transform: scaleX(var(--mp-liquid-mirror, 1))
-      scale(calc(1 + 0.008 * var(--mp-liquid-feedback)), calc(1 + 0.012 * var(--mp-liquid-feedback)));
+    .mp-liquid-field__control:hover {
+    --mp-liquid-scale-x: var(--mp-liquid-hover-x);
+    --mp-liquid-scale-y: var(--mp-liquid-hover-y);
   }
 }
 
@@ -60,13 +68,15 @@
     [data-mp-loading],
     [data-filter-connected]
   )
-  .mp-liquid-field__control:active
-  .mp-liquid-field__material {
-  transform: scaleX(var(--mp-liquid-mirror, 1))
-    scale(calc(1 - 0.012 * var(--mp-liquid-feedback)), calc(1 - 0.025 * var(--mp-liquid-feedback)));
+  .mp-liquid-field__control:active {
+  --mp-liquid-scale-x: calc(1 - 0.012 * var(--mp-liquid-feedback));
+  --mp-liquid-scale-y: calc(1 - 0.025 * var(--mp-liquid-feedback));
+  --mp-liquid-hold-x: calc(var(--mp-liquid-hover-x) / var(--mp-liquid-scale-x));
+  --mp-liquid-hold-y: calc(var(--mp-liquid-hover-y) / var(--mp-liquid-scale-y));
 }
 
-.mp-liquid-field:is([data-mp-reduced-motion], [data-filter-connected]) .mp-liquid-field__material {
+.mp-liquid-field:is([data-mp-reduced-motion], [data-filter-connected])
+  :is(.mp-liquid-field__material, .mp-liquid-field__actions) {
   transition: none;
 }
 
@@ -153,6 +163,7 @@
   box-sizing: border-box;
   width: 100%;
   pointer-events: none;
+  container-type: inline-size;
 }
 
 .mp-liquid-field__actions > .mp-liquid-field__action {
@@ -161,6 +172,30 @@
 
 .mp-liquid-field__actions > .mp-liquid-field__action:disabled {
   pointer-events: none;
+}
+
+/* Keep the original press point clickable as the button contracts inward.
+   Counter-scale only the transparent hit area around the row's midpoint,
+   in sync with the material, so it never jumps beyond the hovered edge. */
+.mp-liquid-field:not([data-stacked], [data-mp-reduced-motion])
+  .mp-liquid-field__actions
+  :is(.mp-liquid-field__action, .mp-popover-trigger):active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: calc(50% + (50% - 50cqi) * var(--mp-liquid-mirror, 1)) center;
+  pointer-events: auto;
+  animation: mp-liquid-hold var(--mp-feedback-duration, 200ms) var(--mp-feedback-ease, ease-out) both;
+}
+
+@keyframes mp-liquid-hold {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(var(--mp-liquid-hold-x, 1), var(--mp-liquid-hold-y, 1));
+  }
 }
 
 /* Narrow controls keep the text field and each action usable. */
@@ -177,6 +212,7 @@
   justify-content: flex-end;
   min-width: 0;
   padding: 0 4px 4px;
+  transform: none;
 }
 
 .mp-liquid-field[data-stacked] .mp-liquid-field__actions > .mp-liquid-field__action,
@@ -246,6 +282,12 @@
 .mp-liquid-field__action > span {
   display: inline-grid;
   place-items: center;
+}
+
+/* The button owns the gesture even when its glyph moves during feedback. */
+.mp-liquid-field__action > *,
+.mp-fluid-search__filter .mp-popover-trigger > * {
+  pointer-events: none;
 }
 
 .mp-liquid-field__action svg,

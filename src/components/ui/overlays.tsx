@@ -11,7 +11,7 @@ import { usePortalSettings } from '../../hooks/portal-settings.js';
 import { useIntrinsicHeight } from '../../motion/height-spring.js';
 import { useSheetWidth } from '../../hooks/sheet-width.js';
 import { Menu as MorphicMenu, type MenuItem, type MenuProps } from './menu.js';
-import { joinedPopoverPath, popoverBoxPath, type ContourBox } from '../../lib/geometry/popover-contour.js';
+import { popoverFrame, type ContourBox } from '../../lib/geometry/popover-contour.js';
 import { cn } from '../../lib/utils.js';
 
 /** A menu action. The label is always exposed to assistive technology. */
@@ -27,6 +27,7 @@ export function LiquidMenu(props: LiquidMenuProps) {
 }
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+const popoverPadding = 8;
 
 function useControllableOpen(
   open: boolean | undefined,
@@ -81,10 +82,12 @@ export interface MorphingPopoverProps {
   trigger: React.ReactNode;
   /** Accessible name for an icon-only trigger. */
   triggerLabel?: string;
-  /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
+  /** Square icon trigger size in CSS pixels (minimum 24). Omit for a content-sized button. */
+  triggerSize?: number;
+  /** Align along the trigger. On the left and right, start is the top and end is the bottom. */
   align?: 'start' | 'center' | 'end';
-  /** Preferred side. The panel flips when the viewport runs out of space. */
-  side?: 'top' | 'bottom';
+  /** Preferred physical side. A side panel can flip to the opposite edge to stay on screen. */
+  side?: 'top' | 'bottom' | 'left' | 'right';
   /** Gap in CSS pixels. Zero joins the panel to its trigger. A positive gap detaches it. */
   gap?: number;
   /** Preferred panel width in CSS pixels, the trigger's width, or the content's natural width. */
@@ -103,19 +106,16 @@ export interface MorphingPopoverProps {
 }
 
 interface PopoverAnchorBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  popupWidth: number;
-  popupHeight: number;
-  side: string;
-  triggerRx: number;
-  triggerRy: number;
-  triggerExponent: number;
-  panelRx: number;
-  panelRy: number;
-  panelExponent: number;
+  trigger: ContourBox;
+  panel: ContourBox;
+  side: NonNullable<MorphingPopoverProps['side']>;
+}
+
+function sameContourBox(a: ContourBox, b: ContourBox) {
+  return (
+    (['x', 'y', 'width', 'height'] as const).every((key) => Math.abs(a[key] - b[key]) < 0.25) &&
+    (['rx', 'ry', 'exponent'] as const).every((key) => Math.abs(a[key] - b[key]) < 0.001)
+  );
 }
 
 function measuredCorner(element: HTMLElement, width: number, height: number) {
@@ -138,6 +138,7 @@ function measuredCorner(element: HTMLElement, width: number, height: number) {
 export function MorphingPopover({
   trigger,
   triggerLabel,
+  triggerSize,
   align = 'end',
   side = 'bottom',
   gap = 0,
@@ -155,12 +156,15 @@ export function MorphingPopover({
   const [isOpen, changeOpen] = useControllableOpen(open, defaultOpen, onOpenChange);
   const { reducedMotion, superellipse } = useMotion();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const popupRef = React.useRef<HTMLDivElement>(null);
+  const [popupElement, setPopupElement] = React.useState<HTMLDivElement | null>(null);
   const surfaceRef = React.useRef<HTMLSpanElement>(null);
   const clipId = 'mp-popover-clip-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const portalSettings = usePortalSettings(triggerRef, isOpen);
   const { width: sheetWidth, prepare } = useSheetWidth(triggerRef, isOpen && width === 'trigger');
   const offset = Number.isFinite(gap) ? Math.max(0, gap) : 0;
+  const horizontal = side === 'left' || side === 'right';
+  const iconSize =
+    triggerSize && triggerSize > 0 && Number.isFinite(triggerSize) ? Math.max(24, triggerSize) : undefined;
   const viewportWidth = 'min(calc(100vw - 24px), var(--available-width, 100vw))';
   const panelWidth =
     width === 'content'
@@ -175,6 +179,7 @@ export function MorphingPopover({
       ? 'min(' + minWidth + 'px, ' + viewportWidth + ')'
       : undefined;
   const [anchorBox, setAnchorBox] = React.useState<PopoverAnchorBox | null>(null);
+  const [preferVertical, setPreferVertical] = React.useState(false);
   const [visibleFocus, setVisibleFocus] = React.useState(false);
   // If a keyboard user enters the popup during its opening, make the whole
   // surface visible immediately so focus is never shown over empty space.
@@ -185,49 +190,64 @@ export function MorphingPopover({
     if (!isOpen) setVisibleFocus(false);
   }, [isOpen]);
   React.useEffect(() => {
-    if (!isOpen && progress === 0) setAnchorBox(null);
+    if (!isOpen && progress === 0) {
+      setAnchorBox(null);
+      setPreferVertical(false);
+    }
   }, [isOpen, progress]);
 
   useClientLayoutEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !popupElement) return;
+    const positioner = popupElement.closest<HTMLElement>('.mp-overlay-positioner');
     let frame = 0;
     const measure = () => {
       frame = 0;
       const triggerElement = triggerRef.current;
-      const popupElement = popupRef.current;
-      if (!triggerElement || !popupElement) return;
+      const surface = surfaceRef.current;
+      if (!triggerElement || !surface) return;
       const triggerRect = triggerElement.getBoundingClientRect();
+      if (!triggerRect.width || !triggerRect.height) return;
+      // Keep sidebar panels lateral when they can still fit a heading and
+      // close button. Check the viewport, never the panel width we constrain.
+      if (horizontal) {
+        const viewport = triggerElement.ownerDocument.documentElement;
+        const clearance = offset + popoverPadding;
+        setPreferVertical(
+          Math.max(triggerRect.left, viewport.clientWidth - triggerRect.right) - clearance < 128 &&
+            Math.max(triggerRect.top, viewport.clientHeight - triggerRect.bottom) - clearance >= 96,
+        );
+      }
+      // Base UI mounts the positioner hidden at (0, 0). Using that origin
+      // would add the final offset twice on the first visible frame.
+      if (positioner?.style.opacity === '0') return;
       const popupRect = popupElement.getBoundingClientRect();
-      if (!triggerRect.width || !triggerRect.height || !popupRect.width || !popupRect.height) return;
-      const side = popupElement.dataset.side;
-      const triggerCorner = measuredCorner(triggerElement, triggerRect.width, triggerRect.height);
-      const panelCorner = surfaceRef.current
-        ? measuredCorner(surfaceRef.current, popupRect.width, popupRect.height)
-        : { rx: 0, ry: 0, exponent: 2 };
-      const next = {
-        x: triggerRect.left - popupRect.left,
-        y: triggerRect.top - popupRect.top,
-        width: triggerRect.width,
-        height: triggerRect.height,
-        popupWidth: popupRect.width,
-        popupHeight: popupRect.height,
-        side: side ?? 'bottom',
-        triggerRx: triggerCorner.rx,
-        triggerRy: triggerCorner.ry,
-        triggerExponent: triggerCorner.exponent,
-        panelRx: panelCorner.rx,
-        panelRy: panelCorner.ry,
-        panelExponent: panelCorner.exponent,
+      if (!popupRect.width || !popupRect.height) return;
+      const placement = popupElement.dataset.side;
+      const next: PopoverAnchorBox = {
+        side:
+          placement === 'top' || placement === 'bottom' || placement === 'left' || placement === 'right'
+            ? placement
+            : side,
+        trigger: {
+          x: triggerRect.left - popupRect.left,
+          y: triggerRect.top - popupRect.top,
+          width: triggerRect.width,
+          height: triggerRect.height,
+          ...measuredCorner(triggerElement, triggerRect.width, triggerRect.height),
+        },
+        panel: {
+          x: 0,
+          y: 0,
+          width: popupRect.width,
+          height: popupRect.height,
+          ...measuredCorner(surface, popupRect.width, popupRect.height),
+        },
       };
       setAnchorBox((previous) =>
         previous &&
         previous.side === next.side &&
-        (['x', 'y', 'width', 'height', 'popupWidth', 'popupHeight'] as const).every(
-          (key) => Math.abs(previous[key] - next[key]) < 0.25,
-        ) &&
-        (['triggerRx', 'triggerRy', 'triggerExponent', 'panelRx', 'panelRy', 'panelExponent'] as const).every(
-          (key) => Math.abs(previous[key] - next[key]) < 0.001,
-        )
+        sameContourBox(previous.trigger, next.trigger) &&
+        sameContourBox(previous.panel, next.panel)
           ? previous
           : next,
       );
@@ -242,17 +262,28 @@ export function MorphingPopover({
     scheduleMeasure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleMeasure);
     if (triggerRef.current) observer?.observe(triggerRef.current);
-    if (popupRef.current) observer?.observe(popupRef.current);
+    observer?.observe(popupElement);
+    // A layout shift can change the positioner's placement without resizing
+    // either element. Observe its coordinates, never our animated SVG.
+    const placement = typeof MutationObserver === 'undefined' ? null : new MutationObserver(scheduleMeasure);
+    if (positioner)
+      placement?.observe(positioner, {
+        attributes: true,
+        attributeFilter: ['style', 'data-side', 'data-align'],
+      });
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('scroll', scheduleMeasure, true);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       observer?.disconnect();
+      placement?.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
   }, [
     isOpen,
+    popupElement,
+    horizontal,
     align,
     side,
     offset,
@@ -267,56 +298,20 @@ export function MorphingPopover({
     classNames?.popup,
   ]);
 
-  const surfaceTop = anchorBox
-    ? (anchorBox.side === 'top' ? anchorBox.y - anchorBox.height : anchorBox.y + anchorBox.height) * (1 - p)
-    : 0;
-  const surfaceStyle: React.CSSProperties = anchorBox
-    ? {
-        left: anchorBox.x * (1 - p),
-        top: surfaceTop,
-        width: anchorBox.width + (anchorBox.popupWidth - anchorBox.width) * p,
-        // Track the frame's actual height, even before ResizeObserver reports it.
-        height: p === 1 ? '100%' : 'calc(' + p * 100 + '% + ' + (1 - p) * anchorBox.height + 'px)',
-      }
-    : { visibility: reducedMotion || p >= 1 ? 'visible' : 'hidden' };
+  const contour = anchorBox
+    ? popoverFrame(anchorBox.trigger, anchorBox.panel, anchorBox.side, p, offset > 0)
+    : null;
+  const surfaceStyle: React.CSSProperties =
+    anchorBox && contour
+      ? {
+          left: contour.surface.x,
+          top: contour.surface.y,
+          width: p === 1 ? '100%' : contour.surface.width,
+          // Track the frame's actual height, even before ResizeObserver reports it.
+          height: p === 1 ? '100%' : 'calc(' + p * 100 + '% + ' + (1 - p) * anchorBox.trigger.height + 'px)',
+        }
+      : { visibility: reducedMotion || p >= 1 ? 'visible' : 'hidden' };
   const contentOpacity = Math.max(0, Math.min(1, (p - 0.9) / 0.1));
-  let contour: { path: string; cutout: string; flip: boolean } | null = null;
-  if (anchorBox) {
-    const flip = anchorBox.side === 'top';
-    const canonical = (box: ContourBox): ContourBox => (flip ? { ...box, y: -box.y - box.height } : box);
-    const trigger = canonical({
-      x: anchorBox.x,
-      y: anchorBox.y,
-      width: anchorBox.width,
-      height: anchorBox.height,
-      rx: anchorBox.triggerRx,
-      ry: anchorBox.triggerRy,
-      exponent: anchorBox.triggerExponent,
-    });
-    const panel = canonical({
-      x: anchorBox.x * (1 - p),
-      y: surfaceTop,
-      width: anchorBox.width + (anchorBox.popupWidth - anchorBox.width) * p,
-      height: anchorBox.height + (anchorBox.popupHeight - anchorBox.height) * p,
-      rx: anchorBox.panelRx,
-      ry: anchorBox.panelRy,
-      exponent: anchorBox.panelExponent,
-    });
-    const separation = panel.y - trigger.y - trigger.height;
-    const overlap = Math.min(trigger.x + trigger.width, panel.x + panel.width) - Math.max(trigger.x, panel.x);
-    const joined = separation <= 0.8 && overlap > 1;
-    const x = Math.min(trigger.x, panel.x) - 4;
-    const y = Math.min(trigger.y, panel.y) - 4;
-    const right = Math.max(trigger.x + trigger.width, panel.x + panel.width) + 4;
-    const bottom = Math.max(trigger.y + trigger.height, panel.y + panel.height) + 4;
-    contour = {
-      path: joined
-        ? joinedPopoverPath(trigger, panel)
-        : `${popoverBoxPath(trigger)} ${popoverBoxPath(panel)}`,
-      cutout: `M ${x} ${y} H ${right} V ${bottom} H ${x} Z ${popoverBoxPath(trigger)}`,
-      flip,
-    };
-  }
   return (
     <Popover.Root
       open={isOpen}
@@ -329,10 +324,11 @@ export function MorphingPopover({
         ref={triggerRef}
         className={cn('mp-overlay-trigger mp-popover-trigger', classNames?.trigger)}
         data-slot="popover-trigger"
+        data-mp-square={iconSize ? '' : undefined}
         data-mp-popover-painted={(isOpen || p > 0) && anchorBox ? '' : undefined}
         data-mp-feedback-reduced={reducedMotion ? '' : undefined}
         {...feedbackKeyboard}
-        style={cornerStyle(superellipse)}
+        style={{ ...cornerStyle(superellipse), width: iconSize, height: iconSize }}
         aria-label={triggerLabel}
       >
         {trigger}
@@ -343,13 +339,16 @@ export function MorphingPopover({
           className={cn('mp-overlay-positioner', classNames?.positioner)}
           data-slot="popover-positioner"
           dir={portalSettings.dir}
-          side={side}
+          side={horizontal && preferVertical ? 'bottom' : side}
           sideOffset={offset}
           align={align}
-          collisionPadding={8}
+          collisionPadding={popoverPadding}
+          collisionAvoidance={
+            horizontal ? { side: 'flip', align: 'shift', fallbackAxisSide: 'none' } : undefined
+          }
         >
           <Popover.Popup
-            ref={popupRef}
+            ref={setPopupElement}
             className={cn('mp-popover-popup', classNames?.popup)}
             data-slot="popover-popup"
             dir={portalSettings.dir}
@@ -387,7 +386,7 @@ export function MorphingPopover({
             {anchorBox && contour && (
               <svg
                 className="mp-popover-outline"
-                viewBox={`0 0 ${anchorBox.popupWidth} ${anchorBox.popupHeight}`}
+                viewBox={`0 0 ${anchorBox.panel.width} ${anchorBox.panel.height}`}
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
@@ -396,7 +395,7 @@ export function MorphingPopover({
                     <path d={contour.cutout} clipRule="evenodd" />
                   </clipPath>
                 </defs>
-                <g transform={contour.flip ? 'scale(1 -1)' : undefined}>
+                <g transform={contour.transform}>
                   <path className="mp-popover-outline__fill" d={contour.path} clipPath={`url(#${clipId})`} />
                   <path className="mp-popover-outline__line" d={contour.path} />
                 </g>

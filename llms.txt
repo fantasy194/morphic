@@ -4,7 +4,7 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-This Next preview is based on v0.10.1. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.
+This Next preview is based on v0.11.0. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.
 
 MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.
 
@@ -75,7 +75,7 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 
 - [Menu](https://fantasy194.github.io/morphic/docs/components/Menu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu. Examples include Quick actions, Context menu.
 - [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press the bell to add reminders. Each notification unfolds from the same source. Dismiss one, undo an addition or clear all notifications. Examples include Stack, Single, Viewport, Shared queue.
-- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor.
+- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor, Side panel.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger. Examples include Trigger, Controlled.
 - [Tooltip](https://fantasy194.github.io/morphic/docs/components/Tooltip.md) — Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels. Examples include Text, Follow cursor, Image preview.
 
