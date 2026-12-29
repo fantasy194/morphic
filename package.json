@@ -63,6 +63,7 @@
     "test:browser": "playwright test",
     "test:browser:all": "playwright test --browser=all",
     "test:package": "node scripts/test-package.mjs",
+    "test:git": "node scripts/test-git.mjs",
     "test:registry": "node scripts/registry-test.mjs",
     "audit:registry": "node scripts/registry-audit.mjs",
     "check:architecture": "node scripts/architecture.mjs",
