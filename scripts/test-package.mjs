@@ -2,7 +2,7 @@
 // and from the playground aliases. Run after building the library and guides.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,19 @@ try {
     node(root, [npm, 'pack', '--ignore-scripts', '--json', '--pack-destination', directory], 'pipe'),
   );
   const files = new Set(pack.files.map((file) => file.path));
+  // A checkout upgraded from the flat layout can still have obsolete dist
+  // modules. Only current source modules and the public styles may ship.
+  const outputs = ['styles.css', 'styles.css.d.ts', 'tailwind.css', 'tailwind.css.d.ts'];
+  for (const path of await readdir(join(root, 'src'), { recursive: true })) {
+    if (!/\.tsx?$/.test(path) || path.endsWith('.d.ts')) continue;
+    const stem = path.replaceAll('\\', '/').replace(/\.tsx?$/, '');
+    outputs.push(stem + '.js', stem + '.d.ts');
+  }
+  assert.deepEqual(
+    [...files].filter((name) => name.startsWith('dist/')).sort(),
+    outputs.map((name) => 'dist/' + name).sort(),
+    'Missing or stale package modules',
+  );
   for (const name of [
     'dist/index.js',
     'dist/index.d.ts',

@@ -41,7 +41,18 @@
     "**/*.css"
   ],
   "files": [
-    "dist",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/styles.css",
+    "dist/styles.css.d.ts",
+    "dist/tailwind.css",
+    "dist/tailwind.css.d.ts",
+    "dist/components",
+    "dist/core",
+    "dist/hooks",
+    "dist/lib",
+    "dist/motion",
+    "dist/primitives",
     "llms.txt",
     "llms-full.txt",
     "THIRD_PARTY_NOTICES.md"
