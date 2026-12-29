@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { superellipsePath, createSuperellipseCorner } from '../dist/superellipse.js';
+import { superellipsePath, createSuperellipseCorner } from '../dist/lib/geometry/superellipse.js';
 const close = (a, b, tolerance = 1e-5) => assert.ok(Math.abs(a - b) <= tolerance, `${a} != ${b}`);
 
 function flattened(path, subdivisions = 24) {

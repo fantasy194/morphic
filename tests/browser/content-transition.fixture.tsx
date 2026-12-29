@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ContentTransition } from '../../src/content-transition';
-import { MotionProvider } from '../../src/motion';
+import { ContentTransition, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

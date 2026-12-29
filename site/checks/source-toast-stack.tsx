@@ -1,8 +1,7 @@
 import { StrictMode, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SourceToast } from '../../src/source-toast';
-import { MotionProvider } from '../../src/motion';
-import type { ToastDismissReason, ToastItem } from '../../src/toast';
+import { SourceToast, MotionProvider } from '@fantasy194/morphic';
+import type { ToastDismissReason, ToastItem } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

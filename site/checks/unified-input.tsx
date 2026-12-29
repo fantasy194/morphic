@@ -1,8 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Input, type ValidationStatus } from '../../src/field-surfaces';
-import { Icon } from '../../src/icon';
-import { MotionProvider } from '../../src/motion';
+import { Input, type ValidationStatus, Icon, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

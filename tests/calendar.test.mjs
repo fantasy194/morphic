@@ -18,7 +18,7 @@ import {
   validTime,
   validate,
   valuesOf,
-} from '../dist/calendar-model.js';
+} from '../dist/components/ui/calendar/calendar-model.js';
 
 const now = () => new Date(2024, 1, 29, 9, 45, 7);
 const render = (props) => renderToStaticMarkup(createElement(Calendar, { label: 'Days', now, ...props }));

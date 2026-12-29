@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createToastStore, useToastItems } from '../dist/toast.js';
+import { createToastStore, useToastItems } from '../dist/index.js';
 
 test('stores isolate IDs, retain a stable immutable snapshot, and ignore missing dismissals', () => {
   const first = createToastStore({ limit: 2, duration: 500 });

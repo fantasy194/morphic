@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Input, MotionProvider } from '../dist/index.js';
-import { glideFrame } from '../dist/input-glide.js';
+import { glideFrame } from '../dist/primitives/input-glide.js';
 
 test('the glide loops without reversing or changing the center line', () => {
   for (const [width, height] of [

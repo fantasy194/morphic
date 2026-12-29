@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Slider } from '../../src/slider';
-import { MotionProvider } from '../../src/motion';
+import { Slider, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

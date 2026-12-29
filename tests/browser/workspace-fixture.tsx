@@ -1,10 +1,6 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ScrollArea, ScrollEdges } from '../../src/scroll-area';
-import { SplitPane } from '../../src/split-pane';
-import { MotionProvider } from '../../src/motion';
-import { usePageActivity } from '../../src/activity';
-import { RefreshControl } from '../../src/refresh-control';
+import { ScrollArea, ScrollEdges, SplitPane, MotionProvider, usePageActivity, RefreshControl } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

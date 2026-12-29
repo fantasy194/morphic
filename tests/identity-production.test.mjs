@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Avatar } from '../dist/avatar.js';
-import { CodeBlock } from '../dist/code-block.js';
+import { Avatar } from '../dist/index.js';
+import { CodeBlock } from '../dist/index.js';
 import { attribute, contentsOf, elementsWithClass, elementWithClass } from './ssr-markup.mjs';
 
 const decode = (value) =>

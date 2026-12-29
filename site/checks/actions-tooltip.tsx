@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Tooltip } from '../../src/tooltip';
+import { Tooltip } from '@fantasy194/morphic';
 import TooltipPreview from '../examples/TooltipPreview';
 import TooltipCursor from '../examples/TooltipCursor';
-import '../../src/styles.css';
+import '@fantasy194/morphic/styles.css';
 
 function Checks() {
   const [moves, setMoves] = React.useState(0);

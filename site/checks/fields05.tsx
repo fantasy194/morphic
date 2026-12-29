@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { MotionProvider } from '../../src/motion';
-import { AdaptiveValidation, FluidSearch, LiquidInput } from '../../src/field-surfaces';
+import { MotionProvider, AdaptiveValidation, FluidSearch, LiquidInput } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 import LiquidInputExample from '../examples/LiquidInput';

@@ -9,8 +9,7 @@ import { attribute, elementWithClass } from './ssr-markup.mjs';
 const dist = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { ErrorState } = await import(new URL('error-state.js', dist));
-const { MorphicTable } = await import(new URL('table.js', dist));
+const { ErrorState, MorphicTable } = await import(new URL('index.js', dist));
 
 test('a regional error supplies a localized title and does not require a retry', () => {
   const html = renderToString(createElement(ErrorState, { language: 'zh', message: '连接失败' }));

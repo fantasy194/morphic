@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion.js';
-import { useTableColumns } from '../../src/table-columns.js';
+import { MotionProvider } from '@fantasy194/morphic';
+import { useTableColumns } from '../../src/components/data/table/table-columns.js';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

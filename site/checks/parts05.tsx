@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion.js';
-import { MorphicContextMenu, MorphicPagination, MorphicProgress } from '../../src/table-parts.js';
+import { MotionProvider, MorphicContextMenu, MorphicPagination, MorphicProgress } from '@fantasy194/morphic';
 import ContextExample from '../examples/MorphicContextMenu.js';
 import PaginationExample from '../examples/MorphicPagination.js';
 import ProgressExample from '../examples/MorphicProgress.js';

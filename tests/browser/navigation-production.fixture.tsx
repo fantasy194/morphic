@@ -1,9 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Navigation } from '../../src/navigation';
-import { LiquidTransition } from '../../src/liquid';
-import { GooeyTabs } from '../../src/selection';
-import { MorphicTimeline, type MorphicTimelineEvent } from '../../src/timeline';
+import { Navigation, LiquidTransition, GooeyTabs, MorphicTimeline, type MorphicTimelineEvent } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

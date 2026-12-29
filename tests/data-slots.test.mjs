@@ -8,11 +8,8 @@ import { pathToFileURL } from 'node:url';
 const dist = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { MorphicTable } = await import(new URL('table.js', dist));
-const { MorphicChart } = await import(new URL('chart.js', dist));
-const { MorphicTimeline } = await import(new URL('timeline.js', dist));
-const { MorphicProgress, MorphicSortButton } = await import(new URL('table-parts.js', dist));
-const { MorphicCheckbox } = await import(new URL('table-selection.js', dist));
+const { MorphicTable, MorphicChart, MorphicTimeline, MorphicProgress, MorphicSortButton, MorphicCheckbox } =
+  await import(new URL('index.js', dist));
 
 test('table slots preserve semantic rows, selection and density', () => {
   const props = {

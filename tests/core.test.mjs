@@ -214,7 +214,7 @@ test('a listener can retarget a spring as it settles', () =>
 test('motion context and spring render safely on the server', async () => {
   const React = await import('react');
   const { renderToString } = await import('react-dom/server');
-  const { MotionProvider, useMotion, useSpring } = await import('../dist/motion.js');
+  const { MotionProvider, useMotion, useSpring } = await import('../dist/motion/provider.js');
   function Example() {
     const motion = useMotion();
     const value = useSpring(5, { from: 0 });

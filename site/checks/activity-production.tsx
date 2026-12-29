@@ -1,11 +1,8 @@
 import * as React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { ActivityProvider, usePageActivity } from '../../src/activity';
-import { RefreshControl } from '../../src/refresh-control';
-import { GooeyTabs } from '../../src/selection';
-import { LoadingIndicator } from '../../src/loading';
+import { ActivityProvider, usePageActivity, RefreshControl, GooeyTabs, LoadingIndicator } from '@fantasy194/morphic';
 import Example from '../examples/RefreshActivity';
-import '../../src/styles.css';
+import '@fantasy194/morphic/styles.css';
 
 document.body.style.background = 'var(--mp-bg)';
 document.body.style.color = 'var(--mp-text)';

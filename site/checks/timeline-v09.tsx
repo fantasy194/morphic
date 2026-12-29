@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion';
-import { MorphicTimeline, type MorphicTimelineEvent } from '../../src/timeline';
+import { MotionProvider, MorphicTimeline, type MorphicTimelineEvent } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

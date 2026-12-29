@@ -1,9 +1,6 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Badge, BadgeAnchor } from '../../src/badge';
-import { MotionProvider } from '../../src/motion';
-import { Skeleton, SkeletonGroup } from '../../src/skeleton';
-import { ToastViewport, type ToastDismissReason, type ToastItem } from '../../src/toast';
+import { Badge, BadgeAnchor, MotionProvider, Skeleton, SkeletonGroup, ToastViewport, type ToastDismissReason, type ToastItem } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

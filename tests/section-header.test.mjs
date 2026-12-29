@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SectionHeader } from '../dist/section-header.js';
+import { SectionHeader } from '../dist/index.js';
 import { attribute, contentsOf, elementWithClass } from './ssr-markup.mjs';
 
 test('renders a real level-two heading and omits absent slots', () => {

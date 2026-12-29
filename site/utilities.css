@@ -1,7 +1,7 @@
 /* Site layout stays out of the installable component sheet. */
 @import 'tailwindcss/theme.css' layer(theme) prefix(site);
 @import 'tailwindcss/utilities.css' layer(utilities) prefix(site) source(none);
-@import '../src/tailwind.css';
+@import '../src/styles/tailwind.css';
 @source './*.tsx';
 
 @theme {

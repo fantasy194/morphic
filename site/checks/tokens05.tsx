@@ -1,8 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { LiquidTokens } from '../../src/liquid-tokens';
-import { MagneticStepper } from '../../src/magnetic-stepper';
-import { MotionProvider } from '../../src/motion';
+import { LiquidTokens, MagneticStepper, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

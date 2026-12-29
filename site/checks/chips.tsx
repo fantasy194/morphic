@@ -1,8 +1,6 @@
-import { Icon } from '../../src/icon';
+import { Icon, MotionProvider, FilterChips, type FilterChipItem } from '@fantasy194/morphic';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion';
-import { FilterChips, type FilterChipItem } from '../../src/filter-chips';
 import FilterChipsExample from '../examples/FilterChips';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';

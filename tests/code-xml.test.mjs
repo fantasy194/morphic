@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CodeBlock } from '../dist/code-block.js';
+import { CodeBlock } from '../dist/index.js';
 
 const decode = (value) =>
   value

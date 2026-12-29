@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { LiquidTokens } from '../../src/liquid-tokens';
-import { MotionProvider } from '../../src/motion';
+import { LiquidTokens, MotionProvider } from '@fantasy194/morphic';
 import TokenBatch from '../examples/TokenBatch';
 import InputSuggestion from '../examples/InputSuggestion';
 import '@fantasy194/morphic/styles.css';

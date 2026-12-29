@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Badge, BadgeAnchor } from '../dist/badge.js';
-import { Skeleton, SkeletonGroup } from '../dist/skeleton.js';
-import { ToastViewport } from '../dist/toast.js';
+import { Badge, BadgeAnchor } from '../dist/index.js';
+import { Skeleton, SkeletonGroup } from '../dist/index.js';
+import { ToastViewport } from '../dist/index.js';
 import { attribute, contentsOf, elementWithClass } from './ssr-markup.mjs';
 
 test('a capped badge exposes the real count and keeps decorative marks hidden', () => {

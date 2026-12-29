@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { createToastStore, ToastViewport, useToastItems } from '../../src/toast';
+import { createToastStore, ToastViewport, useToastItems } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 const primary = createToastStore({ limit: 2 });

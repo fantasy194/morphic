@@ -1,9 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, Switch, Accordion } from '../../src/controls';
-import { Dialog, MorphingPopover } from '../../src/overlays';
-import { Tooltip } from '../../src/tooltip';
-import { MotionProvider } from '../../src/motion';
+import { Button, Switch, Accordion, Dialog, MorphingPopover, Tooltip, MotionProvider } from '@fantasy194/morphic';
 import DialogControlledExample from '../examples/DialogControlled';
 import '@fantasy194/morphic/styles.css';
 

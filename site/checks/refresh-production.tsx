@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion';
-import { RefreshControl } from '../../src/refresh-control';
+import { MotionProvider, RefreshControl } from '@fantasy194/morphic';
 import Example from '../examples/RefreshControl';
 import '@fantasy194/morphic/styles.css';
 

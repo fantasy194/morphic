@@ -8,10 +8,10 @@ import { pathToFileURL } from 'node:url';
 const base = process.env.MORPHIC_CHART_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_CHART_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { MorphicChart } = await import(new URL('chart.js', base));
-const { chartAxisTicks } = await import(new URL('chart-axis.js', base));
+const { MorphicChart } = await import(new URL('index.js', base));
+const { chartAxisTicks } = await import(new URL('components/data/chart/chart-axis.js', base));
 const { chartIndexAtPosition, chartLayout, chartRangeIndices, chartSegments } = await import(
-  new URL('chart-model.js', base)
+  new URL('components/data/chart/chart-model.js', base)
 );
 
 const series = [{ id: 'work', label: 'Work' }];

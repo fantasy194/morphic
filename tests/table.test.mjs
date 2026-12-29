@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MorphicTable, MorphicContextMenu, MorphicFilter } from '../dist/index.js';
-import { indexTable, orderedColumns, selectedAfter, updateFilter, viewTable } from '../dist/table-model.js';
+import { indexTable, orderedColumns, selectedAfter, updateFilter, viewTable } from '../dist/components/data/table/table-model.js';
 
 const rows = [
   { id: 'a', title: 'Task 10', points: 2, team: 'qa', status: 'ready' },

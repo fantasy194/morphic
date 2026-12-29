@@ -6,57 +6,6 @@ import ts from 'typescript';
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const quote = String.fromCharCode(96);
 const fence = quote.repeat(3);
-const declarationFiles = [
-  'icon',
-  'text-transition',
-  'controls',
-  'layout',
-  'liquid',
-  'loading',
-  'motion',
-  'theme',
-  'lib/utils',
-  'overlays',
-  'menu',
-  'select',
-  'fusion',
-  'fusion-field',
-  'composer',
-  'filter-chips',
-  'source-toast',
-  'rolling-number',
-  'selection',
-  'field-surfaces',
-  'input-group',
-  'liquid-tokens',
-  'magnetic-stepper',
-  'ai-composer',
-  'slider',
-  'navigation',
-  'surface',
-  'code-block',
-  'table',
-  'table-parts',
-  'table-cell',
-  'table-selection',
-  'table-filter',
-  'avatar',
-  'badge',
-  'skeleton',
-  'toast',
-  'tooltip',
-  'scroll-area',
-  'split-pane',
-  'timeline',
-  'chart',
-  'refresh-control',
-  'calendar',
-  'section-header',
-  'content-transition',
-  'field-label',
-  'error-state',
-  'activity',
-];
 const coreFiles = ['geometry', 'physics', 'scheduler', 'index'];
 
 const clean = (text) => text.replace(/\r\n?/g, '\n').trimEnd() + '\n';
@@ -154,7 +103,7 @@ function componentDeclarations(name, modules) {
     .map((node) =>
       node
         .getText(module.source)
-        .replace(/from ['"]\.\/(?:composer|menu|toast|motion|controls|field-surfaces)\.js['"]/g, "from '@fantasy194/morphic'"),
+        .replace(/from ['"](?:\.\.?\/)+[\w/-]+\.js['"]/g, "from '@fantasy194/morphic'"),
     );
   return [...imports, ...declarations].join('\n\n');
 }
@@ -239,12 +188,29 @@ export async function prepareDocs(root = projectRoot) {
   if (!/^https?:$/.test(homepage.protocol)) throw new Error('The documentation homepage must be HTTP(S)');
   const link = (path) => new URL(path, homepage).href;
   const catalog = JSON.parse(await read(root, 'site/catalog.json'));
+  // The public barrel determines which declarations are documented. Explicit
+  // re-exports must not make private module helpers into documentation pages.
+  const barrel = ts.createSourceFile('index.d.ts', await read(root, 'dist/index.d.ts'), ts.ScriptTarget.Latest, true);
+  const exports = new Map();
+  for (const statement of barrel.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
+    const path = statement.moduleSpecifier.text.match(/^\.\/([\w/-]+)\.js$/)?.[1];
+    if (!path || path.includes('..')) throw new Error('Unexpected module path in the public barrel');
+    const names = statement.exportClause && ts.isNamedExports(statement.exportClause)
+      ? new Set(statement.exportClause.elements.map((element) => element.name.text)) : null;
+    exports.set(path, names);
+  }
+  const declarationFiles = [...exports.keys()];
   const declarationTexts = await Promise.all(
     declarationFiles.map((file) => read(root, 'dist/' + file + '.d.ts')),
   );
-  const modules = declarationTexts.map((text, index) =>
-    declarationModule(declarationFiles[index] + '.d.ts', text),
-  );
+  const modules = declarationTexts.map((text, index) => {
+    const file = declarationFiles[index];
+    const module = declarationModule(file + '.d.ts', text);
+    const names = exports.get(file);
+    if (names) module.components = module.components.filter((name) => names.has(name));
+    return module;
+  });
   const families = verifyCatalog(catalog, modules);
 
   const [start, motion, design, registry, inputs, tableGuide, ...core] = await Promise.all([
@@ -481,7 +447,7 @@ export async function prepareDocs(root = projectRoot) {
     ...componentPages.flatMap(({ page }) => [page.trimEnd(), '', '---', '']),
     '# Motion API declarations',
     '',
-    codeBlock('ts', declarationTexts[declarationFiles.indexOf('motion')]),
+    codeBlock('ts', declarationTexts[declarationFiles.indexOf('motion/provider')]),
     '',
     '# Geometry and spring core declarations',
     '',

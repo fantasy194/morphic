@@ -8,13 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const dist = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { Surface } = await import(new URL('surface.js', dist));
-const { Avatar } = await import(new URL('avatar.js', dist));
-const { Badge } = await import(new URL('badge.js', dist));
-const { ScrollArea } = await import(new URL('scroll-area.js', dist));
-const { SplitPane } = await import(new URL('split-pane.js', dist));
-const { SectionHeader } = await import(new URL('section-header.js', dist));
-const { CodeBlock } = await import(new URL('code-block.js', dist));
+const { Surface, Avatar, Badge, ScrollArea, SplitPane, SectionHeader, CodeBlock } = await import(
+  new URL('index.js', dist)
+);
 
 const render = (component, props, ...children) =>
   renderToStaticMarkup(createElement(component, props, ...children));

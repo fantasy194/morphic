@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { MotionProvider } from '../../src/motion';
-import { CodeBlock, CopyButton } from '../../src/code-block';
+import { MotionProvider, CodeBlock, CopyButton } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

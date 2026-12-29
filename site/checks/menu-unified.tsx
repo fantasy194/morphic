@@ -1,10 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Menu } from '../../src/menu.js';
-import { LiquidMenu } from '../../src/overlays.js';
-import { MorphicContextMenu } from '../../src/table-parts.js';
-import { MotionProvider } from '../../src/motion.js';
-import '../../src/styles.css';
+import { Menu, LiquidMenu, MorphicContextMenu, MotionProvider } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
 
 function App() {
   const region = React.useRef<HTMLDivElement>(null);

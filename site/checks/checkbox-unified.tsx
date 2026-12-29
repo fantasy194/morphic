@@ -1,8 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Checkbox } from '../../src/controls';
-import { MorphicCheckbox } from '../../src/table-selection';
-import { MotionProvider } from '../../src/motion';
+import { Checkbox, MorphicCheckbox, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SourceToast } from '../dist/source-toast.js';
+import { SourceToast } from '../dist/index.js';
 
 test('stack mode renders confirmed items and source semantics without a browser', () => {
   const markup = renderToStaticMarkup(

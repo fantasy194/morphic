@@ -1,9 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Avatar } from '../../src/avatar';
-import { CodeBlock } from '../../src/code-block';
-import { RollingNumber } from '../../src/rolling-number';
-import { MotionProvider } from '../../src/motion';
+import { Avatar, CodeBlock, RollingNumber, MotionProvider } from '@fantasy194/morphic';
 import AvatarExample from '../examples/Avatar';
 import CurrencyNumberExample from '../examples/CurrencyNumber';
 import '@fantasy194/morphic/styles.css';

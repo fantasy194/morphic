@@ -1,14 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Button, Checkbox, Switch } from '../../src/controls';
-import { Input } from '../../src/field-surfaces';
-import { FilterChips } from '../../src/filter-chips';
-import { LiquidSlider } from '../../src/liquid';
-import { MotionProvider } from '../../src/motion';
-import { Select } from '../../src/select';
-import { GooeyTabs, RadioGroup, SegmentedControl } from '../../src/selection';
-import { ChatComposer } from '../../src/composer';
-import { SourceToast } from '../../src/source-toast';
+import { Accordion, Button, Checkbox, Switch, Input, FilterChips, LiquidSlider, MotionProvider, Select, GooeyTabs, RadioGroup, SegmentedControl, ChatComposer, SourceToast } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 const amounts = [0, 0.5, 1, 1.5];

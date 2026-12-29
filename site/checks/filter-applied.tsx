@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FilterChips, type FilterChipItem } from '../../src/filter-chips';
-import { MorphicFilter } from '../../src/table-filter';
-import { MotionProvider } from '../../src/motion';
+import { FilterChips, type FilterChipItem, MorphicFilter, MotionProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

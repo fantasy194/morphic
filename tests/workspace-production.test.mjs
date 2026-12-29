@@ -8,8 +8,7 @@ import { renderToString } from 'react-dom/server';
 const base = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { ScrollArea, ScrollEdges } = await import(new URL('scroll-area.js', base));
-const { SplitPane } = await import(new URL('split-pane.js', base));
+const { ScrollArea, ScrollEdges, SplitPane } = await import(new URL('index.js', base));
 const render = (component, props) => renderToString(createElement(component, props));
 
 test('the scroll area renders a labelled native keyboard viewport with separate sticky slots', () => {

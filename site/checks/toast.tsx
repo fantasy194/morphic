@@ -1,7 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion.js';
-import { SourceToast, type SourceToastChangeReason } from '../../src/source-toast.js';
+import { MotionProvider, SourceToast, type SourceToastChangeReason } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

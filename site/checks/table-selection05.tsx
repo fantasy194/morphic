@@ -1,8 +1,8 @@
 import { lazy, StrictMode, Suspense, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionProvider } from '../../src/motion';
-import { cornerStyle } from '../../src/corners';
-import { MorphicCheckbox, SelectionDock, SelectionRail } from '../../src/table-selection';
+import { MotionProvider } from '@fantasy194/morphic';
+import { cornerStyle } from '../../src/lib/geometry/corners';
+import { MorphicCheckbox, SelectionDock, SelectionRail } from '../../src/components/data/table/table-selection';
 import '@fantasy194/morphic/styles.css';
 import './fixture.css';
 

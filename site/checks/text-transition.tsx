@@ -1,10 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { Badge } from '../../src/badge';
-import { Button } from '../../src/controls';
-import { MotionProvider } from '../../src/motion';
-import { TextTransition } from '../../src/text-transition';
+import { Badge, Button, MotionProvider, TextTransition } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {

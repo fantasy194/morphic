@@ -1,8 +1,6 @@
-import { Icon } from '../../src/icon';
+import { Icon, Button, IconButton, MagneticButton, MotionProvider } from '@fantasy194/morphic';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, IconButton, MagneticButton } from '../../src/controls';
-import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
 
 const icon = <Icon name="plus" size={18} />;

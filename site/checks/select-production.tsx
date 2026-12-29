@@ -2,7 +2,7 @@ import { StrictMode, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dialog, MotionProvider, Select } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
-import { useSheetWidth } from '../../src/sheet-width';
+import { useSheetWidth } from '../../src/hooks/sheet-width';
 
 const items = ['Alpha', 'Beta', 'Gamma'].map((label) => ({ value: label.toLowerCase(), label }));
 const params = new URLSearchParams(location.search);

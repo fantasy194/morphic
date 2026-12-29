@@ -1,9 +1,7 @@
-import { Icon } from '../../src/icon';
+import { Icon, Button, IconButton, MagneticButton, MotionProvider } from '@fantasy194/morphic';
 import * as React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { Button, IconButton, MagneticButton } from '../../src/controls';
-import { MotionProvider } from '../../src/motion';
 import '@fantasy194/morphic/styles.css';
 
 function InnerLabel() {

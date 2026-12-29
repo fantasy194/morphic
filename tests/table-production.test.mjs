@@ -8,10 +8,11 @@ import { pathToFileURL } from 'node:url';
 const dist = process.env.MORPHIC_TEST_DIST
   ? pathToFileURL(resolve(process.env.MORPHIC_TEST_DIST) + sep)
   : new URL('../dist/', import.meta.url);
-const { indexTable, normalizePageSize, viewManualTable } = await import(new URL('table-model.js', dist));
-const { MorphicTable } = await import(new URL('table.js', dist));
-const { getRowActivationProps, MorphicPagination, MorphicSortButton } = await import(
-  new URL('table-parts.js', dist)
+const { indexTable, normalizePageSize, viewManualTable } = await import(
+  new URL('components/data/table/table-model.js', dist)
+);
+const { MorphicTable, getRowActivationProps, MorphicPagination, MorphicSortButton } = await import(
+  new URL('index.js', dist)
 );
 
 const rows = [

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MorphicChart, type MorphicChartPoint, type MorphicChartRange } from '../../src/chart.js';
+import { MorphicChart, type MorphicChartPoint, type MorphicChartRange } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 const data: MorphicChartPoint[] = [
