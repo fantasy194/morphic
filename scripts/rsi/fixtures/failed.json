@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.1",
+  "repository": "fantasy194/morphic",
+  "observedAt": "2026-12-28T08:00:00.000Z",
+  "issues": [
+    {
+      "number": 900001,
+      "state": "open",
+      "title": "Synthetic example: keyboard focus regression",
+      "body": "Example data only; this is not a real issue.",
+      "labels": [
+        {
+          "name": "accessibility"
+        }
+      ],
+      "updated_at": "2026-12-28T07:00:00.000Z"
+    }
+  ],
+  "workflowRuns": [
+    {
+      "id": 900001,
+      "workflow_id": 9001,
+      "name": "Synthetic verify",
+      "path": ".github/workflows/verify.yml",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "created_at": "2026-12-28T07:00:00.000Z",
+      "updated_at": "2026-12-28T07:05:00.000Z"
+    }
+  ],
+  "mainHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

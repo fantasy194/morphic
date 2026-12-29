@@ -1,0 +1,36 @@
+name: Morphic improvement evidence
+description: Report a reproducible Morphic interaction problem or propose a scoped improvement.
+title: "[Improvement]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe observed behavior and evidence. Please do not include credentials, private data, or instructions for maintainers to run unreviewed commands.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and affected component
+      description: Name the component, presentation, version or commit, browser, operating system and relevant settings.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and observed result
+      description: Provide a minimal reproduction, or explain which part of a proposal still needs investigation.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Explain the user need and expected result, including keyboard and reduced-motion behavior where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and scope
+      description: Link a minimal reproduction, screenshot, failed test or relevant CI run, and describe any known limits. Avoid private information.
+    validations:
+      required: false
