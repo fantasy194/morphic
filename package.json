@@ -69,6 +69,7 @@
     "check:architecture": "node scripts/architecture.mjs",
     "rsi": "node scripts/rsi/index.mjs",
     "rsi:dot": "node scripts/rsi/dot.mjs",
+    "rsi:brief": "node scripts/rsi/brief.mjs",
     "rsi:verify": "node scripts/rsi/verify.mjs",
     "rsi:probe": "node scripts/rsi/probe.mjs",
     "test:rsi": "node --test tests/rsi*.test.mjs",

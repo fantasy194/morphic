@@ -100,9 +100,13 @@ export async function probeHistory(dir) {
   }
   const open = new Map();
   const recovered = new Set();
+  const latest = new Map();
   let recurrences = 0;
   let resolutions = 0;
-  for (const item of observations.sort((a, b) => a.at.localeCompare(b.at))) {
+  observations.sort((a, b) => a.at.localeCompare(b.at));
+  const last = observations.at(-1);
+  for (const item of observations) {
+    if (item.build === last.build) latest.set(item.component, item);
     for (const check of item.checks) {
       const prior = open.get(check.key);
       if (check.status === 'fail') {
@@ -127,6 +131,16 @@ export async function probeHistory(dir) {
   }
   return {
     reports: observations.length,
+    lastBuild: last && {
+      sha256: last.build,
+      observedAt: last.at,
+      components: latest.size,
+      checks: [...latest.values()].reduce((total, item) => total + item.checks.length, 0),
+      failed: [...latest.values()].reduce(
+        (total, item) => total + item.checks.filter((check) => check.status === 'fail').length,
+        0,
+      ),
+    },
     errors,
     invalid,
     resolutions,

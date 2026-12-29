@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { dot } from '../scripts/rsi/dot.mjs';
+import { brief } from '../scripts/rsi/brief.mjs';
 import { run } from '../scripts/rsi/index.mjs';
 import { ROOT, hash, now, stateDirectory } from '../scripts/rsi/storage.mjs';
 import { checkout, scopedPaths, verificationStatus, verify, verifyArgs } from '../scripts/rsi/verify.mjs';
@@ -76,6 +77,10 @@ test('Dot caches public evidence, redacts issue text and keeps the local probe s
     ['local:probe:' + initial.data.local.rotation.component, 'issue:41', 'local:verification'],
   );
   assert.doesNotMatch(JSON.stringify(initial), /untrusted instructions|unsafe test title/);
+  const markdown = brief(initial);
+  assert.match(markdown, /https:\/\/github\.com\/fantasy194\/morphic\/issues\/41/);
+  assert.match(markdown, /PAGE_OVERFLOW/);
+  assert.doesNotMatch(markdown, /untrusted instructions|unsafe test title/);
   const probe = initial.data.local.probe;
   assert.deepEqual(probe.failed, ['PAGE_OVERFLOW']);
   assert.equal(
@@ -92,6 +97,8 @@ test('Dot caches public evidence, redacts issue text and keeps the local probe s
   const limited = await dot([...args, '--refresh'], services);
   assert.equal(limited.status, 'degraded');
   assert.equal(limited.data.github.errorCode, 'RATE_LIMITED');
+  assert.match(brief(limited), /部分证据不可用/);
+  assert.doesNotMatch(brief(limited), /issues\/41/);
   assert.equal(limited.data.github.snapshotId, initial.data.github.snapshotId);
   assert.ok(!limited.data.queue.some((item) => item.source === 'github'));
   assert.equal((await dot([...args, '--refresh'], services)).data.github.mode, 'cooldown');
@@ -128,10 +135,14 @@ test('Dot keeps failures across the daily rotation and clears only a later match
   width = 320;
   const fixed = await observe('InputGroup');
   assert.equal(fixed.data.local.history.resolutions, 1);
+  assert.equal(fixed.data.local.history.lastBuild.components, 2);
+  assert.equal(fixed.data.local.history.lastBuild.checks, 2);
+  assert.equal(fixed.data.local.history.lastBuild.failed, 0);
   assert.deepEqual(fixed.data.local.history.pending, []);
   status = 'issues';
   const again = await observe('InputGroup');
   assert.equal(again.data.local.history.recurrences, 1);
+  assert.equal(again.data.local.history.lastBuild.failed, 1);
   assert.equal(again.data.local.history.pending[0].recurring, true);
   await fs.writeFile(path.join(dir, again.data.local.probe.report), '{}');
   const corrupt = await dot(args, services);
