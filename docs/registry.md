@@ -26,24 +26,23 @@ The generated `r/examples.json` maps each catalog example name to `{ items, sour
 The CLI uses the project's `aliases.ui` setting. With the usual `@/components/ui` alias, usage looks like:
 
 ```tsx
-import { Button } from '@/components/ui/morphic/button';
-import { Input } from '@/components/ui/morphic/input';
-import { Switch } from '@/components/ui/morphic/switch';
 import { MorphicProvider } from '@/components/ui/morphic/provider';
-import { fillet } from '@/components/ui/morphic/core';
+import { Input } from '@/components/ui/morphic/input';
+import { Button } from '@/components/ui/morphic/button';
 
-export function Example() {
+export default function Search() {
   return (
-    <MorphicProvider>
-      <Input density="compact" aria-label="Name" />
-      <Switch size="compact" aria-label="Enabled" />
-      <Button>Save</Button>
+    <MorphicProvider palette="shadcn" density="compact">
+      <form role="search" className="flex items-end gap-2">
+        <Input name="q" type="search" label="Search" />
+        <Button type="submit">Search</Button>
+      </form>
     </MorphicProvider>
   );
 }
 ```
 
-The `core` entry has no CSS or React dependency; import its functions independently. Component entry files import the same local `morphic/styles.css`, so the host's build must handle CSS imports. This is the library's compiled stylesheet, including prefixed `mp:` utilities, without Tailwind preflight; it does not require the consumer to scan Morphic's source or compile Tailwind to obtain those styles. The registry does not edit the host's theme or global CSS configuration. Morphic tokens use `--mp-*` names, and `[data-mp-theme]` and `[data-mp-palette]` scope explicit appearance choices.
+For geometry and motion math alone, install `@morphic/core` and import `fillet` from `@/components/ui/morphic/core`. This entry has no CSS or React dependency. Component entry files import the same local `morphic/styles.css`, so the host's build must handle CSS imports. This is the library's compiled stylesheet, including prefixed `mp:` utilities, without Tailwind preflight; it does not require the consumer to scan Morphic's source or compile Tailwind to obtain those styles. The registry does not edit the host's theme or global CSS configuration. Morphic tokens use `--mp-*` names, and `[data-mp-theme]` and `[data-mp-palette]` scope explicit appearance choices.
 
 Public entrypoints are under `morphic/`; the editable source modules they share are under `morphic/_src/`. The generator follows actual relative TypeScript imports and exports, including type-only dependencies. A Button does not copy the entire library. Each URL contains its complete dependency closure so it can be mirrored without rewriting dependency URLs. Common files have the same target and content across entries. When a shared file has been edited, the CLI asks whether to overwrite it; choose **No** to keep the edit. This prompt can still appear with `--yes`. Review changes before using `--overwrite`.
 

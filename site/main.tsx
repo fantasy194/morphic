@@ -125,9 +125,11 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
               ? './docs/registry.md'
               : './docs/composition.md'
             : page === 'docs'
-              ? './docs/getting-started.md'
+              ? slug === 'registry'
+                ? './docs/registry.md'
+                : './docs/getting-started.md'
               : './index.md';
-  }, [page, family, component, collection, zh, studio]);
+  }, [page, family, component, collection, zh, studio, slug]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page, family, collection, studio]);
@@ -207,7 +209,7 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         >
           {(page === 'components' || page === 'docs') && (
             <Reference
-              guide={page === 'docs' ? (slug === 'cdn' ? 'cdn' : 'git') : undefined}
+              guide={page === 'docs' ? (slug === 'cdn' || slug === 'registry' ? slug : 'git') : undefined}
               current={component}
               collection={collection}
               reduce={reduce}

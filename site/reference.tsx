@@ -25,6 +25,7 @@ import {
   searchComponents,
   type Entry,
 } from './component-index';
+import registryGuide from '../docs/registry.md?raw';
 import quickstart from '../docs/getting-started.md?raw';
 import browserExample from '../docs/cdn.html?raw';
 
@@ -100,7 +101,7 @@ const ApiCode = lazy(() => import('./api-code'));
 
 type Collection = 'inputs' | 'data';
 type ReferenceProps = {
-  guide?: 'git' | 'cdn';
+  guide?: InstallationMethod;
   current?: Entry;
   collection?: Collection;
   reduce: boolean;
@@ -476,7 +477,11 @@ export function Components({ current }: { current: Entry }) {
           </Link>
         </div>
         <Suspense fallback={<Skeleton shape="rect" style={{ width: '100%', height: 220 }} />}>
-          {mode === 'api' ? <ApiCode name={apiName} /> : <ExampleCode file={file} install={mode === 'registry'} />}
+          {mode === 'api' ? (
+            <ApiCode name={apiName} />
+          ) : (
+            <ExampleCode file={file} install={mode === 'registry'} />
+          )}
         </Suspense>
         <div className="next-prev">
           <Link
@@ -495,11 +500,62 @@ export function Components({ current }: { current: Entry }) {
   );
 }
 
+const registryExample = registryGuide.split('```tsx')[1].split('```')[0].trim();
 const demo = quickstart.split('## A controlled slider')[1].split('```tsx')[1].split('```')[0].trim();
-const preset = quickstart.split('```html')[1].split('```')[0].trim();
-const theme = quickstart.split('```css')[1].split('```')[0].trim();
+const themeGuide = quickstart.split('## Theme')[1];
+const preset = themeGuide.split('```html')[1].split('```')[0].trim();
+const theme = themeGuide.split('```css')[1].split('```')[0].trim();
 
-export function Guide({ method }: { method: 'git' | 'cdn' }) {
+type InstallationMethod = 'git' | 'cdn' | 'registry';
+
+function RegistryGuide() {
+  const t = useText();
+  const locale = useLocale();
+  const registry = new URL('./r/', document.baseURI).href;
+  const config = { registries: { '@morphic': registry + '{name}.json' } };
+  return (
+    <>
+      <p>
+        {t(
+          'Copy editable Next components from this preview into a shadcn project. Merge the @morphic namespace into components.json and keep your existing aliases and registries.',
+          '从当前预览把可编辑的 Next 组件装进 shadcn 项目。将 @morphic 加到 components.json 的 registries 中，保留原有别名和其他来源。',
+        )}
+      </p>
+      <CodeBlock language={locale} label="components.json" code={JSON.stringify(config, null, 2)} />
+      <p>
+        {t(
+          'Keep this server running during installation. Review changes to shared files before overwriting them.',
+          '安装时保持当前服务运行。遇到已存在的共享文件，先检查本地修改再决定是否覆盖。',
+        )}
+      </p>
+      <CodeBlock
+        language={locale}
+        label="Terminal"
+        code="npx shadcn@4.24.1 add @morphic/provider @morphic/input @morphic/button"
+      />
+      <p>
+        {t(
+          'The local modules include compiled styles. Adjust these imports if you changed aliases.ui. Each component’s Install tab has a direct command and local example.',
+          '本地模块已引入编译好的样式。若修改过 aliases.ui，请相应调整导入路径。各组件的「安装」页签也提供直接安装命令和本地示例。',
+        )}
+      </p>
+      <CodeBlock language={locale} label="Example.tsx" code={registryExample} />
+      <div className="docs-links">
+        <Link variant="plain" href="#/components/MorphicProvider/shadcn">
+          {t('Try host colors', '体验宿主配色')}
+        </Link>
+        <Link variant="plain" href="#/showcase/studio">
+          {t('Component studio', '组件工作台')}
+        </Link>
+        <Link variant="plain" href="./docs/registry.md">
+          {t('Registry guide', '安装指南')}
+        </Link>
+      </div>
+    </>
+  );
+}
+
+export function Guide({ method }: { method: InstallationMethod }) {
   const locale = useLocale();
   const t = useText();
   return (
@@ -508,8 +564,8 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
         <h1>{t('Get started', '快速开始')}</h1>
         <p>
           {t(
-            'Try Morphic in a React project or open a standalone HTML file to see how the controls move together.',
-            '在 React 项目中使用 Morphic，或直接打开 HTML 示例，体验控件之间的联动。',
+            'Try the Next source with shadcn. The GitHub package and jsDelivr example use the tagged release.',
+            '选择 shadcn 试用 Next 源码。GitHub 安装包和 jsDelivr 示例使用已发布的标签版本。',
           )}
         </p>
       </header>
@@ -521,15 +577,18 @@ export function Guide({ method }: { method: 'git' | 'cdn' }) {
             label={t('Installation method', '接入方式')}
             value={method}
             onValueChange={(value) => {
-              window.location.hash = value === 'cdn' ? '#/docs/cdn' : '#/docs';
+              window.location.hash = value === 'git' ? '#/docs' : '#/docs/' + value;
             }}
             items={[
               { value: 'git', label: 'GitHub' },
               { value: 'cdn', label: 'jsDelivr' },
+              { value: 'registry', label: 'shadcn' },
             ]}
           />
         </div>
-        {method === 'git' ? (
+        {method === 'registry' ? (
+          <RegistryGuide />
+        ) : method === 'git' ? (
           <>
             <p>
               {t(

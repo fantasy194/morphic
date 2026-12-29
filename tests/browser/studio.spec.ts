@@ -17,6 +17,28 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('the shadcn guide uses this origin, with keyboard navigation and a distinct palette sample', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/#/docs/cdn');
+  await page.getByRole('radio', { name: 'jsDelivr' }).press('ArrowRight');
+  await expect(page).toHaveURL(/#\/docs\/registry$/);
+  const registry = page.getByRole('radio', { name: 'shadcn' });
+  await expect(registry).toBeFocused();
+  await page.reload();
+  await expect(registry).toBeChecked();
+  const config = await page.getByLabel('components.json code').textContent();
+  expect(JSON.parse(config!).registries['@morphic']).toBe(new URL('./r/', page.url()).href + '{name}.json');
+  await expect(page.getByLabel('Terminal code')).toContainText('add @morphic/provider');
+  await expect(page.getByLabel('Example.tsx code')).toContainText('palette="shadcn"');
+  await expect(page.getByLabel('CSS code', { exact: true })).toContainText('--mp-accent-pair');
+  await expect(page.locator('link[rel=alternate]')).toHaveAttribute('href', './docs/registry.md');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Try host colors' }).click();
+  await expect(page.locator('[data-example=HostTheme]')).toBeVisible();
+});
+
 test('scoped theme, motion and density update in place, including the select portal', async ({ page }) => {
   await page.goto('/#/showcase/studio');
   const scope = page.getByRole('region', { name: 'Live preview' });

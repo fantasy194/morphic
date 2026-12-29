@@ -46,6 +46,8 @@ await put('index.html', '<!doctype html><html><head><title>Registry test</title>
 await put('src/index.css', '@import "tailwindcss";\n:root { color-scheme: dark; }\n.host-check { color: rgb(1, 2, 3); }\n');
 await put('src/unrelated.ts', 'export const keep = "host-owned";\n');
 const exampleNames = ['InputGroup', 'ToastStore', 'HostTheme'];
+const guide = await readFile(path.join(root, 'docs/registry.md'), 'utf8');
+await put('src/examples/RegistryQuickstart.tsx', guide.split('```tsx')[1].split('```')[0].trim());
 for (const name of exampleNames) await put(`src/examples/${name}.tsx`, generated.examples[name].source);
 await put('src/main.tsx', `import * as React from 'react';
 import { createRoot } from 'react-dom/client';
