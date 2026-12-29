@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LiquidTokens } from '@fantasy194/morphic';
+import { LiquidTokens, RollingNumber } from '@fantasy194/morphic';
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
@@ -19,8 +19,9 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
         removeLabel={(tag) => (zh ? `移除 ${tag}` : `Remove ${tag}`)}
         suggestionsLabel={zh ? '标签建议' : 'Suggested labels'}
       />
-      <output aria-live="polite" className="mp:text-muted-foreground mp:text-label">
-        {zh ? `${tags.length} 个标签` : `${tags.length} ${tags.length === 1 ? 'label' : 'labels'}`}
+      <output aria-live="polite" aria-atomic="true" className="mp:text-muted-foreground mp:text-label">
+        <RollingNumber value={tags.length} locale={locale} />
+        {zh ? ' 个标签' : tags.length === 1 ? ' label' : ' labels'}
       </output>
     </div>
   );

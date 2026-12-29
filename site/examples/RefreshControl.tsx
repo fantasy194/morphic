@@ -3,6 +3,7 @@ import {
   Button,
   Icon,
   RefreshControl,
+  RollingNumber,
   SectionHeader,
   TextTransition,
   usePageActivity,
@@ -64,7 +65,12 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       <SectionHeader
         title={zh ? '团队任务' : 'Team tasks'}
         description={
-          zh ? `${tasks.length} 项任务 · 共同推进` : `${tasks.length} tasks · Moving forward together`
+          <span aria-live="polite" aria-atomic="true">
+            <RollingNumber value={tasks.length} locale={locale} />
+            {zh
+              ? ' 项任务 · 共同推进'
+              : ` ${tasks.length === 1 ? 'task' : 'tasks'} · Moving forward together`}
+          </span>
         }
         style={{ paddingBottom: 14, borderBottom: '1px solid var(--mp-line)' }}
         actions={

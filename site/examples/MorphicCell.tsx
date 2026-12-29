@@ -33,7 +33,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               validate={(next) => (next.trim() ? undefined : zh ? '请输入任务名称。' : 'Enter a task title.')}
             />
           </td>
-          <td className="mp:text-muted-foreground mp:px-2">{zh ? '林' : 'Lin'}</td>
+          <td className="mp:text-muted-foreground mp:px-2">{zh ? '微光' : 'Halo'}</td>
         </tr>
       </tbody>
     </table>

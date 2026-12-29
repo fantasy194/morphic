@@ -56,8 +56,8 @@
     "component": "Button",
     "exampleKey": "variants",
     "example": {"en": "Variants", "zh": "操作层级"},
-    "description": "Choose a visual weight for each action. Destructive actions stay still. The command is only recorded locally.",
-    "zh": "用不同的视觉层级区分主操作、辅助操作和危险操作。危险操作保持静止。此示例只记录所选操作。"
+    "description": "Open the guide, remove it from the reading list or restore it. The destructive action stays still and focus stays on the same button.",
+    "zh": "打开指南，或试着把它移出清单再恢复。移除按钮保持静止，完成操作后焦点留在原处。"
   },
   {
     "name": "MorphicProvider",
@@ -109,8 +109,8 @@
     "family": "Input",
     "exampleKey": "group",
     "example": {"en": "Composition", "zh": "自由组合"},
-    "description": "Add a prefix, suffix or button to one native editor. Change density or loading state without losing the draft.",
-    "zh": "在同一输入框前后放图标、文字或操作按钮。切换密度或加载状态时，保留正在编辑的内容。"
+    "description": "Search local topics using a button attached to one native editor. Change density or preview loading without losing the text.",
+    "zh": "用输入框右侧的按钮搜索本地主题。切换密度或预览加载状态时，保留正在编辑的内容。"
   },
   {
     "name": "FieldLabel",
@@ -471,6 +471,7 @@
   {
     "name": "Surface",
     "group": "Foundations",
+    "example": {"en": "Curvature", "zh": "曲率"},
     "description": "Group related content on a shared surface. The corner profile follows the nearest motion provider.",
     "zh": "用同一块材质承载相关内容，转角曲线跟随最近的动效设置。"
   },
@@ -794,15 +795,15 @@
   {
     "name": "ScrollArea",
     "group": "Foundations",
-    "description": "Scroll a native viewport with optional pinned header and footer. Edge cues follow the content and never cover the controls.",
-    "zh": "使用原生滚动区域，可固定页眉和页脚。边缘提示随内容变化，交互控件保持可操作。",
+    "description": "Scroll the list under a pinned header and footer. The edges soften only where more content is available.",
+    "zh": "滚动清单时，标题和总数保持固定。边缘渐进模糊，提示下方或上方还有内容。",
     "example": {"en": "Container", "zh": "滚动容器"}
   },
   {
     "name": "SplitPane",
     "group": "Foundations",
-    "description": "Drag the divider or use the arrow keys. Closing the detail pane makes it inactive while keeping the draft and split.",
-    "zh": "拖动分隔线或使用方向键调整分栏。收起详情时立即停止交互，重新展开时保留草稿和分栏比例。"
+    "description": "Choose a task and write a note. Each task keeps its own draft. Drag the divider or use the arrow keys to resize the panes.",
+    "zh": "选择任务，写下各自的草稿。拖动分隔线或使用方向键调整分栏，收起详情后再展开，比例和草稿都会保留。"
   },
   {
     "name": "MorphicChart",
@@ -831,19 +832,21 @@
   },
   {
     "name": "SectionHeader",
-    "group": "Foundations",
-    "example": {"en": "List", "zh": "列表"},
-    "description": "Give a section a semantic heading, description and actions that wrap when space is limited.",
-    "zh": "为内容区提供具有语义的标题、说明和操作；空间不足时自动换行。"
+    "family": "Surface",
+    "component": "SectionHeader",
+    "exampleKey": "heading",
+    "example": {"en": "List header", "zh": "列表标题"},
+    "description": "Add a note to see the list and its count update together. The heading and its action wrap on narrow surfaces.",
+    "zh": "新增笔记时，列表和标题下的计数同步更新。空间不足时，操作按钮会移到标题下方。"
   },
   {
     "name": "SectionHeaderWorkspace",
-    "family": "SectionHeader",
+    "family": "Surface",
     "component": "SectionHeader",
     "exampleKey": "workspace",
     "example": {"en": "Workspace", "zh": "工作区"},
-    "description": "Combine a page heading with navigation, context and independent actions while preserving their semantics.",
-    "zh": "组合页面标题、导航、上下文和独立操作，同时保留各自的语义。"
+    "description": "Group drafts and actions on a single surface. The count rolls when a new draft joins the workspace.",
+    "zh": "在同一面板中管理草稿。新增草稿时，标题旁的计数随之滚动。"
   },
   {
     "name": "ScrollAreaNative",

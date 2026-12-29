@@ -39,6 +39,8 @@ export function componentFor(entry: Entry) {
 // Old deep links still resolve to their individual examples. Links generated
 // here use the public component name and the capability being demonstrated.
 export function resolveExample(slug?: string, key?: string): Entry | undefined {
+  if (slug === 'SectionHeader')
+    return resolveExample('Surface', key === 'workspace' ? 'workspace' : 'heading');
   if (slug === 'ToastViewport' || slug === 'Toast')
     return resolveExample('SourceToast', key === 'store' ? 'store' : 'viewport');
   const family = components.find(({ id }) => id === slug);

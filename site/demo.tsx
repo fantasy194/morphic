@@ -12,7 +12,7 @@ export function Demo({ name, file = name }: { name: string; file?: string }) {
     <LazyContent load={examples['./examples/' + file + '.tsx']}>
       {(Example) => (
         <div className="demo" data-example={name}>
-          <Example key={locale} locale={locale} />
+          <Example locale={locale} />
         </div>
       )}
     </LazyContent>

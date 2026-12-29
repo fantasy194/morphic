@@ -7,17 +7,18 @@ const artwork = `data:image/svg+xml,${encodeURIComponent(
 
 export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   const zh = locale.startsWith('zh');
-  const name = zh ? '云丘工作室' : 'Cloud Hill Studio';
+  const name = zh ? '星轨' : 'Orbit';
+  const member = zh ? '微光' : 'Halo';
   return (
     <div className="mp:grid mp:gap-4 mp:max-w-full">
       <Avatar
         name={name}
         src={artwork}
         label={name}
-        secondary={zh ? '视觉设计' : 'Visual design'}
+        secondary={zh ? '协作空间' : 'Shared workspace'}
         trailing={<span className="mp:text-muted-foreground mp:text-caption">{zh ? '团队' : 'Team'}</span>}
       />
-      <Avatar name={zh ? '林' : 'Lena'} label={zh ? '林' : 'Lena'} secondary={zh ? '没有图片' : 'No image'} />
+      <Avatar name={member} label={member} secondary={zh ? '没有图片' : 'No image'} />
       <Dialog
         trigger={zh ? '预览图像' : 'Preview image'}
         title={zh ? '图像预览' : 'Image preview'}
@@ -25,7 +26,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       >
         <img
           src={artwork}
-          alt={name}
+          alt={zh ? '星轨头像' : 'Orbit avatar'}
           width="160"
           height="160"
           className="mp:max-w-full"

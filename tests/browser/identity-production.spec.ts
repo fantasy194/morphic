@@ -129,7 +129,7 @@ for (const theme of ['light', 'dark']) {
     await trigger.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Image preview' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('img', { name: 'Cloud Hill Studio' })).toBeVisible();
+    await expect(dialog.getByRole('img', { name: 'Orbit avatar' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();

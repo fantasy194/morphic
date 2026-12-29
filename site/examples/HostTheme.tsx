@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, MorphicProvider, Select, Switch } from '@fantasy194/morphic';
+import { Button, MorphicProvider, Select, Surface, Switch } from '@fantasy194/morphic';
 
 // A shadcn app normally supplies these roles in its own stylesheet.
 const host = {
@@ -25,21 +25,27 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
       style={host}
       mode={dark ? 'dark' : 'light'}
       palette={follow ? 'shadcn' : 'teal'}
-      className="mp:grid mp:w-full mp:max-w-96 mp:gap-5 mp:rounded-2xl mp:bg-background mp:p-5"
+      className="mp:w-full mp:max-w-96"
     >
-      <Switch label={zh ? '沿用宿主配色' : 'Use host colors'} checked={follow} onCheckedChange={setFollow} />
-      <Select
-        label={zh ? '播放方式' : 'Playback mode'}
-        defaultValue="order"
-        items={[
-          { value: 'order', label: zh ? '顺序播放' : 'In order' },
-          { value: 'shuffle', label: zh ? '随机播放' : 'Shuffle' },
-          { value: 'repeat', label: zh ? '单曲循环' : 'Repeat one' },
-        ]}
-      />
-      <Button onClick={() => setDark(!dark)}>
-        {dark ? (zh ? '切换到浅色' : 'Use light mode') : zh ? '切换到深色' : 'Use dark mode'}
-      </Button>
+      <Surface radius={22} className="mp:grid mp:gap-5 mp:bg-background mp:p-5">
+        <Switch
+          label={zh ? '沿用宿主配色' : 'Use host colors'}
+          checked={follow}
+          onCheckedChange={setFollow}
+        />
+        <Select
+          label={zh ? '播放方式' : 'Playback mode'}
+          defaultValue="order"
+          items={[
+            { value: 'order', label: zh ? '顺序播放' : 'In order' },
+            { value: 'shuffle', label: zh ? '随机播放' : 'Shuffle' },
+            { value: 'repeat', label: zh ? '单曲循环' : 'Repeat one' },
+          ]}
+        />
+        <Button onClick={() => setDark(!dark)}>
+          {dark ? (zh ? '切换到浅色' : 'Use light mode') : zh ? '切换到深色' : 'Use dark mode'}
+        </Button>
+      </Surface>
     </MorphicProvider>
   );
 }
