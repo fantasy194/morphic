@@ -235,6 +235,8 @@ export function MorphingPopover({
     const scheduleMeasure = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+    // Portal tokens can arrive a frame after the source changes. A new radius
+    // or exponent changes the contour without notifying ResizeObserver.
     measure();
     // Base UI may update the Positioner after mount or during collision checks.
     scheduleMeasure();
@@ -249,7 +251,21 @@ export function MorphingPopover({
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
-  }, [isOpen, align, side, offset, panelWidth, minimum, superellipse]);
+  }, [
+    isOpen,
+    align,
+    side,
+    offset,
+    panelWidth,
+    minimum,
+    superellipse,
+    portalSettings.style,
+    portalSettings.theme,
+    portalSettings.dir,
+    classNames?.trigger,
+    classNames?.surface,
+    classNames?.popup,
+  ]);
 
   const surfaceTop = anchorBox
     ? (anchorBox.side === 'top' ? anchorBox.y - anchorBox.height : anchorBox.y + anchorBox.height) * (1 - p)

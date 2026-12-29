@@ -119,6 +119,32 @@ test('a small global curvature change updates the open outline', async ({ page }
   await expect.poll(() => outline.getAttribute('d')).not.toBe(before);
 });
 
+test('an open outline tracks local radius changes without a size change', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visit(page, '?shape=3');
+  await page.getByRole('button', { name: 'Circle trigger' }).click();
+  const popup = page.getByRole('dialog', { name: 'Circle panel' });
+  const outline = popup.locator('.mp-popover-outline__line');
+  const surface = popup.locator('.mp-popover-surface');
+  await expect(outline).toBeVisible();
+  await expect(surface).toHaveCSS('--mp-radius', '14px');
+  const original = await outline.getAttribute('d');
+  const size = await popup.boundingBox();
+  const setRadius = (value: string) =>
+    page.locator('main').evaluate((node, radius) => node.style.setProperty('--mp-radius', radius), value);
+  await setRadius('28px');
+  await expect(surface).toHaveCSS('--mp-radius', '28px');
+  await expect.poll(() => outline.getAttribute('d')).not.toBe(original);
+  const larger = await outline.getAttribute('d');
+  await setRadius('6px');
+  await expect(surface).toHaveCSS('--mp-radius', '6px');
+  await expect.poll(() => outline.getAttribute('d')).not.toBe(larger);
+  await setRadius('');
+  await expect(surface).toHaveCSS('--mp-radius', '14px');
+  await expect.poll(() => outline.getAttribute('d')).toBe(original);
+  expect(await popup.boundingBox()).toEqual(size);
+});
+
 test('the contour follows a panel resized by a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 460 });
   await visit(page);
