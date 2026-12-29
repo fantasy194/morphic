@@ -26,10 +26,8 @@ const gates = {
 };
 const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0' };
 
-// HEAD alone cannot identify the file contents while iterating in a worktree.
-// Hash only pending changes. Never follow a changed symlink into another app.
-export async function checkout(cwd = ROOT) {
-  const git = (...args) =>
+function gitAt(cwd) {
+  return (...args) =>
     execFileSync('git', args, {
       cwd,
       env,
@@ -38,6 +36,44 @@ export async function checkout(cwd = ROOT) {
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 8 * 1024 * 1024,
     });
+}
+
+// Include both sides of a rename. Committing a file, even if the working tree
+// is subsequently clean, must not let it bypass the candidate's allowlist.
+export function scopedPaths(base, revision, cwd = ROOT) {
+  requireCondition(
+    shaValid(base) && shaValid(revision.head),
+    'SCOPE_BASE',
+    'Record a candidate against a known GitHub main commit',
+  );
+  if (base === revision.head) return revision.paths;
+  const git = gitAt(cwd);
+  try {
+    git('merge-base', '--is-ancestor', base, revision.head);
+    const committed = git(
+      'diff',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-renames',
+      '--name-only',
+      '-z',
+      base,
+      revision.head,
+      '--',
+    );
+    return [...new Set([...revision.paths, ...committed.split('\0').filter(Boolean).map(hash)])];
+  } catch {
+    throw new RsiError(
+      'SCOPE_BASE',
+      'Cannot verify this branch against the candidate base. Check the local history and recorded GitHub main.',
+    );
+  }
+}
+
+// HEAD alone cannot identify the file contents while iterating in a worktree.
+// Hash only pending changes. Never follow a changed symlink into another app.
+export async function checkout(cwd = ROOT) {
+  const git = gitAt(cwd);
   const head = git('rev-parse', '--verify', 'HEAD').trim();
   requireCondition(shaValid(head), 'GIT_HEAD', 'A checked out commit is required');
   const changes = git('status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all')

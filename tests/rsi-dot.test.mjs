@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { dot } from '../scripts/rsi/dot.mjs';
 import { run } from '../scripts/rsi/index.mjs';
 import { ROOT, hash, now, stateDirectory } from '../scripts/rsi/storage.mjs';
-import { verificationStatus, verify, verifyArgs } from '../scripts/rsi/verify.mjs';
+import { checkout, scopedPaths, verificationStatus, verify, verifyArgs } from '../scripts/rsi/verify.mjs';
 
 async function prepare(t) {
   const local = path.join(ROOT, '.local');
@@ -145,6 +146,49 @@ test('a verification receipt cannot survive a changed tree, a failure, an interr
   await assert.rejects(verificationStatus(dir, snapshot()), { code: 'INVALID_RECEIPT' });
 });
 
+test('scope includes committed changes, deletions and both names of a rename even in a clean worktree', async (t) => {
+  const { dir } = await prepare(t);
+  const cwd = path.join(dir, 'checkout');
+  await fs.mkdir(cwd);
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=Morphic test',
+        '-c',
+        'user.email=test@example.invalid',
+        '-c',
+        'commit.gpgSign=false',
+        '-c',
+        'core.hooksPath=.no-hooks',
+        ...args,
+      ],
+      { cwd, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim();
+  git('init', '--quiet');
+  await fs.writeFile(path.join(cwd, 'old.txt'), 'old');
+  await fs.writeFile(path.join(cwd, 'removed.txt'), 'abc');
+  git('add', '--', 'old.txt', 'removed.txt');
+  git('commit', '-qm', 'base');
+  const base = git('rev-parse', 'HEAD');
+  git('mv', '--', 'old.txt', 'new.txt');
+  git('rm', '--', 'removed.txt');
+  git('commit', '-qm', 'rename and delete');
+  const clean = await checkout(cwd);
+  assert.equal(clean.changedFiles, 0);
+  const changed = ['old.txt', 'new.txt', 'removed.txt'];
+  assert.deepEqual(scopedPaths(base, clean, cwd).sort(), changed.map(hash).sort());
+  await fs.writeFile(path.join(cwd, 'pending.txt'), 'pending');
+  assert.deepEqual(
+    scopedPaths(base, await checkout(cwd), cwd).sort(),
+    [...changed, 'pending.txt'].map(hash).sort(),
+  );
+  for (const missing of [undefined, '--help', '0'.repeat(40)])
+    assert.throws(() => scopedPaths(missing, clean, cwd), { code: 'SCOPE_BASE' });
+  assert.throws(() => scopedPaths(clean.head, { ...clean, head: base }, cwd), { code: 'SCOPE_BASE' });
+});
+
 test('a GitHub proposal needs a fresh scoped verification and a distinct human decision', async (t) => {
   const { dir, args, services } = await prepare(t);
   const first = await dot(args, services);
@@ -166,6 +210,12 @@ test('a GitHub proposal needs a fresh scoped verification and a distinct human d
     return run(['record', ...args, '--file', input], services.transport);
   };
   const baseline = (await save('baseline', 'confirmed')).data.record;
+  const forged = await save('candidate', 'confirmed', {
+    references: [baseline.fingerprint],
+    patchPaths: ['src/example.tsx'],
+    baseCommit: 'f'.repeat(40),
+  });
+  assert.equal(forged.error.code, 'SCOPE_BASE');
   const proposal = (
     await save('candidate', 'confirmed', {
       references: [baseline.fingerprint],
@@ -173,6 +223,7 @@ test('a GitHub proposal needs a fresh scoped verification and a distinct human d
     })
   ).data.record;
   const refs = { references: [proposal.fingerprint] };
+  assert.equal(proposal.baseCommit, first.data.github.mainHead);
   assert.equal((await save('validation', 'confirmed', refs)).error.code, 'VERIFICATION_REQUIRED');
   const revision = services.checkout();
   const gate = { dir, runner: () => 0 };

@@ -9,7 +9,7 @@ import {
   readJson,
   MAX_STATE_BYTES,
 } from './storage.mjs';
-import { verificationStatus } from './verify.mjs';
+import { scopedPaths, verificationStatus } from './verify.mjs';
 import { READABLE_VERSIONS, REPOSITORY, isFailure, isSuccess } from './github.mjs';
 
 const STALE_MS = 24 * 60 * 60 * 1000;
@@ -108,6 +108,8 @@ export function validateState(state) {
     if (record.revisionFingerprint !== undefined) {
       requireCondition(
         fingerprintValid(record.revisionFingerprint) &&
+          (record.baseCommit === undefined ||
+            (record.stage === 'candidate' && shaValid(record.baseCommit))) &&
           hash(JSON.stringify(record)) === fingerprint &&
           STAGE_RESULTS[record.stage].includes(record.result) &&
           Array.isArray(record.references) &&
@@ -304,6 +306,15 @@ export function parseRecord(input, state) {
     patchPaths,
     references,
   };
+  if (input.stage === 'candidate' && state.source.kind === 'github') {
+    requireCondition(
+      shaValid(state.source.mainHead) &&
+        (input.baseCommit === undefined || input.baseCommit === state.source.mainHead),
+      'SCOPE_BASE',
+      'Use the GitHub main commit from the latest discovery',
+    );
+    normalized.baseCommit = state.source.mainHead;
+  }
   if (input.verificationId !== undefined) {
     requireCondition(
       input.stage === 'validation' && fingerprintValid(input.verificationId),
@@ -389,7 +400,7 @@ export async function checkEvidenceGate(dir, state, attempt, record, snapshot) {
   );
   const allowed = new Set(proposal.patchPaths.map((file) => hash(file.replaceAll('\\', '/'))));
   requireCondition(
-    revision.paths.every((file) => allowed.has(file)),
+    (live ? scopedPaths(proposal.baseCommit, revision) : revision.paths).every((file) => allowed.has(file)),
     'SCOPE_CHANGED',
     'The checkout contains unrecorded changes. Isolate the candidate or revise its scope.',
   );
