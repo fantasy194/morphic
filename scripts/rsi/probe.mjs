@@ -265,6 +265,57 @@ function record(checks, code, pass, scenario, evidence = {}) {
   checks.push({ code, status: pass ? 'pass' : 'fail', scenario, evidence });
 }
 
+// A hover wash and keyboard focus share the same painted layer. Static axe
+// checks cannot tell if the ink switched before its background was ready.
+async function checkLinkFocus(page, example, checks, scenario) {
+  if (example !== 'Navigation' && example !== 'Link') return;
+  const navigation = example === 'Navigation';
+  const part = navigation ? 'navigation-label' : 'link-icon';
+  const link = page.locator(
+    navigation
+      ? '.mast [data-slot="navigation-link"][aria-current="page"]'
+      : '.detail .preview-bar .open-studio',
+  );
+  try {
+    if ((await link.count()) !== 1) {
+      record(checks, 'KEYBOARD_FOCUS', false, scenario, { part, missing: true });
+      return;
+    }
+    await link.hover({ timeout: 3000 });
+    await link.focus({ timeout: 3000 });
+    // Enter keyboard modality without activating or following the link.
+    await page.keyboard.press('a');
+    const evidence = await link.evaluate((anchor, slot) => {
+      const face = anchor.querySelector('[data-slot="' + slot + '"]');
+      const paint = face && getComputedStyle(face, '::before');
+      return {
+        part: slot,
+        focused: anchor.matches(':hover:focus-visible'),
+        visible: Boolean(
+          face?.getClientRects().length && paint.display !== 'none' && paint.content !== 'none',
+        ),
+        opaque: paint?.opacity === '1' && paint.backgroundColor !== 'rgba(0, 0, 0, 0)',
+        distinctInk: Boolean(face && getComputedStyle(face).color !== paint.backgroundColor),
+        fading: Boolean(
+          face
+            ?.getAnimations({ subtree: true })
+            .some((animation) => animation.transitionProperty === 'opacity'),
+        ),
+      };
+    }, part);
+    const { focused, visible, opaque, distinctInk, fading } = evidence;
+    record(
+      checks,
+      'KEYBOARD_FOCUS',
+      focused && visible && opaque && distinctInk && !fading,
+      scenario,
+      evidence,
+    );
+  } catch {
+    record(checks, 'KEYBOARD_FOCUS', false, scenario, { part, unavailable: true });
+  }
+}
+
 async function inspectScenario(browser, origin, route, expectedExample, expectedHeading, scenario) {
   const checks = [];
   const { context, page, observed } = await contextFor(browser, origin, scenario);
@@ -341,6 +392,7 @@ async function inspectScenario(browser, origin, route, expectedExample, expected
     } catch {
       record(checks, 'AXE_UNAVAILABLE', false, scenario);
     }
+    await checkLinkFocus(page, expectedExample, checks, scenario);
   } catch {
     record(checks, 'PAGE_UNAVAILABLE', false, scenario);
   } finally {

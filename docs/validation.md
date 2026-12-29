@@ -19,6 +19,8 @@ Start with Node 22.12+ and `npm ci`. Only use a new port for this worktree if an
 
 For a deliberate host integration check, run `tests/browser/theme-scope.spec.ts`. It puts a compact shadcn scope and a light Cyan scope inside a dark host, switches system preferences and changes host roles while a portal is open. `tests/browser/studio.spec.ts` checks a retained draft, live scoped settings, narrow layouts and recovery when the source registry cannot be loaded.
 
+After changing focus or cascade layers, run `material-feedback.spec.ts`, `step-focus05.spec.ts` and `field-focus05.spec.ts`. The current route retains its own text color. Keyboard focus over a hovered link must paint the label or glyph with its new background in the same frame. When checking conditional fallback rules, traverse nested CSS layers and keep feature queries intact. In the production build, repeat the `Navigation` and `Link` probes to check the keyboard handoff in all eight scenarios.
+
 ## v0.10.1
 
 - `tests/site-components.test.mjs` checks site sources, public examples, recipes, the CDN page and fenced guide snippets. Native form structure is valid. Browser primitives belong inside the library. Local test fixtures can use native controls to test interoperability.
