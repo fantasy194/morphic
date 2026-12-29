@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import {
   Icon,
   Button,
@@ -16,7 +16,9 @@ import {
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
-import { useLocale, Demo, install, route, title, useText } from './commons';
+import { useLocale, install, route, title, useText } from './commons';
+import { Demo } from './demo';
+import ExampleCode from './example-code';
 import {
   componentFor,
   components,
@@ -93,10 +95,8 @@ const transfers = [
   { name: 'GooeyTabs', purpose: 'Switch panels', zh: '切换面板' },
   { name: 'SharedElement', purpose: 'Move across layouts', zh: '跨容器移动' },
 ];
-const examples = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' });
 // Directory and guide readers do not need every recipe, source file or API declaration.
 const Families = lazy(() => import('./families'));
-const ExampleCode = lazy(() => import('./example-code'));
 const ApiCode = lazy(() => import('./api-code'));
 
 type Collection = 'inputs' | 'data';
@@ -425,7 +425,7 @@ export function Components({ current }: { current: Entry }) {
         </div>
         <Surface radius={16} className="preview">
           <MotionProvider stiffness={showSlow && slow ? stiffness / 9 : stiffness}>
-            <Demo key={current.name + replay} name={current.name} component={examples[file]} />
+            <Demo key={current.name + replay} name={current.name} />
           </MotionProvider>
         </Surface>
         {(current.group === 'Morphic Data' || current.collection === 'data') && (

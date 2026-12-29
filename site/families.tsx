@@ -10,13 +10,8 @@ import {
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
-import { Demo, language, route, useText } from './commons';
-import LiquidInput from './examples/LiquidInput';
-import FluidSearch from './examples/FluidSearch';
-import LiquidTokens from './examples/LiquidTokens';
-import MagneticStepper from './examples/MagneticStepper';
-import AdaptiveValidation from './examples/AdaptiveValidation';
-import AIComposer from './examples/AIComposer';
+import { Demo } from './demo';
+import { language, route, useText } from './commons';
 import Tasks from './recipes/Tasks';
 import tasksCode from './recipes/Tasks.tsx?raw';
 import tasksStyle from './recipes/tasks.css?raw';
@@ -25,32 +20,28 @@ import activityCode from './recipes/Activity.tsx?raw';
 import activityStyle from './recipes/activity.css?raw';
 
 const patterns = [
-  { name: 'LiquidInput', Example: LiquidInput, en: 'Clear a field', zh: '清空文本', api: 'Input clearable' },
+  { name: 'LiquidInput', en: 'Clear a field', zh: '清空文本', api: 'Input clearable' },
   {
     name: 'FluidSearch',
-    Example: FluidSearch,
     en: 'Filter results',
     zh: '筛选搜索结果',
     api: 'Input filters',
   },
   {
     name: 'AdaptiveValidation',
-    Example: AdaptiveValidation,
     en: 'Validate an email',
     zh: '校验邮箱',
     api: 'Input status',
   },
-  { name: 'LiquidTokens', Example: LiquidTokens, en: 'Edit labels', zh: '编辑标签', api: 'LiquidTokens' },
+  { name: 'LiquidTokens', en: 'Edit labels', zh: '编辑标签', api: 'LiquidTokens' },
   {
     name: 'MagneticStepper',
-    Example: MagneticStepper,
     en: 'Adjust an estimate',
     zh: '调整预估工时',
     api: 'MagneticStepper',
   },
   {
     name: 'AIComposer',
-    Example: AIComposer,
     en: 'Insert a prompt',
     zh: '插入提示词',
     api: 'Composer suggestions',
@@ -191,7 +182,7 @@ export default function Families({
           className="examples-grid inputs-grid site:grid site:gap-4"
           key={version}
         >
-          {patterns.map(({ name, Example, en, zh, api }) => (
+          {patterns.map(({ name, en, zh, api }) => (
             <Surface as="article" radius={16} key={name}>
               <h2>
                 <Link variant="plain" href={route(name)} endIcon={<Icon name="code-xml" size={17} />}>
@@ -201,7 +192,7 @@ export default function Families({
               <code className="pattern-api site:mt-1 site:text-caption site:text-muted-foreground">
                 {api}
               </code>
-              <Demo name={name} component={Example} />
+              <Demo name={name} />
             </Surface>
           ))}
         </section>

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentType } from 'react';
+import { createContext, useContext } from 'react';
 import metadata from '../package.json';
 
 export const version = metadata.version;
@@ -14,18 +14,3 @@ export function useText() {
 }
 
 export { route, title } from './component-index';
-
-export function Demo({
-  name,
-  component: Example,
-}: {
-  name: string;
-  component: ComponentType<{ locale?: string }>;
-}) {
-  const zh = useContext(language);
-  return (
-    <div className="demo" data-example={name}>
-      <Example key={zh ? 'zh' : 'en'} locale={zh ? 'zh' : 'en'} />
-    </div>
-  );
-}

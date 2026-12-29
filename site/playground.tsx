@@ -17,41 +17,27 @@ import {
   useMotion,
 } from '@fantasy194/morphic';
 import { materialDefaults } from '@fantasy194/morphic/core';
-import { Demo, route, useLocale, useText } from './commons';
+import { Demo } from './demo';
+import { route, useLocale, useText } from './commons';
 import { components, componentTitle } from './component-index';
-import LiquidSlider from './examples/LiquidSlider';
-import RollingNumberExample from './examples/RollingNumber';
-import GooeyTabs from './examples/GooeyTabs';
-import SharedElement from './examples/SharedElement';
-import Stagger from './examples/Stagger';
-import SelectExample from './examples/Select';
-import ChatComposer from './examples/ChatComposer';
-import GooeyDraggable from './examples/GooeyDraggable';
-import FilterChips from './examples/FilterChips';
-import LiquidMenu from './examples/LiquidMenu';
-import SourceToast from './examples/SourceToastSingle';
-import MetaballLoader from './examples/MetaballLoader';
-import InputExample from './examples/Input';
-import ButtonExample from './examples/Button';
-import Accordion from './examples/Accordion';
 
-const featured = {
-  Select: SelectExample,
-  LiquidSlider,
-  GooeyTabs,
-  LiquidMenu,
-  GooeyDraggable,
-  MetaballLoader,
-  ChatComposer,
-  FilterChips,
-  SourceToast,
-  RollingNumber: RollingNumberExample,
-  SharedElement,
-  Stagger,
-  Input: InputExample,
-  Button: ButtonExample,
-  Accordion,
-};
+const featured = [
+  'Select',
+  'LiquidSlider',
+  'GooeyTabs',
+  'LiquidMenu',
+  'GooeyDraggable',
+  'MetaballLoader',
+  'ChatComposer',
+  'FilterChips',
+  'SourceToast',
+  'RollingNumber',
+  'SharedElement',
+  'Stagger',
+  'Input',
+  'Button',
+  'Accordion',
+];
 
 export type Material = { -readonly [K in keyof typeof materialDefaults]: number };
 type LabProps = {
@@ -429,14 +415,14 @@ export function Playground(props: LabProps) {
           </Link>
         </div>
         <div className="examples-grid site:grid site:gap-4">
-          {Object.entries(featured).map(([name, Example]) => (
+          {featured.map((name) => (
             <Surface as="article" radius={16} key={name}>
               <h3>
                 <Link variant="plain" href={route(name)} endIcon={<Icon name="code-xml" size={17} />}>
                   {componentTitle(name)}
                 </Link>
               </h3>
-              <Demo name={name} component={Example} />
+              <Demo name={name} file={name === 'SourceToast' ? 'SourceToastSingle' : name} />
             </Surface>
           ))}
         </div>

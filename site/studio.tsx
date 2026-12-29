@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useState } from 'react';
 import {
   Button,
   CodeBlock,
@@ -16,7 +16,8 @@ import {
   type MorphicMode,
   type MorphicPalette,
 } from '@fantasy194/morphic';
-import { Demo, route, useLocale, useText } from './commons';
+import { route, useLocale, useText } from './commons';
+import { Demo } from './demo';
 import { components } from './component-index';
 import { palettes } from './palettes';
 import Playlist from './recipes/Playlist';
@@ -24,7 +25,6 @@ import playlistSource from './recipes/Playlist.tsx?raw';
 import ExampleCode from './example-code';
 import './studio.css';
 
-const examples = import.meta.glob<ComponentType>('./examples/*.tsx', { eager: true, import: 'default' });
 const initial = {
   palette: 'teal' as MorphicPalette,
   mode: 'light' as MorphicMode,
@@ -187,7 +187,7 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
               </Surface>
             ) : (
               <Surface radius={20} className="preview studio-example">
-                <Demo key={sample + version} name={sample} component={examples[path]} />
+                <Demo key={sample + version} name={sample} />
               </Surface>
             )}
           </div>

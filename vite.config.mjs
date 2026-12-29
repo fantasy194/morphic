@@ -22,7 +22,11 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+          groups: [
+            { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 1 },
+            // Share common controls without pulling every example into the directory.
+            { name: 'shared', minShareCount: 12 },
+          ],
         },
       },
       onLog(level, log, handler) {
