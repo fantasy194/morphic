@@ -83,62 +83,65 @@ function processExists(pid) {
     return error.code !== 'ESRCH';
   }
 }
+async function recoverLock(dir, lock, owner) {
+  // Hold a separate, exclusive recovery claim *before* inspecting the old
+  // owner. A competing reaper must not act on an owner it saw before a new
+  // writer acquired .lock. Crashed recovery claims require manual inspection.
+  const guard = path.join(dir, '.lock-recovery');
+  try {
+    await fs.writeFile(guard, JSON.stringify(owner), { flag: 'wx', mode: 0o600 });
+  } catch {
+    throw new RsiError('LOCKED', 'Another process may be recovering the RSI lock');
+  }
+  try {
+    const stat = await fs.lstat(lock);
+    if (!stat.isDirectory() || Date.now() - stat.mtimeMs <= LOCK_STALE_MS)
+      throw new RsiError('LOCKED', 'Another RSI process owns the lock');
+    const previous = await readJson(path.join(lock, 'owner.json'), true);
+    requireCondition(
+      previous?.host === os.hostname() && positiveInteger(previous.pid) && !processExists(previous.pid),
+      'LOCKED',
+      'Check the RSI lock owner before attempting manual recovery',
+    );
+    const abandoned = path.join(dir, '.lock-abandoned-' + owner.token);
+    await fs.rename(lock, abandoned);
+    await fs.rm(abandoned, { recursive: true, force: true });
+  } catch {
+    throw new RsiError('LOCKED', 'Cannot confirm and recover the abandoned RSI lock');
+  } finally {
+    await fs.unlink(guard);
+  }
+}
+
 async function withLock(dir, action) {
   await fs.mkdir(dir, { recursive: true });
   const lock = path.join(dir, '.lock');
-  const token = randomUUID();
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const owner = { token: randomUUID(), pid: process.pid, host: os.hostname(), createdAt: now() };
+  try {
+    await fs.mkdir(lock);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    await recoverLock(dir, lock, owner);
     try {
       await fs.mkdir(lock);
-      try {
-        await fs.writeFile(
-          path.join(lock, 'owner.json'),
-          JSON.stringify({ token, pid: process.pid, host: os.hostname(), createdAt: now() }),
-          { flag: 'wx' },
-        );
-      } catch (error) {
-        await fs.rm(lock, { recursive: true, force: true });
-        throw error;
-      }
-      try {
-        return await action();
-      } finally {
-        const owner = await readJson(path.join(lock, 'owner.json'), true).catch(() => null);
-        if (owner?.token === token) await fs.rm(lock, { recursive: true, force: true });
-      }
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      let stat, owner;
-      try {
-        stat = await fs.stat(lock);
-        owner = await readJson(path.join(lock, 'owner.json'), true);
-      } catch {
-        throw new RsiError('LOCKED', 'Another RSI process owns the lock; retry later');
-      }
-      const old = Date.now() - stat.mtimeMs > LOCK_STALE_MS;
-      if (
-        !old ||
-        !owner ||
-        owner.host !== os.hostname() ||
-        !positiveInteger(owner.pid) ||
-        processExists(owner.pid)
-      ) {
-        throw new RsiError(
-          'LOCKED',
-          'RSI state is locked; retry later. Remove a stale lock only after verifying its owner is no longer running.',
-        );
-      }
-      // Rename first: a newly acquired lock can never be removed by this recovery.
-      const abandoned = path.join(dir, `.lock-abandoned-${token}`);
-      try {
-        await fs.rename(lock, abandoned);
-        await fs.rm(abandoned, { recursive: true, force: true });
-      } catch {
-        throw new RsiError('LOCKED', 'Could not recover the abandoned RSI lock');
-      }
+    } catch (retry) {
+      if (retry.code !== 'EEXIST') throw retry;
+      throw new RsiError('LOCKED', 'Another writer acquired the recovered RSI lock');
     }
   }
-  throw new RsiError('LOCKED', 'Could not acquire the RSI lock');
+  const file = path.join(lock, 'owner.json');
+  try {
+    await fs.writeFile(file, JSON.stringify(owner), { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    await fs.rm(lock, { recursive: true, force: true });
+    throw error;
+  }
+  try {
+    return await action();
+  } finally {
+    const current = await readJson(file, true).catch(() => null);
+    if (current?.token === owner.token) await fs.rm(lock, { recursive: true, force: true });
+  }
 }
 
 export function stateDirectory(directory, fixture = false) {

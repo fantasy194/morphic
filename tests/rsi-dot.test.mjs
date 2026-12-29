@@ -162,6 +162,9 @@ test('offline mode and fixtures do not hit GitHub, and fixture failures are neve
     path.join(ROOT, 'scripts/rsi/fixtures/failed.json'),
   ]);
   assert.equal(result.status, 'ok');
+  const before = await run(['status', ...args]);
+  assert.equal((await run(['discover', ...args], services.transport)).error.code, 'SOURCE_MISMATCH');
+  assert.deepEqual((await run(['status', ...args])).data, before.data);
   const report = await dot([...args, '--refresh'], services);
   assert.equal(report.data.github.mode, 'fixture');
   assert.equal(report.data.github.available, false);
@@ -252,6 +255,18 @@ test('scope includes committed changes, deletions and both names of a rename eve
   for (const missing of [undefined, '--help', '0'.repeat(40)])
     assert.throws(() => scopedPaths(missing, clean, cwd), { code: 'SCOPE_BASE' });
   assert.throws(() => scopedPaths(clean.head, { ...clean, head: base }, cwd), { code: 'SCOPE_BASE' });
+  const stage = async (contents) => {
+    await fs.writeFile(path.join(cwd, 'new.txt'), contents);
+    git('add', '--', 'new.txt');
+    await fs.writeFile(path.join(cwd, 'new.txt'), 'same worktree');
+    return checkout(cwd);
+  };
+  const stageA = await stage('stage A');
+  const stageB = await stage('stage B');
+  assert.equal(stageA.mixedIndex, true);
+  assert.notEqual(stageA.fingerprint, stageB.fingerprint);
+  git('add', '--', 'pending.txt', 'new.txt');
+  assert.equal((await checkout(cwd)).mixedIndex, false);
 });
 
 test('a GitHub proposal needs a fresh scoped verification and a distinct human decision', async (t) => {
@@ -313,6 +328,9 @@ test('a GitHub proposal needs a fresh scoped verification and a distinct human d
     (await dot(args, services)).data.queue.find((item) => item.id === issue.id)?.nextAction;
   assert.equal(await next(), 'request_human_review');
   const approval = { references: [validation.data.record.fingerprint] };
+  services.transport.checkout = services.checkout = () => ({ ...revision, mixedIndex: true });
+  assert.equal((await save('approval', 'approved', approval)).error.code, 'UNVERIFIED_INDEX');
+  assert.equal(await next(), 'review_staged_snapshot');
   const stale = () => ({ ...revision, fingerprint: hash('outside') });
   services.transport.checkout = services.checkout = stale;
   assert.equal((await save('approval', 'approved', approval)).error.code, 'VERIFICATION_REQUIRED');
@@ -322,6 +340,10 @@ test('a GitHub proposal needs a fresh scoped verification and a distinct human d
   assert.equal(await next(), 'observe_and_record_recurrence_or_rollback');
   const file = path.join(dir, 'state.json');
   const state = JSON.parse(await fs.readFile(file));
+  const retimed = structuredClone(state);
+  retimed.records[1].recordedAt = '2000-01-01T00:00:00.000Z';
+  await fs.writeFile(file, JSON.stringify(retimed));
+  assert.equal((await run(['status', ...args])).error.code, 'INVALID_STATE');
   state.records[0].evidence = ['replaced'];
   await fs.writeFile(file, JSON.stringify(state));
   assert.equal((await run(['status', ...args])).error.code, 'INVALID_STATE');

@@ -104,10 +104,12 @@ export function validateState(state) {
     'Saved records are invalid',
   );
   const ids = new Set();
-  for (const { recordedAt, fingerprint, ...record } of state.records) {
+  for (const { recordedAt, fingerprint, timeDigest, ...record } of state.records) {
     if (record.revisionFingerprint !== undefined) {
       requireCondition(
         fingerprintValid(record.revisionFingerprint) &&
+          ((timeDigest === undefined && record.baseCommit === undefined) ||
+            timeDigest === hash(JSON.stringify([fingerprint, recordedAt]))) &&
           (record.baseCommit === undefined ||
             (record.stage === 'candidate' && shaValid(record.baseCommit))) &&
           hash(JSON.stringify(record)) === fingerprint &&
@@ -366,6 +368,11 @@ export function parseRecord(input, state) {
     );
   return record;
 }
+
+// Keep idempotent content IDs separate from the timestamp used by the gate.
+export function stampRecord(record, recordedAt) {
+  return { ...record, recordedAt, timeDigest: hash(JSON.stringify([record.fingerprint, recordedAt])) };
+}
 // For live evidence, a confirmed validation and its approval must point to
 // a fresh successful receipt for this checkout and to the scoped proposal.
 export async function checkEvidenceGate(dir, state, attempt, record, snapshot) {
@@ -390,6 +397,11 @@ export async function checkEvidenceGate(dir, state, attempt, record, snapshot) {
     'Attach verificationId from npm run rsi:verify',
   );
   const revision = await snapshot();
+  requireCondition(
+    !approval || !revision.mixedIndex,
+    'UNVERIFIED_INDEX',
+    'The verification tested the worktree, but the staged snapshot differs. Align the change set and verify again.',
+  );
   const gate = await verificationStatus(dir, revision);
   requireCondition(
     gate.status === 'passed' &&

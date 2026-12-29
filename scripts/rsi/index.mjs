@@ -13,7 +13,15 @@ import {
 } from './storage.mjs';
 import { checkout } from './verify.mjs';
 import { VERSION, fetchGithub, reconcile } from './github.mjs';
-import { readState, readAttempt, parseRecord, view, checkEvidenceGate, validateState } from './evidence.mjs';
+import {
+  readState,
+  readAttempt,
+  parseRecord,
+  stampRecord,
+  view,
+  checkEvidenceGate,
+  validateState,
+} from './evidence.mjs';
 export { fetchGithub, reconcile } from './github.mjs';
 
 function parseArgs(argv) {
@@ -64,7 +72,7 @@ export async function run(argv, transport = {}) {
         const existing = state.records.find((entry) => entry.fingerprint === record.fingerprint);
         if (!existing) {
           await checkEvidenceGate(dir, state, await readAttempt(dir), record, transport.checkout ?? checkout);
-          state.records.push({ ...record, recordedAt: now() });
+          state.records.push(stampRecord(record, now()));
           await atomicJson(path.join(dir, 'state.json'), state);
         }
         return success(command, {
@@ -73,6 +81,12 @@ export async function run(argv, transport = {}) {
           snapshotId: state.snapshotId,
         });
       }
+      const kind = values['--fixture'] ? 'fixture' : 'github';
+      requireCondition(
+        !state || state.source.kind === kind,
+        'SOURCE_MISMATCH',
+        'Use separate state directories for fixtures and live GitHub observations',
+      );
       const previousAttempt = await readAttempt(dir);
       try {
         if (
@@ -87,7 +101,7 @@ export async function run(argv, transport = {}) {
           ? await readJson(path.resolve(values['--fixture']))
           : await fetchGithub(transport);
         requireCondition(isObject(source), 'INVALID_SOURCE', 'Source must be an object');
-        source.kind = values['--fixture'] ? 'fixture' : 'github';
+        source.kind = kind;
         const next = validateState(reconcile(source, state));
         const attempt = {
           schemaVersion: VERSION,

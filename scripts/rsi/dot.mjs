@@ -132,6 +132,7 @@ async function localSignals(options, services) {
       head: revision.head,
       fingerprint: revision.fingerprint,
       changedFiles: revision.changedFiles,
+      mixedIndex: Boolean(revision.mixedIndex),
     };
     summary.verification = await verificationStatus(options.dir, revision);
     switch (summary.verification.status) {
@@ -202,6 +203,10 @@ export async function dot(args, services = {}) {
       localSignals(options, services),
     ]);
     for (const item of github.queue) {
+      if (item.nextAction === 'request_human_review' && local.summary.checkout?.mixedIndex) {
+        item.nextAction = 'review_staged_snapshot';
+        continue;
+      }
       if (
         item.nextAction === 'request_human_review' &&
         (local.summary.verification.status !== 'passed' ||

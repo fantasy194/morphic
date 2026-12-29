@@ -18,6 +18,7 @@ const actions = new Map(
     record_validation: '验证本次修改并记录结果',
     review_rejected_candidate: '核对评审意见',
     request_human_review: '提交人工评审',
+    review_staged_snapshot: '核对暂存内容与已验证工作区的差异',
     refresh_validation: '按当前版本重新验证',
     observe_and_record_recurrence_or_rollback: '跟踪复发与回退记录',
   }),

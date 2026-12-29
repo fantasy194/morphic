@@ -48,6 +48,21 @@ function jsonResponse(body, status = 200, headers = {}) {
     headers: { 'content-type': 'application/json', ...headers },
   });
 }
+function mockGitHub(source) {
+  return {
+    fetcher: async (url) => {
+      if (url.includes('/issues?')) return jsonResponse(source.issues);
+      if (url.includes('/actions/runs?')) return jsonResponse({ workflow_runs: source.workflowRuns });
+      if (url.endsWith('/commits/main')) return jsonResponse({ sha: source.mainHead });
+      throw Error('Unexpected URL');
+    },
+  };
+}
+async function seedGitHub(dir, name) {
+  const source = JSON.parse(await fs.readFile(sample(name), 'utf8'));
+  const result = await run(['discover', '--state-dir', dir], mockGitHub(source));
+  assert.equal(result.status, 'ok');
+}
 
 test('CLI closes the local evidence loop, deduplicates, preserves state on failure and observes recovery', async (t) => {
   const dir = await workspace(t);
@@ -132,7 +147,7 @@ test('CLI closes the local evidence loop, deduplicates, preserves state on failu
 test('rate limiting persists cooldown, prevents retries and retains the last good snapshot', async (t) => {
   const dir = await workspace(t);
   const failed = await fixture(dir, 'failed.json');
-  await run(['discover', '--fixture', failed, '--state-dir', dir]);
+  await seedGitHub(dir, 'failed.json');
   const before = await fs.readFile(path.join(dir, 'state.json'), 'utf8');
   let calls = 0;
   const transport = {
@@ -152,7 +167,10 @@ test('rate limiting persists cooldown, prevents retries and retains the last goo
   out = await run(['status', '--state-dir', dir]);
   assert.equal(out.data.ciStatus, 'unknown');
   assert.equal(out.data.freshness, 'error');
-  await run(['discover', '--fixture', failed, '--state-dir', dir]);
+  assert.equal(
+    (await run(['discover', '--fixture', failed, '--state-dir', dir])).error.code,
+    'SOURCE_MISMATCH',
+  );
   out = await run(['discover', '--state-dir', dir], transport);
   assert.equal(out.error.code, 'COOLDOWN', 'fixture replay cannot erase GitHub cooldown');
   assert.equal(calls, 1);
@@ -187,7 +205,7 @@ test('GitHub paging and bounded transient retries use only the fixed public endp
 test('incomplete pagination, invalid source and lock contention never replace a good state', async (t) => {
   const dir = await workspace(t);
   const failed = await fixture(dir, 'failed.json');
-  await run(['discover', '--fixture', failed, '--state-dir', dir]);
+  await seedGitHub(dir, 'failed.json');
   const before = await fs.readFile(path.join(dir, 'state.json'), 'utf8');
   const transport = {
     sleep: async () => {},
@@ -198,8 +216,7 @@ test('incomplete pagination, invalid source and lock contention never replace a 
   assert.equal(await fs.readFile(path.join(dir, 'state.json'), 'utf8'), before);
   const bad = JSON.parse(await fs.readFile(failed, 'utf8'));
   bad.issues.push({ number: 0 });
-  await fs.writeFile(failed, JSON.stringify(bad));
-  out = await run(['discover', '--fixture', failed, '--state-dir', dir]);
+  out = await run(['discover', '--state-dir', dir], mockGitHub(bad));
   assert.equal(out.error.code, 'INVALID_SOURCE');
   assert.equal(await fs.readFile(path.join(dir, 'state.json'), 'utf8'), before);
   await fs.mkdir(path.join(dir, '.lock'));
@@ -277,6 +294,12 @@ test('an old lock is recovered only after its local owner has exited', async (t)
   );
   const old = new Date(Date.now() - 16 * 60 * 1000);
   await fs.utimes(lock, old, old);
+  const guard = path.join(dir, '.lock-recovery');
+  await fs.writeFile(guard, 'other process');
+  assert.equal((await run(['discover', '--fixture', file, '--state-dir', dir])).error.code, 'LOCKED');
+  assert.equal(await fs.readFile(guard, 'utf8'), 'other process');
+  assert.equal(JSON.parse(await fs.readFile(path.join(lock, 'owner.json'))).pid, exited.pid);
+  await fs.unlink(guard);
   const result = await run(['discover', '--fixture', file, '--state-dir', dir]);
   assert.equal(result.status, 'ok');
   await assert.rejects(fs.stat(lock), { code: 'ENOENT' });
@@ -365,8 +388,7 @@ test('only the observed main HEAD can determine CI; resolved, missing and stale 
 
 test('failure to read HEAD retains prior snapshot but cannot report its CI as current', async (t) => {
   const dir = await workspace(t);
-  const file = await fixture(dir, 'recovered.json');
-  await run(['discover', '--fixture', file, '--state-dir', dir]);
+  await seedGitHub(dir, 'recovered.json');
   const before = await fs.readFile(path.join(dir, 'state.json'), 'utf8');
   let headCalls = 0;
   const transport = {

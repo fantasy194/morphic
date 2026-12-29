@@ -81,6 +81,14 @@ export async function checkout(cwd = ROOT) {
     .filter(Boolean)
     .sort();
   const digest = createHash('sha256').update(head);
+  // A partial stage can change while both the worktree and porcelain status
+  // remain identical. Include index object IDs as well as the bytes we test.
+  const staged = changes.some(([x]) => x !== ' ' && x !== '?');
+  const mixedIndex = staged && changes.some(([, y]) => y !== ' ');
+  if (staged)
+    digest.update(
+      git('diff', '--cached', '--raw', '--no-abbrev', '--no-renames', '--no-ext-diff', '-z', head, '--'),
+    );
   const paths = [];
   for (const change of changes) {
     const file = change.slice(3);
@@ -107,7 +115,7 @@ export async function checkout(cwd = ROOT) {
     digest.update(JSON.stringify([change, content]));
     paths.push(hash(file));
   }
-  return { head, fingerprint: digest.digest('hex'), changedFiles: changes.length, paths };
+  return { head, fingerprint: digest.digest('hex'), changedFiles: changes.length, paths, mixedIndex };
 }
 
 const directory = (dir) => path.join(dir, 'verification');

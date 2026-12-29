@@ -220,6 +220,16 @@ function canonicalRun(run) {
     'INVALID_SOURCE',
     'A workflow run has no valid commit SHA',
   );
+  const attemptKnown = positiveInteger(run.run_attempt);
+  const attempt = attemptKnown ? run.run_attempt : 1;
+  const hasStart = run.run_started_at !== undefined && run.run_started_at !== null;
+  const start = hasStart && dateValid(run.run_started_at) ? Date.parse(run.run_started_at) : NaN;
+  const created = Date.parse(run.created_at);
+  const updated = Date.parse(run.updated_at);
+  // created_at belongs to the run, not a later attempt. A rerun without a
+  // credible latest-attempt start can only be ordered by bounds, not guessed.
+  const credibleStart =
+    Number.isFinite(start) && start >= created && start <= updated && (attempt === 1 || start > created);
   return {
     id: run.id,
     workflowId: run.workflow_id,
@@ -229,7 +239,9 @@ function canonicalRun(run) {
     event: bounded(run.event, 60),
     status: bounded(run.status, 60),
     conclusion: run.conclusion,
-    attempt: positiveInteger(run.run_attempt) ? run.run_attempt : 1,
+    attempt,
+    attemptStartedAt: credibleStart ? run.run_started_at : null,
+    attemptTimeSource: credibleStart ? 'run_started_at' : created <= updated ? 'bounded' : 'unknown',
     headSha: run.head_sha.toLowerCase(),
     createdAt: run.created_at,
     updatedAt: run.updated_at,
@@ -240,6 +252,100 @@ export const isFailure = (run) =>
   run.status === 'completed' &&
   ['failure', 'timed_out', 'action_required', 'startup_failure'].includes(run.conclusion);
 export const isSuccess = (run) => run.status === 'completed' && run.conclusion === 'success';
+
+function attemptRange(run) {
+  if (dateValid(run.attemptStartedAt)) {
+    const start = Date.parse(run.attemptStartedAt);
+    return { earliest: start, latest: start };
+  }
+  // A run can wait in the queue, so even a first attempt does not necessarily
+  // start at createdAt. With no start time, use only the proven time bounds.
+  if (!dateValid(run.createdAt) || !dateValid(run.updatedAt)) return null;
+  const earliest = Date.parse(run.createdAt);
+  const latest = Date.parse(run.updatedAt);
+  return earliest <= latest ? { earliest, latest } : null;
+}
+
+function latestAttempt(runs) {
+  if (!runs.length) return { latest: null, certain: false };
+  const known = runs
+    .filter((run) => attemptRange(run) !== null)
+    .sort((a, b) => attemptRange(b).earliest - attemptRange(a).earliest || b.id - a.id);
+  const latest =
+    known[0] ?? [...runs].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || b.id - a.id)[0];
+  if (runs.length === 1) return { latest, certain: attemptRange(latest) !== null };
+  if (!known.length) return { latest, certain: false };
+  const target = attemptRange(latest).earliest;
+  const certain = runs.every((run) => {
+    if (run === latest) return true;
+    const range = attemptRange(run);
+    // Equal or overlapping bounds cannot establish which attempt is newer.
+    return range !== null && range.latest < target;
+  });
+  return { latest, certain };
+}
+
+function precedingFailure(runs, previous, latest) {
+  if (!isSuccess(latest)) return null;
+  const observation = previous?.latest;
+  const adjacentAttempt =
+    observation &&
+    isFailure(observation) &&
+    observation.workflowId === latest.workflowId &&
+    observation.id === latest.id &&
+    observation.headSha === latest.headSha &&
+    positiveInteger(observation.attempt) &&
+    observation.attempt + 1 === latest.attempt
+      ? observation
+      : null;
+  const range = attemptRange(latest);
+  const start = range?.earliest ?? null;
+  const otherRuns = runs.filter((run) => run.id !== latest.id && run.workflowId === latest.workflowId);
+  // Consecutive attempts of one run establish their own ordering. With other
+  // runs and no start time, however, the immediately preceding result is unknown.
+  if (adjacentAttempt && !otherRuns.length) {
+    const contradictsStart =
+      dateValid(latest.attemptStartedAt) &&
+      dateValid(adjacentAttempt.updatedAt) &&
+      Date.parse(adjacentAttempt.updatedAt) > Date.parse(latest.attemptStartedAt);
+    const contradictsUpdate =
+      dateValid(adjacentAttempt.updatedAt) &&
+      dateValid(latest.updatedAt) &&
+      Date.parse(adjacentAttempt.updatedAt) > Date.parse(latest.updatedAt);
+    return contradictsStart || contradictsUpdate ? null : adjacentAttempt;
+  }
+  if (start === null) return null;
+  const overlapping = otherRuns.some((run) => {
+    const other = attemptRange(run);
+    if (run.status !== 'completed') return other === null || other.earliest <= start;
+    return (other === null || other.earliest <= start) && Date.parse(run.updatedAt) >= start;
+  });
+  if (overlapping) return null;
+  const completed = otherRuns.filter(
+    (run) => run.status === 'completed' && Date.parse(run.updatedAt) < start,
+  );
+  if (
+    observation &&
+    isFailure(observation) &&
+    observation.workflowId === latest.workflowId &&
+    dateValid(observation.updatedAt) &&
+    (observation.id !== latest.id || adjacentAttempt) &&
+    Date.parse(observation.updatedAt) <= start &&
+    !completed.some((run) => run.id === observation.id && run.attempt === observation.attempt)
+  )
+    completed.push(observation);
+  completed.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || b.id - a.id);
+  if (!completed.length) return null;
+  // Equal completion timestamps do not prove which result was immediately prior.
+  if (
+    completed.length > 1 &&
+    Date.parse(completed[0].updatedAt) === Date.parse(completed[1].updatedAt) &&
+    isFailure(completed[0]) !== isFailure(completed[1])
+  )
+    return null;
+  return isFailure(completed[0]) ? completed[0] : null;
+}
+
 function ciSignal(runs, previous, mainHead) {
   const valid = runs
     .map(canonicalRun)
@@ -249,29 +355,20 @@ function ciSignal(runs, previous, mainHead) {
         ['push', 'workflow_dispatch'].includes(run.event) &&
         run.path.split('@')[0] === CI_PATH,
     );
-  valid.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id);
-  const matching = valid.find((run) => run.headSha === mainHead);
-  const latest = matching || valid[0];
+  const matches = valid.filter((run) => run.headSha === mainHead);
+  const selected = latestAttempt(matches.length ? matches : valid);
+  const latest = selected.latest;
   if (!latest) return null;
-  const currentHeadMatch = Boolean(matching);
-  const latestCompleted = valid.find((run) => run.headSha === mainHead && run.status === 'completed') || null;
-  const precedesLatest = (run) =>
-    run.workflowId === latest.workflowId &&
-    ((run.id === latest.id && run.attempt < latest.attempt) ||
-      (run.id !== latest.id && Date.parse(run.createdAt) < Date.parse(latest.createdAt)));
-  const previousCompleted = valid.find((run) => run.status === 'completed' && precedesLatest(run));
-  const previousObservation =
-    previous?.latest && isFailure(previous.latest) && precedesLatest(previous.latest)
-      ? previous.latest
-      : null;
+  const currentHeadMatch = matches.length > 0;
+  const completed = latestAttempt(matches.filter((run) => run.status === 'completed'));
+  const latestCompleted = completed.certain ? completed.latest : null;
   const priorFailure =
-    (previousObservation?.id === latest.id ? previousObservation : null) ||
-    (previousCompleted && isFailure(previousCompleted) ? previousCompleted : null) ||
-    (!previousCompleted ? previousObservation : null);
+    currentHeadMatch && selected.certain ? precedingFailure(valid, previous, latest) : null;
   let state = 'unknown';
-  if (currentHeadMatch && latest.status !== 'completed') state = 'pending';
-  else if (currentHeadMatch && isFailure(latest)) state = 'failing';
-  else if (currentHeadMatch && isSuccess(latest)) state = priorFailure ? 'recovered' : 'passing';
+  if (currentHeadMatch && selected.certain && latest.status !== 'completed') state = 'pending';
+  else if (currentHeadMatch && selected.certain && isFailure(latest)) state = 'failing';
+  else if (currentHeadMatch && selected.certain && isSuccess(latest))
+    state = priorFailure ? 'recovered' : 'passing';
   // Cancelled, neutral, skipped and stale are not successes.
   const revisionFingerprint = hash(
     JSON.stringify({
@@ -282,6 +379,9 @@ function ciSignal(runs, previous, mainHead) {
       status: latest.status,
       conclusion: latest.conclusion,
       headSha: latest.headSha,
+      attemptStartedAt: latest.attemptStartedAt,
+      state,
+      priorFailure: priorFailure && { id: priorFailure.id, attempt: priorFailure.attempt },
     }),
   );
   return {
