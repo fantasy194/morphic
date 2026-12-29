@@ -16,7 +16,7 @@ import {
   type MorphicMode,
   type MorphicPalette,
 } from '@fantasy194/morphic';
-import { route, useLocale, useText } from './commons';
+import { install, route, useLocale, useText } from './commons';
 import { Demo } from './demo';
 import { components } from './component-index';
 import { palettes } from './palettes';
@@ -183,7 +183,7 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
           <div className="studio-canvas site:flex site:min-w-0 site:grow site:items-center site:justify-center">
             {isPlaylist ? (
               <Surface className="studio-playlist site:w-full site:min-w-0" radius={24}>
-                <Playlist key={locale + version} locale={locale} />
+                <Playlist key={version} locale={locale} />
               </Surface>
             ) : (
               <Surface radius={20} className="preview studio-example">
@@ -265,13 +265,16 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
           />
           <Switch
             label={t('Reduce motion', '减少动效')}
-            checked={reduce || reducedMotion}
-            disabled={reducedMotion}
+            checked={reduce}
+            aria-describedby="studio-motion-help"
             onCheckedChange={(value) => update({ reduce: value })}
           />
-          <p className="site:text-label">
+          <p id="studio-motion-help" className="site:text-label">
             {reducedMotion
-              ? t('Motion is reduced by the page or system settings.', '页面或系统已开启减少动效。')
+              ? t(
+                  'Motion is reduced by the page or system. This switch sets the preview preference; copied settings and links exclude external preferences.',
+                  '页面或系统已减少动效。此开关设置预览偏好；复制的配置与链接不包含外部偏好。',
+                )
               : t(
                   'Only this preview changes. Explicit control sizes take precedence.',
                   '设置只影响当前预览。单个控件指定的尺寸优先。',
@@ -288,7 +291,7 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
           items={[
             { value: 'scope', label: t('Settings', '主题配置') },
             { value: 'example', label: 'Example.tsx' },
-            ...(!isPlaylist ? [{ value: 'registry', label: t('Install', '安装') }] : []),
+            { value: 'registry', label: t('Install', '安装') },
           ]}
         />
         <Link
@@ -301,6 +304,17 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
       </div>
       {file === 'scope' ? (
         <CodeBlock code={scope} label="Preview.tsx" language={locale} />
+      ) : file === 'registry' && isPlaylist ? (
+        <section className="site:grid site:min-w-0 site:gap-4 site:text-body" aria-label={t('Install source', '安装源码')}>
+          <p>
+            {t(
+              'This example uses the npm package. Install it, then keep Example.tsx and Preview.tsx in the same folder. Both snippets include the stylesheet; keep one import in your app.',
+              '此示例使用 npm 包。安装后将 Example.tsx 与 Preview.tsx 放在同一目录。两个示例均包含样式导入，在应用中保留一处即可。',
+            )}
+          </p>
+          <CodeBlock language={locale} label="Terminal" syntax="text" code={install} />
+          <CodeBlock language={locale} label="Styles" code="import '@fantasy194/morphic/styles.css';" />
+        </section>
       ) : isPlaylist ? (
         <CodeBlock code={playlistSource.trimEnd()} label="Example.tsx" language={locale} />
       ) : (

@@ -350,14 +350,21 @@ export async function prepareDocs(root = projectRoot) {
   }
   outputs.set('site/generated/api.json', JSON.stringify(api) + '\n');
 
-  const preview =
-    'This Next preview is based on v' +
+  const installation =
+    'Install ' +
+    quote +
+    'npm install ' +
+    pkg.name +
+    '@' +
     pkg.version +
-    '. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.';
+    quote +
+    '. The matching Git tag is v' +
+    pkg.version +
+    '. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.';
   const index = [
     '# Morphic',
     '',
-    '> Morphic is an MIT-licensed React component library for flat, fluid interfaces with shared elements, staggered springs, rolling numbers and precise liquid geometry.',
+    '> Morphic is an MIT-licensed React component library for flat, fluid interfaces. Preserve identity when a control changes shape. Use motion to show where a surface comes from, what a gesture controls or which digits changed. Keep focus, editing and the accepted result clear without animation.',
     '',
     'Package ' +
       quote +
@@ -370,11 +377,11 @@ export async function prepareDocs(root = projectRoot) {
       quote +
       '.',
     '',
-    preview,
+    installation,
     '',
     'MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.',
     '',
-    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.',
+    'Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-stroke-width for surface and field outlines. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.',
     '',
     'For a compact desktop form, set density="compact" on Input (32px tall, native numeric size preserved) and size="compact" on Switch, RadioGroup or SegmentedControl. A compact Switch has a 32×18px track inside a 44×32px pointer target that grows to 44×44px on touch devices.',
     '',
@@ -427,7 +434,7 @@ export async function prepareDocs(root = projectRoot) {
       pkg.version +
       '. Generated from the guides, runnable examples and TypeScript declaration files.',
     '',
-    preview,
+    installation,
     '',
     'The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.',
     '',

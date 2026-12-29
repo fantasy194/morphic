@@ -87,7 +87,8 @@ test('narrow studio keeps the host dark theme and operating-system motion prefer
   await page.goto('/#/showcase/studio');
   const scope = page.locator('.studio-stage');
   await expect(scope).toHaveAttribute('data-mp-feedback-reduced', '');
-  await expect(page.locator('.studio-inspector').getByRole('switch')).toBeDisabled();
+  await expect(page.locator('.studio-inspector').getByRole('switch')).toBeEnabled();
+  await expect(page.locator('.studio-inspector').getByRole('switch')).not.toBeChecked();
   await page.locator('.studio-inspector').getByRole('radio', { name: '跟随系统' }).click();
   await expect(scope).toHaveCSS('color-scheme', 'dark');
   await expect(scope.locator('.studio-playlist svg').first()).not.toHaveCSS(

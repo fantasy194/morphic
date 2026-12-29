@@ -151,9 +151,6 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
             <span className="version site:text-muted-foreground site:text-caption site:font-[580] site:tracking-normal site:mt-1.25">
               v{version}
             </span>
-            <span className="preview-label site:text-brand site:text-caption site:font-bold site:tracking-normal site:mt-1.25">
-              Next
-            </span>
           </Link>
           <Navigation label={t('Main', '主导航')} value={page} items={nav} />
           <div className="tools site:flex site:items-center site:ml-auto site:gap-0.75">
@@ -195,7 +192,13 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
         )}
         {(page === 'components' || page === 'docs') && (
           <Reference
-            guide={page === 'docs' ? (slug === 'cdn' || slug === 'registry' ? slug : 'git') : undefined}
+            guide={
+              page === 'docs'
+                ? slug === 'cdn' || slug === 'registry' || slug === 'git'
+                  ? slug
+                  : 'npm'
+                : undefined
+            }
             current={component}
             collection={collection}
             reduce={reduce}

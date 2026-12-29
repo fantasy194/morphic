@@ -1,9 +1,14 @@
 # Maintainer handoff
 
-## Next worktree
+## v0.12.0
+
+- Review every changed element against [why Morphic exists](https://github.com/fantasy194/morphic/blob/main/AGENTS.md#why-morphic-exists). In the Studio and component examples, changing language keeps the editor mounted. Explicit example reset restores the initial state. Switching to private turns collaboration off until the owner enables it again.
+- Keep the scroll cue above the footer and below the header. The visible edge is a single material contour across the input, tokens, composer, split view and scrolling frame. Check the plain CSS fallback before hydration and in forced colors.
 
 - Start in `#/showcase/studio`. Edit the playlist, then switch palette, density and motion. The native editor must keep the user's draft. Open its Select to compare portal and source colors. Inspect **Install** on a component page for source dependencies and an example with local imports.
-- The public tag remains the baseline. New behavior is available from this checkout, its local tarball and generated `r/` files. Keep the next public version, Git tag, CDN assets and site publication as an explicit release decision.
+- Keep npm, the annotated Git tag, the browser bundle and Pages at one version. Verify the registry integrity against the reviewed tarball and load the actual tagged CDN files.
+- The component directory groups 108 examples under 48 entries. The former SectionHeader examples now live at `#/components/Surface/heading` and `#/components/Surface/workspace`. Keep both earlier deep links, the Markdown alias and the public exports.
+- Check cleared inputs, tokens and suggestion chips at fractional device scales. Use one visible outline. Keep the active keyboard indicator independent. Scroll a list in either direction to check sticky controls and fading edge cues.
 - Run the [architecture checks](architecture.md) and [local RSI checks](rsi.md). Compare fresh evidence before accepting an improvement. Never promote a fixture, generated title or local approval record to a remote authorization.
 
 ## v0.11.0

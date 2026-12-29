@@ -14,11 +14,21 @@ const output = (file) => {
   return text;
 };
 
-test('both READMEs and the installation guide point to the current Git tag', async () => {
-  const { repository, version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+test('both READMEs and the installation guide pin the published npm version and the matching Git tag', async () => {
+  const {
+    repository,
+    version,
+    name,
+    publishConfig,
+    private: restricted,
+  } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  assert.notEqual(restricted, true);
+  assert.equal(publishConfig.access, 'public');
+  assert.equal(publishConfig.registry, 'https://registry.npmjs.org/');
   const command = `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#v${version}`;
   for (const file of ['README.md', 'README.zh-CN.md', 'docs/getting-started.md']) {
     const contents = await readFile(join(root, file), 'utf8');
+    assert.deepEqual(contents.match(/^npm install @.*$/gm), [`npm install ${name}@${version}`], file);
     assert.deepEqual(contents.match(/^npm install git\+.*$/gm), [command], file);
   }
 });
@@ -28,7 +38,8 @@ test('LLM index links to every component and every linked document exists', () =
   for (const guide of [text, output('llms-full.txt')]) {
     assert.match(guide, /r\/examples\.json/);
     assert.match(guide, /palette="shadcn"/);
-    assert.match(guide, /Next preview is based on v/);
+    assert.match(guide, /npm install @fantasy194\/morphic@\d+\.\d+\.\d+/);
+    assert.doesNotMatch(guide, /Next preview is based on v|has not been published on the npm registry/);
   }
   assert.match(text, /^# Morphic\n\n> /);
   assert.equal(output('site/public/llms.txt'), text);

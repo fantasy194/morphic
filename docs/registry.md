@@ -1,12 +1,12 @@
 # Source registry
 
-This preview includes an editable shadcn registry. Start the site with `npm run dev` and open `http://127.0.0.1:5173/r/registry.json` to browse it. Each item copies its React/TypeScript source, required modules and the compiled Morphic stylesheet. The host supplies React and React DOM. The CLI installs the other npm dependencies required by those files. Geometry, physics and scheduling are also available as a separate `core` entry.
+Open the [shadcn setup guide](https://fantasy194.github.io/morphic/#/docs/registry) or choose **Install** on any example. The full index is available at `https://fantasy194.github.io/morphic/r/registry.json`. Each item copies its React/TypeScript source, required modules and the compiled Morphic stylesheet. The host supplies React and React DOM. The CLI installs the other npm dependencies required by those files. Geometry, physics and scheduling are also available as a separate `core` entry.
 
-Run these commands in a separate shadcn project. If the site uses another origin, port or subpath, adjust the URLs to match.
+Run these commands in a project configured for shadcn.
 
 ```sh
-npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json
-npx shadcn@4.24.1 add http://127.0.0.1:5173/r/input.json http://127.0.0.1:5173/r/switch.json
+npx shadcn@4.24.1 add https://fantasy194.github.io/morphic/r/button.json
+npx shadcn@4.24.1 add https://fantasy194.github.io/morphic/r/input.json https://fantasy194.github.io/morphic/r/switch.json
 ```
 
 Alternatively, add the namespace to the consuming project's `components.json`:
@@ -14,7 +14,7 @@ Alternatively, add the namespace to the consuming project's `components.json`:
 ```json
 {
   "registries": {
-    "@morphic": "http://127.0.0.1:5173/r/{name}.json"
+    "@morphic": "https://fantasy194.github.io/morphic/r/{name}.json"
   }
 }
 ```

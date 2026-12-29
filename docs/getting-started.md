@@ -4,15 +4,27 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
+### React project with npm
+
+Use React and React DOM 18.2+ or 19 in an ESM project. Install the [published package](https://www.npmjs.com/package/@fantasy194/morphic) and import the compiled CSS once at your application entry point. The package includes TypeScript declarations.
+
+```sh
+npm install @fantasy194/morphic@0.12.0
+```
+
+```tsx
+import '@fantasy194/morphic/styles.css';
+```
+
 ### Try a local build
 
 From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` to try the date pill, or `#/components/data` to explore a project table and a date-filtered timeline. To use a local build from another project, run `npm pack` in the library and install the resulting `.tgz` file in the consumer. Import `@fantasy194/morphic/styles.css` once.
 
-### Try the Next components
+### Explore and customize components
 
-Open `#/showcase/studio` for the live composition, or choose **Open in studio** on an example. **Copy preview link** includes the selected example, palette, mode, density, curve and motion preference. Draft text, form values and the page query string stay private. The link works wherever that preview server is reachable. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
+Open the [component studio](https://fantasy194.github.io/morphic/#/showcase/studio) for the live composition, or choose **Open in studio** on an example. **Copy preview link** includes the selected example, palette, mode, density, curve and motion preference. Draft text, form values and the page query string stay private. For an editable copy, the **Install** tab on each component page gives the exact shadcn command for that example. See the [source registry guide](https://fantasy194.github.io/morphic/docs/registry.md) for custom aliases, snapshot checks and upgrades.
 
-For an ESM app using this checkout's tarball, import the compiled stylesheet once. It includes the prefixed component utilities without Tailwind preflight. The published Git and browser commands below install the tagged baseline. Use this checkout's tarball or locally served registry for the Next additions.
+The compiled stylesheet includes prefixed component utilities and omits Tailwind preflight. Use the same components in a plain CSS application or an existing Tailwind project.
 
 ```tsx
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, MorphicProvider } from '@fantasy194/morphic';
@@ -36,7 +48,7 @@ export function ProjectField() {
 
 ### Use a host theme
 
-A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. In the local preview, open `#/components/MorphicProvider/shadcn`, pick a playback mode, then switch host colors and appearance. The same selection and popup follow the controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
+A shadcn host that already defines `--background`, `--foreground`, `--primary`, `--primary-foreground`, `--popover`, `--ring` and related roles can use `<MorphicProvider palette="shadcn">` around its controls. Open the [shadcn palette example](https://fantasy194.github.io/morphic/#/components/MorphicProvider/shadcn), pick a playback mode, then switch host colors and appearance. The same selection and popup follow the controls. Set light or dark values on the host as usual. A nested named Morphic palette can opt back into its own colors.
 
 To use Morphic's colors in **your own** Tailwind v4 utilities instead, opt into the CSS input below. It maps standard names such as `bg-primary`, `text-foreground`, `bg-card` and `border-input` to Morphic roles, and adds `h-field-sm` and `min-h-control`. Only import the second line in a toolchain where you want these utility names to use Morphic's tokens.
 
@@ -51,19 +63,19 @@ For one-off adjustments, pass host classes through `className`, or target a docu
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
 ```
 
-The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
+The package name in code is `@fantasy194/morphic`. For Git installs, allow npm to run the prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
 
 ## Fonts and icons
 
@@ -147,7 +159,9 @@ Use the resolved roles in your UI, for example `color: var(--mp-text)`. You can 
 
 Use `--mp-floating` for menus, dialogs and suggestions. Choose a fill distinct from selected rows. A panel joined to an input or select keeps its source color. Set `--mp-floating-border` on a container to customize the solid outline, including panels opened from that container. The default mixes 23% of the palette accent into the floating fill. This replaces the `--mp-elevation` shadow setting from v0.9.
 
-In Next, `--mp-floating-border` is an optional override. If you previously read the default border color, use `--mp-floating-outline` on the root, a palette boundary or an actual floating surface. It resolves from local colors at the point of use. Browsers without `color-mix()` use `--mp-line`. Forced colors use `CanvasText`. The computed custom property may contain a CSS expression. Apply it to a color property before reading a resolved color. For a custom surface that changes only the fill or accent below a palette boundary, compute `var(--mp-floating-border, color-mix(in srgb, var(--mp-accent) 23%, var(--mp-floating)))` on that surface.
+Set `--mp-stroke-width` on a host to adjust the shared outline width (default `1px`). The focus mark keeps its own dimensions. Local stroke settings also follow the trigger into a portal.
+
+As of v0.12.0, `--mp-floating-border` is an optional override. If you previously read the default border color, use `--mp-floating-outline` on the root, a palette boundary or an actual floating surface. It resolves from local colors at the point of use. Browsers without `color-mix()` use `--mp-line`. Forced colors use `CanvasText`. The computed custom property may contain a CSS expression. Apply it to a color property before reading a resolved color. For a custom surface that changes only the fill or accent below a palette boundary, compute `var(--mp-floating-border, color-mix(in srgb, var(--mp-accent) 23%, var(--mp-floating)))` on that surface.
 
 Wrap a form in `<MotionProvider superellipse={3.5}>` to apply a common corner profile. The exponent ranges from 2 to 5 and defaults to 3. Use the [motion guide](https://fantasy194.github.io/morphic/docs/motion.md) to compare that setting with the fillet radius and joint softness.
 
@@ -236,7 +250,7 @@ Use `type="datetime"` for local dates with clocks, or `type="time"` for a time o
 
 Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane secondaryOpen={false}` likewise retains a hidden detail panel. Both expose inactivity to children through `usePageActivity()`, which also tracks document visibility. Supply `ActivityProvider active={active}` for an application-owned region. Use the hook to guard a polling effect and return its cleanup function. `RefreshControl` respects the same signal. Its owner starts requests and supplies confirmed timestamps and failures.
 
-Use `ScrollArea` when the component owns the scroll container. Its viewport is a Tab stop by default. For a list of links or a keyboard-navigable picker, set `viewportProps={{ tabIndex: -1 }}` when the children already provide keyboard access to all content. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
+Use `ScrollArea` when the component owns the scroll container. Set `bordered` and an optional `radius` on `ScrollArea` or `SplitPane` for a frame that follows the local superellipse. Edges with more content soften over a short band. Sticky controls remain clear. Set `--mp-scroll-edge-size` to customize its depth. Its viewport is a Tab stop by default. For a list of links or a keyboard-navigable picker, set `viewportProps={{ tabIndex: -1 }}` when the children already provide keyboard access to all content. Use `ScrollEdges` on an existing viewport with its sticky header and footer. See [Surface with a list header](https://fantasy194.github.io/morphic/#/components/Surface/heading) for `SectionHeader` with a live count and a wrapping action. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
 
 For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
 

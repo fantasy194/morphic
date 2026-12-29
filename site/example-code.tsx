@@ -93,8 +93,8 @@ function RegistryInstall({ name }: { name: string }) {
     >
       <p>
         {t(
-          'In a project configured for shadcn, run this command while the preview server is running. Inspect any shared files before replacing them. ',
-          '在已配置 shadcn 的项目中运行下方命令。请保持预览服务运行，覆盖共享文件前先检查本地修改。',
+          'Run this command in your shadcn project. Review local changes before replacing shared files. ',
+          '在已配置 shadcn 的项目中运行下方命令。覆盖共享文件前请先检查本地修改。',
         )}
         <Link href="./docs/registry.md">{t('Registry guide', '安装指南')}</Link>
       </p>

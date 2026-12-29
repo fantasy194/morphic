@@ -16,7 +16,7 @@ import {
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
-import { useLocale, install, route, title, useText } from './commons';
+import { useLocale, install, installGit, route, title, useText } from './commons';
 import { Demo } from './demo';
 import { LazyContent, lazyPage } from './lazy-content';
 import ExampleCode from './example-code';
@@ -308,8 +308,8 @@ export function Components({ current }: { current: Entry }) {
       if (!active || (!keepVisible && !becameVisible) || !hasViewport) return;
       const box = node.getBoundingClientRect();
       const link = active.getBoundingClientRect();
-      const top = Math.max(box.top + 8, 8);
-      const bottom = Math.min(box.bottom - 8, window.innerHeight - 8);
+      const top = Math.max(box.top + 18, 8);
+      const bottom = Math.min(box.bottom - 18, window.innerHeight - 8);
       if (bottom <= top) return;
       if (link.top < top || link.bottom > bottom)
         node.scrollTop += link.top - top - (bottom - top - link.height) / 2;
@@ -519,7 +519,7 @@ const themeGuide = quickstart.split('## Theme')[1];
 const preset = themeGuide.split('```html')[1].split('```')[0].trim();
 const theme = themeGuide.split('```css')[1].split('```')[0].trim();
 
-type InstallationMethod = 'git' | 'cdn' | 'registry';
+type InstallationMethod = 'npm' | 'git' | 'cdn' | 'registry';
 
 function RegistryGuide() {
   const t = useText();
@@ -530,15 +530,15 @@ function RegistryGuide() {
     <>
       <p>
         {t(
-          'Copy editable Next components from this preview into a shadcn project. Merge the @morphic namespace into components.json and keep your existing aliases and registries.',
-          '从当前预览把可编辑的 Next 组件装进 shadcn 项目。将 @morphic 加到 components.json 的 registries 中，保留原有别名和其他来源。',
+          'Add the @morphic namespace to the registries in your shadcn project’s components.json. Keep your current aliases and other registries.',
+          '在 shadcn 项目的 components.json 中，将 @morphic 加到 registries。保留原有别名和其他来源。',
         )}
       </p>
       <CodeBlock language={locale} label="components.json" code={JSON.stringify(config, null, 2)} />
       <p>
         {t(
-          'Keep this server running during installation. Review changes to shared files before overwriting them.',
-          '安装时保持当前服务运行。遇到已存在的共享文件，先检查本地修改再决定是否覆盖。',
+          'Install the source files you need. Review changes to shared files before overwriting them.',
+          '按需安装组件源码。覆盖已有的共享文件前，请先检查本地修改。',
         )}
       </p>
       <CodeBlock
@@ -577,8 +577,8 @@ export function Guide({ method }: { method: InstallationMethod }) {
         <h1>{t('Get started', '快速开始')}</h1>
         <p>
           {t(
-            'Try the Next source with shadcn. The GitHub package and jsDelivr example use the tagged release.',
-            '选择 shadcn 试用 Next 源码。GitHub 安装包和 jsDelivr 示例使用已发布的标签版本。',
+            'Morphic keeps the source of a change in sight. Open a search filter and the panel grows from the field. Close it and your draft is still there.',
+            'Morphic 用形变交代操作之间的关系。展开搜索筛选，面板从输入框边缘长出。收起面板，刚才的输入仍留在原处。',
           )}
         </p>
       </header>
@@ -590,9 +590,10 @@ export function Guide({ method }: { method: InstallationMethod }) {
             label={t('Installation method', '接入方式')}
             value={method}
             onValueChange={(value) => {
-              window.location.hash = value === 'git' ? '#/docs' : '#/docs/' + value;
+              window.location.hash = value === 'npm' ? '#/docs' : '#/docs/' + value;
             }}
             items={[
+              { value: 'npm', label: 'npm' },
               { value: 'git', label: 'GitHub' },
               { value: 'cdn', label: 'jsDelivr' },
               { value: 'registry', label: 'shadcn' },
@@ -601,21 +602,27 @@ export function Guide({ method }: { method: InstallationMethod }) {
         </div>
         {method === 'registry' ? (
           <RegistryGuide />
-        ) : method === 'git' ? (
+        ) : method === 'npm' || method === 'git' ? (
           <>
             <p>
-              {t(
-                'Start in an ESM project with React and React DOM 18.2+ or 19. Use Git, npm and Node 22.12+ to build the tagged source.',
-                '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
-              )}
+              {method === 'npm'
+                ? t(
+                    'Use React and React DOM 18.2+ or 19 in an ESM project. The package ships compiled CSS and TypeScript declarations. No Tailwind setup is required.',
+                    '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。包内包含编译好的 CSS 和 TypeScript 声明，无需配置 Tailwind。',
+                  )
+                : t(
+                    'Start in an ESM project with React and React DOM 18.2+ or 19. Use Git, npm and Node 22.12+ to build the tagged source.',
+                    '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
+                  )}
             </p>
-            <CodeBlock language={locale} label="Terminal" code={install} />
+            <CodeBlock language={locale} label="Terminal" code={method === 'npm' ? install : installGit} />
             <p>
               {t(
                 'Import the stylesheet once at the application entry point. A motion provider is optional.',
                 '在应用入口引入一次样式表即可。需要统一调整弹簧或轮廓时，可添加 MotionProvider。',
               )}
             </p>
+            <CodeBlock language={locale} label="main.tsx" code={"import '@fantasy194/morphic/styles.css';"} />
           </>
         ) : (
           <>

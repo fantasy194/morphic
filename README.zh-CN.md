@@ -2,21 +2,26 @@
 
 # Morphic
 
-**一套为 React 设计的扁平流体界面组件库。** 共享元素让用户看清对象移到了哪里，错峰动画表达阅读顺序，数字滚动显示哪些数位发生了变化。
+**一套为 React 设计的扁平流体界面组件库。** 界面变化时，Morphic 帮用户看清手里的操作去了哪里。筛选面板从输入框边缘展开，输入框随之形变，文字和光标留在原位。新增一条笔记，列表和计数同步更新，只有变化的数位滚动。[了解设计原则](docs/design-language.md#why-this-library)。
 
 [在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
-## 在本地试用 Morphic Next
+**Morphic v0.12.0** 包含 48 个组件入口、108 个示例。在[组件工作台](https://fantasy194.github.io/morphic/#/showcase/studio)编辑歌单，再切换配色、控件密度和曲率，输入内容会保留。复制预览链接时只分享展示设置，草稿留在浏览器中。
 
-这个工作树基于 v0.11.0，包含 49 个组件入口和 108 个示例。运行 `npm ci`、`npm run dev` 后打开[组件工作台](http://127.0.0.1:5173/#/showcase/studio)。编辑歌单，再切换配色、控件密度和超椭圆指数，观察当前输入、焦点和弹出的菜单。从任意示例点击「在工作台中打开」，调好样式后可复制预览链接。链接只带示例名和展示参数，输入的内容留在本页。示例页的「安装」提供当前示例所需的 shadcn 命令和本地导入代码。
+```sh
+npm install @fantasy194/morphic@0.12.0
+```
 
-- **直接接入**。运行 `npm pack`，在另一个 React 项目安装本地 tarball 并引入 `@fantasy194/morphic/styles.css`。使用方可以保留现有样式工具。
-- **复制源码**。按 [Registry 指南](docs/registry.md) 安装所需的组件。使用默认端口时可以在已有的 shadcn 项目执行 `npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json`。
-- **参与维护**。阅读[架构](docs/architecture.md)和[本地持续改进计划](docs/rsi.md)。`npm run rsi:dot` 汇总公开 GitHub 线索与本地检查。发现、评审和发布各有独立的证据与授权。
+```tsx
+import { Button, Input, MorphicProvider } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+```
 
-下方官网、Git 和 jsDelivr 链接仍指向公开版本。试用本分支新增的 API 请使用本地构建。
+[npm 包](https://www.npmjs.com/package/@fantasy194/morphic)提供类型声明和编译好的样式，支持 React 18.2+ 和 19，应用无需配置 Tailwind。要在项目里修改组件源码，可打开示例的「安装」页签，或阅读 [shadcn 安装指南](docs/registry.md)。
 
-**Morphic v0.11.0** 提供 48 个组件入口和 104 个示例。试试从 34px 按钮[向左或向右展开搜索面板](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side)，对比连体描边和 8px 间距，再缩小窗口看看面板如何调整位置。在[紧凑搜索框](https://fantasy194.github.io/morphic/#/components/Input/compact)中悬停或按下时，清除图标始终与按钮和背景圆心对齐。
+- [滚动工作清单](https://fantasy194.github.io/morphic/#/components/ScrollArea)，观察内容经过固定标题和页脚时的渐进模糊。
+- [新增笔记](https://fantasy194.github.io/morphic/#/components/Surface/heading)，查看 `SectionHeader` 和 `RollingNumber` 如何在同一面板里更新计数。
+- [向左或向右展开搜索面板](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side)，对比连体描边和 8px 间距。在[紧凑搜索框](https://fantasy194.github.io/morphic/#/components/Input/compact)中，清除图标随按钮和背景圆心同步移动。
 
 构建工作区时，可以把[日期和时间选择](docs/inputs.md#calendar)、可搜索的 `Select` 与[服务端分页表格](docs/data.md#server-owned-pages)组合起来。`SectionHeader`、`SplitPane` 和 `ScrollArea` 负责页头、分栏和滚动，`MorphicChart` 与 `MorphicTimeline` 用于查看趋势和事件。
 
@@ -73,14 +78,14 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ### 通过 jsDelivr 在浏览器中使用
 
-[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js)。
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js)。
 
 ### 在 React 项目中通过 Git 安装
 
-当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
+也可以直接从 Git 标签安装。请准备 Git、npm 和 Node 22.12+，允许安装时执行源码构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
@@ -120,8 +125,9 @@ export default function Level() {
 
 | 要完成的操作 | 组件和可选能力 |
 | --- | --- |
+| 统一配色与密度 | `MorphicProvider` 支持内置配色和 `palette="shadcn"` 宿主主题 |
 | 触发操作 | `Button` 随文案弹性调整尺寸，`magnetic` 开启磁吸，`iconLabel` 用于图标按钮。`CopyButton` 处理剪贴板结果。 |
-| 编辑一个值 | `Input` 可组合 `clearable`、`endAction`、`filters`、`status` 和建议列表。`FieldLabel` 可标记自定义字段 |
+| 编辑一个值 | `InputGroup` 组合前后缀和操作，`Input` 可组合 `clearable`、`endAction`、`filters`、`status` 和建议列表。`FieldLabel` 可标记自定义字段 |
 | 选择日期或时间 | `Calendar` 支持单选、区间、多日期、秒级时间和快捷选择 |
 | 编辑消息、标签或数值 | `Composer` 可加 `suggestions`，`LiquidTokens` 编辑标签数组，`MagneticStepper` 调整数值 |
 | 选择与调整 | `Switch`、`Checkbox` 可紧凑显示、`RadioGroup` 可加 `segmented`、`Select`、`FilterChips` 可显示已生效条件、`Slider` 可加 `magneticStop` |
@@ -140,6 +146,8 @@ export default function Level() {
 只需要数学与帧调度时，可以从 `@fantasy194/morphic/core` 引入几何函数、弹簧控制器和帧循环。详细示例见[动效指南](docs/motion.md)。
 
 ## 给开发者和编程助手
+
+参阅[持续改进流程](docs/rsi.md)。运行 `npm run rsi:dot` 可查看结合 GitHub 公开状态的本地检查报告。
 
 - [llms.txt](https://fantasy194.github.io/morphic/llms.txt) 提供可按需读取的指南和组件索引。
 - [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) 包含完整示例、任务表与歌单组合和构建生成的 TypeScript 声明。

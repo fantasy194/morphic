@@ -1,10 +1,12 @@
 # Roadmap
 
-## Next worktree
+## Ongoing verification
 
-Evaluate scoped tokens, the [editable registry](registry.md), component composition and the preview studio against the tagged baseline. For each proposed change, link a real interaction to a reproduction, a scoped patch and an independent review. The [local improvement plan](rsi.md) describes how Dot collects evidence, how maintainers verify it and when to roll back.
+Check scoped tokens, the [editable registry](registry.md), component composition and the studio against each tagged release. For each proposed change, link a real interaction to a reproduction, a scoped patch and an independent review. The [local improvement plan](rsi.md) describes how Dot collects evidence, how maintainers verify it and when to roll back.
 
 ## Current
+
+v0.12.0 ships the typed npm package, a [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), prefixed Tailwind output and editable shadcn files. Workspace examples share a corner profile and the [list header](https://fantasy194.github.io/morphic/#/components/Surface/heading) demonstrates a live count.
 
 v0.11.0 lets a [popover](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side) open to the left or right of a square icon button. The outline follows the panel when it flips. Wide search fields keep the clear icon and pointer target centered on the moving end cap.
 
@@ -22,7 +24,7 @@ v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from 
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The Next component directory groups 108 examples under 49 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
+The component directory groups 108 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 

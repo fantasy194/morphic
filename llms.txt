@@ -1,14 +1,14 @@
 # Morphic
 
-> Morphic is an MIT-licensed React component library for flat, fluid interfaces with shared elements, staggered springs, rolling numbers and precise liquid geometry.
+> Morphic is an MIT-licensed React component library for flat, fluid interfaces. Preserve identity when a control changes shape. Use motion to show where a surface comes from, what a gesture controls or which digits changed. Keep focus, editing and the accepted result clear without animation.
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-This Next preview is based on v0.11.0. The tagged Git and CDN examples cover the baseline. Use the matching local tarball or the editable shadcn registry for Next APIs. For each example, r/examples.json lists the required entries and local imports. Keep entries on the same registry snapshot.
+Install `npm install @fantasy194/morphic@0.12.0`. The matching Git tag is v0.12.0. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.
 
 MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.
 
-Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
+Morphic uses React, custom SVG surfaces and unstyled Base UI primitives. MotionProvider controls springs, superellipse (corner exponent 2–5, default 3) and fusionBlur (joint softness 0–10, default 4). Choose data-mp-palette (violet, blue, teal, aqua, cyan, amber, rose, slate) independently of data-mp-theme (light or dark). Set --mp-feedback (0–1.5, default 1) to tune hover and press travel. Use --mp-stroke-width for surface and field outlines. Use --mp-floating for the panel fill and --mp-floating-border for its solid outline. Input loading animates a traveling wave around the editable text. Set loading={{ period: 1.28, dots: true, paused: false }} to control the effect. Set minDistance={0} on FusionField to allow full overlap and pull the merged handle apart again. Use --mp-focus-size, --mp-focus-span and --mp-focus-wash to tune the focus mark and field tint. Keep keyboard focus separate from selection. Keep labels, icons and hit targets outside liquid filters. Use Icon for Lucide symbols and TextTransition for short accepted text changes. Respect system reduced motion and wait for the application to confirm state changes.
 
 For a compact desktop form, set density="compact" on Input (32px tall, native numeric size preserved) and size="compact" on Switch, RadioGroup or SegmentedControl. A compact Switch has a 32×18px track inside a 44×32px pointer target that grows to 44×44px on touch devices.
 
@@ -45,13 +45,12 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 - [Button](https://fantasy194.github.io/morphic/docs/components/Button.md) — Bookmark an item, then remove the bookmark. The button springs to the width of each label. Set type="submit" to submit a form. Examples include Label, Magnetic, Variants, Icon, Copy, Loading.
 - [MorphicProvider](https://fantasy194.github.io/morphic/docs/components/MorphicProvider.md) — Give part of a page its own palette, density and motion settings. Open the selector to check how the floating panel follows the same theme. Examples include Local theme, shadcn theme.
 - [Icon](https://fantasy194.github.io/morphic/docs/components/Icon.md) — Choose a Lucide icon and copy its JSX. Icons inherit the surrounding color. Give a standalone icon a label and name an icon-only button on the button itself.
-- [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider.
+- [Surface](https://fantasy194.github.io/morphic/docs/components/Surface.md) — Group related content on a shared surface. The corner profile follows the nearest motion provider. Examples include Curvature, List header, Workspace.
 - [Link](https://fantasy194.github.io/morphic/docs/components/Link.md) — Keep native link behavior and make hover, keyboard focus and press visible.
 - [CodeBlock](https://fantasy194.github.io/morphic/docs/components/CodeBlock.md) — Read and copy a code sample with a label and a keyboard-scrollable viewport. Examples include Source, JSON, XML viewer.
 - [Avatar](https://fantasy194.github.io/morphic/docs/components/Avatar.md) — Show a caller-supplied identity image with optional labels and an initial while an image loads or fails. Compose an accessible preview with Dialog.
-- [ScrollArea](https://fantasy194.github.io/morphic/docs/components/ScrollArea.md) — Scroll a native viewport with optional pinned header and footer. Edge cues follow the content and never cover the controls. Examples include Container, Existing viewport.
-- [SplitPane](https://fantasy194.github.io/morphic/docs/components/SplitPane.md) — Drag the divider or use the arrow keys. Closing the detail pane makes it inactive while keeping the draft and split.
-- [SectionHeader](https://fantasy194.github.io/morphic/docs/components/SectionHeader.md) — Give a section a semantic heading, description and actions that wrap when space is limited. Examples include List, Workspace.
+- [ScrollArea](https://fantasy194.github.io/morphic/docs/components/ScrollArea.md) — Scroll the list under a pinned header and footer. The edges soften only where more content is available. Examples include Container, Existing viewport.
+- [SplitPane](https://fantasy194.github.io/morphic/docs/components/SplitPane.md) — Choose a task and write a note. Each task keeps its own draft. Drag the divider or use the arrow keys to resize the panes.
 
 ## Selection
 

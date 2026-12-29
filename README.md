@@ -2,21 +2,26 @@
 
 # Morphic
 
-**Flat, fluid interfaces for React.** Give a moving selection a shared identity, reveal a group in reading order, and roll only the digits that change.
+**Flat, fluid interfaces for React.** Morphic helps people keep their place as an interface changes. A filter panel grows from the field that opens it. The field changes shape while the text, caret and focus stay put. A confirmed count rolls only the digits that changed. [Why Morphic works this way](docs/design-language.md#why-this-library).
 
 [Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
-## Try Morphic Next locally
+**Morphic v0.12.0** groups 108 examples under 48 component entries. Open the [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), edit the playlist and switch palettes, density and curvature without losing your draft. Copy a preview link to share the presentation settings. The typed text stays in your browser.
 
-This worktree builds on v0.11.0 with 49 component entries and 108 examples. Run `npm ci` and `npm run dev`, then open the [component studio](http://127.0.0.1:5173/#/showcase/studio). Edit a playlist and change its palette, density and curve. The same input keeps its value. Select **Open in studio** on any example. **Copy preview link** preserves its presentation settings and excludes any text entered in the demo. Each reference page has an **Install** view with the shadcn command and local imports for the active example.
+```sh
+npm install @fantasy194/morphic@0.12.0
+```
 
-- **Install a package.** Run `npm pack`, install the tarball in another React app and import `@fantasy194/morphic/styles.css`. The host can keep its existing CSS toolchain.
-- **Own the source.** Follow the [Registry guide](docs/registry.md). With the default dev port, run `npx shadcn@4.24.1 add http://127.0.0.1:5173/r/button.json` in an existing shadcn project.
-- **Maintain the library.** See the [architecture](docs/architecture.md) and [local improvement plan](docs/rsi.md). `npm run rsi:dot` combines public GitHub evidence and local checks. Review and publication remain separate decisions.
+```tsx
+import { Button, Input, MorphicProvider } from '@fantasy194/morphic';
+import '@fantasy194/morphic/styles.css';
+```
 
-The public site, Git and jsDelivr links below describe the tagged baseline. Use a local build for APIs introduced on this branch.
+The [npm package](https://www.npmjs.com/package/@fantasy194/morphic) includes types and precompiled CSS for React 18.2+ and 19. A build with Tailwind is optional. To work with editable files, choose **Install** in an example or follow the [shadcn registry guide](docs/registry.md).
 
-**Morphic v0.11.0** groups 104 examples under 48 component entries. [Open a search panel](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side) to the left or right of a 34px button. Try a joined outline or an 8px gap, then resize the window to see how the panel adapts. In a [compact search field](https://fantasy194.github.io/morphic/#/components/Input/compact), the clear icon stays centered on its button as the surface responds to hover and press.
+- [Scroll a task list](https://fantasy194.github.io/morphic/#/components/ScrollArea) under a pinned heading. The edges soften as content moves past them.
+- [Add a note](https://fantasy194.github.io/morphic/#/components/Surface/heading) to see `SectionHeader` and `RollingNumber` together on one surface.
+- [Open a side panel](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side) with or without a gap. In [compact search](https://fantasy194.github.io/morphic/#/components/Input/compact), the clear action follows the moving end cap.
 
 For a working screen, combine [date and time fields](docs/inputs.md#calendar) with a searchable `Select` and a [paged table](docs/data.md#server-owned-pages). `SectionHeader`, `SplitPane` and `ScrollArea` take care of the surrounding layout. `MorphicChart` and `MorphicTimeline` expose the same data as observations and ordered events.
 
@@ -73,14 +78,14 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js) works on its own.
 
 ### React project with Git
 
-Use React and React DOM 18.2+ or 19 in an ESM project. Morphic is distributed from a Git tag. Use Git, npm and Node 22.12+ with install scripts enabled to build it.
+Use React and React DOM 18.2+ or 19 in an ESM project. To build from a Git tag, use Git, npm and Node 22.12+ with install scripts enabled.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
 ```
 
 ```tsx
@@ -117,8 +122,9 @@ For dense layouts, try the compact [Input](https://fantasy194.github.io/morphic/
 
 | Intent | Component and options |
 | --- | --- |
+| Apply a palette or density | `MorphicProvider`, including host tokens via `palette="shadcn"` |
 | Trigger an action | `Button` sizes to its label. Add `magnetic` for attraction or `iconLabel` for an icon. `CopyButton` adds clipboard handling. |
-| Edit one value | `Input` with optional `clearable`, `endAction`, `filters`, `status` and suggestions. `FieldLabel` names custom fields. |
+| Edit one value | `InputGroup` groups add-ons and actions. `Input` with optional `clearable`, `endAction`, `filters`, `status` and suggestions. `FieldLabel` names custom fields. |
 | Choose a date or time | `Calendar` with single, range and multiple-date modes, optional seconds and quick choices |
 | Edit a draft, tags or a number | `Composer` with optional `suggestions`, `LiquidTokens`, `MagneticStepper` |
 | Choose or adjust | `Switch`, `Checkbox` with optional compact size, `RadioGroup` with optional `segmented`, `Select`, `FilterChips` with an applied mode, `Slider` with optional `magneticStop` |
@@ -141,6 +147,8 @@ The [motion guide](docs/motion.md) covers `MotionProvider`, `useMotion`, `useSpr
 [llms.txt](https://fantasy194.github.io/morphic/llms.txt) indexes the guides, component examples, TypeScript signatures and the task and playlist recipes. [llms-full.txt](https://fantasy194.github.io/morphic/llms-full.txt) contains them together. Both files also ship in the package. The playground and the generated guides use the same examples and declarations.
 
 ## Develop
+
+See the [architecture](docs/architecture.md) and [quality checks](docs/rsi.md). Run `npm run rsi:dot` for a local report with public GitHub signals.
 
 ```sh
 git clone https://github.com/fantasy194/morphic.git

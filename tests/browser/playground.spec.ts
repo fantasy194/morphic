@@ -398,9 +398,14 @@ test('the jsDelivr guide offers the same HTML for copying and downloading at 320
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/#/docs');
+  const npm = page.getByRole('radio', { name: 'npm' });
   const git = page.getByRole('radio', { name: 'GitHub' });
   const cdn = page.getByRole('radio', { name: 'jsDelivr' });
-  await git.waitFor();
+  await expect(npm).toBeChecked();
+  await expect(page.getByLabel('Terminal code')).toContainText('npm install @fantasy194/morphic@');
+  await expect(page.getByLabel('main.tsx code')).toContainText('@fantasy194/morphic/styles.css');
+  await checkLayout(page);
+  await npm.press('ArrowRight');
   await expect(git).toBeChecked();
   await git.press('ArrowRight');
   await expect(cdn).toBeFocused();
@@ -417,8 +422,11 @@ test('the jsDelivr guide offers the same HTML for copying and downloading at 320
   expect(file.ok()).toBe(true);
   expect(await page.getByLabel('cdn.html code').textContent()).toBe((await file.text()).trimEnd());
   await git.click();
-  await expect(page).toHaveURL(/#\/docs$/);
+  await expect(page).toHaveURL(/#\/docs\/git$/);
   await expect(page.getByLabel('Terminal code')).toContainText('npm install git+');
+  await npm.click();
+  await expect(page).toHaveURL(/#\/docs$/);
+  await expect(page.getByLabel('Terminal code')).toContainText('npm install @fantasy194/morphic@');
 });
 
 test('navigation stays usable at 320px and intermediate widths, with no axe violations in both themes', async ({
