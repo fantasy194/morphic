@@ -112,28 +112,37 @@ test('focus and pointer cancellation discard stale cursor positions', async ({ p
 test('delayed hover cancels on Escape, activation and pointer cancellation, then can reopen', async ({
   page,
 }) => {
+  // Keep the page clock below the 300 ms deadline even if the test worker
+  // is descheduled between pointer delivery and a cancellation.
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.reload();
+  await page.clock.pauseAt(new Date(+start + 60_000));
   const target = page.getByTestId('delayed-target');
   const tip = page.getByRole('tooltip');
   await target.hover();
-  await page.waitForTimeout(100);
+  await page.clock.runFor(100);
   await expect(tip).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(tip).toHaveCount(0);
   await page.mouse.move(5, 5);
   await target.hover();
-  await page.waitForTimeout(100);
+  await page.clock.runFor(100);
   await target.dispatchEvent('pointercancel', { pointerType: 'mouse', bubbles: true });
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(tip).toHaveCount(0);
   await page.mouse.move(5, 5);
   await target.hover();
-  await page.waitForTimeout(100);
+  await page.clock.runFor(100);
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   await expect(tip).toHaveCount(0);
   await page.mouse.move(5, 5);
   await target.hover();
+  await page.clock.runFor(299);
+  await expect(tip).toHaveCount(0);
+  await page.clock.runFor(101);
   await expect(tip).toHaveText('Delayed hint');
 });
 
