@@ -12,16 +12,16 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.10.1
+npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -198,6 +198,8 @@ Use `GooeyTabs keepMounted` to preserve a draft while switching tabs. `SplitPane
 Use `ScrollArea` when the component owns the scroll container. Its viewport is a Tab stop by default. For a list of links or a keyboard-navigable picker, set `viewportProps={{ tabIndex: -1 }}` when the children already provide keyboard access to all content. Use `ScrollEdges` on an existing viewport with its sticky header and footer. `SectionHeader` groups the title with navigation, context and actions. A `Tooltip` can describe a clipped label or image on hover and focus. Put interactive preview content in a `Dialog` or `MorphingPopover`.
 
 For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
+
+For a sidebar, try `#/components/MorphingPopover/side`. Pass an `Icon` as the trigger with a descriptive `triggerLabel` and `triggerSize={34}` for a square button. Set `side="right"`, `align="start"` and `width={268}` to align the top edges. On either physical side, `center` aligns the centers and `end` aligns the bottom edges. The panel can shift vertically, flip to the opposite side or narrow to fit. When neither side has room for a heading, the panel can open above or below the button. Pair `width="trigger"` with a readable `minWidth` for small triggers. The defaults remain `side="bottom"`, `align="end"` and `gap={0}`.
 
 ## Loading and notifications
 

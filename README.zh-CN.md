@@ -6,7 +6,7 @@
 
 [在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
-**Morphic v0.10.1** 将 103 个示例归入 48 个组件入口。在[表单示例](https://fantasy194.github.io/morphic/#/components/FieldLabel)中组合 FieldLabel、Input 和 Checkbox，用键盘切换选项。试试[输入框加载效果](https://fantasy194.github.io/morphic/#/components/Input/loading)，波峰沿轮廓滑动，文字和光标保持原位。在[动效实验室](https://fantasy194.github.io/morphic/)把双圆拖到完全重合，再从中心拉开。打开配色面板，查看沿按钮与面板外缘连续绘制的主题色细边。
+**Morphic v0.11.0** 提供 48 个组件入口和 104 个示例。试试从 34px 按钮[向左或向右展开搜索面板](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side)，对比连体描边和 8px 间距，再缩小窗口看看面板如何调整位置。在[紧凑搜索框](https://fantasy194.github.io/morphic/#/components/Input/compact)中悬停或按下时，清除图标始终与按钮和背景圆心对齐。
 
 构建工作区时，可以把[日期和时间选择](docs/inputs.md#calendar)、可搜索的 `Select` 与[服务端分页表格](docs/data.md#server-owned-pages)组合起来。`SectionHeader`、`SplitPane` 和 `ScrollArea` 负责页头、分栏和滚动，`MorphicChart` 与 `MorphicTimeline` 用于查看趋势和事件。
 
@@ -63,14 +63,14 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ### 通过 jsDelivr 在浏览器中使用
 
-[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/core.js)。
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js)。
 
 ### 在 React 项目中通过 Git 安装
 
 当前版本通过 Git 标签分发。请使用安装了 React 和 React DOM 18.2+ 或 19 的 ESM 项目，准备 Git、npm 和 Node 22.12+，允许安装时执行构建脚本。
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.10.1
+npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
 ```
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。

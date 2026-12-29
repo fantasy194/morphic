@@ -1,5 +1,10 @@
 # Maintainer handoff
 
+## v0.11.0
+
+- In `#/components/MorphingPopover/side`, open search toward each side. Compare the joined edge against the 8px gap and resize the window during use. Preserve the panel's resolved physical side in both the growing surface and its outline.
+- Check a wide, filled `Input density="compact" type="search" clearable` at 175% scale. The clear button, icon and trailing disk share hover and press feedback. Keep the native editor stationary, return focus after clearing, and skip scaling with reduced motion.
+
 ## v0.10.1
 
 - Compare the running preview and source on `#/components/FieldLabel`. Clicking the required label focuses the project input. Tab and Space toggle the feature checkboxes independently. Reset restores the default feature.

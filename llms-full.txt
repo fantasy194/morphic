@@ -1,6 +1,6 @@
 # Morphic — complete documentation
 
-> Package @fantasy194/morphic, version 0.10.1. Generated from the guides, runnable examples and TypeScript declaration files.
+> Package @fantasy194/morphic, version 0.11.0. Generated from the guides, runnable examples and TypeScript declaration files.
 
 The component documentation and source code share the same build. Apply semantic changes only after the application confirms them.
 
@@ -20,16 +20,16 @@ From the checkout, run `npm ci` and `npm run dev`. Open `#/components/Calendar` 
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/core.js) directly. It has no React or stylesheet dependency.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ### React project with Git
 
 Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
 
 ```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.10.1
+npm install git+https://github.com/fantasy194/morphic.git#v0.11.0
 ```
 
 The package name in code is `@fantasy194/morphic`. It is installed from this repository and has not been published on the npm registry. npm must be allowed to run the Git dependency's prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
@@ -207,6 +207,8 @@ Use `ScrollArea` when the component owns the scroll container. Its viewport is a
 
 For a short edit, give `MorphingPopover` a `title`, `width="trigger"` and an `initialFocusRef` to the field. Use `width="content"` for a compact list or give it a pixel width and optional `minWidth`. The panel follows its trigger and fits the available viewport. Set `side="top"` to prefer the space above. Set `gap={8}` for a separate floating editor. The default zero gap joins the two surfaces. Keep a draft while it is open and commit it on form submission. Try the anchored editor at `#/components/MorphingPopover/editor`.
 
+For a sidebar, try `#/components/MorphingPopover/side`. Pass an `Icon` as the trigger with a descriptive `triggerLabel` and `triggerSize={34}` for a square button. Set `side="right"`, `align="start"` and `width={268}` to align the top edges. On either physical side, `center` aligns the centers and `end` aligns the bottom edges. The panel can shift vertically, flip to the opposite side or narrow to fit. When neither side has room for a heading, the panel can open above or below the button. Pair `width="trigger"` with a readable `minWidth` for small triggers. The defaults remain `side="bottom"`, `align="end"` and `gap={0}`.
+
 ## Loading and notifications
 
 Use `LoadingIndicator` for a task of unknown duration. The compact ring fits a row or an inline action. Set `variant="liquid"` for a larger region. Both pause in an inactive workspace. Give a standalone status a localized `label`. Use `label={null}` when the same event is already announced. `Button loading` and `Switch loading` use the compact presentation internally.
@@ -259,7 +261,7 @@ The original standalone HTML remains usable without installing any packages. The
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Audio settings · Morphic</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.css" />
     <style>
       body { margin: 0; background: var(--mp-bg); font-family: var(--mp-font); }
       main { width: min(25rem, 92%); margin: 16vh auto; }
@@ -273,7 +275,7 @@ The original standalone HTML remains usable without installing any packages. The
           "react/jsx-runtime": "https://cdn.jsdelivr.net/npm/react@19.3.1/jsx-runtime/+esm",
           "react-dom": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/+esm",
           "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
-          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.10.1/cdn/morphic.js"
+          "@fantasy194/morphic": "https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.11.0/cdn/morphic.js"
         }
       }
     </script>
@@ -5410,6 +5412,66 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
 }
 ```
 
+### Side panel
+
+Choose a side, then open search from the 34px button. The panel prefers 268px and flips or narrows to fit the window.
+
+```tsx
+import { useState } from 'react';
+import { Icon, Input, MorphingPopover, SegmentedControl, Switch } from '@fantasy194/morphic';
+
+export default function Example({ locale = 'en' }: { locale?: string } = {}) {
+  const zh = locale.startsWith('zh');
+  const [side, setSide] = useState<'left' | 'right'>('right');
+  const [detached, setDetached] = useState(false);
+  const [query, setQuery] = useState('Morphic');
+
+  return (
+    <div style={{ display: 'grid', gap: 18, width: '100%' }}>
+      <SegmentedControl
+        size="compact"
+        label={zh ? '展开方向' : 'Open toward'}
+        value={side}
+        onValueChange={(value) => setSide(value === 'left' ? 'left' : 'right')}
+        items={[
+          { value: 'left', label: zh ? '向左' : 'Left' },
+          { value: 'right', label: zh ? '向右' : 'Right' },
+        ]}
+      />
+      <Switch
+        label={zh ? '留出 8px 间距' : 'Add an 8px gap'}
+        size="compact"
+        checked={detached}
+        onCheckedChange={setDetached}
+      />
+      <div style={{ display: 'flex', justifyContent: side === 'right' ? 'flex-start' : 'flex-end' }}>
+        <MorphingPopover
+          trigger={<Icon name="search" size={17} />}
+          triggerLabel={zh ? '打开搜索' : 'Open search'}
+          triggerSize={34}
+          side={side}
+          align="start"
+          width={268}
+          gap={detached ? 8 : 0}
+          title={zh ? '搜索' : 'Search'}
+          closeLabel={zh ? '关闭搜索' : 'Close search'}
+        >
+          <Input
+            density="compact"
+            type="search"
+            aria-label={zh ? '搜索内容' : 'Search text'}
+            value={query}
+            onValueChange={setQuery}
+            clearable
+            clearLabel={zh ? '清空搜索' : 'Clear search'}
+          />
+        </MorphingPopover>
+      </div>
+    </div>
+  );
+}
+```
+
 ## TypeScript API
 
 Declarations below are generated from the library build.
@@ -5421,10 +5483,12 @@ export interface MorphingPopoverProps {
     trigger: React.ReactNode;
     /** Accessible name for an icon-only trigger. */
     triggerLabel?: string;
-    /** Preferred alignment along the trigger. The popup can shift to remain on screen. */
+    /** Square icon trigger size in CSS pixels (minimum 24). Omit for a content-sized button. */
+    triggerSize?: number;
+    /** Align along the trigger. On the left and right, start is the top and end is the bottom. */
     align?: 'start' | 'center' | 'end';
-    /** Preferred side. The panel flips when the viewport runs out of space. */
-    side?: 'top' | 'bottom';
+    /** Preferred physical side. A side panel can flip to the opposite edge to stay on screen. */
+    side?: 'top' | 'bottom' | 'left' | 'right';
     /** Gap in CSS pixels. Zero joins the panel to its trigger. A positive gap detaches it. */
     gap?: number;
     /** Preferred panel width in CSS pixels, the trigger's width, or the content's natural width. */
@@ -5442,7 +5506,7 @@ export interface MorphingPopoverProps {
 }
 
 /** A non-modal surface that grows from its trigger. */
-export declare function MorphingPopover({ trigger, triggerLabel, align, side, gap, width, minWidth, initialFocusRef, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
+export declare function MorphingPopover({ trigger, triggerLabel, triggerSize, align, side, gap, width, minWidth, initialFocusRef, title, children, closeLabel, open, defaultOpen, onOpenChange, }: MorphingPopoverProps): React.JSX.Element;
 ```
 
 ---

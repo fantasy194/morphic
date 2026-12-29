@@ -69,7 +69,7 @@ For a compact desktop form, set density="compact" on Input (32px tall, native nu
 
 - [Menu](https://fantasy194.github.io/morphic/docs/components/Menu.md) — Open a group of quick actions from a single point. Up to four actions fan out. Longer lists use a standard menu. Examples include Quick actions, Context menu.
 - [SourceToast](https://fantasy194.github.io/morphic/docs/components/SourceToast.md) — Press the bell to add reminders. Each notification unfolds from the same source. Dismiss one, undo an addition or clear all notifications. Examples include Stack, Single, Viewport, Shared queue.
-- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor.
+- [MorphingPopover](https://fantasy194.github.io/morphic/docs/components/MorphingPopover.md) — Grow a non-modal surface from its trigger. Put filters or other contextual settings inside it, then press Escape to return. Examples include Connected, Anchored editor, Side panel.
 - [Dialog](https://fantasy194.github.io/morphic/docs/components/Dialog.md) — Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger. Examples include Trigger, Controlled.
 - [Tooltip](https://fantasy194.github.io/morphic/docs/components/Tooltip.md) — Show supplemental text on hover or focus. The popup follows its trigger and stays inside the viewport. Use overflowOnly to limit it to clipped labels. Examples include Text, Follow cursor, Image preview.
 

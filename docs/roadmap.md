@@ -2,6 +2,8 @@
 
 ## Current
 
+v0.11.0 lets a [popover](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side) open to the left or right of a square icon button. The outline follows the panel when it flips. Wide search fields keep the clear icon and pointer target centered on the moving end cap.
+
 v0.10.1 brings the site and copyable examples onto the same public components. The FieldLabel example combines Input and Checkbox. Searchable Select, calendar actions and table hints share the same compact controls and tooltips used across the site.
 
 v0.10.0 adds [pending input feedback](inputs.md#loading-while-editing) and solid, palette-aware outlines for floating panels. Compact Input, Switch and RadioGroup presentations support dense forms. The playground allows the two disks to become one and the component sidebar leaves room for selection travel.
@@ -16,7 +18,7 @@ v0.7.1 adds a [browser example](cdn.html) using the modules and stylesheet from 
 
 Single-value editing, messaging, commands and selection use shared state and configurable material. A change in button content can resize the surface smoothly. The playground, component directory and project task table use these public options.
 
-The component directory groups 103 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
+The component directory groups 104 examples under 48 entries. Start with the value or action a component owns. Add a prop for another presentation or optional behavior. Give a component its own entry when its value or keyboard contract changes. Input and Data remain collections inside Components. The original v0.1 demo stays standalone.
 
 ## Morphic Data
 

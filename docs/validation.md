@@ -1,5 +1,11 @@
 # Verification
 
+## v0.11.0
+
+- `compact-input-alignment.spec.ts` checks a 1163.97px search field with feedback set to 0.68 at device scale 1.75. Compare the actual button, rendered disk, icon centers and pointer target during hover and press. Check both text directions, keyboard clearing and reduced motion.
+- `popover-contour.test.mjs` checks the contact edge during partial growth and overshoot, transposed corner radii and fractional gaps. `side-popover.spec.ts` checks real placement, seam colors, focus, narrow windows and a moving 34px trigger. Run `flow-popover-outline.spec.ts` and `popover-width.spec.ts` alongside it for vertical and detached surfaces.
+- Open `#/components/MorphingPopover/side` at 320px and 1280px. Try both directions and the 8px gap. Check that the first visible frame starts at the button, clearing the query returns focus to the field and Escape returns focus to the trigger.
+
 ## v0.10.1
 
 - `tests/site-components.test.mjs` checks site sources, public examples, recipes, the CDN page and fenced guide snippets. Native form structure is valid. Browser primitives belong inside the library. Local test fixtures can use native controls to test interoperability.

@@ -224,6 +224,15 @@
     "zh":"在触发按钮旁打开等宽的编辑面板，焦点直接进入输入框。保存后才更新视图名称，按 Escape 放弃草稿。"
   },
   {
+    "name": "PopoverSide",
+    "family": "MorphingPopover",
+    "component": "MorphingPopover",
+    "exampleKey": "side",
+    "example": {"en": "Side panel", "zh": "侧向展开"},
+    "description": "Choose a side, then open search from the 34px button. The panel prefers 268px and flips or narrows to fit the window.",
+    "zh": "选好方向，点击 34px 的搜索按钮。面板优先采用 268px 宽度，空间不足时会翻到另一侧或缩窄。"
+  },
+  {
     "name": "Dialog",
     "group": "Overlays",
     "description": "Open a labelled modal when a task needs dedicated focus. Keep confirmation in your application and let Escape return to the trigger.",
