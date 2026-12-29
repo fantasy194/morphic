@@ -485,6 +485,8 @@ Use `MorphicProgress` for progress toward a goal. The meter below illustrates ho
 
 `useSpring(target, options?)` returns a number. `useSpringEffect(target, onUpdate, options?)` writes values without rerendering a React component each frame. Options include `from` for an entrance, `immediate` to jump while dragging, `delay` in milliseconds, `precision`, `stiffness` and `damping`. A new target interrupts the old one. Do not derive an operation's success from spring progress.
 
+Both hooks preserve momentum by default. Set `resetVelocity: true` to start a changed target from rest at the current position. Calendar uses `resetVelocity: open` so a closing panel can reverse without slipping out from under the pointer between press and release.
+
 ```tsx
 'use client';
 
@@ -10051,6 +10053,8 @@ export interface UseSpringOptions {
     from?: number;
     /** Jump to the target and cancel any pending animation. */
     immediate?: boolean;
+    /** Start a changed target from rest at the current position. Defaults to preserving momentum. */
+    resetVelocity?: boolean;
     /** Delay before moving, in milliseconds. */
     delay?: number;
 }
