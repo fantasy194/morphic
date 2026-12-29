@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
 import { buildRegistry } from '../scripts/registry.mjs';
+import { auditRegistry, fingerprintFile } from '../scripts/registry-audit.mjs';
 
 const result = await buildRegistry();
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -95,6 +96,82 @@ test('every catalog example has complete, explicit imports and grouped entries',
   assert.deepEqual(result.examples.ToastStore.items, ['button', 'toast-viewport']);
   assert.match(result.examples.ToastStore.source, /type ToastStore/);
   assert.match(result.examples.InputGroup.source, /InputGroupAddon/);
+});
+
+test('entry provenance identifies mixed snapshots while preserving user edits and legacy sources', async () => {
+  const local = fileURLToPath(new URL('../.local/', import.meta.url));
+  await mkdir(local, { recursive: true });
+  const fixture = await mkdtemp(path.join(local, 'registry-audit-test-'));
+  const morphic = path.join(fixture, 'src/design-system/widgets/morphic');
+  async function add(item) {
+    for (const file of item.files) {
+      const filename = path.join(morphic, file.target.slice('@ui/morphic/'.length));
+      await mkdir(path.dirname(filename), { recursive: true });
+      try { await readFile(filename); } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        await writeFile(filename, file.content);
+      }
+    }
+  }
+  try {
+    const button = result.items.get('button');
+    const buttonManifest = JSON.parse(button.files.find((file) => file.target.endsWith('/.registry/button.json')).content);
+    assert.equal(button.meta.morphic.snapshot, result.provenance.snapshot);
+    assert.equal(buttonManifest.snapshot, result.provenance.snapshot);
+    assert.ok(buttonManifest.peerDependencies.some((name) => name.startsWith('react@')));
+    const coreManifest = JSON.parse(result.items.get('core').files.find((file) => file.target.endsWith('/.registry/core.json')).content);
+    assert.deepEqual(coreManifest.dependencies, []);
+    assert.deepEqual(coreManifest.peerDependencies, []);
+    await add(button);
+    await add(result.items.get('input'));
+    let report = await auditRegistry(morphic, { typescript: ts });
+    assert.equal(report.status, 'consistent');
+    assert.equal(report.snapshots.length, 1);
+    const wrapper = path.join(morphic, 'button.ts');
+    const original = await readFile(wrapper, 'utf8');
+    await writeFile(wrapper, `${original}\n// a local comment\n`);
+    assert.equal((await auditRegistry(morphic, { typescript: ts })).status, 'consistent');
+    assert.ok((await auditRegistry(morphic, { typescript: false })).uncertain.some((item) => item.path === 'button.ts'));
+    await writeFile(wrapper, `// @ts-nocheck\n${original}`);
+    assert.ok((await auditRegistry(morphic, { typescript: ts })).modified.some((item) => item.path === 'button.ts'));
+    const edited = `${original}\nexport const localAddition = true;\n`;
+    await writeFile(wrapper, edited);
+    report = await auditRegistry(morphic, { typescript: ts });
+    assert.equal(report.status, 'review');
+    assert.ok(report.modified.some((item) => item.path === 'button.ts'));
+    assert.equal(await readFile(wrapper, 'utf8'), edited, 'audit must never overwrite local edits');
+
+    const third = structuredClone(result.items.get('switch'));
+    const file = third.files.find((entry) => entry.target.endsWith('/.registry/switch.json'));
+    const manifest = JSON.parse(file.content);
+    manifest.snapshot = 'a'.repeat(64);
+    const css = manifest.files.find((entry) => entry.path === 'styles.css');
+    css.rawSha256 = 'b'.repeat(64);
+    css.canonicalSha256 = 'b'.repeat(64);
+    file.content = JSON.stringify(manifest);
+    await add(third);
+    await writeFile(path.join(morphic, 'provider.ts'), "export * from './_src/legacy-provider.js';\n");
+    await writeFile(path.join(morphic, '_src/legacy-provider.ts'), 'export const oldProvider = true;\n');
+    report = await auditRegistry(morphic, { typescript: ts });
+    assert.equal(report.status, 'mixed');
+    assert.equal(report.snapshots.length, 2);
+    assert.ok(report.conflicts.some((item) => item.path === 'styles.css'));
+    assert.ok(report.untrackedEntries.includes('provider.ts'));
+    assert.ok(report.untrackedSources.includes('_src/legacy-provider.ts'));
+    assert.equal(await readFile(wrapper, 'utf8'), edited);
+  } finally {
+    const relative = path.relative(await realpath(local), await realpath(fixture));
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Invalid audit test fixture path');
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test('source identity normalizes line endings while retaining exact byte hashes', () => {
+  const lf = fingerprintFile('example.tsx', 'export const Item = () => <div />;\n', ts);
+  const crlf = fingerprintFile('example.tsx', 'export const Item = () => <div />;\r\n', ts);
+  assert.notEqual(lf.rawSha256, crlf.rawSha256);
+  assert.equal(lf.lineEndingSha256, crlf.lineEndingSha256);
+  assert.equal(lf.canonicalSha256, crlf.canonicalSha256);
 });
 
 test('all generated example sources type-check against their copied registry entries', async () => {

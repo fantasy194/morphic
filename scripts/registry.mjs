@@ -1,13 +1,16 @@
 import { readFile, mkdir, unlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { buildRegistryExamples } from './registry-examples.mjs';
+import { fingerprintFile } from './registry-audit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcRoot = path.join(root, 'src');
 const slash = (value) => value.replaceAll('\\', '/');
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const kebab = (value) => value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const itemSchema = 'https://ui.shadcn.com/schema/registry-item.json';
@@ -40,7 +43,11 @@ function packageName(specifier) {
 
 export async function buildRegistry(config = options([])) {
   const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const catalog = JSON.parse(await readFile(path.join(root, 'site/catalog.json'), 'utf8'));
+  if (typeof manifest.name !== 'string' || !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(manifest.version || '')) {
+    throw new Error('The registry requires a package name and a valid declared package version');
+  }
+  const catalogText = await readFile(path.join(root, 'site/catalog.json'), 'utf8');
+  const catalog = JSON.parse(catalogText);
   const styleText = await readFile(config.styles, 'utf8');
   if (/@import\s+['"]\.\//.test(styleText)) throw new Error('Registry styles must be the compiled dist/styles.css, not source CSS imports');
   const graph = new Map();
@@ -90,7 +97,7 @@ export async function buildRegistry(config = options([])) {
   const items = new Map();
   const file = (target, content, sourcePath = target) => ({ path: sourcePath, type: 'registry:file', target: `@ui/morphic/${target}`, content });
   function collect(starts) {
-    const visited = new Set(), npm = new Set();
+    const visited = new Set(), npm = new Set(), peers = new Set();
     function visitLocal(filename) {
       if (visited.has(filename)) return;
       visited.add(filename);
@@ -98,7 +105,12 @@ export async function buildRegistry(config = options([])) {
       if (!source) throw new Error(`Missing source graph node: ${filename}`);
       source.local.forEach(visitLocal);
       source.external.forEach((name) => {
-        if (name === 'react' || name === 'react-dom') return;
+        if (name === 'react' || name === 'react-dom') {
+          const version = manifest.peerDependencies?.[name];
+          if (!version) throw new Error(`Missing peer dependency version for ${name}`);
+          peers.add(`${name}@${version}`);
+          return;
+        }
         const version = manifest.dependencies?.[name] || manifest.peerDependencies?.[name];
         if (!version) throw new Error(`Missing dependency version for ${name} imported by ${slash(path.relative(root, filename))}`);
         npm.add(`${name}@${version}`);
@@ -109,7 +121,7 @@ export async function buildRegistry(config = options([])) {
       const name = slash(path.relative(srcRoot, filename));
       return file(`_src/${name}`, graph.get(filename).content, `src/${name}`);
     });
-    return { files, dependencies: [...npm].sort() };
+    return { files, dependencies: [...npm].sort(), peerDependencies: [...peers].sort() };
   }
   const entries = new Map();
   for (const [name, filename] of runtime) {
@@ -130,6 +142,57 @@ export async function buildRegistry(config = options([])) {
   if (entries.has('motion') || entries.has('provider') || entries.has('core')) throw new Error('A public export conflicts with a reserved registry entry');
   entries.set('motion', { name: 'MotionProvider', filename: runtime.get('MotionProvider') });
   if (runtime.has('MorphicProvider')) entries.set('provider', { name: 'MorphicProvider', filename: runtime.get('MorphicProvider'), additional: [runtime.get('MotionProvider')] });
+  const auditSource = await readFile(path.join(root, 'scripts/registry-audit.mjs'), 'utf8');
+  const generatorSource = await readFile(path.join(root, 'scripts/registry.mjs'), 'utf8');
+  const examplesGeneratorSource = await readFile(path.join(root, 'scripts/registry-examples.mjs'), 'utf8');
+  const exampleFingerprints = await Promise.all(catalog.map(async ({ name }) => {
+    const content = await readFile(path.join(root, 'site/examples', `${name}.tsx`), 'utf8');
+    return { name, ...fingerprintFile(`${name}.tsx`, content, ts) };
+  }));
+  const fingerprintCache = new Map();
+  const sourceFingerprints = [...graph.keys()].sort((a, b) => compare(slash(path.relative(srcRoot, a)), slash(path.relative(srcRoot, b)))).map((filename) => {
+    const name = slash(path.relative(srcRoot, filename));
+    const content = graph.get(filename).content;
+    const fingerprint = fingerprintFile(name, content, ts);
+    if (!fingerprint.canonicalSha256) throw new Error(`Cannot fingerprint source ${name}`);
+    fingerprintCache.set(`@ui/morphic/_src/${name}`, { content, fingerprint });
+    return { path: `src/${name}`, ...fingerprint };
+  });
+  const identity = {
+    schema: 1, registry: 'morphic', package: manifest.name, declaredVersion: manifest.version,
+    typescriptVersion: ts.version,
+    dependencies: Object.fromEntries(Object.entries(manifest.dependencies || {}).sort(([a], [b]) => compare(a, b))),
+    peerDependencies: Object.fromEntries(Object.entries(manifest.peerDependencies || {}).sort(([a], [b]) => compare(a, b))),
+    sources: sourceFingerprints, stylesheet: fingerprintFile('styles.css', styleText, ts),
+    audit: fingerprintFile('audit.mjs', auditSource, ts),
+    generator: fingerprintFile('registry.mjs', generatorSource, ts),
+    examplesGenerator: fingerprintFile('registry-examples.mjs', examplesGeneratorSource, ts),
+    catalog: fingerprintFile('catalog.json', catalogText, ts), examples: exampleFingerprints,
+    exports: [...runtime.keys()].sort(),
+  };
+  // CRLF checkouts and LF checkouts of the same content share an identity;
+  // raw per-file hashes remain available for byte-level diagnostics.
+  const snapshot = createHash('sha256').update(JSON.stringify(identity, (key, value) => key === 'rawSha256' ? undefined : value)).digest('hex');
+  const provenance = { ...identity, snapshot, entries: {} };
+  function fingerprintEntry(entry) {
+    const cached = fingerprintCache.get(entry.target);
+    if (cached?.content === entry.content) return cached.fingerprint;
+    const fingerprint = fingerprintFile(entry.target, entry.content, ts);
+    fingerprintCache.set(entry.target, { content: entry.content, fingerprint });
+    return fingerprint;
+  }
+  function addItem(id, item, peerDependencies) {
+    const audit = file('.registry/audit.mjs', auditSource, 'scripts/registry-audit.mjs');
+    const files = [...item.files, audit];
+    const manifestForEntry = {
+      schema: 1, registry: 'morphic', entry: id, snapshot, declaredVersion: manifest.version,
+      dependencies: item.dependencies || [], peerDependencies,
+      files: files.map((entry) => ({ path: entry.target.slice('@ui/morphic/'.length), ...fingerprintEntry(entry) })),
+    };
+    provenance.entries[id] = { dependencies: item.dependencies || [], peerDependencies, files: manifestForEntry.files };
+    items.set(id, { ...item, meta: { morphic: { schema: 1, snapshot, declaredVersion: manifest.version } },
+      files: [...files, file(`.registry/${id}.json`, json(manifestForEntry), `registry-metadata/${id}.json`)] });
+  }
   for (const [id, value] of entries) {
     const sources = [...new Set([value.filename, ...(value.additional || [])])];
     const exports = sources.map((filename) => {
@@ -139,19 +202,19 @@ export async function buildRegistry(config = options([])) {
     });
     const content = `'use client';\n\nimport './styles.css';\n\n${exports.join('\n')}\n`;
     const closure = collect(sources);
-    items.set(id, { $schema: itemSchema, name: id, type: 'registry:ui', title: value.name, description: `Editable Morphic ${value.name} source and its required modules.`, ...(closure.dependencies.length ? { dependencies: closure.dependencies } : {}), files: [file(`${id}.ts`, content), ...closure.files, file('styles.css', styleText, 'dist/styles.css')] });
+    addItem(id, { $schema: itemSchema, name: id, type: 'registry:ui', title: value.name, description: `Editable Morphic ${value.name} source and its required modules.`, ...(closure.dependencies.length ? { dependencies: closure.dependencies } : {}), files: [file(`${id}.ts`, content), ...closure.files, file('styles.css', styleText, 'dist/styles.css')] }, closure.peerDependencies);
   }
   const core = path.join(srcRoot, 'core/index.ts');
   const coreClosure = collect([core]);
-  items.set('core', { $schema: itemSchema, name: 'core', type: 'registry:lib', title: 'Morphic core', description: 'Framework-independent geometry, physics and scheduling.', ...(coreClosure.dependencies.length ? { dependencies: coreClosure.dependencies } : {}), files: [file('core.ts', "export * from './_src/core/index.js';\n"), ...coreClosure.files] });
-  for (const reserved of ['registry', 'examples']) if (items.has(reserved)) throw new Error(`Registry entry ${reserved} conflicts with a generated index`);
+  addItem('core', { $schema: itemSchema, name: 'core', type: 'registry:lib', title: 'Morphic core', description: 'Framework-independent geometry, physics and scheduling.', ...(coreClosure.dependencies.length ? { dependencies: coreClosure.dependencies } : {}), files: [file('core.ts', "export * from './_src/core/index.js';\n"), ...coreClosure.files] }, coreClosure.peerDependencies);
+  for (const reserved of ['registry', 'examples', 'provenance']) if (items.has(reserved)) throw new Error(`Registry entry ${reserved} conflicts with a generated index`);
   const publicItems = [...entries.keys(), 'core'].sort();
   const index = { $schema: registrySchema, name: 'morphic', homepage: 'https://fantasy194.github.io/morphic/', items: publicItems.map((id) => {
     const item = items.get(id);
     return { ...item, files: item.files.map(({ content, ...rest }) => rest) };
   }) };
   const examples = await buildRegistryExamples({ root, catalog, items, symbols, bySource, kebab });
-  return { items, index, graph, publicItems, examples };
+  return { items, index, graph, publicItems, examples, provenance };
 }
 
 export async function writeRegistry(config = options([])) {
@@ -165,6 +228,7 @@ export async function writeRegistry(config = options([])) {
   await Promise.all(stale.map((name) => unlink(path.join(config.outDir, `${name}.json`)).catch((error) => { if (error.code !== 'ENOENT') throw error; })));
   await writeFile(path.join(config.outDir, 'registry.json'), json(result.index));
   await writeFile(path.join(config.outDir, 'examples.json'), json(result.examples));
+  await writeFile(path.join(config.outDir, 'provenance.json'), json(result.provenance));
   return result;
 }
 

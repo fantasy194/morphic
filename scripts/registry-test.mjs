@@ -30,7 +30,9 @@ const packageFile = {
 await put('package.json', JSON.stringify(packageFile, null, 2));
 await put('components.json', JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema.json', style: 'new-york', rsc: false, tsx: true,
-  tailwind: { config: '', css: 'src/index.css', baseColor: 'neutral', cssVariables: true },
+  // The real CLI fetches a remote palette whenever this optional field is set.
+  // Morphic's compiled styles need no shadcn palette; keep the isolated fixture independent of that service.
+  tailwind: { config: '', css: 'src/index.css', baseColor: '', cssVariables: true },
   aliases: { components: '@/components', utils: '@/lib/utils', ui: '@/components/ui', lib: '@/lib', hooks: '@/hooks' },
   iconLibrary: 'lucide',
 }, null, 2));
@@ -145,19 +147,27 @@ try {
   const add = (names, answer) => run(npm, ['exec', '--yes', '--package=shadcn@4.24.1', '--', 'shadcn', 'add', ...names.map((name) => name.startsWith('@') ? name : `${base}/${name}.json`), '--yes'], consumer, answer);
   const requested = [...new Set(['button', 'input', 'switch', 'input-group', 'provider', 'core', ...exampleNames.flatMap((name) => generated.examples[name].items)])];
   await add(requested);
+  const morphicDirectory = path.join(consumer, 'src/components/ui/morphic');
+  const auditor = path.join(morphicDirectory, '.registry/audit.mjs');
+  let audit = JSON.parse(await run(process.execPath, [auditor, '--json']));
+  assert.equal(audit.status, 'consistent', 'shadcn formatting must not cause false edit reports');
+  assert.deepEqual(audit.snapshots.map((entry) => entry.snapshot), [generated.provenance.snapshot]);
   const buttonItem = generated.items.get('button');
   const buttonRoot = buttonItem.files[0].content.match(/from ['"]\.\/_src\/(.+?)\.js['"]/)?.[1];
   assert.ok(buttonRoot, 'Button entry must export its local source');
   const buttonSource = buttonItem.files.find((file) => file.target.replace(/\.tsx?$/, '') === `@ui/morphic/_src/${buttonRoot}`);
   assert.ok(buttonSource, 'Button source must be in its transitive closure');
   const controls = path.join(consumer, 'src/components/ui', buttonSource.target.slice('@ui/'.length));
-  const edited = `${await readFile(controls, 'utf8')}\n// registry consumer local edit\n`;
+  const edited = `${await readFile(controls, 'utf8')}\nvoid 0; // registry consumer local edit\n`;
   await writeFile(controls, edited);
   const secondInstall = await add(['@morphic/button', '@morphic/checkbox'], 'n\n');
   assert.match(secondInstall, /\bno\b/i, 'CLI must actually decline overwriting the edited source');
   assert.match(secondInstall, /(?:Skipped|Created|Updated) \d+ files?/i, 'CLI must complete the second installation');
   assert.equal(await readFile(controls, 'utf8'), edited, 'Installing another entry must not overwrite edited shared source');
   assert.match(await readFile(path.join(consumer, 'src/components/ui/morphic/checkbox.ts'), 'utf8'), /\bCheckbox\b/, 'Second entry must actually be installed');
+  audit = JSON.parse(await run(process.execPath, [auditor, '--json']));
+  assert.equal(audit.status, 'review');
+  assert.ok(audit.modified.some((entry) => entry.path === buttonSource.target.slice('@ui/morphic/'.length)));
   assert.equal(await readFile(path.join(consumer, 'src/unrelated.ts'), 'utf8'), 'export const keep = "host-owned";\n');
   await run(npm, ['run', 'build']);
   const port = 5100 + Math.floor(Math.random() * 1000);
