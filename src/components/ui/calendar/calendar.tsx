@@ -736,6 +736,8 @@ function CalendarExpansion({
 }) {
   const { stiffness, damping } = useMotion();
   const p = useSpring(open ? 1 : 0, {
+    // Closing momentum must not carry a reopened editor back below its pointer threshold.
+    resetVelocity: open,
     precision: 0.002,
     stiffness: stiffness * 0.22,
     damping: Math.max(0.86, damping),

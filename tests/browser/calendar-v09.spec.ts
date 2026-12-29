@@ -224,3 +224,52 @@ test('reduced motion shows the destination immediately with no travelling materi
   await expect(page.locator('[data-month]')).toHaveCount(12);
   await expect(page.locator('.mp-cal-drops, .mp-cal-zoom')).toHaveCount(0);
 });
+
+for (const presentation of ['expand', 'popover']) {
+  test(
+    'a date stays under the pointer when reopening during a close (' + presentation + ')',
+    async ({ page }) => {
+      await clock(page);
+      await fixture(page, presentation === 'expand' ? 'multiple&expand&cancelReset' : 'multiple&cancelReset');
+      const action = trigger(page);
+      const panel = page.locator('.mp-cal-expansion, .mp-cal-window');
+      const reveal = () =>
+        panel.evaluate((node) => Number((node as HTMLElement).style.getPropertyValue('--mp-cal-reveal')));
+      await action.press('Enter');
+      await advance(page, 1700);
+      await page.evaluate(() => document.fonts.ready);
+      await page.keyboard.press('Escape');
+      // Reverse while the editor is still visible and moving toward the trigger.
+      for (let i = 0; i < 20 && (await reveal()) > 0.9; i++) await advance(page, 16);
+      const start = await reveal();
+      expect(start).toBeGreaterThan(0.55);
+      expect(start).toBeLessThan(1);
+      await action.press('Enter');
+      expect(await reveal()).toBeCloseTo(start, 4);
+      // The portalled version clears its exit attribute on the next frame.
+      await advance(page, 16);
+      const day = page.locator('[data-date="2024-02-29"]');
+      const box = (await day.boundingBox())!;
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const hit = () =>
+        day.evaluate((node, { x, y }) => node.contains(document.elementFromPoint(x, y)), point);
+      expect(await hit()).toBe(true);
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+      const frames = [];
+      for (let i = 0; i < 8; i++) {
+        await advance(page, 16);
+        expect(await hit()).toBe(true);
+        frames.push(await reveal());
+      }
+      await page.mouse.up();
+      expect(Math.min(...frames)).toBeGreaterThanOrEqual(start);
+      expect(await reveal()).toBeGreaterThan(start);
+      await expect(page.locator('.mp-cal-grid [aria-selected="true"]')).toHaveCount(2);
+      await page.getByRole('button', { name: 'Apply', exact: true }).press('Enter');
+      await advance(page, 1200);
+      await expect(page.getByTestId('calls')).toHaveText('[["2024-02-28","2024-02-29"]]');
+      expect(await page.pageErrors()).toEqual([]);
+    },
+  );
+}

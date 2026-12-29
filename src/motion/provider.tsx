@@ -133,6 +133,8 @@ export interface UseSpringOptions {
   from?: number;
   /** Jump to the target and cancel any pending animation. */
   immediate?: boolean;
+  /** Start a changed target from rest at the current position. Defaults to preserving momentum. */
+  resetVelocity?: boolean;
   /** Delay before moving, in milliseconds. */
   delay?: number;
 }
@@ -177,6 +179,8 @@ function useSpringDriver(
       damping: options.damping ?? settings.damping,
       precision: options.precision,
     });
+    // Reconfiguring an in-flight spring alone must not interrupt its motion.
+    if (options.resetVelocity && spring.target !== target) spring.set(spring.value, { immediate: true });
     spring.set(target, { immediate: settings.reducedMotion || options.immediate, delay: options.delay });
   }, [
     target,
@@ -184,6 +188,7 @@ function useSpringDriver(
     options.damping,
     options.precision,
     options.immediate,
+    options.resetVelocity,
     options.delay,
     settings.stiffness,
     settings.damping,
