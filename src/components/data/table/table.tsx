@@ -13,6 +13,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cornerStyle } from '../../../lib/geometry/corners.js';
+import { MaterialOutline } from '../../../primitives/material-outline.js';
 import { useMotion, useSpring } from '../../../motion/provider.js';
 import { Input } from '../../ui/input/input.js';
 import { Button } from '../../ui/button.js';
@@ -514,7 +515,7 @@ export function MorphicTable<Row>({
     <div
       data-slot="table-container"
       className={cn(
-        'mp-data mp:font-sans mp:text-foreground mp:text-copy mp:text-start mp:leading-[1.45] mp:w-full mp:min-w-0 mp:bg-card mp:[border:1px_solid_var(--mp-line)] mp:py-0 mp:px-4',
+        'mp-data mp:font-sans mp:text-foreground mp:text-copy mp:text-start mp:leading-[1.45] mp:w-full mp:min-w-0 mp:bg-card mp:border mp:border-solid mp:border-border mp:py-0 mp:px-4',
         className,
       )}
       data-density={density}
@@ -539,6 +540,7 @@ export function MorphicTable<Row>({
         search.current?.focus();
       }}
     >
+      <MaterialOutline border radius={22} exponent={superellipse} />
       <div
         data-slot="table-toolbar"
         className="mp-data-toolbar mp:flex mp:gap-3 mp:items-center mp:flex-wrap mp:py-4"

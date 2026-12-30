@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ScrollArea, ScrollEdges, SplitPane, MotionProvider, usePageActivity, RefreshControl } from '@fantasy194/morphic';
+import {
+  ScrollArea,
+  ScrollEdges,
+  SplitPane,
+  MotionProvider,
+  usePageActivity,
+  RefreshControl,
+} from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 
 function Fixture() {
@@ -317,7 +324,30 @@ function AnimatedDetail() {
 
 const root = createRoot(document.getElementById('workspace-test')!);
 const locale = new URLSearchParams(window.location.search).get('examples');
-if (locale) {
+if (locale === 'contours') {
+  const { Accordion, Button, FilterChips, Icon, Input, Surface } = await import('@fantasy194/morphic');
+  root.render(
+    <main style={{ display: 'grid', gap: 16, padding: 16, width: 360 }}>
+      <Input label="Reference" />
+      <Button variant="secondary">Replay</Button>
+      <Button variant="outline" size="compact">
+        Choose
+      </Button>
+      <Button variant="secondary" iconLabel="Add">
+        <Icon name="plus" />
+      </Button>
+      <FilterChips label="Topics" items={[{ value: 'design', label: 'Design' }]} />
+      <Surface style={{ padding: 14 }}>Panel</Surface>
+      <Accordion items={[{ value: 'a', title: 'Details', content: 'Notes' }]} />
+      <Surface bordered={false}>Plain</Surface>
+      <Surface className="mp:border-0">Removed</Surface>
+      <Surface style={{ border: '3px dashed blue' }}>Custom</Surface>
+      <Button variant="outline" style={{ borderRadius: 0 }}>
+        Square
+      </Button>
+    </main>,
+  );
+} else if (locale) {
   const [{ default: ScrollExample }, { default: SplitExample }, { default: NativeExample }] =
     await Promise.all([
       import('../../site/examples/ScrollArea'),

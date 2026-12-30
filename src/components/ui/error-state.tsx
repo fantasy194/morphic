@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cva } from 'class-variance-authority';
 import { Button } from './button.js';
 import { cornerStyle } from '../../lib/geometry/corners.js';
+import { MaterialOutline } from '../../primitives/material-outline.js';
 import { Icon } from '../../primitives/icon.js';
 import { cn } from '../../lib/utils.js';
 import { useMotion } from '../../motion/provider.js';
@@ -88,6 +89,7 @@ export function ErrorState({
       data-slot="error-state"
       style={cornerStyle(superellipse)}
     >
+      {size !== 'compact' && <MaterialOutline border radius={18} exponent={superellipse} />}
       <span data-slot="error-state-icon" className="mp-error-state__icon" aria-hidden="true">
         <Icon name="circle-alert" size={20} strokeWidth={1.8} />
       </span>

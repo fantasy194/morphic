@@ -95,14 +95,15 @@
   background: var(--mp-focus);
 }
 .mp-data-table {
+  --mp-data-column-inset: 10px;
   font: inherit;
   line-height: 1.35;
 }
 .mp-data-table th,
 .mp-data-row > td {
-  padding: 6px 10px;
+  padding: 6px var(--mp-data-column-inset, 10px);
   text-align: start;
-  border-bottom: 1px solid var(--mp-line);
+  border-bottom: var(--mp-stroke-width, 1px) solid var(--mp-line);
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
@@ -221,7 +222,7 @@
 .mp-data-detail-body {
   padding: 18px 20px 18px 48px;
   background: var(--mp-bg);
-  border-bottom: 1px solid var(--mp-line);
+  border-bottom: var(--mp-stroke-width, 1px) solid var(--mp-line);
 }
 .mp-data-empty-content,
 .mp-data-disclosure {

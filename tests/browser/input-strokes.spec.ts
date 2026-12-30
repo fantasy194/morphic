@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test.use({ deviceScaleFactor: 1.75, reducedMotion: 'reduce', viewport: { width: 1200, height: 900 } });
@@ -16,8 +17,12 @@ async function prepareColors(page: Page) {
 // is the antialiased line coverage in physical pixels, not a CSS border value.
 async function edgeCoverage(page: Page, surface: Locator, color = 'rgb(0, 0, 0)', property = '--mp-line') {
   await surface.scrollIntoViewIfNeeded();
+  return (await edgeProfiles(page, [surface], color, property))[0].coverage;
+}
+
+async function edgeProfiles(page: Page, faces: Locator[], color: string, property = '--mp-line') {
   await page.mouse.move(0, 0);
-  const box = (await surface.boundingBox())!;
+  const boxes = await Promise.all(faces.map(async (face) => (await face.boundingBox())!));
   const root = page.locator('html');
   await root.evaluate((node: HTMLElement, { property, color }) => node.style.setProperty(property, color), {
     property,
@@ -30,7 +35,7 @@ async function edgeCoverage(page: Page, surface: Locator, color = 'rgb(0, 0, 0)'
   );
   const withoutLine = await page.screenshot();
   return page.evaluate(
-    async ({ a, b, box }) => {
+    async ({ a, b, boxes }) => {
       const decode = async (encoded: string) => {
         const image = new Image();
         image.src = `data:image/png;base64,${encoded}`;
@@ -44,26 +49,105 @@ async function edgeCoverage(page: Page, surface: Locator, color = 'rgb(0, 0, 0)'
       };
       const [on, off] = await Promise.all([decode(a), decode(b)]);
       const ratio = window.devicePixelRatio;
-      const x0 = Math.round((box.x + box.width / 2 - 8) * ratio);
-      const x1 = Math.round((box.x + box.width / 2 + 8) * ratio);
-      const top = Math.round(box.y * ratio);
-      let coverage = 0;
-      for (let y = top - 6; y < top + 9; y++) {
-        for (let x = x0; x < x1; x++) {
-          const index = (y * on.width + x) * 4;
-          coverage +=
-            Math.max(
-              ...[0, 1, 2].map((channel) => Math.abs(on.data[index + channel] - off.data[index + channel])),
-            ) /
-            255 /
-            (x1 - x0);
+      return boxes.map((box) => {
+        const x0 = Math.round((box.x + box.width / 2 - 8) * ratio);
+        const x1 = Math.round((box.x + box.width / 2 + 8) * ratio);
+        const top = Math.round(box.y * ratio);
+        let coverage = 0;
+        let peak = 0;
+        for (let y = top - 6; y < top + 9; y++) {
+          let row = 0;
+          for (let x = x0; x < x1; x++) {
+            const index = (y * on.width + x) * 4;
+            row +=
+              Math.max(
+                ...[0, 1, 2].map((channel) => Math.abs(on.data[index + channel] - off.data[index + channel])),
+              ) /
+              255 /
+              (x1 - x0);
+          }
+          coverage += row;
+          peak = Math.max(peak, row);
         }
-      }
-      return coverage;
+        return { coverage, peak };
+      });
     },
-    { a: withLine.toString('base64'), b: withoutLine.toString('base64'), box },
+    { a: withLine.toString('base64'), b: withoutLine.toString('base64'), boxes },
   );
 }
+
+test.describe('whole-pixel outlines', () => {
+  test.use({ deviceScaleFactor: 1 });
+  test('a one-pixel panel edge remains sharp instead of splitting across two rows', async ({ page }) => {
+    const fixture = fileURLToPath(new URL('./workspace-fixture.html', import.meta.url)).replaceAll('\\', '/');
+    await page.goto('/@fs/' + fixture + '?examples=contours');
+    await prepareColors(page);
+    const panel = page.getByText('Panel', { exact: true });
+    await panel.evaluate((node) => {
+      node.dir = 'rtl';
+      Object.assign(node.style, { position: 'absolute', top: '720px', left: '100px', width: '240px' });
+    });
+    await expect(panel.locator('.mp-control-outline')).toBeVisible();
+    const [edge] = await edgeProfiles(page, [panel], 'black');
+    expect(edge.coverage).toBeCloseTo(1, 1);
+    expect(edge.peak).toBeGreaterThan(0.95);
+  });
+});
+
+test('buttons, chips and panels share the field contour without double painting or overriding the host', async ({
+  page,
+}) => {
+  const fixture = fileURLToPath(new URL('./workspace-fixture.html', import.meta.url)).replaceAll('\\', '/');
+  await page.goto('/@fs/' + fixture + '?examples=contours');
+  await prepareColors(page);
+  await page.locator('html').evaluate((root) => root.style.setProperty('--mp-stroke-width', '1.5px'));
+  const input = page.getByRole('textbox', { name: 'Reference' });
+  const chip = page.getByRole('button', { name: 'Design' });
+  const candidates = [
+    ...['Replay', 'Choose', 'Add'].map((name) =>
+      page.getByRole('button', { name }).locator('.mp-button__surface'),
+    ),
+    chip,
+    page.getByText('Panel', { exact: true }),
+    page.locator('.mp-accordion'),
+  ];
+  const color = 'rgba(0,0,0,0.55)';
+  await expect(input).toBeVisible();
+  for (const face of candidates) {
+    const contour = face.locator(':scope > .mp-control-outline');
+    await expect(contour).toBeVisible();
+    await expect(contour).toHaveCSS('pointer-events', 'none');
+    await expect(contour.locator('path,rect')).toHaveCSS('stroke-width', '1.5px');
+  }
+  const profiles = await edgeProfiles(page, [input.locator('..'), ...candidates], color);
+  const [reference, ...weights] = profiles.map(({ coverage }) => coverage);
+  expect(reference).toBeGreaterThan(1.15);
+  for (const [index, weight] of weights.entries()) {
+    expect(Math.abs(weight - reference), candidates[index].toString()).toBeLessThan(0.33);
+  }
+  for (const label of ['Plain', 'Removed', 'Custom']) {
+    const panel = page.getByText(label, { exact: true });
+    await expect(panel.locator('.mp-control-outline')).not.toBeVisible();
+    await expect(panel).toHaveCSS('border-image-source', 'none');
+    if (label === 'Custom') await expect(panel).toHaveCSS('border-top-style', 'dashed');
+    else await expect(panel).toHaveCSS('border-top-width', '0px');
+  }
+  const square = page.getByRole('button', { name: 'Square' }).locator('.mp-button__surface');
+  await expect(square).toHaveCSS('border-radius', '0px');
+  await expect(square).toHaveCSS('border-image-source', 'none');
+  await expect(square.locator('.mp-control-outline')).toHaveCount(0);
+  await chip.focus();
+  await page.keyboard.press('Space');
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip.locator('.mp-control-outline')).toHaveCount(0);
+  await expect(chip).toBeFocused();
+  await page.emulateMedia({ forcedColors: 'active' });
+  if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
+    await expect(candidates[0].locator('.mp-control-outline')).toBeHidden();
+    await expect(candidates[0]).toHaveCSS('border-image-source', 'none');
+    await expect(candidates[0]).toHaveCSS('border-top-style', 'solid');
+  }
+});
 
 test('Input, token field, Composer and suggestions paint comparable 1px edges at 175% scaling', async ({
   page,

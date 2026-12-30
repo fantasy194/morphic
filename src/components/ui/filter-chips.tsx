@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { AdjacentBridge, shareRow, useAdjacentLayout } from '../../primitives/adjacent-material.js';
 import { Icon } from '../../primitives/icon.js';
+import { RoundOutline } from '../../primitives/material-outline.js';
 import { cornerStyle } from '../../lib/geometry/corners.js';
 import { useMotion, useSpring } from '../../motion/provider.js';
 import { feedbackKeyboard } from '../../motion/feedback.js';
@@ -21,8 +22,7 @@ const filterChipsVariants = cva('mp:flex mp:flex-wrap mp:min-w-0 mp:font-control
   variants: {
     variant: {
       toggle: 'mp:relative mp:isolate mp:items-center mp:gap-x-2 mp:gap-y-2.5 mp:w-full',
-      applied:
-        'mp:gap-1.5 mp:max-w-full mp:text-foreground mp:text-copy mp:leading-[1.45] mp:text-start',
+      applied: 'mp:gap-1.5 mp:max-w-full mp:text-foreground mp:text-copy mp:leading-[1.45] mp:text-start',
     },
   },
 });
@@ -221,6 +221,7 @@ function ChipButton({
       aria-label={item.ariaLabel}
       onClick={onToggle}
     >
+      {!selected && <RoundOutline />}
       <span
         data-slot="filter-chip-mark"
         className="mp-filter-chip-mark mp:inline-flex mp:flex-[0_0_13px] mp:w-[13px] mp:h-[13px]"

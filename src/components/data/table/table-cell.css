@@ -7,11 +7,17 @@
   --mp-cell-feedback: 0;
 }
 
+/* Keep the editor's own breathing room while aligning its text with regular
+   table cells. px-1.5 on the value and input uses this same spacing scale. */
+.mp-data-table .mp-data-row > td:has(> .mp-data-cell) {
+  padding-inline-start: max(0px, calc(var(--mp-data-column-inset, 10px) - var(--mp-spacing, 4px) * 1.5));
+}
+
 .mp-data-cell__surface {
   position: absolute;
   z-index: -1;
   inset: 1px 0;
-  border: 1px solid transparent;
+  border: var(--mp-stroke-width, 1px) solid transparent;
   border-radius: calc(14px * var(--mp-corner-scale, 0.6667));
   background: var(--mp-surface);
   opacity: 0;

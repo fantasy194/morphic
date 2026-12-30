@@ -26,6 +26,8 @@ After changing focus or cascade layers, run `material-feedback.spec.ts`, `step-f
 
 Run `example-counts.spec.ts` for the Surface and SectionHeader links, rolling counts, undo and Avatar fallbacks. Run `workspace-production.spec.ts` for keyboard and pointer resizing, edge cues and rounded frames at fractional scale. Check npm, GitHub, jsDelivr and shadcn on the installation page at 320px.
 
+Run `cell-alignment.spec.ts` to check column alignment through editing, rejection, cancellation and sorting. The striped scroll test in `workspace-production.spec.ts` checks the rendered transition from a custom backing color to sharp content.
+
 Run `material-continuity.spec.ts` for draft identity, local permissions, keyboard focus and token inheritance. Use `input-strokes.spec.ts` to compare actual outline coverage at 175% and `input-group-ssr.spec.ts` for the first render and narrow action targets. Check the preview and installation flows with `studio-install.spec.ts`.
 
 ## v0.11.0

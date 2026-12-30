@@ -399,7 +399,7 @@ export function MorphicChart({
       {layout.empty ? (
         <div
           data-slot="chart-empty"
-          className="mp-chart-empty mp:grid mp:place-items-center mp:min-h-[var(--mp-chart-height)] mp:p-3 mp:text-muted-foreground mp:bg-secondary mp:[border:1px_solid_var(--mp-line)] mp:rounded-[10px] mp:text-label mp:text-center"
+          className="mp-chart-empty mp:grid mp:place-items-center mp:min-h-[var(--mp-chart-height)] mp:p-3 mp:text-muted-foreground mp:bg-secondary mp:border mp:border-solid mp:border-border mp:rounded-[10px] mp:text-label mp:text-center"
         >
           {text.empty}
         </div>

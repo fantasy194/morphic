@@ -12,6 +12,9 @@
   background: var(--mp-surface);
   border-color: var(--mp-muted);
 }
+.mp-filter-chip:hover:not(:disabled) .mp-control-outline {
+  color: var(--mp-muted);
+}
 
 .mp-filter-chip[aria-pressed='true'] {
   border-color: transparent;

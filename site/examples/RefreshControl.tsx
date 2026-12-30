@@ -72,7 +72,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
               : ` ${tasks.length === 1 ? 'task' : 'tasks'} · Moving forward together`}
           </span>
         }
-        style={{ paddingBottom: 14, borderBottom: '1px solid var(--mp-line)' }}
+        style={{ paddingBottom: 14, borderBottom: 'var(--mp-stroke-width, 1px) solid var(--mp-line)' }}
         actions={
           <>
             <RefreshControl

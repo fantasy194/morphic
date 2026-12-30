@@ -12,19 +12,21 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
   return (
     <table
       aria-label={zh ? '项目任务' : 'Project tasks'}
-      className="mp:w-full mp:max-w-110 mp:border-collapse mp:text-left"
+      className="mp:w-full mp:max-w-110 mp:table-fixed mp:border-collapse mp:text-start"
     >
       <thead>
         <tr className="mp:text-muted-foreground mp:text-caption">
-          <th scope="col">{zh ? '任务' : 'Task'}</th>
-          <th scope="col" className="mp:w-22">
+          <th scope="col" className="mp:ps-1.5 mp:text-start">
+            {zh ? '任务' : 'Task'}
+          </th>
+          <th scope="col" className="mp:w-22 mp:ps-2 mp:text-start">
             {zh ? '负责人' : 'Owner'}
           </th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>
+          <td className="mp:px-0">
             <MorphicCell
               label={zh ? '任务名称' : 'Task title'}
               value={title}

@@ -7,7 +7,7 @@
   z-index: -1;
   inset: 0;
   background: var(--mp-surface);
-  border: 1px solid var(--mp-line);
+  border: var(--mp-stroke-width, 1px) solid var(--mp-line);
   border-radius: calc(15px * var(--mp-corner-scale, 0.6667));
   pointer-events: none;
 }

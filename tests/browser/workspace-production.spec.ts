@@ -161,6 +161,84 @@ test.describe('fractional-scale scroll clipping', () => {
     reducedMotion: 'reduce',
   });
 
+  test('a bordered viewport fades into its live backing color without blurring the focus ring', async ({
+    page,
+  }) => {
+    await load(page, '?examples=en');
+    const frame = page.locator('.mp-scroll-area[data-mp-bordered]');
+    const viewport = frame.locator('.mp-scroll-area__viewport');
+    const top = edge(frame, 'top');
+    const header = frame.locator('.mp-scroll-area__header');
+    await frame.evaluate((node) => (node.parentElement!.style.backgroundColor = 'rgb(16, 46, 0)'));
+    await expect(header).toHaveCSS('background-color', 'rgb(16, 46, 0)');
+    await viewport.evaluate((node) => (node.style.backgroundColor = 'rgba(236, 210, 166, 0.5)'));
+    await expect
+      .poll(() =>
+        header.evaluate((node) => {
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.fillStyle = getComputedStyle(node).backgroundColor;
+          ctx.fillRect(0, 0, 1, 1);
+          return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+        }),
+      )
+      .toEqual([126, 128, 83, 255]);
+    await viewport.evaluate((node) => (node.style.backgroundColor = 'rgb(235, 210, 166)'));
+    await expect(header).toHaveCSS('background-color', 'rgb(235, 210, 166)');
+    await viewport.focus();
+    // Measure the nudge first. Chromium can continue a native arrow-key
+    // scroll across several frames even after a scrollTop assignment.
+    await viewport.evaluate((node) => (node.scrollTop = 3));
+    await expect(top).toHaveAttribute('data-visible', 'true');
+    await expect.poll(async () => (await top.boundingBox())!.height).toBeGreaterThan(1);
+    await expect.poll(async () => (await top.boundingBox())!.height).toBeLessThan(4);
+    await page.keyboard.press('ArrowDown');
+    await expect(viewport).toBeFocused();
+    await expect(top).toHaveAttribute('data-visible', 'true');
+    await expect(frame).toHaveCSS('outline-style', 'solid');
+    await expect(viewport).toHaveCSS('outline-style', 'none');
+    await expect.poll(async () => (await top.boundingBox())!.height).toBeGreaterThan(24);
+
+    // A computed mask alone is insufficient. In Chromium an ancestor using
+    // overflow clipping with corner-shape could flatten the entire blur band.
+    await page.addStyleTag({
+      content: `
+      .mp-scroll-area__body { background: repeating-linear-gradient(to right, black 0 3px, white 3px 7px) }
+      .mp-scroll-area__body ol { visibility: hidden }
+    `,
+    });
+    const pixels = await top.screenshot();
+    const { contrast, seam } = await page.evaluate(async (encoded) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + encoded;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const scan = (ratio: number) => {
+        const y = Math.floor(image.height * ratio);
+        return context.getImageData(24, y, image.width - 48, 1).data;
+      };
+      const contrast = [0.03, 0.33, 0.68, 0.96].map((ratio) => {
+        const values = scan(ratio).filter((_, index) => index % 4 === 0);
+        return Math.max(...values) - Math.min(...values);
+      });
+      return { contrast, seam: Array.from(scan(0.03).slice(0, 3)) };
+    }, pixels.toString('base64'));
+    expect(contrast[0]).toBeLessThan(38);
+    expect(contrast[2]).toBeGreaterThan(contrast[1] + 25);
+    expect(contrast[3]).toBeGreaterThan(210);
+    for (const [index, channel] of [235, 210, 166].entries()) {
+      expect(Math.abs(seam[index] - channel)).toBeLessThan(30);
+    }
+    await frame.evaluate((node) => node.style.setProperty('--mp-scroll-edge-color', 'rgb(48, 58, 68)'));
+    await expect(header).toHaveCSS('background-color', 'rgb(48, 58, 68)');
+    await expect(frame.locator('.mp-scroll-area__footer')).toHaveCSS('background-color', 'rgb(48, 58, 68)');
+    await viewport.evaluate((node) => (node.scrollTop = 0));
+    await expect(top).toHaveAttribute('data-visible', 'false');
+  });
+
   test('keeps scrolled text inside the frame with blur and its fallback', async ({ page }) => {
     await page.goto('/#/components/ScrollArea');
     await page.evaluate(() => document.fonts.ready);

@@ -71,7 +71,9 @@ Keep persistent controls and reading surfaces flat. When a menu covers selected 
 
 Where a panel crosses a matching background, trace its outside edge with a solid, one-pixel line. Mix a little accent into the floating fill to define that line. A connected button, neck and panel read as one shape. A detached panel has its own complete outline. Keep icon, text and focus layers independent of that paint.
 
-The shared `--mp-stroke-width` defaults to `1px`. Scope it to a region to change the contour of fields, framed containers and their popups. An SVG stroke hidden on one side needs twice that width before clipping. Check the visible edge after clearing the field, wrapping tokens and opening the menu at fractional display scales. Keep the focus ring independently visible via `--mp-focus-width`.
+The shared `--mp-stroke-width` defaults to `1px`. Scope it to a region to change the contour of fields, buttons, filter chips, framed containers and their popups. Dividers use the same width. Icons, chart marks and selection indicators have their own weights. An SVG stroke hidden on one side needs twice that width before clipping. Check the visible edge after clearing the field, wrapping tokens and opening the menu at fractional display scales. Keep the focus ring independently visible via `--mp-focus-width`.
+
+Keep a column’s text start fixed while a value becomes editable. Preserve the inset inside the editor by sharing the available space with the table cell. When content scrolls out of sight, soften only the disappearing edge and blend it into the surrounding surface. The amount already hidden limits the cue. The keyboard ring, pinned labels and native scrollbar stay clear.
 
 ## Content, interaction and material
 

@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react';
 import { useMotion } from '../../motion/provider.js';
 import { cn } from '../../lib/utils.js';
@@ -31,14 +32,43 @@ export interface ScrollEdgesProps {
   className?: string;
 }
 
+// A native viewport is often transparent over a card, a sidebar or the page.
+// Resolve its backing color only when the surface changes, never per scroll.
+function backingColor(view: HTMLElement) {
+  const tints: string[] = [];
+  let base = 'var(--mp-panel)';
+  for (let node: HTMLElement | null = view; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor;
+    if (!color || color === 'transparent' || /\/\s*0%?\)$/.test(color)) continue;
+    const layer = /^rgba\((.+),\s*([\d.]+)\)$/.exec(color);
+    if (layer) {
+      if (!Number(layer[2])) continue;
+      // Reusing a translucent tint directly would paint it twice at the seam
+      // and let passing text show through the sticky slots.
+      if (CSS.supports('color', 'color-mix(in srgb, black, white)')) {
+        tints.push(`rgb(${layer[1]}) ${Number(layer[2]) * 100}%`);
+        continue;
+      }
+    }
+    base = color;
+    break;
+  }
+  return tints.reduceRight((under, tint) => `color-mix(in srgb, ${tint}, ${under})`, base);
+}
+
 /** Decorative cues for an existing native viewport. Place beside it in a positioned frame. */
-export function ScrollEdges({
+export function ScrollEdges(props: ScrollEdgesProps) {
+  return <ScrollEdgeOverlay {...props} />;
+}
+
+function ScrollEdgeOverlay({
   viewport,
   stickyHeader,
   stickyFooter,
   orientation = 'vertical',
   className,
-}: ScrollEdgesProps) {
+  owner,
+}: ScrollEdgesProps & { owner?: RefObject<HTMLDivElement | null> }) {
   const overlay = useRef<HTMLDivElement>(null);
   const motion = useMotion();
   const [edges, setEdges] = useState<Edges>(noEdges);
@@ -56,6 +86,10 @@ export function ScrollEdges({
       return;
     }
     let scheduled = 0;
+    let surfaceChanged = true;
+    // Share the resolved tone with our sticky slots. For external viewports
+    // only write to the overlay, leaving the host's DOM untouched.
+    const surface = owner?.current ?? paint;
     const stickyInset = (
       node: HTMLElement | null | undefined,
       side: 'top' | 'bottom',
@@ -89,29 +123,47 @@ export function ScrollEdges({
       const viewX = view.offsetWidth ? viewBox.width / view.offsetWidth : 1;
       const viewY = view.offsetHeight ? viewBox.height / view.offsetHeight : 1;
       if (!frameX || !frameY || !viewX || !viewY) return;
+      // Read the scrollport and both sticky bounds before touching the paint layer.
+      const color = surfaceChanged ? backingColor(view) : null;
+      surfaceChanged = false;
       const viewLeft = viewBox.left + view.clientLeft * viewX;
       const viewTop = viewBox.top + view.clientTop * viewY;
       const viewBottom = viewTop + view.clientHeight * viewY;
-      paint.style.right = 'auto';
-      paint.style.bottom = 'auto';
-      paint.style.left = `${(viewLeft - frameBox.left) / frameX - frame.clientLeft + frame.scrollLeft}px`;
-      paint.style.top = `${(viewTop - frameBox.top) / frameY - frame.clientTop + frame.scrollTop}px`;
-      paint.style.width = `${(view.clientWidth * viewX) / frameX}px`;
-      paint.style.height = `${(view.clientHeight * viewY) / frameY}px`;
-      paint.dir = getComputedStyle(view).direction;
-      paint.style.setProperty(
-        '--mp-scroll-header-size',
-        `${stickyInset(stickyHeader, 'top', viewTop, viewBottom, viewY) / frameY}px`,
-      );
-      paint.style.setProperty(
-        '--mp-scroll-footer-size',
-        `${stickyInset(stickyFooter, 'bottom', viewTop, viewBottom, viewY) / frameY}px`,
-      );
-      const y = Math.max(0, view.scrollHeight - view.clientHeight);
-      const x = Math.max(0, view.scrollWidth - view.clientWidth);
+      const left = (viewLeft - frameBox.left) / frameX - frame.clientLeft + frame.scrollLeft;
+      const top = (viewTop - frameBox.top) / frameY - frame.clientTop + frame.scrollTop;
+      const { clientWidth, clientHeight } = view;
+      const direction = getComputedStyle(view).direction;
+      const header = stickyInset(stickyHeader, 'top', viewTop, viewBottom, viewY);
+      const footer = stickyInset(stickyFooter, 'bottom', viewTop, viewBottom, viewY);
+      const y = Math.max(0, view.scrollHeight - clientHeight);
+      const x = Math.max(0, view.scrollWidth - clientWidth);
       const scrollY = Math.max(0, Math.min(y, view.scrollTop));
       // Modern browsers expose negative scrollLeft from RTL's start edge.
       const scrollX = Math.max(0, Math.min(x, Math.abs(view.scrollLeft)));
+      if (color && surface.style.getPropertyValue('--_mp-scroll-surface') !== color) {
+        surface.style.setProperty('--_mp-scroll-surface', color);
+      }
+      paint.style.right = 'auto';
+      paint.style.bottom = 'auto';
+      paint.style.left = `${left}px`;
+      paint.style.top = `${top}px`;
+      paint.style.width = `${(clientWidth * viewX) / frameX}px`;
+      paint.style.height = `${(clientHeight * viewY) / frameY}px`;
+      if (paint.dir !== direction) paint.dir = direction;
+      paint.style.setProperty('--mp-scroll-header-size', `${header / frameY}px`);
+      paint.style.setProperty('--mp-scroll-footer-size', `${footer / frameY}px`);
+      // Let a cue grow with the amount actually out of view. A two-pixel
+      // nudge should not obscure a full row. Bound writes on long lists.
+      if (orientation !== 'horizontal') {
+        const limit = clientHeight / 4;
+        paint.style.setProperty('--_mp-hidden-top', `${Math.min(scrollY, limit)}px`);
+        paint.style.setProperty('--_mp-hidden-bottom', `${Math.min(y - scrollY, limit)}px`);
+      }
+      if (orientation !== 'vertical') {
+        const limit = clientWidth / 4;
+        paint.style.setProperty('--_mp-hidden-start', `${Math.min(scrollX, limit)}px`);
+        paint.style.setProperty('--_mp-hidden-end', `${Math.min(x - scrollX, limit)}px`);
+      }
       const next = {
         top: orientation !== 'horizontal' && scrollY > 1,
         bottom: orientation !== 'horizontal' && y - scrollY > 1,
@@ -126,6 +178,10 @@ export function ScrollEdges({
     };
     const schedule = () => {
       if (!scheduled) scheduled = requestAnimationFrame(measure);
+    };
+    const refreshSurface = () => {
+      surfaceChanged = true;
+      schedule();
     };
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     const observed = new Set<Element>();
@@ -147,14 +203,18 @@ export function ScrollEdges({
     };
     const mutation = typeof MutationObserver === 'undefined' ? null : new MutationObserver(observe);
     mutation?.observe(view, { childList: true, subtree: true, characterData: true, attributes: true });
-    // Direction can change on any ancestor without scrolling or resizing the
-    // viewport. Re-read it in the same bounded measurement used for scrolling.
-    const ancestors = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
-    for (let node = view.parentElement; node; node = node.parentElement)
-      ancestors?.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
+    // Theme and direction can change without a scroll or resize.
+    const ancestors = typeof MutationObserver === 'undefined' ? null : new MutationObserver(refreshSurface);
+    for (let node: HTMLElement | null = view; node; node = node.parentElement)
+      ancestors?.observe(node, {
+        attributes: true,
+        attributeFilter: ['dir', 'class', 'style', 'data-mp-theme', 'data-mp-palette'],
+      });
+    const scheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+    scheme?.addEventListener?.('change', refreshSurface);
     view.addEventListener('scroll', schedule, { passive: true });
     view.addEventListener('load', schedule, true);
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', refreshSurface);
     window.addEventListener('scroll', schedule, true);
     observe();
     cancelAnimationFrame(scheduled);
@@ -164,12 +224,13 @@ export function ScrollEdges({
       resize?.disconnect();
       mutation?.disconnect();
       ancestors?.disconnect();
+      scheme?.removeEventListener?.('change', refreshSurface);
       view.removeEventListener('scroll', schedule);
       view.removeEventListener('load', schedule, true);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', refreshSurface);
       window.removeEventListener('scroll', schedule, true);
     };
-  }, [viewport, stickyHeader, stickyFooter, orientation]);
+  }, [viewport, stickyHeader, stickyFooter, orientation, owner]);
 
   return (
     <div
@@ -305,7 +366,7 @@ export function ScrollArea({
             <div
               data-slot="scroll-area-header"
               ref={setHead}
-              className="mp-scroll-area__header mp:sticky mp:top-0 mp:z-1 mp:flex-none mp:bg-card"
+              className="mp-scroll-area__header mp:sticky mp:top-0 mp:z-1 mp:flex-none"
             >
               {header}
             </div>
@@ -317,14 +378,15 @@ export function ScrollArea({
             <div
               data-slot="scroll-area-footer"
               ref={setFoot}
-              className="mp-scroll-area__footer mp:sticky mp:bottom-0 mp:z-1 mp:flex-none mp:bg-card"
+              className="mp-scroll-area__footer mp:sticky mp:bottom-0 mp:z-1 mp:flex-none"
             >
               {footer}
             </div>
           )}
         </div>
       </div>
-      <ScrollEdges
+      <ScrollEdgeOverlay
+        owner={root}
         viewport={viewport}
         stickyHeader={stickyHeader ?? head}
         stickyFooter={stickyFooter ?? foot}

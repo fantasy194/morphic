@@ -91,10 +91,9 @@ test('narrow studio keeps the host dark theme and operating-system motion prefer
   await expect(page.locator('.studio-inspector').getByRole('switch')).not.toBeChecked();
   await page.locator('.studio-inspector').getByRole('radio', { name: '跟随系统' }).click();
   await expect(scope).toHaveCSS('color-scheme', 'dark');
-  await expect(scope.locator('.studio-playlist svg').first()).not.toHaveCSS(
-    'background-color',
-    'rgba(0, 0, 0, 0)',
-  );
+  const cover = scope.locator('.studio-playlist .mp-surface--transparent > svg');
+  await expect(cover).toBeVisible();
+  await expect(cover).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await scope.locator('.studio-toolbar [data-slot=select-trigger]').click();
   const search = page.locator('[data-slot=select-search] input, input[data-slot=select-search]').first();

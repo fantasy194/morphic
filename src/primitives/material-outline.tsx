@@ -6,15 +6,41 @@ import { cn } from '../lib/utils.js';
 
 const useLayout = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
+/** Circular buttons and capsules need no path sampling or resize observer. */
+export function RoundOutline() {
+  return (
+    <svg
+      className="mp-material-outline mp-control-outline"
+      data-slot="material-outline"
+      data-mp-outline-ready=""
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        width="100%"
+        height="100%"
+        ry="50%"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="var(--mp-stroke-width, 1px)"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 /** @internal A paint-only contour whose SVG stroke keeps fractional CSS pixels. */
 export function MaterialOutline({
   radius,
   exponent,
   className,
   style,
+  border = false,
 }: {
   radius: number;
   exponent: number;
+  /** Enhance the native border without taking over host-owned or missing edges. */
+  border?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -26,6 +52,13 @@ export function MaterialOutline({
     if (!element) return;
     setSuperellipse(typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'superellipse(1)'));
     const measure = () => {
+      if (border && element.parentElement) {
+        const face = getComputedStyle(element.parentElement);
+        if (face.borderTopStyle !== 'solid' || !Number.parseFloat(face.borderTopWidth)) {
+          setSize((previous) => (previous.width ? { width: 0, height: 0 } : previous));
+          return;
+        }
+      }
       const computed = getComputedStyle(element);
       const width = Number.parseFloat(computed.width);
       const height = Number.parseFloat(computed.height);
@@ -44,7 +77,7 @@ export function MaterialOutline({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [border]);
   const path = React.useMemo(() => {
     if (!size.width || !size.height) return '';
     // Match the existing CSS fallback on engines without corner-shape.
@@ -58,6 +91,7 @@ export function MaterialOutline({
       ref={surface}
       className={cn(
         'mp-material-outline mp:absolute mp:inset-0 mp:block mp:w-full mp:h-full mp:overflow-visible mp:pointer-events-none',
+        border && 'mp-control-outline',
         className,
       )}
       style={style}

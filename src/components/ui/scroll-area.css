@@ -3,8 +3,24 @@
 }
 
 .mp-scroll-area__viewport:focus-visible {
-  outline: 2px solid var(--mp-focus);
-  outline-offset: -2px;
+  outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
+  outline-offset: calc(-1 * var(--mp-focus-width, 2px));
+}
+
+/* Keep the keyboard ring outside the content sampled by the filters. */
+@supports selector(:has(*)) {
+  .mp-scroll-area:has(> .mp-scroll-area__viewport:focus-visible) {
+    outline: var(--mp-focus-width, 2px) solid var(--mp-focus);
+    outline-offset: var(--mp-focus-gap, 2px);
+  }
+  .mp-scroll-area > .mp-scroll-area__viewport:focus-visible {
+    outline: none;
+  }
+}
+
+.mp-scroll-area__header,
+.mp-scroll-area__footer {
+  background-color: var(--mp-scroll-edge-color, var(--_mp-scroll-surface, var(--mp-panel)));
 }
 
 .mp-scroll-area__content[data-orientation='horizontal'],
@@ -13,6 +29,7 @@
 }
 
 .mp-scroll-area__edge {
+  --_mp-edge-color: var(--mp-scroll-edge-color, var(--_mp-scroll-surface, var(--mp-panel)));
   pointer-events: none;
   overflow: clip;
   opacity: 1;
@@ -29,18 +46,21 @@
 .mp-scroll-area__edge--bottom {
   inset-inline: 0;
   height: min(
-    var(--mp-scroll-edge-size, 20px),
-    max(0px, calc((100% - var(--mp-scroll-header-size, 0px) - var(--mp-scroll-footer-size, 0px)) / 2))
+    var(--mp-scroll-edge-size, 32px),
+    var(--_mp-hidden, 100%),
+    max(0px, calc((100% - var(--mp-scroll-header-size, 0px) - var(--mp-scroll-footer-size, 0px)) / 4))
   );
 }
 
 .mp-scroll-area__edge--top {
   top: var(--mp-scroll-header-size, 0px);
+  --_mp-hidden: var(--_mp-hidden-top);
   --mp-scroll-edge-direction: to top;
 }
 
 .mp-scroll-area__edge--bottom {
   bottom: var(--mp-scroll-footer-size, 0px);
+  --_mp-hidden: var(--_mp-hidden-bottom);
   --mp-scroll-edge-direction: to bottom;
 }
 
@@ -48,15 +68,17 @@
 .mp-scroll-area__edge--end {
   top: var(--mp-scroll-header-size, 0px);
   bottom: var(--mp-scroll-footer-size, 0px);
-  width: min(var(--mp-scroll-edge-size, 20px), 50%);
+  width: min(var(--mp-scroll-edge-size, 32px), var(--_mp-hidden, 100%), 25%);
 }
 
 .mp-scroll-area__edge--start {
   inset-inline-start: 0;
+  --_mp-hidden: var(--_mp-hidden-start);
   --mp-scroll-edge-direction: to left;
 }
 .mp-scroll-area__edge--end {
   inset-inline-end: 0;
+  --_mp-hidden: var(--_mp-hidden-end);
   --mp-scroll-edge-direction: to right;
 }
 .mp-scroll-area__edges:dir(rtl) .mp-scroll-area__edge--start {
@@ -66,13 +88,22 @@
   --mp-scroll-edge-direction: to left;
 }
 
-/* A quiet fallback still indicates more content when backdrop blur or masks
-   are unavailable. The edge paints only over the viewport's content box. */
+/* Return to the backing color at the seam. This also works without filters. */
 .mp-scroll-area__edge::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--mp-scroll-edge-direction), transparent, var(--mp-panel));
+  z-index: 1;
+  background: linear-gradient(var(--mp-scroll-edge-direction), transparent, var(--_mp-edge-color));
+  @supports (color: color-mix(in srgb, black, white)) {
+    background: linear-gradient(
+      var(--mp-scroll-edge-direction),
+      transparent,
+      color-mix(in srgb, var(--_mp-edge-color) 8%, transparent) 30%,
+      color-mix(in srgb, var(--_mp-edge-color) 42%, transparent) 65%,
+      var(--_mp-edge-color) 100%
+    );
+  }
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -84,9 +115,7 @@
   opacity: 0;
   transition: opacity 120ms ease;
 }
-.mp-scroll-area__edge[data-visible='true']::before {
-  opacity: 0.55;
-}
+.mp-scroll-area__edge[data-visible='true']::before,
 .mp-scroll-area__edge[data-visible='true'] .mp-scroll-area__edge-layer {
   opacity: 1;
 }
@@ -95,27 +124,24 @@
     (mask-image: linear-gradient(black, transparent)) or
       (-webkit-mask-image: linear-gradient(black, transparent))
   ) {
-  .mp-scroll-area__edge::before {
-    display: none;
-  }
+  /* Cross-fade progressive blur bands. The center of the viewport, sticky
+     slots and scrollbar never receive a filter. */
   .mp-scroll-area__edge-layer {
     display: block;
-    -webkit-backdrop-filter: blur(0.45px);
-    backdrop-filter: blur(0.45px);
-    -webkit-mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 0%, black 100%);
-    mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 0%, black 100%);
+    --_mp-blur: 0.65px;
+    --_mp-band: transparent, black 25%, black 42%, transparent 66%;
+    -webkit-backdrop-filter: blur(var(--_mp-blur));
+    backdrop-filter: blur(var(--_mp-blur));
+    -webkit-mask-image: linear-gradient(var(--mp-scroll-edge-direction), var(--_mp-band));
+    mask-image: linear-gradient(var(--mp-scroll-edge-direction), var(--_mp-band));
   }
   .mp-scroll-area__edge-layer:nth-child(2) {
-    -webkit-backdrop-filter: blur(0.8px);
-    backdrop-filter: blur(0.8px);
-    -webkit-mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 30%, black 100%);
-    mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 30%, black 100%);
+    --_mp-blur: 1.75px;
+    --_mp-band: transparent 24%, black 54%, black 72%, transparent 94%;
   }
   .mp-scroll-area__edge-layer:nth-child(3) {
-    -webkit-backdrop-filter: blur(1.2px);
-    backdrop-filter: blur(1.2px);
-    -webkit-mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 65%, black 100%);
-    mask-image: linear-gradient(var(--mp-scroll-edge-direction), transparent 65%, black 100%);
+    --_mp-blur: 4px;
+    --_mp-band: transparent 52%, black 93%;
   }
 }
 
@@ -148,4 +174,23 @@
 .mp-scroll-area[data-mp-bordered] > .mp-scroll-area__viewport {
   /* Keep composited sticky content inside the outline at fractional device scales. */
   clip-path: inset(0 0 calc(var(--mp-stroke-width, 1px) / 2));
+}
+
+@supports (corner-shape: superellipse(1)) {
+  /* Chromium drops the individual backdrop masks under a superellipse
+     overflow clip. Clip the scrollport and contour separately instead. */
+  .mp-scroll-area[data-mp-bordered] {
+    overflow: visible;
+  }
+  .mp-scroll-area[data-mp-bordered] > :is(.mp-scroll-area__viewport, .mp-frame-outline) {
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+  .mp-scroll-area[data-mp-bordered] > .mp-frame-outline {
+    overflow: clip;
+  }
+  .mp-scroll-area[data-mp-bordered] > .mp-scroll-area__edges {
+    overflow: clip;
+    border-radius: calc(var(--mp-frame-radius) * var(--mp-corner-scale, 0.6667));
+  }
 }

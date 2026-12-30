@@ -200,7 +200,7 @@ button, a, input { touch-action: manipulation; }
 .demo[data-example="MagneticButton"] .mp-button { position: relative; }
 .demo[data-example="SharedElement"] button:hover { color: var(--mp-accent) !important; }
 .demo[data-example="LiquidMenu"] output { font-size: 13px; color: var(--mp-muted); }
-.foot { gap: 23px; border-top: 1px solid var(--mp-line); margin-top: 60px; min-height: 92px; padding: 20px 0; color: var(--mp-muted); font-size: 13px; font-weight: 580; }
+.foot { gap: 23px; border-top: var(--mp-stroke-width, 1px) solid var(--mp-line); margin-top: 60px; min-height: 92px; padding: 20px 0; color: var(--mp-muted); font-size: 13px; font-weight: 580; }
 .foot img { margin-right: 3px; }
 .reference { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: clamp(36px, 6vw, 88px); padding: 44px 0 0; }
 .sidebar { gap: 8px; position: sticky; top: 22px; align-self: start; max-height: calc(100svh - 40px); display: flex; flex-direction: column; min-height: 0; }
@@ -425,11 +425,12 @@ button, a, input { touch-action: manipulation; }
 .collections .mp-surface { display:flex; align-items:center; padding: 24px; gap:18px; height:100%; }
 .collections h2 { font-size:21px; }
 .collections p { margin-top: 4px; font-size:14px; }
-.collections svg { color:var(--mp-accent); }
-.collections svg:last-child { margin-inline-start: auto; }
+.collections .mp-icon { color:var(--mp-accent); }
+.collections .mp-icon:last-child { margin-inline-start: auto; }
 .collections .mp-link::before { content: none; }
 .collections .mp-link:is(:active,[data-mp-feedback-pressed]) .mp-surface { background:var(--mp-soft); }
 .collections .mp-link:is(:hover,:focus-visible) .mp-surface { border-color: var(--mp-accent); }
+.collections .mp-link:is(:hover,:focus-visible) .mp-surface > .mp-control-outline { color: var(--mp-accent); }
 .collections .mp-link:focus-visible { text-decoration:none; }
 .collections .mp-link:focus-visible .mp-surface { background:var(--mp-soft); }
 .collections .mp-link:focus-visible::after {

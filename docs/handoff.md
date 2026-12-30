@@ -1,5 +1,11 @@
 # Maintainer handoff
 
+## Current interaction checks
+
+- Compare each table heading with its displayed value, the caret and the retained draft after rejection. Include right-to-left layouts and long values on a narrow screen.
+- Inspect ScrollArea after a slight nudge, mid-scroll and at rest. Both sticky slots should meet their local surface, and the keyboard ring should surround the whole frame. Use the same ScrollEdges implementation for native viewports.
+- Compare Input and Composer against the round and compact buttons, chips and panel contours at fractional display scales. Keep only one painted outline and honor explicit border overrides.
+
 ## v0.12.0
 
 - Review every changed element against [why Morphic exists](https://github.com/fantasy194/morphic/blob/main/AGENTS.md#why-morphic-exists). In the Studio and component examples, changing language keeps the editor mounted. Explicit example reset restores the initial state. Switching to private turns collaboration off until the owner enables it again.

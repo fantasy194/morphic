@@ -29,6 +29,30 @@
 :where(.mp\:border) {
   border-width: var(--mp-stroke-width, 1px);
 }
+:where(.mp\:border-t) {
+  border-top-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-b) {
+  border-bottom-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-s) {
+  border-inline-start-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-e) {
+  border-inline-end-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-l) {
+  border-left-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-r) {
+  border-right-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-x) {
+  border-inline-width: var(--mp-stroke-width, 1px);
+}
+:where(.mp\:border-y) {
+  border-block-width: var(--mp-stroke-width, 1px);
+}
 
 /* The override remains unset by default so a value on any ancestor survives a
    nested palette. Recompute the visible edge at each material: custom-property

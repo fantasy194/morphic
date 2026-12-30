@@ -1,6 +1,7 @@
 'use client';
 
 import { useMorphicDensity } from '../../primitives/density.js';
+import { MaterialOutline, RoundOutline } from '../../primitives/material-outline.js';
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
@@ -187,6 +188,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   const y = useSpring(offset.y, { precision: 0.01 });
   const round =
     typeof style?.borderRadius === 'string' && /^50%(?:\s+50%){0,3}$/.test(style.borderRadius.trim());
+  const outline =
+    (variant === 'secondary' || variant === 'outline') && (round || style?.borderRadius == null);
 
   useIntrinsicSize(
     elementRef,
@@ -307,7 +310,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
             ? translation
             : `${translation} scale(calc(1 + (${scale} - 1) * clamp(0, var(--mp-feedback, 1), 1.5)))`,
         }}
-      />
+      >
+        {outline &&
+          (round || iconLabel != null ? (
+            <RoundOutline />
+          ) : (
+            <MaterialOutline border radius={size === 'compact' ? 12 : 14} exponent={superellipse} />
+          ))}
+      </span>
       <span
         ref={contentRef}
         data-slot="button-content"

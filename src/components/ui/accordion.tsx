@@ -8,6 +8,7 @@ import { stepSpring } from '../../core/index.js';
 import { useMotion, useSpring } from '../../motion/provider.js';
 import { cornerStyle } from '../../lib/geometry/corners.js';
 import { Icon } from '../../primitives/icon.js';
+import { MaterialOutline } from '../../primitives/material-outline.js';
 
 export interface AccordionItem {
   value: string;
@@ -86,6 +87,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
       data-mp-feedback-reduced={reducedMotion ? '' : undefined}
       {...feedbackKeyboard}
     >
+      <MaterialOutline border radius={14} exponent={superellipse} />
       {items.map((item) => (
         <BaseAccordion.Item
           key={item.value}

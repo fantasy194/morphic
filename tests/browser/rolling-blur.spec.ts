@@ -63,7 +63,14 @@ test('only moving digit reels soften with speed, and all filters disappear on se
     visual: getComputedStyle(root.querySelector('.mp-rolling-visual')!).filter,
     accessible: getComputedStyle(root.querySelector('.mp-rolling-sr')!).filter,
     selectable: getComputedStyle(root.querySelector('.mp-rolling-selectable')!).filter,
-    icons: Array.from(root.querySelectorAll('button svg')).map((element) => getComputedStyle(element).filter),
+    icons: Array.from(
+      root.querySelectorAll('button [data-slot="icon"]'),
+      (icon) => getComputedStyle(icon).filter,
+    ),
+    outlines: Array.from(
+      root.querySelectorAll('button [data-slot="material-outline"]'),
+      (line) => getComputedStyle(line).filter,
+    ),
     nonReels: Array.from(root.querySelectorAll('.mp-rolling-visual *'))
       .filter((element) => !element.classList.contains('mp-rolling-track'))
       .every((element) => getComputedStyle(element).filter === 'none'),
@@ -73,6 +80,7 @@ test('only moving digit reels soften with speed, and all filters disappear on se
     accessible: 'none',
     selectable: 'none',
     icons: ['none', 'none'],
+    outlines: ['none', 'none'],
     nonReels: true,
   });
 
@@ -245,7 +253,7 @@ test('dark preview keeps the resting digits and button icons sharp during motion
   expect(
     await demo
       .getByRole('button', { name: 'Add 125' })
-      .locator('svg')
+      .locator('[data-slot="icon"]')
       .evaluate((icon) => getComputedStyle(icon).filter),
   ).toBe('none');
 });

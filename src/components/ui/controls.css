@@ -52,6 +52,37 @@
   border-radius: 50%;
 }
 
+/* CSS borders snap down at fractional device scales. Keep the layout and
+   forced-color border, then paint one fractional contour on the moving face. */
+.mp-control-outline {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  /* Layout rounds half-pixel SVG origins. Offset the paint instead so a
+     one-pixel edge stays on one row at 100%, also in RTL. */
+  inset: 0 auto auto 0;
+  translate: calc(-0.5 * var(--mp-stroke-width, 1px)) calc(-0.5 * var(--mp-stroke-width, 1px));
+  width: calc(100% + var(--mp-stroke-width, 1px));
+  height: calc(100% + var(--mp-stroke-width, 1px));
+  color: var(--mp-line);
+}
+@supports selector(:has(*)) {
+  @media (forced-colors: none) {
+    :where(.mp\:border.mp\:border-border:has(> .mp-control-outline)) {
+      position: relative;
+    }
+    :is(.mp-button__surface, .mp-filter-chip, .mp\:border.mp\:border-border) > .mp-control-outline {
+      display: block;
+    }
+    :is(.mp-button__surface, .mp-filter-chip, .mp\:border.mp\:border-border):has(
+      > .mp-control-outline[data-mp-outline-ready]
+    ) {
+      border-image: linear-gradient(transparent, transparent) 1;
+    }
+  }
+}
+
 /* A Link using the standalone recipe keeps the button contour and focus mark. */
 .mp-link.mp-button {
   border-radius: calc(14px * var(--mp-corner-scale, 0.6666667));
@@ -93,6 +124,9 @@
   }
   .mp-button--outline:hover:not(:disabled) .mp-button__surface {
     border-color: var(--mp-accent);
+  }
+  .mp-button:hover:not(:disabled) .mp-control-outline {
+    color: var(--mp-accent);
   }
   .mp-button--destructive:hover:not(:disabled) .mp-button__surface {
     background: color-mix(in srgb, var(--mp-danger) 18%, transparent);
@@ -326,7 +360,7 @@
 }
 
 .mp-accordion__item + .mp-accordion__item {
-  border-top: 1px solid var(--mp-line, #46414f);
+  border-top: var(--mp-stroke-width, 1px) solid var(--mp-line, #46414f);
 }
 .mp-accordion__trigger {
   border-radius: calc(var(--mp-radius, 14px) * var(--mp-corner-scale, 0.6666667));

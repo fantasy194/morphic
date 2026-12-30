@@ -24,7 +24,7 @@ export default function Example({ locale = 'en' }: { locale?: string } = {}) {
                 className="mp-data-row"
                 key={id}
                 tabIndex={0}
-                style={{ borderTop: '1px solid var(--mp-line)' }}
+                style={{ borderTop: 'var(--mp-stroke-width, 1px) solid var(--mp-line)' }}
               >
                 <td style={{ padding: '11px 8px', fontSize: 14, color: 'var(--mp-text)' }}>
                   {zh ? cn : en}

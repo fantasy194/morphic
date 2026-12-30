@@ -127,7 +127,7 @@ function TimelineContents({
           <div
             id={detailsId}
             data-slot="timeline-details"
-            className="mp-timeline__details mp:mt-1 mp:text-control-sm mp:leading-copy mp:wrap-anywhere mp:py-2.5 mp:px-3 mp:[border:1px_solid_var(--mp-line)] mp:rounded-[8px] mp:bg-secondary"
+            className="mp-timeline__details mp:mt-1 mp:text-control-sm mp:leading-copy mp:wrap-anywhere mp:py-2.5 mp:px-3 mp:border mp:border-solid mp:border-border mp:rounded-[8px] mp:bg-secondary"
             hidden={!expanded}
           >
             {event.details}

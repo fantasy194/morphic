@@ -54,7 +54,7 @@
   outline-offset: 3px;
 }
 .studio-density {
-  border-block-start: 1px solid var(--mp-line);
+  border-block-start: var(--mp-stroke-width, 1px) solid var(--mp-line);
   padding-block-start: 21px;
 }
 @media (max-width: 910px) {
@@ -65,7 +65,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
   }
-  .studio-inspector > :first-child,
+  .studio-inspector > div:first-of-type,
   .studio-inspector > :last-child {
     grid-column: 1 / -1;
   }

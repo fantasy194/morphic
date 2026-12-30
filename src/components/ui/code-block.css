@@ -4,7 +4,7 @@
 
 .mp-code-label {
   padding: 7px 12px 7px 19px;
-  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  border-bottom: var(--mp-stroke-width, 1px) solid rgb(255 255 255 / 9%);
   color: var(--mp-code-label, #c3bcd5);
   font: 13px var(--mp-code-font, SFMono-Regular, Consolas, 'Liberation Mono', monospace);
 }
