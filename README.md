@@ -6,10 +6,10 @@
 
 [Playground](https://fantasy194.github.io/morphic/) · [Component directory](https://fantasy194.github.io/morphic/#/components) · [Playlist showcase](https://fantasy194.github.io/morphic/#/showcase) · [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
-**Morphic v0.12.0** groups 108 examples under 48 component entries. Open the [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), edit the playlist and switch palettes, density and curvature without losing your draft. Copy a preview link to share the presentation settings. The typed text stays in your browser.
+**Morphic v0.12.1** groups 108 examples under 48 component entries. Open the [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), edit the playlist and switch palettes, density and curvature without losing your draft. Copy a preview link to share the presentation settings. The typed text stays in your browser.
 
 ```sh
-npm install @fantasy194/morphic@0.12.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.1
 ```
 
 ```tsx
@@ -17,7 +17,7 @@ import { Button, Input, MorphicProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 ```
 
-The [npm package](https://www.npmjs.com/package/@fantasy194/morphic) includes types and precompiled CSS for React 18.2+ and 19. A build with Tailwind is optional. To work with editable files, choose **Install** in an example or follow the [shadcn registry guide](docs/registry.md).
+This command installs the GitHub tag with npm. Use Git and Node 22.12+ with install scripts enabled. The package includes types and compiled CSS for React 18.2+ and 19. Tailwind is optional. To work with editable files, choose **Install** in an example or follow the [shadcn registry guide](docs/registry.md).
 
 - [Scroll a task list](https://fantasy194.github.io/morphic/#/components/ScrollArea) under a pinned heading. The edges soften as content moves past them.
 - [Add a note](https://fantasy194.github.io/morphic/#/components/Surface/heading) to see `SectionHeader` and `RollingNumber` together on one surface.
@@ -78,15 +78,11 @@ Press Tab to see which control will receive the next key. On the playground, [th
 
 ### Browser with jsDelivr
 
-[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js) works on its own.
+[Open the audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the standalone HTML](https://fantasy194.github.io/morphic/#/docs/cdn). The example loads [Morphic](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.js) and [its stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.css) from the same GitHub tag. Keep the import map to share React and React DOM with the page. The [geometry and spring module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/core.js) works on its own.
 
-### React project with Git
+### React project
 
-Use React and React DOM 18.2+ or 19 in an ESM project. To build from a Git tag, use Git, npm and Node 22.12+ with install scripts enabled.
-
-```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
-```
+After installing the GitHub tag above, import the stylesheet once at your ESM application entry point. This slider updates a number as the thumb moves.
 
 ```tsx
 'use client';

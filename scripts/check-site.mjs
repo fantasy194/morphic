@@ -6,10 +6,11 @@ import { chromium } from '@playwright/test';
 const base = new URL(process.argv[2] || 'http://127.0.0.1:4173/');
 if (!base.pathname.endsWith('/')) base.pathname += '/';
 const project = new URL('../', import.meta.url);
-const { name, homepage, repository, version } = JSON.parse(
+const { homepage, repository, version } = JSON.parse(
   await readFile(new URL('package.json', project), 'utf8'),
 );
 const tag = 'v' + version;
+const installCommand = `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#${tag}`;
 const browser = await chromium.launch();
 
 try {
@@ -301,8 +302,8 @@ try {
   assert.match(await page.locator('.guide').textContent(), /export default function Level/);
   assert.equal(
     await page.getByLabel('Terminal code', { exact: true }).textContent(),
-    `npm install ${name}@${version}`,
-    'The npm command must install the displayed version',
+    installCommand,
+    'The default installation must use the displayed Git tag',
   );
   await page.getByRole('radio', { name: 'jsDelivr' }).click();
   await page.waitForURL('**/#/docs/cdn');
@@ -316,11 +317,11 @@ try {
   await page.waitForURL('**/#/docs/git');
   assert.equal(
     await page.getByLabel('Terminal code', { exact: true }).textContent(),
-    `npm install git+https://github.com/${repository.replace(/^github:/, '')}.git#${tag}`,
+    installCommand,
     'The Git command must pin the matching tag',
   );
-  await page.getByRole('radio', { name: 'npm', exact: true }).click();
-  await page.waitForURL('**/#/docs');
+  await page.goto(new URL('#/docs', base).href);
+  await page.getByRole('radio', { name: 'GitHub', checked: true }).waitFor();
   await page.getByRole('button', { name: 'Color theme', exact: true }).click();
   const contour = page.locator('.mp-popover-outline__line');
   await contour.waitFor({ state: 'attached' });

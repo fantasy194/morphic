@@ -4,12 +4,12 @@ Morphic is a set of flat, fluid React controls. Start with a single import and t
 
 ## Install
 
-### React project with npm
+### React project with Git
 
-Use React and React DOM 18.2+ or 19 in an ESM project. Install the [published package](https://www.npmjs.com/package/@fantasy194/morphic) and import the compiled CSS once at your application entry point. The package includes TypeScript declarations.
+Use React and React DOM 18.2+ or 19 in an ESM project. Install the GitHub tag with npm, Git and Node 22.12+. Allow the prepare script to run. The package includes TypeScript declarations. Import the compiled CSS once at your application entry point.
 
 ```sh
-npm install @fantasy194/morphic@0.12.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.1
 ```
 
 ```tsx
@@ -63,19 +63,9 @@ For one-off adjustments, pass host classes through `className`, or target a docu
 
 Open the [audio controls](https://fantasy194.github.io/morphic/cdn.html) or [copy the complete HTML](https://fantasy194.github.io/morphic/#/docs/cdn). Save it as an HTML file and open it in a browser with import map support. This example needs a network connection and no build step.
 
-The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
+The [ES module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.js) bundles Base UI and the included Lucide icons. Keep the [stylesheet](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.css) on the same GitHub tag. The import map connects `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client` to the same React release. Reuse your page's existing import map if it already supplies those modules.
 
-For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js) directly. It has no React or stylesheet dependency.
-
-### React project with Git
-
-Use React and React DOM 18.2+ or 19 in an ESM project. Install from the Git tag using npm and Git. Node 22.12+ is recommended for the source build.
-
-```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
-```
-
-The package name in code is `@fantasy194/morphic`. For Git installs, allow npm to run the prepare script. For an offline or script-restricted application, run `npm ci` followed by `npm pack` in a trusted checkout and install the resulting `.tgz` in the application.
+For geometry and springs alone, import the [core module](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/core.js) directly. It has no React or stylesheet dependency.
 
 ## Fonts and icons
 

@@ -6,7 +6,9 @@ Check scoped tokens, the [editable registry](registry.md), component composition
 
 ## Current
 
-v0.12.0 ships the typed npm package, a [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), prefixed Tailwind output and editable shadcn files. Workspace examples share a corner profile and the [list header](https://fantasy194.github.io/morphic/#/components/Surface/heading) demonstrates a live count.
+v0.12.1 aligns [editable cells](https://fantasy194.github.io/morphic/#/components/MorphicCell) with their column headings. [Scroll cues](https://fantasy194.github.io/morphic/#/components/ScrollArea) blend into the surrounding surface as content leaves view. Buttons, chips and panels share the input contour weight at fractional display scales.
+
+v0.12.0 introduced the typed React package, a [component studio](https://fantasy194.github.io/morphic/#/showcase/studio), prefixed Tailwind output and editable shadcn files. Workspace examples share a corner profile and the [list header](https://fantasy194.github.io/morphic/#/components/Surface/heading) demonstrates a live count.
 
 v0.11.0 lets a [popover](https://fantasy194.github.io/morphic/#/components/MorphingPopover/side) open to the left or right of a square icon button. The outline follows the panel when it flips. Wide search fields keep the clear icon and pointer target centered on the moving end cap.
 

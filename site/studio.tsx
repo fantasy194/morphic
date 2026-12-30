@@ -308,8 +308,8 @@ export default function Studio({ preset = '' }: { preset?: string | undefined })
         <section className="site:grid site:min-w-0 site:gap-4 site:text-body" aria-label={t('Install source', '安装源码')}>
           <p>
             {t(
-              'This example uses the npm package. Install it, then keep Example.tsx and Preview.tsx in the same folder. Both snippets include the stylesheet; keep one import in your app.',
-              '此示例使用 npm 包。安装后将 Example.tsx 与 Preview.tsx 放在同一目录。两个示例均包含样式导入，在应用中保留一处即可。',
+              'Install Morphic from the GitHub tag, then keep Example.tsx and Preview.tsx in the same folder. Both snippets include the stylesheet. Keep one import in your app.',
+              '从 GitHub 标签安装 Morphic 后，将 Example.tsx 与 Preview.tsx 放在同一目录。两个示例均包含样式导入，在应用中保留一处即可。',
             )}
           </p>
           <CodeBlock language={locale} label="Terminal" syntax="text" code={install} />

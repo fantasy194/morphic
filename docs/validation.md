@@ -1,6 +1,6 @@
 # Verification
 
-## v0.12.0
+## v0.12.1
 
 Start with Node 22.12+ and `npm ci`. If another checkout owns the default port, set `MORPHIC_TEST_PORT` for Playwright.
 
@@ -8,7 +8,7 @@ Start with Node 22.12+ and `npm ci`. If another checkout owns the default port, 
 | --- | --- |
 | `npm test` and `npm run build` | Public variants, source layering, docs, core, offline RSI and Registry contracts, emitted ESM and standalone CSS, browser modules and site |
 | `npm run test:package` | Actual tarball, React 18 and 19, all examples, opt-in host Tailwind aliases and plain CSS |
-| `npm run test:package -- --baseline v0.11.0` | Check the old root and core type/value export names and run the trusted tag's original examples against the new tarball. Requires Git, tar and a locally available release tag that is an ancestor of HEAD. Names and samples do not cover all possible prop combinations |
+| `npm run test:package -- --baseline v0.12.0` | Check the old root and core type/value export names and run the trusted tag's original examples against the new tarball. Requires Git, tar and a locally available release tag that is an ancestor of HEAD. Names and samples do not cover all possible prop combinations |
 | `npm run test:git` | Install the committed HEAD by SHA from an isolated local Git remote, run the package preparation hook and render the public API without relying on a workspace build. Ignores uncommitted changes |
 | `npm run test:registry` | Real shadcn installation, retained edits, audit, TypeScript, Vite and interactive rendering |
 | `npm run test:browser:all` | Chromium, Firefox and WebKit flows. Include the studio, keyboard access, IME, resizing, RTL, compact controls, portals, motion preferences and high contrast |

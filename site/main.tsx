@@ -194,9 +194,9 @@ function App({ zh, toggleLocale }: { zh: boolean; toggleLocale: () => void }) {
           <Reference
             guide={
               page === 'docs'
-                ? slug === 'cdn' || slug === 'registry' || slug === 'git'
+                ? slug === 'cdn' || slug === 'registry'
                   ? slug
-                  : 'npm'
+                  : 'git'
                 : undefined
             }
             current={component}

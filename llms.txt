@@ -4,7 +4,7 @@
 
 Package `@fantasy194/morphic`. Import the stylesheet once from `@fantasy194/morphic/styles.css`.
 
-Install `npm install @fantasy194/morphic@0.12.0`. The matching Git tag is v0.12.0. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.
+Install the GitHub tag with `npm install git+https://github.com/fantasy194/morphic.git#v0.12.1`. Use Git and Node 22.12+ with install scripts enabled. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.
 
 MorphicProvider scopes palette, mode, density and motion. Set palette="shadcn" to read host CSS roles. The package includes compiled, prefixed Tailwind v4 utilities without preflight. InputGroup composes one Input with optional adornments and actions. Use buttonVariants for button styling and cn to resolve mp: class conflicts.
 

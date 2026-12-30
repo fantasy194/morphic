@@ -2,17 +2,19 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const metadata = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
-  name: string;
+  repository: string;
   version: string;
 };
 
-test('playlist installation explains the npm package and the two source files', async ({ page }) => {
+test('playlist installation pins the GitHub release and explains the two source files', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/#/showcase/studio');
   const tabs = page.getByRole('radiogroup', { name: 'Source files' });
   await tabs.getByRole('radio', { name: 'Install', exact: true }).click();
   const install = page.getByRole('region', { name: 'Install source' });
-  await expect(install.getByLabel('Terminal code')).toHaveText(`npm install ${metadata.name}@${metadata.version}`);
+  await expect(install.getByLabel('Terminal code')).toHaveText(
+    `npm install git+https://github.com/${metadata.repository.replace(/^github:/, '')}.git#v${metadata.version}`,
+  );
   await expect(install.getByLabel('Styles code')).toHaveText("import '@fantasy194/morphic/styles.css';");
   await expect(install).toContainText('Example.tsx and Preview.tsx in the same folder');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

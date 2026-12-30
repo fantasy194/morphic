@@ -16,7 +16,7 @@ import {
   Switch,
   useMotion,
 } from '@fantasy194/morphic';
-import { useLocale, install, installGit, route, title, useText } from './commons';
+import { useLocale, install, route, title, useText } from './commons';
 import { Demo } from './demo';
 import { LazyContent, lazyPage } from './lazy-content';
 import ExampleCode from './example-code';
@@ -519,7 +519,7 @@ const themeGuide = quickstart.split('## Theme')[1];
 const preset = themeGuide.split('```html')[1].split('```')[0].trim();
 const theme = themeGuide.split('```css')[1].split('```')[0].trim();
 
-type InstallationMethod = 'npm' | 'git' | 'cdn' | 'registry';
+type InstallationMethod = 'git' | 'cdn' | 'registry';
 
 function RegistryGuide() {
   const t = useText();
@@ -590,10 +590,9 @@ export function Guide({ method }: { method: InstallationMethod }) {
             label={t('Installation method', '接入方式')}
             value={method}
             onValueChange={(value) => {
-              window.location.hash = value === 'npm' ? '#/docs' : '#/docs/' + value;
+              window.location.hash = '#/docs/' + value;
             }}
             items={[
-              { value: 'npm', label: 'npm' },
               { value: 'git', label: 'GitHub' },
               { value: 'cdn', label: 'jsDelivr' },
               { value: 'registry', label: 'shadcn' },
@@ -602,20 +601,15 @@ export function Guide({ method }: { method: InstallationMethod }) {
         </div>
         {method === 'registry' ? (
           <RegistryGuide />
-        ) : method === 'npm' || method === 'git' ? (
+        ) : method === 'git' ? (
           <>
             <p>
-              {method === 'npm'
-                ? t(
-                    'Use React and React DOM 18.2+ or 19 in an ESM project. The package ships compiled CSS and TypeScript declarations. No Tailwind setup is required.',
-                    '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。包内包含编译好的 CSS 和 TypeScript 声明，无需配置 Tailwind。',
-                  )
-                : t(
-                    'Start in an ESM project with React and React DOM 18.2+ or 19. Use Git, npm and Node 22.12+ to build the tagged source.',
-                    '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+，安装时会从标签构建源码。',
-                  )}
+              {t(
+                'Use React and React DOM 18.2+ or 19 in an ESM project. Install the GitHub tag with npm, Git and Node 22.12+. The build includes CSS and TypeScript declarations.',
+                '适用于 React 和 React DOM 18.2+ 或 19 的 ESM 项目。请准备 Git、npm 和 Node 22.12+。安装时会从 GitHub 标签构建组件、样式和类型声明。',
+              )}
             </p>
-            <CodeBlock language={locale} label="Terminal" code={method === 'npm' ? install : installGit} />
+            <CodeBlock language={locale} label="Terminal" code={install} />
             <p>
               {t(
                 'Import the stylesheet once at the application entry point. A motion provider is optional.',

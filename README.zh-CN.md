@@ -6,10 +6,10 @@
 
 [在线实验室](https://fantasy194.github.io/morphic/) · [组件目录](https://fantasy194.github.io/morphic/#/components) · [切换歌单](https://fantasy194.github.io/morphic/#/showcase) · [English](README.md)
 
-**Morphic v0.12.0** 包含 48 个组件入口、108 个示例。在[组件工作台](https://fantasy194.github.io/morphic/#/showcase/studio)编辑歌单，再切换配色、控件密度和曲率，输入内容会保留。复制预览链接时只分享展示设置，草稿留在浏览器中。
+**Morphic v0.12.1** 包含 48 个组件入口、108 个示例。在[组件工作台](https://fantasy194.github.io/morphic/#/showcase/studio)编辑歌单，再切换配色、控件密度和曲率，输入内容会保留。复制预览链接时只分享展示设置，草稿留在浏览器中。
 
 ```sh
-npm install @fantasy194/morphic@0.12.0
+npm install git+https://github.com/fantasy194/morphic.git#v0.12.1
 ```
 
 ```tsx
@@ -17,7 +17,7 @@ import { Button, Input, MorphicProvider } from '@fantasy194/morphic';
 import '@fantasy194/morphic/styles.css';
 ```
 
-[npm 包](https://www.npmjs.com/package/@fantasy194/morphic)提供类型声明和编译好的样式，支持 React 18.2+ 和 19，应用无需配置 Tailwind。要在项目里修改组件源码，可打开示例的「安装」页签，或阅读 [shadcn 安装指南](docs/registry.md)。
+以上命令用 npm 从 GitHub 标签安装。请准备 Git 和 Node 22.12+，允许安装时运行构建脚本。安装包提供类型声明和编译好的样式，支持 React 18.2+ 和 19，应用无需配置 Tailwind。要在项目里修改组件源码，可打开示例的「安装」页签，或阅读 [shadcn 安装指南](docs/registry.md)。
 
 - [滚动工作清单](https://fantasy194.github.io/morphic/#/components/ScrollArea)，观察内容经过固定标题和页脚时的渐进模糊。
 - [新增笔记](https://fantasy194.github.io/morphic/#/components/Surface/heading)，查看 `SectionHeader` 和 `RollingNumber` 如何在同一面板里更新计数。
@@ -78,15 +78,9 @@ Geometry、Select 和 Filter Chips 共用连接弧的柔焦，两侧主体保持
 
 ### 通过 jsDelivr 在浏览器中使用
 
-[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.0/cdn/core.js)。
+[打开音频控件示例](https://fantasy194.github.io/morphic/cdn.html)或[复制完整 HTML](https://fantasy194.github.io/morphic/#/docs/cdn)。示例从同一个 GitHub 标签加载[组件模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.js)和[样式表](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/morphic.css)，保留导入映射即可与页面共用 React 和 React DOM。只需要几何和弹簧时，可以单独引入[核心模块](https://cdn.jsdelivr.net/gh/fantasy194/morphic@v0.12.1/cdn/core.js)。
 
-### 在 React 项目中通过 Git 安装
-
-也可以直接从 Git 标签安装。请准备 Git、npm 和 Node 22.12+，允许安装时执行源码构建脚本。
-
-```sh
-npm install git+https://github.com/fantasy194/morphic.git#v0.12.0
-```
+### 在 React 项目中使用
 
 在应用入口引入一次样式。下面是一个带数字滚动的受控滑块。
 

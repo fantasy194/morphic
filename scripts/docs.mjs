@@ -350,17 +350,13 @@ export async function prepareDocs(root = projectRoot) {
   }
   outputs.set('site/generated/api.json', JSON.stringify(api) + '\n');
 
+  const install = `npm install git+https://github.com/${pkg.repository.replace(/^github:/, '')}.git#v${pkg.version}`;
   const installation =
-    'Install ' +
+    'Install the GitHub tag with ' +
     quote +
-    'npm install ' +
-    pkg.name +
-    '@' +
-    pkg.version +
+    install +
     quote +
-    '. The matching Git tag is v' +
-    pkg.version +
-    '. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.';
+    '. Use Git and Node 22.12+ with install scripts enabled. For editable shadcn source, r/examples.json lists the required entries and local imports for each example. Keep entries on the same registry snapshot.';
   const index = [
     '# Morphic',
     '',

@@ -3,8 +3,7 @@ import metadata from '../package.json';
 
 export const version = metadata.version;
 export const repo = 'https://github.com/fantasy194/morphic';
-export const install = `npm install ${metadata.name}@${version}`;
-export const installGit = `npm install git+${repo}.git#v${version}`;
+export const install = `npm install git+${repo}.git#v${version}`;
 export const language = createContext(false);
 export function useLocale() {
   return useContext(language) ? ('zh' as const) : ('en' as const);

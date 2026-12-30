@@ -1,6 +1,8 @@
 # Maintainer handoff
 
-## Current interaction checks
+## v0.12.1
+
+- Distribute this patch through the annotated GitHub tag, Pages, jsDelivr and the editable registry. The default command in both the guide and the studio uses npm to install that Git tag. Only advertise a registry package after verifying it is available.
 
 - Compare each table heading with its displayed value, the caret and the retained draft after rejection. Include right-to-left layouts and long values on a narrow screen.
 - Inspect ScrollArea after a slight nudge, mid-scroll and at rest. Both sticky slots should meet their local surface, and the keyboard ring should surround the whole frame. Use the same ScrollEdges implementation for native viewports.
